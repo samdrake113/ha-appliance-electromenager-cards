@@ -775,6 +775,9 @@
     "charger_image": "Bild der Ladestation (URL oder /local/-Datei, Frontansicht, transparenter Hintergrund)"
   },
   "robot_vacuum": {
+    "mop": "Wischmopp angebracht",
+    "washing_mop": "Mopp wird gewaschen",
+    "drying_mop": "Mopp wird getrocknet",
     "unknown": "Unbekannt",
     "unavailable": "Nicht verfügbar",
     "name": "Saugroboter",

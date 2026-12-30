@@ -775,6 +775,9 @@
     "charger_image": "Immagine del caricatore (URL o file /local/, vista frontale, sfondo trasparente)"
   },
   "robot_vacuum": {
+    "mop": "Panno installato",
+    "washing_mop": "Lavaggio panno",
+    "drying_mop": "Asciugatura panno",
     "unknown": "Sconosciuto",
     "unavailable": "Non disponibile",
     "name": "Robot aspirapolvere",

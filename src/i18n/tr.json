@@ -775,6 +775,9 @@
     "charger_image": "Şarj cihazı görseli (URL veya /local/ dosyası, ön görünüm, saydam arka plan)"
   },
   "robot_vacuum": {
+    "mop": "Paspas takılı",
+    "washing_mop": "Paspas yıkanıyor",
+    "drying_mop": "Paspas kurutuluyor",
     "unknown": "Bilinmiyor",
     "unavailable": "Kullanılamıyor",
     "name": "Robot süpürge",

@@ -775,6 +775,9 @@
     "charger_image": "Imagen del cargador (URL o archivo /local/, vista frontal, fondo transparente)"
   },
   "robot_vacuum": {
+    "mop": "Mopa instalada",
+    "washing_mop": "Lavando la mopa",
+    "drying_mop": "Secando la mopa",
     "unknown": "Desconocido",
     "unavailable": "No disponible",
     "name": "Robot aspirador",
