@@ -16,21 +16,26 @@ const MODELS_MOW = {
   navimow_i105: /*@asset navimow-i105-photo*/{}, // Segway Navimow i105 / i105E (#1072)
 };
 const modelOf = (c) => { const m = String(c.model || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^segway_/, ''); return MODELS_MOW[m] || MODELS_MOW[m.replace(/e$/, '')] || null; };
-// Top views. The two pairs share a chassis. Keep the body fixed and animate only the surrounding cues.
+// Model names used in the editor and SVG come only from this list.
 const AUTOMOWERS = new Map([
-  ['husqvarna_405x', '405X'], ['husqvarna_415x', '415X'],
-  ['husqvarna_430x_nera', '430X NERA'], ['husqvarna_450x_nera', '450X NERA'],
+  ['husqvarna_405x', 'Husqvarna Automower 405X'], ['husqvarna_415x', 'Husqvarna Automower 415X'],
+  ['husqvarna_430x_nera', 'Husqvarna Automower 430X NERA'], ['husqvarna_450x_nera', 'Husqvarna Automower 450X NERA'],
+  ['mammotion_luba_2_awd', 'Mammotion LUBA 2 AWD'],
+  ['mammotion_luba_mini_awd', 'Mammotion LUBA mini AWD'],
+  ['mammotion_yuka', 'Mammotion YUKA'],
+  ['mammotion_yuka_mini', 'Mammotion YUKA mini'],
 ]);
 function automowerModel(c) {
   if (String(c.image || '').trim()) return null;
   return AUTOMOWERS.get(String(c.model || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^husqvarna_automower_/, 'husqvarna_'));
 }
 
-function automowerArt(model, compact, rain) {
-  const nera = model.endsWith('NERA');
-  const pair = (shape) => shape + `<g transform="translate(180 0) scale(-1 1)">${shape}</g>`;
-  const gradient = (name, colours, vertical = false) => `<linearGradient id="am-${name}" x2="${vertical ? 0 : 1}" y2="${vertical ? 1 : 0}">
+const pair = (shape) => shape + `<g transform="translate(180 0) scale(-1 1)">${shape}</g>`;
+const gradient = (name, colours, vertical = false) => `<linearGradient id="am-${name}" x2="${vertical ? 0 : 1}" y2="${vertical ? 1 : 0}">
     ${colours.map((c, i) => `<stop offset="${i / (colours.length - 1)}" stop-color="#${c}"/>`).join('')}</linearGradient>`;
+
+function husqvarnaBody(model) {
+  const nera = model.endsWith('NERA');
   const shell = nera
     ? 'M90 6 Q41 6 21 13 Q14 16 12 30 L30 80 Q32 91 18 101 Q7 112 6 146 L6 174 Q7 191 27 198 L67 210 Q90 215 113 210 L153 198 Q173 191 174 174 L174 146 Q173 112 162 101 Q148 91 150 80 L168 30 Q166 16 159 13 Q139 6 90 6Z'
     : 'M90 7 C45 7 22 11 16 31 L14 61 Q14 78 24 92 Q30 101 20 115 C9 128 10 164 17 181 Q23 198 54 206 Q90 216 126 206 Q157 198 163 181 C170 164 171 128 160 115 Q150 101 156 92 Q166 78 166 61 L164 31 C158 11 135 7 90 7Z';
@@ -63,21 +68,8 @@ function automowerArt(model, compact, rain) {
     <text x="90" y="86" text-anchor="middle" font-size="6.7" fill="#e7e8e8">Husqvarna</text>`;
   const y = nera ? 14 : 24;
   const badge = nera ? 121 : 95;
-  return `<svg id="svg" viewBox="${compact ? '21 -6 198 147' : '0 -6 240 147'}" role="img" aria-label="Husqvarna Automower ${model}">
-    <defs>
-      ${gradient('shell',['38393b','555659','77787b','606164','4f5053','38393b'])}
-      ${gradient('panel',['353638','555659','414244','303133'])}
-      ${gradient('fender',['464749','838487','616265','424346'])}
-      ${gradient('recess',['252628','37383a','696a6c'])}
-      ${gradient('plate',['898a8c','626366','505154'],true)}
-      ${gradient('stop',['ff6354','ed3024','a81810'],true)}
-      <radialGradient id="am-shadow"><stop offset=".6" stop-opacity=".32"/><stop offset="1" stop-opacity="0"/></radialGradient>
-    </defs>
-    <g transform="translate(66 0) scale(.6)" font-family="Arial,sans-serif">
-      <ellipse cx="90" cy="116" rx="105" ry="116" fill="url(#am-shadow)"/>
-      ${pair(`<rect x="10" y="30" width="33" height="81" rx="11" fill="#18191a"/>
-        <path class="am-tyre" d="M17 38 V103" fill="none" stroke="#404144" stroke-width="11" stroke-dasharray="4 6"/>
-        ${Array.from({length: 7}, (_, i) => `<path class="am-grass" stroke="${['#5a9949','#9bbf58','#88af5b'][i%3]}" stroke-width="2.4" stroke-linecap="round" d="M${5-i%3*7} ${108+i*10} l-4 -5" style="animation-delay:-${i*.13}s"/>`).join('')}`)}
+  return `${pair(`<rect x="10" y="30" width="33" height="81" rx="11" fill="#18191a"/>
+        <path class="am-tyre" d="M17 38 V103" fill="none" stroke="#404144" stroke-width="11" stroke-dasharray="4 6"/>`)}
       <path d="${shell}" transform="translate(0 4)" fill="#191a1c" stroke="#1b1c1d" stroke-width="4"/>
       <path d="${shell}" fill="url(#am-shell)" stroke="#323335" stroke-width="2"/>
       ${pair(side)}
@@ -94,7 +86,104 @@ function automowerArt(model, compact, rain) {
       <g transform="translate(90 162)" fill="none" stroke="#e6e6e6" stroke-width="2.5">
         <rect x="-10" y="-7" width="20" height="16" rx="6"/><path d="M-8 -6 V-10 M0 -7 V-11 M8 -6 V-10 M-4 -4 V6 M4 -4 V6 M-4 1 H4"/>
       </g>
-      <path class="am-edge" d="${shell}" fill="none" stroke-width="3"/>
+      <path class="am-edge" d="${shell}" fill="none" stroke-width="3"/>`;
+}
+
+// Front towards the bottom of the card. LUBA has exposed front rollers, YUKA a closed nose.
+function mammotionBody(model) {
+  const mini = model.includes('mini'), luba = model.includes('LUBA');
+  const tyre = (x, y, w, h) => `
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="url(#am-rubber)" stroke="#111316" stroke-width="2"/>
+    <path class="am-tyre" d="M${x+w/2} ${y+3} v${h-6}" fill="none" stroke="#484a4c" stroke-dasharray="5 5" stroke-width="${w-2}"/>
+    <path d="M${x+w/2} ${y+1} v${h-2}" stroke="#171819" stroke-width="4"/>`;
+  const stop = (y) => `
+    <g transform="translate(90 ${y})">
+      <path fill="#191b1e" d="M-19 0 L-12 -13 H12 L19 0 L12 13 H-12Z"/>
+      <path fill="url(#am-stop)" stroke="#8b171b" d="M-15 0 L-10 -10 H10 L15 0 L10 10 H-10Z"/>
+      <text fill="white" font-size="6.4" font-weight="bold" text-anchor="middle" y="2">STOP</text>
+    </g>`;
+  const camera = (y, white) => `
+    <g transform="translate(90 ${y})">
+      <rect x="-23" y="-18" width="46" height="39" rx="7" fill="#191d21"/>
+      <rect x="-22" y="-17" width="44" height="30" rx="6" fill="${white ? 'url(#am-pearl)' : 'url(#am-panel)'}"/>
+      ${lens(-13)}${lens(13)}
+      <path stroke="#5e6a77" d="M-6 17 H6"/>
+    </g>`;
+  function lens(x) {
+    return `<circle cx="${x}" cy="16" r="4.4" fill="#090d13" stroke="#434d57"/><circle cx="${x-1}" cy="15" r="1.3" fill="#91bada"/>`;
+  }
+  const paint = `
+    ${gradient('pearl',['b7bdc3','edeff0','ffffff','f6f7f8','d6dadd','acb3b9'])}
+    ${gradient('rubber',['101113','35373a','22242a','121315'])}`;
+  let shell, chassis, top;
+  if (luba) {
+    shell = mini
+      ? 'M67 7 H113 L164 50 Q169 54 169 62 V111 Q169 119 161 123 L117 144 L108 207 H72 L63 144 L19 123 Q11 119 11 111 V62 Q11 54 16 50Z'
+      : 'M68 8 Q90 3 112 8 L116 35 L164 70 Q168 74 168 84 V126 Q168 134 161 136 L116 149 L105 202 Q90 208 75 202 L64 149 L19 136 Q12 134 12 126 V84 Q12 74 16 70 L64 35Z';
+    chassis = pair(`
+      ${tyre(8,14,36,72)}
+      <path fill="#282b30" d="M32 154 L73 131 L81 183 L35 194Z"/>
+      <path d="M30 155 L65 144 M30 186 L65 170" stroke="#787e83" stroke-width="7"/>
+      <circle cx="54" cy="161" r="9" fill="url(#am-plate)" stroke="#17191a"/>
+      <circle cx="54" cy="161" r="5" fill="#cbd0d4"/>
+      ${tyre(8,140,15,58)}${tyre(25,138,15,62)}`) + `
+      <rect x="11" y="201" width="158" height="14" rx="4" fill="#171a1d"/>
+      <rect x="12" y="207" width="156" height="7" rx="2" fill="${mini ? '#34373a' : 'url(#am-pearl)'}"/>`;
+    top = (mini ? `
+      ${pair('<path d="M16 112 L15 58 L52 29 L31 60Z" fill="#bbc1c6" opacity=".56"/>')}
+      <path fill="url(#am-panel)" stroke="#25292d" d="M67 7 H113 L136 27 L112 65 Q115 86 105 87 H75 Q65 86 68 65 L44 27Z"/>
+      <path d="M48 139 L67 105 H113 L132 139 L114 158 H66Z" fill="#50545a"/>
+      <path d="M71 158 L76 199 H104 L109 158Z" fill="url(#am-pearl)"/>
+      ${stop(65)}${camera(129,true)}` : `
+      ${pair(`<path fill="#c8ced2" d="M15 124 L60 99 L57 111 L33 134Z"/>
+        <circle cx="54" cy="115" r="4.5" fill="#474a4d" stroke="#dadde0"/>
+        <path d="M36 57 L54 44" stroke="#981b22" stroke-width="5"/>`)}
+      ${stop(54)}${camera(139,true)}`) + `
+      ${pair('<rect class="am-lamp" x="17" y="209" width="30" height="3" rx="1.5"/>')}
+      <text x="90" y="26" font-size="5.9" font-weight="bold" text-anchor="middle" fill="${mini ? '#bbbfc3' : '#75787b'}">MAMMOTION</text>`;
+  } else {
+    shell = mini
+      ? 'M68 7 H112 L133 85 Q135 92 156 99 Q173 104 171 146 C169 193 146 213 90 213 C34 213 11 193 9 146 Q7 104 24 99 Q45 92 47 85Z'
+      : 'M64 7 H116 L125 67 L163 85 Q177 94 175 128 C171 190 151 211 90 211 C29 211 9 190 5 128 Q3 94 17 85 L55 67Z';
+    chassis = pair(`<path stroke="#35383b" stroke-width="19" d="M24 43 H80"/>
+      ${tyre(mini ? 10 : 9,16,mini ? 26 : 35,mini ? 75 : 65)}`);
+    top = `
+      ${pair(`<path fill="#25282c" d="M${mini ? '28 125 Q26 166 39 180 L39 120Z' : '22 107 Q17 143 32 154 L35 108Z'}"/>
+        <path class="am-lamp yuka-strip" d="M${mini ? '31 128 Q30 156 36 170 V125Z' : '25 112 Q23 139 30 147 L32 112Z'}"/>`)}
+      <path fill="url(#am-panel)" stroke="#25282c" stroke-width="2" d="${mini ? 'M71 65 Q73 60 90 60 Q107 60 109 65 L117 184 Q117 194 106 194 H74 Q63 194 63 184Z' : 'M62 54 H118 L123 161 H57Z'}"/>
+      <circle cx="90" cy="${mini ? 78 : 70}" r="9" fill="url(#am-pearl)" stroke="#15191f" stroke-width="2"/>
+      ${stop(mini ? 108 : 99)}
+      <path d="M86 125 H94 M86 130 H94 M86 135 H94" stroke="#6cad67" stroke-width="2"/>
+      ${pair(`<circle cx="74" cy="${mini ? 77 : 65}" r="1.8" fill="#9fa5aa"/>`)}
+      <circle cx="90" cy="${mini ? 78 : 70}" r="3.5" fill="#a3a7a8"/>
+      <path d="M75 201 Q90 205 105 201" stroke="#697077" stroke-width="2" fill="none"/>
+      ${camera(mini ? 173 : 155,false)}
+      ${mini ? '<circle cx="90" cy="170" r="11" fill="#141619" stroke="#787d81"/><circle cx="90" cy="170" r="7" fill="#3d4249"/>' : '<path d="M66 46 H114" stroke="#e8c447" stroke-width="4"/>'}
+      <text x="90" y="34" font-size="6" text-anchor="middle" font-weight="bold" fill="#74777b">MAMMOTION</text>`;
+  }
+  return `<defs>${paint}</defs>${chassis}
+    <path d="${shell}" transform="translate(0 3)" fill="#23262a" stroke="#121519" stroke-width="4"/>
+    <path d="${shell}" fill="url(#am-pearl)" stroke="#979ea5" stroke-width="1.5"/>
+    ${top}
+    <path class="am-edge" d="${shell}" fill="none" stroke-width="3"/>`;
+}
+
+function automowerArt(model, compact, rain) {
+  const body = model.startsWith('Mammotion ') ? mammotionBody(model) : husqvarnaBody(model.slice('Husqvarna Automower '.length));
+  return `<svg id="svg" viewBox="${compact ? '21 -6 198 147' : '0 -6 240 147'}" role="img" aria-label="${model}">
+    <defs>
+      ${gradient('shell',['38393b','555659','77787b','606164','4f5053','38393b'])}
+      ${gradient('panel',['353638','555659','414244','303133'])}
+      ${gradient('fender',['464749','838487','616265','424346'])}
+      ${gradient('recess',['252628','37383a','696a6c'])}
+      ${gradient('plate',['898a8c','626366','505154'],true)}
+      ${gradient('stop',['ff6354','ed3024','a81810'],true)}
+      <radialGradient id="am-shadow"><stop offset=".6" stop-opacity=".32"/><stop offset="1" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g transform="translate(66 0) scale(.6)" font-family="Arial,sans-serif">
+      <ellipse cx="90" cy="116" rx="105" ry="116" fill="url(#am-shadow)"/>
+      ${pair(`${Array.from({length: 7}, (_, i) => `<path class="am-grass" stroke="${['#5a9949','#9bbf58','#88af5b'][i%3]}" stroke-width="2.4" stroke-linecap="round" d="M${5-i%3*7} ${108+i*10} l-4 -5" style="animation-delay:-${i*.13}s"/>`).join('')}`)}
+      ${body}
     </g>
     <g class="rain">${rain}</g>
     <g transform="translate(189 19)" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
@@ -133,7 +222,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: [
           { value: 'default', label: window.applianceEditorLabel('bulb_model_drawing') }, { value: 'navimow_i105', label: 'Segway Navimow i105 / i105E (photo)' },
-          ...Array.from(AUTOMOWERS, ([value, model]) => ({ value, label: 'Husqvarna Automower ' + model })),
+          ...Array.from(AUTOMOWERS, ([value, label]) => ({ value, label })),
         ] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -244,7 +333,9 @@ class ApplianceRobotMowerCard extends HTMLElement {
 
     const svg = r.getElementById('svg');
     const drawingState = am && leaving ? 'leaving' : st;
-    svg.setAttribute('class', `${drawingState}${am ? ' automower' : ''}${st === 'charging' ? ' docked' : ''}${raining ? ' raining' : ''}${!c.image && modelOf(c) ? ' photo' : ''}`);
+    // Mammotion can report paused and charging at the same time.
+    const pausedCharge = st === 'paused' && am?.startsWith('Mammotion ') && this._st(c.entity_charging)?.state === 'on';
+    svg.setAttribute('class', `${drawingState}${pausedCharge ? ' paused-charge' : ''}${am ? ' automower' : ''}${st === 'charging' ? ' docked' : ''}${raining ? ' raining' : ''}${!c.image && modelOf(c) ? ' photo' : ''}`);
     r.getElementById('card').classList.toggle('error', st === 'error' || !!errTxt);
     r.getElementById('err').textContent = errTxt || (st === 'error' ? (a.error || this._t('error')) : '');
 
@@ -270,7 +361,7 @@ class ApplianceRobotMowerCard extends HTMLElement {
       next = isNaN(d) ? ns.state : d.toLocaleString(window.applianceLocale(c, this._hass, true).replace(/^en$/, 'en-GB'), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
     }
     const it = [], compact = c.layout === 'compact';
-    const stateLabel = this._t(leaving ? 'leaving' : st);
+    const stateLabel = pausedCharge ? [this._t('paused'), this._t('charging')].join(' · ') : this._t(leaving ? 'leaving' : st);
     const stTxt = raining && st !== 'mowing' ? `${stateLabel} · ${this._t('rain')}` : stateLabel;
     if (compact) { r.getElementById('card').dataset.st = st; r.getElementById('cst').textContent = stTxt; }
     if (c.show_battery) it.push([this._l('battery'), batt === null ? '—' : `${Math.round(batt)} %`, c.entity_battery || c.entity]);
@@ -394,6 +485,8 @@ class ApplianceRobotMowerSoloCard extends ApplianceRobotMowerCard {
       .automower.charging .am-charge, .automower.charging .am-level { animation:breathe 1.6s ease-in-out infinite; }
       .automower.error .am-edge, .error .automower.mowing .am-edge, .error .automower.returning .am-edge { opacity:1; stroke:#ef4444; animation:blink 1s infinite; }
       .automower.unavailable, .automower.unknown { opacity:.52; }
+      .automower.mowing .am-lamp.yuka-strip, .automower.returning .am-lamp.yuka-strip, .automower.leaving .am-lamp.yuka-strip { fill:#67d275; filter:drop-shadow(0 0 3px #6fde90); }
+      .automower.paused-charge .am-charge { display:inline; transform:translateY(23px); }
       .automower .am-battery { color:var(--secondary-text-color,#777); }
       @keyframes tread { to { stroke-dashoffset:10; } }
       @keyframes scatter { 0% { opacity:0; transform:translate(8px,10px) } 24% { opacity:1 } 100% { opacity:0; transform:translate(-15px,-28px) } }
