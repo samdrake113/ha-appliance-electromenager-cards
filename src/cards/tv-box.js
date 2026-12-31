@@ -80,9 +80,25 @@
       led: '',
     },
   };
+  // Roku: original SVG front elevations; halo/waves represent HA media state, not an actual LED unless documented.
+  const roku = (label,shape) => ({label, roku:true, box:[198,99,90,64], wave:[203,88], accent:"#8055c5",
+    led:'<ellipse class="roku-halo" cx="243" cy="164" rx="43" ry="4" fill="url(#tv-halo)"/>',
+    draw: shape==="stick" ? '<rect x="210" y="113" width="61" height="20" rx="3" fill="#1b1e22" stroke="#61656b" stroke-width=".8"/><rect x="271" y="119" width="13" height="9" rx=".6" fill="#b4b5b7"/><path d="M276 120h6" stroke="#777"/><path d="M210 125q-15 2-13 18l9 6" fill="none" stroke="#393c40" stroke-width="2.1"/><text x="239" y="126" text-anchor="middle" font-size="7" font-weight="bold" fill="#a997d0">Roku</text>' :
+    shape==="bar" ? '<rect x="199" y="126" width="89" height="29" rx="7" fill="#171b1e" stroke="#666" stroke-width=".8"/><rect x="201" y="131" width="85" height="20" rx="5" fill="url(#roku-grille)"/><text x="243" y="144" text-anchor="middle" font-size="6" fill="#bbb">Roku</text>' :
+    shape==="ultra"? '<path d="M206 131l10-12h55l11 12v18q0 5-5 5h-67q-4 0-4-5z" fill="#202428" stroke="#6d6f72" stroke-width=".8"/><path d="M206 131h76" stroke="#777" stroke-width=".6"/><text x="243" y="143" text-anchor="middle" font-size="6.4" font-weight="bold" fill="#bbb">Roku</text><path d="M219 149h6" stroke="#777" stroke-width="1.3"/>' :
+    '<path d="M202 142l5-9h71l5 9v8q0 3-3 3h-75q-3 0-3-3z" fill="#23262a" stroke="#777" stroke-width=".65"/><path d="M203 142h79" stroke="#777" stroke-width=".6"/><text x="244" y="148" text-anchor="middle" font-size="6.4" font-weight="bold" fill="#b4a3cc">Roku</text>',
+  });
+  Object.assign(MODELS,{
+    roku_express: roku("Roku Express (set-top box)","box"),
+    roku_premiere_3920: roku("Roku Premiere 3920R","box"),
+    roku_stick_4k_3820: roku("Roku Streaming Stick 4K (3820)","stick"),
+    roku_stick_4k_plus_3821: roku("Roku Streaming Stick 4K+ (3821)","stick"),
+    roku_ultra: roku("Roku Ultra (4850)","ultra"),
+    roku_streambar: roku("Roku Streambar (9102)","bar"),
+  });
   const BTN_KEYS = ['power', 'home', 'prev', 'play_pause', 'next', 'source', 'vol_down', 'mute', 'vol_up'];
-  const ALIAS = { firetvstickgen1: 'fire_tv_stick_gen1', firetvgen1: 'fire_tv_stick_gen1', firetv: 'fire_tv_stick', firetvstick: 'fire_tv_stick', amazonfiretv: 'fire_tv_stick', orange: 'orange_tv', orangetv: 'orange_tv', kaon: 'orange_tv', shield: 'shield_tv_pro', appletv: 'apple_tv_4k', appletv4k: 'apple_tv_4k', apple: 'apple_tv_4k', shieldtvpro: 'shield_tv_pro', xiaomi: 'xiaomi_tv_box_s', xiaomitvboxs: 'xiaomi_tv_box_s', mibox: 'xiaomi_tv_box_s', freebox: 'freebox_pop', freeboxpop: 'freebox_pop', devialet: 'freebox_devialet', freeboxdevialet: 'freebox_devialet', playerdevialet: 'freebox_devialet', freeboxplayerdevialet: 'freebox_devialet', delta: 'freebox_devialet', freeboxdelta: 'freebox_devialet', playerdelta: 'freebox_devialet', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', playerrevolution: 'freebox_revolution', freeboxplayerrevolution: 'freebox_revolution', playerpop: 'freebox_pop', googletv: 'google_tv', chromecastgoogletv: 'google_tv', chromecast3: 'chromecast', chromecastgen3: 'chromecast', googletvstreamer: 'google_tv_streamer', tvstreamer: 'google_tv_streamer' };
-  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || 'shield_tv_pro'; };
+  const ALIAS = { rokuexpress: 'roku_express', rokupremiere: 'roku_premiere_3920', rokustreamingstick4k: 'roku_stick_4k_3820', rokustreamingstick4kplus: 'roku_stick_4k_plus_3821', rokuultra: 'roku_ultra', rokustreambar: 'roku_streambar', firetvstickgen1: 'fire_tv_stick_gen1', firetvgen1: 'fire_tv_stick_gen1', firetv: 'fire_tv_stick', firetvstick: 'fire_tv_stick', amazonfiretv: 'fire_tv_stick', orange: 'orange_tv', orangetv: 'orange_tv', kaon: 'orange_tv', shield: 'shield_tv_pro', appletv: 'apple_tv_4k', appletv4k: 'apple_tv_4k', apple: 'apple_tv_4k', shieldtvpro: 'shield_tv_pro', xiaomi: 'xiaomi_tv_box_s', xiaomitvboxs: 'xiaomi_tv_box_s', mibox: 'xiaomi_tv_box_s', freebox: 'freebox_pop', freeboxpop: 'freebox_pop', devialet: 'freebox_devialet', freeboxdevialet: 'freebox_devialet', playerdevialet: 'freebox_devialet', freeboxplayerdevialet: 'freebox_devialet', delta: 'freebox_devialet', freeboxdelta: 'freebox_devialet', playerdelta: 'freebox_devialet', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', playerrevolution: 'freebox_revolution', freeboxplayerrevolution: 'freebox_revolution', playerpop: 'freebox_pop', googletv: 'google_tv', chromecastgoogletv: 'google_tv', chromecast3: 'chromecast', chromecastgen3: 'chromecast', googletvstreamer: 'google_tv_streamer', tvstreamer: 'google_tv_streamer' };
+  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (Object.hasOwn(MODELS,k)) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || 'shield_tv_pro'; };
 
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
@@ -187,6 +203,16 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .playing .halo{opacity:.9;animation:tvhalo 3s ease-in-out infinite}
 .standby .halo{opacity:.25}
 @keyframes tvhalo{50%{opacity:.5}}
+.roku-halo{opacity:0;transition:opacity .3s}
+.roku-model.on .roku-halo,.roku-model.idle .roku-halo,.roku-model.paused .roku-halo{opacity:.3}
+.roku-model.playing .roku-halo{opacity:.8}
+.roku-model.buffering .roku-halo{opacity:.55}
+.roku-model.idle *, .roku-model.on .aur ellipse,.roku-model.paused .pz,.roku-model.standby .sby,.roku-model.off .sby,.roku-model.unavailable *{animation:none!important}
+.roku-model.roku-muted .waves path,.roku-model.roku-muted .eq rect{animation:none!important;opacity:0}
+.roku-model.off .sby{opacity:0}
+.roku-model.standby .sby{opacity:.5}
+.roku-model.unavailable .photo{filter:grayscale(1) brightness(.7)}
+@media(prefers-reduced-motion:reduce){.roku-model *{animation:none!important;transition:none!important}}
 .noanim *{animation:none!important;transition:none!important}
 
 /* ---- compact : petits emplacements fixes ; l'illustration prend la hauteur restante (même règles que les autres cartes) ---- */
@@ -210,7 +236,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     const [bx, by, bw, bh] = m.box, [wx, wy] = m.wave;
     return `
 <svg viewBox="0 0 300 180" role="img" aria-label="${esc(label)}">
- <defs>
+ <defs><pattern id="roku-grille" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#25282b"/><circle cx="1" cy="1" r=".4" fill="#71767a"/></pattern>
   <filter id="tv-blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
   <filter id="tv-blur2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
   <clipPath id="tv-scr"><rect x="10" y="10" width="176" height="99" rx="6"/></clipPath>
@@ -242,7 +268,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
  <!-- box -->
  <ellipse class="shadow" cx="${bx + bw / 2}" cy="${by + bh - 1}" rx="${bw * 0.48}" ry="5" fill="url(#tv-shadow)"/>
  <g class="waves"><path d="M${wx} ${wy - 6} q-5 6 0 12"/><path d="M${wx - 5} ${wy - 10} q-8 10 0 20"/><path d="M${wx - 10} ${wy - 14} q-11 14 0 28"/></g>
- <image class="photo" href="${m.img}" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>
+ ${m.draw ? `<g class="photo roku-box" data-model="${esc(label)}">${m.draw}</g>` : `<image class="photo" href="${m.img}" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>`}
  ${m.led}
 </svg>`;
   };
@@ -316,7 +342,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (!s) return 'unavailable';
       const raw = String(s.state).toLowerCase();
       if (raw === 'unknown') return 'unavailable';
-      return ['off', 'standby', 'idle', 'on', 'playing', 'paused', 'buffering', 'unavailable'].includes(raw) ? raw : 'on';
+      return ['off', 'standby', 'idle', 'on', 'playing', 'paused', 'buffering', 'unavailable'].includes(raw) ? raw : (this._model?.roku ? 'unavailable' : 'on');
     }
 
     // couleur moyenne de la pochette (ambilight) ; reste sur l'accent si l'image n'est pas lisible
@@ -394,7 +420,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const pic = c.show_artwork !== false && live ? a.entity_picture_local || a.entity_picture || '' : '';
       const art = r.getElementById('tvart');
       if (pic !== this._lastPic) { this._lastPic = pic; card.classList.remove('artok'); if (pic) art.setAttribute('href', pic); else art.removeAttribute('href'); this._ambient(pic); }
-      card.className = `${st}${pic ? ' hasart' : ' noart'}${card.classList.contains('artok') ? ' artok' : ''}${card.classList.contains('hasdur') ? ' hasdur' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      card.className = `${st}${m.roku ? ' roku-model' + (a.is_volume_muted === true ? ' roku-muted' : '') : ''}${pic ? ' hasart' : ' noart'}${card.classList.contains('artok') ? ' artok' : ''}${card.classList.contains('hasdur') ? ' hasdur' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       if (!pic) card.style.setProperty('--amb', m.accent);
 
       const app = a.app_name || a.source || '';

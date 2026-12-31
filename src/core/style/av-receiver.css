@@ -36,3 +36,12 @@
 .av-vol-row ha-icon { --mdc-icon-size: 18px; flex: none; }
 .av-vol { flex: 1; min-width: 0; accent-color: var(--c, #38d9ff); margin: 0; }
 .av-vol-v { flex: none; min-width: 3.2em; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* New receivers: idle/on and buffering are not audio playback. Indicator motion is limited to active playback. */
+.k-av_receiver.st-idle .av-roadmap .av-lcd,.k-av_receiver.st-buffering .av-roadmap .av-lcd{fill:#a6cde8}
+.k-av_receiver.st-idle .av-roadmap .av-pwr,.k-av_receiver.st-buffering .av-roadmap .av-pwr{fill:#70b5dc}
+.k-av_receiver.st-buffering .av-roadmap .av-eq rect{animation:av-load .8s ease-in-out infinite alternate;fill:#8aa6b7}
+.k-av_receiver.st-buffering .av-roadmap .av-eq rect:nth-child(odd){animation-delay:-.4s!important}
+.k-av_receiver.st-unavailable .av-roadmap{filter:grayscale(1);opacity:.65}
+.k-av_receiver.st-unavailable .av-roadmap .av-pwr{fill:#343637}
+@keyframes av-load{from{opacity:.15}to{opacity:.6}}

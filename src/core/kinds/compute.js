@@ -472,7 +472,13 @@ ApplianceCardBase.prototype._compute = function () {
     else m.status = base === "running" ? "playing" : "standby";
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     if (m.status === "playing" && a.is_volume_muted) m.status = "muted";
-    m.vol = a.volume_level != null ? Number(a.volume_level) : null;
+    if (avRange(c)) {
+      if (isMp) m.status = BAD.includes(ms) ? "unavailable" : ({playing:"playing",paused:"paused",buffering:"buffering",idle:"idle",on:"idle",standby:"standby",off:"off"}[ms] || "unavailable");
+      else if (m.status === "playing") m.status = "idle"; // power measures the receiver, not actual sound
+      if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+      if (m.status === "playing" && a.is_volume_muted) m.status = "muted";
+    }
+    m.vol = a.volume_level != null && Number.isFinite(Number(a.volume_level)) ? Number(a.volume_level) : null;
     m.source = a.source || null;
     const maxP = c.max_power ?? 250;
     m.amp = m.vol != null ? m.vol : (watts !== null ? Math.max(.25, Math.min(1, watts / maxP)) : .6);
@@ -487,6 +493,14 @@ ApplianceCardBase.prototype._compute = function () {
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     m.muted = !!a.is_volume_muted;
     if (m.status === "playing" && m.muted) m.status = "muted";
+    if (spkAvRange(c)) {
+      if (isMp) m.status = BAD.includes(ms) ? "unavailable" : ({playing:"playing",paused:"paused",buffering:"buffering",idle:"idle",on:"idle",standby:"standby",off:"off"}[ms] || "unavailable");
+      else if (m.status === "playing") m.status = "idle";
+      if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+      if (m.status === "playing" && m.muted) m.status = "muted";
+      const charge = S(c.battery_charging);
+      m.avCharging = !!charge && isOn(charge);
+    }
     m.vol = a.volume_level != null && Number.isFinite(Number(a.volume_level)) ? Number(a.volume_level) : null;
     m.app = a.app_name || a.source || null;
     m.track = [a.media_artist, a.media_title].filter(Boolean).join(" · ") || null;
@@ -500,6 +514,16 @@ ApplianceCardBase.prototype._compute = function () {
     else if (watts !== null) m.status = watts > threshold ? "screen_on" : watts >= (c.standby_threshold ?? 0.2) ? "standby" : "off";
     else m.status = base === "running" ? "screen_on" : "standby";
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+    if (tvAvRange(c) || pjAvRange(c)) {
+      if (dom === "media_player") {
+        m.status = ["on","playing","paused","idle","buffering"].includes(ms) ? "screen_on" : ms==="standby" ? "standby" : ms==="off" ? "off" : "unavailable";
+        if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+      }
+      m.avScene = m.status === "screen_on" ? ({playing:"play",paused:"pause",buffering:"load",idle:"idle"}[ms]||"home") : "off";
+      const screen = S(c.screen_switch);
+      if (m.avScene !== "off" && screen?.state === "off") { m.avScene = "dark"; m.wmText = tr(hass,"screen_dark"); }
+      else if (m.status === "screen_on" && ["playing","paused","idle","buffering"].includes(ms)) m.wmText = tr(hass,ms);
+    }
   } else if (kind === "range_hood") {
     const sp = m.speed ? String(m.speed.state).toLowerCase() : "", spn = num(m.speed);
     const hi = c.high_threshold ?? 130, lightT = c.light_threshold ?? 3;

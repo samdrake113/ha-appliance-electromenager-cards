@@ -58,3 +58,5 @@ Tiles: volume (%), source app, then power, energy and cost.
 Common options (`energy`, `cost`, `energy_period`, `price_per_kwh`, `display`, `tap_action`, `hold_action`, `labels`…): see [configuration.md](../configuration.md).
 
 Product photos belong to their respective brands (Amazon, Google, Sonos, Devialet, Apple); they are only used to illustrate the device in the card.
+
+See [additional AV model ranges](av-model-ranges.md) for television, projector, receiver, speaker and Roku model keys, finishes, supported states and OEM references.

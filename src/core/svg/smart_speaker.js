@@ -159,7 +159,7 @@ const SPK_MODELS = [...Object.keys(SPK_GEO).filter((k) => !k.includes("__")), ..
 // modèle : option model (ou style), sinon deviné depuis l'entité (sonos, nest / google, homepod, devialet), sinon Echo Dot
 function spkModel(c) {
   const raw = String((c && (c.model || c.style)) || "").toLowerCase().replace(/[\s-]+/g, "_");
-  if (SPK_MODELS.includes(raw)) return raw;
+  if (SPK_MODELS.includes(raw) || Object.hasOwn(SPK_AV_RANGE,raw)) return raw;
   if (SPK_GEO[`echo_${raw}`]) return `echo_${raw}`;
   const e = String((c && c.entity) || "").toLowerCase();
   if (/fire_?tv_?cube|fire_?cube/.test(e)) return "fire_tv_cube";
@@ -175,7 +175,49 @@ function spkKey(c, md) {
   return `${md}__${fins.includes(f) ? f : fins[0]}`;
 }
 const spkBrand = (md) => (md.startsWith("homepod") ? "apple" : md.split("_")[0]);
+/* OEM reference-based alternatives, independent of the existing photo models. */
+const SPK_AV_RANGE = {
+  sonos_arc: ["Sonos Arc", "bar", 114, 12, ["black","white"]],
+  sonos_arc_ultra: ["Sonos Arc Ultra", "roundbar", 116, 10, ["black","white"]],
+  sonos_beam_gen2: ["Sonos Beam (Gen 2)", "bar", 95, 13, ["black","white"]],
+  sonos_ray: ["Sonos Ray", "ray", 83, 15, ["black","white"]],
+  sonos_move: ["Sonos Move", "move", 58, 101, ["black","white"]],
+  sonos_move_2: ["Sonos Move 2", "move2", 58, 101, ["black","white","olive"]],
+  sonos_roam_2: ["Sonos Roam 2", "roam", 35, 103, ["black","white","olive","sunset","wave"]],
+  sonos_sub_4: ["Sonos Sub 4", "sub", 88, 104, ["black","white"]],
+  sonos_amp: ["Sonos Amp", "amp", 99, 30, ["black"]],
+  sonos_port: ["Sonos Port", "port", 91, 24, ["black"]],
+  denon_home_150: ["Denon Home 150", "speaker", 66, 103, ["black","white"]],
+  denon_home_250: ["Denon Home 250", "speaker", 108, 79, ["black","white"]],
+  denon_home_350: ["Denon Home 350", "speaker", 116, 69, ["black","white"]],
+  yamaha_musiccast_20: ["Yamaha MusicCast 20", "speaker", 76, 105, ["black","white"]],
+  yamaha_musiccast_50: ["Yamaha MusicCast 50", "musiccast", 116, 52, ["black","white"]],
+  yamaha_musiccast_bar400: ["Yamaha MusicCast BAR 400", "bar_sub", 115, 11, ["black"]]
+};
+const spkAvModel = c => {
+  const raw=String(c?.model || c?.style || "").toLowerCase().replace(/[\s-]+/g,"_");
+  return Object.hasOwn(SPK_AV_RANGE,raw) ? raw : "";
+};
+const spkAvRange = c => SPK_AV_RANGE[spkAvModel(c)] || null;
+const spkAvView = (c) => {
+  const md=spkAvModel(c),v=spkAvRange(c); if(!v) return "";
+  const [label, shape, W, H, finishes] = v, f=finishes.includes(c.finish)?c.finish:finishes[0],
+    shades={ black:["#16191b","#55595c"], white:["#e9e8e4","#a4a7a7"], olive:["#67715a","#9aa287"], sunset:["#be6852","#de9881"], wave:["#4c8196","#75a9bd"] },
+    [base,grille]=shades[f], x=60-W/2, y=132-H, cx=60, cy=y+H/2, wide=W/H>3;
+  let body="";
+  if (shape==="sub") body=`<path d="M${x+10} ${y}h${W-20}q10 0 10 10v${H-20}q0 10-10 10H${x+10}q-10 0-10-10V${y+10}q0-10 10-10z M44 ${y+18}q16-2 32 0v${H-36}q-16 2-32 0z" fill-rule="evenodd" fill="url(#ID-spav-body)" stroke="#767a7b" stroke-width=".6"/><path d="M44 ${y+20}q16-4 32 0v${H-40}q-16 4-32 0z" fill="#11151a" opacity=".45"/><ellipse cx="60" cy="${cy}" rx="12" ry="${H*.24}" fill="#121719"/>`;
+  else if(shape==="amp"||shape==="port") body=`<path d="M${x} ${y+6}l7-6h${W-14}l7 6z" fill="#4c5155"/><rect x="${x}" y="${y+6}" width="${W}" height="${H-6}" rx="2.3" fill="url(#ID-spav-body)" stroke="#777" stroke-width=".5"/><path d="M${x+5} ${y+4}h${W-10}" stroke="#000" stroke-dasharray="1.5 1.6"/>${shape==="amp"?'<path d="M52 117h5m6 0h5" stroke="#8e9093" stroke-width="1"/><path d="M59 115l3 2-3 2z" fill="#9a9b9b"/>':''}`;
+  else if(shape==="roam") body=`<path d="M${x+5} ${y}q12-4 24 2l4 7v${H-18}l-4 8q-12 4-24 0l-4-8V${y+9}z" fill="url(#ID-spav-body)" stroke="#777" stroke-width=".55"/><path d="M${x+5} ${y+11}q12-3 24 0v${H-22}q-12 3-24 0z" fill="url(#ID-spav-mesh)" stroke="#777" stroke-width=".3"/>`;
+  else if(wide||shape==="musiccast") body=`<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="${shape==="roundbar"?H/2:shape==="ray"?2:H*.33}" fill="url(#ID-spav-body)" stroke="#777" stroke-width=".5"/><rect x="${x+2}" y="${y+H*.18}" width="${W-4}" height="${H*.72}" rx="${H*.25}" fill="url(#ID-spav-mesh)"/><path d="M57 ${y+2}h6" stroke="${grille}" stroke-width=".7"/>`;
+  else body=`<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="${shape==="speaker"?7:W*.24}" fill="url(#ID-spav-body)" stroke="#777" stroke-width=".55"/><rect x="${x+2}" y="${y+(shape==="speaker"?10:13)}" width="${W-4}" height="${H-(shape==="speaker"?13:25)}" rx="${shape==="speaker"?4:W*.16}" fill="url(#ID-spav-mesh)"/>${shape==="move2"?`<path d="M${x+9} ${y+5.5}h${W-18}" stroke="${base}" stroke-width="2" stroke-linecap="round"/><path d="M${x+11} ${y+5.5}h${W-22}" stroke="${grille}" stroke-width=".5"/>`:`<path d="M${x+7} ${y+6}h${W-14}" stroke="${grille}" stroke-width="1" stroke-dasharray="4 4"/>`}${shape.startsWith("move")?`<rect x="${x-1}" y="126" width="${W+2}" height="6" rx="3" fill="${base}" stroke="#777" stroke-width=".4"/>`:''}`;
+  if(shape==="bar_sub") body=`<rect x="42" y="28" width="36" height="82" rx="2" fill="url(#ID-spav-body)" stroke="#777" stroke-width=".5"/><rect x="44" y="38" width="32" height="68" rx="1.6" fill="url(#ID-spav-mesh)"/><path d="M42 32h36" stroke="#777" stroke-width=".5"/>`+body;
+  const wave=[0,1,2].map(i=>wide?`<ellipse cx="60" cy="${cy}" rx="${W*.43}" ry="${H*1.2}" style="animation-delay:${i*.5}s"/>`:`<ellipse cx="60" cy="${cy}" rx="${W*.43}" ry="${H*.42}" style="animation-delay:${i*.5}s"/>`).join("");
+  return `<defs>${DEFS}<linearGradient id="ID-spav-body"><stop stop-color="${base}"/><stop offset=".45" stop-color="${grille}"/><stop offset="1" stop-color="${base}"/></linearGradient><pattern id="ID-spav-mesh" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><rect width="1.6" height="1.6" fill="${base}"/><circle cx=".8" cy=".8" r=".4" fill="${grille}"/></pattern></defs>
+  <g class="spk spk-${md.split("_")[0]} m-${md} f-${f} av-speaker-range"><title>${label}</title><ellipse cx="60" cy="135" rx="${W*.45}" ry="3" fill="url(#ID-shadow)"/><g class="sp-waves">${wave}</g><g class="sp-photo">${body}</g><g class="av-sp-indicator"><circle class="av-sp-dot" cx="60" cy="${y+3.5}" r="1.6"/><g class="av-sp-paused" fill="#a7cddd"><rect x="56" y="${y-8}" width="2.5" height="5" rx=".5"/><rect x="61.5" y="${y-8}" width="2.5" height="5" rx=".5"/></g><circle class="av-sp-buffer" cx="60" cy="${y-5}" r="3" fill="none" stroke="#83cffa" stroke-width="1.2" stroke-dasharray="10 10"/><path class="av-sp-muted" d="M55 ${y-8}l10 6m0-6l-10 6" stroke="#f3ae62" stroke-width="1.2" stroke-linecap="round"/></g></g>`;
+};
+
 SVG.smart_speaker = (c) => {
+  const av = spkAvView(c); if (av) return av;
   const md = spkModel(c), key = spkKey(c, md), g = SPK_GEO[key], br = spkBrand(md);
   // photo posée en bas de la zone 112 × 124, centrée
   const s = Math.min(112 / g.w, 124 / g.h), W = g.w * s, H = g.h * s, x0 = 60 - W / 2, y0 = 134 - H;

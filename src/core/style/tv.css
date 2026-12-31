@@ -90,3 +90,25 @@
 .tv-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 300px; margin: 2px auto 0; }
 .k-tv .tv-nav button { min-height: 42px; color: var(--primary-text-color); } .k-tv .tv-nav ha-icon { --mdc-icon-size: 24px; }
 .tv-nav .n-up { grid-column: 2; } .tv-nav .n-left { grid-column: 1; } .k-tv .tv-nav .n-ok { font-weight: 700; font-size: 14px; background: color-mix(in srgb, var(--c) 30%, transparent); }
+
+/* TV scenes reflect HA media state. No invented Art Mode or rotation, and on/idle/paused remain stationary. */
+.av-tv-pause,.av-tv-buffer,.av-tv-home{opacity:0}
+.av-scene-pause .av-tv-pause,.av-scene-load .av-tv-buffer,.av-scene-idle .av-tv-home,.av-scene-home .av-tv-home{opacity:1}
+.av-scene-play .av-tv-light{animation:av-tv-motion 4.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.av-scene-load .av-tv-buffer{animation:av-tv-spin 1s linear infinite;transform-box:fill-box;transform-origin:center}
+.av-scene-pause .av-tv-scene,.av-scene-load .av-tv-scene{opacity:.48}
+.av-scene-dark .av-tv-range .tv-content{opacity:0}
+.av-range-tv:not(.av-scene-play):not(.av-scene-load) .tv-src ha-icon,.av-range-tv:not(.av-scene-play):not(.av-scene-load) .tv-src img,.av-range-tv:not(.av-scene-play) .tv-ambi .tv-am{animation:none!important}
+.av-range-tv.st-unavailable .av-tv-range,.av-range-tv.st-unavailable .av-pj-range{filter:grayscale(1);opacity:.66}
+.av-range-tv.st-unavailable .tv-led{fill:#444;filter:none;animation:none}
+.av-pj-beam,.av-pj-glow{opacity:0;transition:opacity .7s;mix-blend-mode:screen}
+.av-range-tv.st-screen_on:not(.av-scene-dark) .av-pj-beam,.av-range-tv.st-screen_on:not(.av-scene-dark) .av-pj-glow{opacity:1}
+.av-range-tv .tv-boot .av-pj-beam,.av-range-tv .tv-boot .av-pj-glow{animation:pj-warm 1.6s ease-out both}
+.av-pj-status{fill:#34383b}
+.av-range-tv.st-standby .av-pj-status{fill:#ba6666}
+.av-range-tv.st-screen_on .av-pj-status{fill:#71ce9a}
+@keyframes av-tv-motion{to{transform:translate(-12px,2px);opacity:.45}}
+@keyframes av-tv-spin{to{transform:rotate(360deg)}}
+
+.av-tv-mute{opacity:0}
+.av-range-tv.av-muted.st-screen_on:not(.av-scene-dark) .av-tv-mute{opacity:1}

@@ -5861,6 +5861,47 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+
+// AV model ranges: real state mapping, colour and editor options, unchanged old keys.
+{
+ const AVR = {"denon_avr_x4800h": ["black", "silver"], "denon_avr_x6800h": ["black"], "denon_avr_s670h": ["black"], "denon_avr_s770h": ["black"], "denon_avr_s970h": ["black"], "yamaha_rx_v4a": ["black"], "yamaha_rx_v6a": ["black"], "yamaha_rx_a2a": ["black"], "yamaha_rx_a4a": ["black"], "yamaha_rx_a6a": ["black"], "yamaha_rx_a8a": ["black"], "onkyo_tx_nr5100": ["black"], "onkyo_tx_nr6100": ["black"], "onkyo_tx_nr7100": ["black"], "onkyo_tx_rz50": ["black"], "onkyo_tx_rz70": ["black"]}, SPK = {"sonos_arc": ["black", "white"], "sonos_arc_ultra": ["black", "white"], "sonos_beam_gen2": ["black", "white"], "sonos_ray": ["black", "white"], "sonos_move": ["black", "white"], "sonos_move_2": ["black", "white", "olive"], "sonos_roam_2": ["black", "white", "olive", "sunset", "wave"], "sonos_sub_4": ["black", "white"], "sonos_amp": ["black"], "sonos_port": ["black"], "denon_home_150": ["black", "white"], "denon_home_250": ["black", "white"], "denon_home_350": ["black", "white"], "yamaha_musiccast_20": ["black", "white"], "yamaha_musiccast_50": ["black", "white"], "yamaha_musiccast_bar400": ["black"]}, TV = {"samsung_frame": ["black", "brown", "teak", "white", "sand_gold"], "samsung_frame_pro": ["black", "brown", "teak", "white", "sand_gold"], "samsung_serif": ["white", "ivy_green"], "samsung_terrace": ["black"], "samsung_sero": ["navy_blue"], "samsung_qn90f": ["black"], "samsung_qn80f": ["silver", "black"], "samsung_s90f": ["black"], "samsung_s95f": ["black"], "sony_bravia_a80l": ["black"], "sony_bravia_a95l": ["black"], "sony_bravia_3": ["black"], "sony_bravia_7": ["dark_silver"], "sony_bravia_8": ["black"], "sony_bravia_9": ["dark_silver"], "tcl_c6k": ["black"], "tcl_c7k": ["black"], "tcl_c855k": ["black"], "tcl_roku_6_2018": ["black"]}, PJ = {"projector_epson_ls800": ["black", "white"], "projector_epson_ls12000b": ["black"], "projector_epson_tw7000": ["white"], "projector_epson_tw7100": ["white"]};
+ const ROKU = ["roku_express","roku_premiere_3920","roku_stick_4k_3820","roku_stick_4k_plus_3821","roku_ultra","roku_streambar"];
+ const mp=(state,attrs={})=>mk("media_player.a",state,{source:"HDMI 1",supported_features:152511,volume_level:.43,...attrs});
+ const states=["playing","paused","buffering","idle","on","standby","off","unavailable","unknown"], wanted={playing:"playing",paused:"paused",buffering:"buffering",idle:"idle",on:"idle",standby:"standby",off:"off",unavailable:"unavailable",unknown:"unavailable"};
+ const qa=(e,sel)=>e.sr.querySelector(sel), render=(kind,model,state,opt={})=>card(kind,{entity:"media_player.a",model,animations:false,...opt},[mp(state)],"en");
+ const hasAnimation=(q)=>q&&getComputedStyle(q).animationName!=="none"&&getComputedStyle(q).animationPlayState!=="paused";
+ for(const [kind,range,selector] of [["av-receiver",AVR,".av-roadmap"],["smart-speaker",SPK,".av-speaker-range"]]){
+  for(const [model,finishes] of Object.entries(range)){
+   for(const state of states){const e=render(kind,model,state);ok(`AV range ${model} ${state}: mapped honestly`,qa(e,selector)?.classList.contains("m-"+model)&&has(e,"st-"+wanted[state]),e.wrap.className);e.el.remove()}
+   for(const finish of finishes){const e=render(kind,model,"idle",{finish});ok(`AV range ${model}: finish ${finish}`,qa(e,selector)?.classList.contains("f-"+finish));e.el.remove()}
+   const d=render(kind,model,"off",{finish:"bad"}), fallback=qa(d,selector)?.classList.contains("f-"+finishes[0]);d.el.remove();ok(`AV range ${model}: invalid finish falls back`,fallback);
+   const still=card(kind,{entity:"media_player.a",model},[mp("idle")],"en"), bar=qa(still,kind==="smart-speaker"?".sp-waves ellipse":".av-eq rect");ok(`AV range ${model}: idle still`,!hasAnimation(bar));still.el.remove();
+   const un=render(kind,model,"unknown");ok(`AV range ${model}: unknown neutral`,getComputedStyle(qa(un,selector)).filter.includes("grayscale"));un.el.remove();
+  }
+ }
+ for(const [model,finishes] of Object.entries({...TV,...PJ})){
+  const sel=model.startsWith("projector")?".av-pj-range":".av-tv-range";
+  for(const st of states){const e=render("tv",model,st),scene={playing:"play",paused:"pause",buffering:"load",idle:"idle",on:"home"}[st]||"off";ok(`AV TV ${model} ${st}: honest scene`,qa(e,sel)?.classList.contains("m-"+model)&&has(e,"av-scene-"+scene),e.wrap.className);e.el.remove()}
+  for(const finish of finishes){const e=render("tv",model,"on",{finish});ok(`AV TV ${model}: finish ${finish}`,qa(e,sel)?.classList.contains("f-"+finish));e.el.remove()}
+  const e=render("tv",model,"unknown");ok(`AV TV ${model}: neutral unavailable`,getComputedStyle(qa(e,sel)).filter.includes("grayscale"));e.el.remove();
+ }
+ for(const model of ROKU){for(const state of states){const e=render("tv-box",model,state);const hc=qa(e,"ha-card"),expected=state==="unknown"?"unavailable":state;
+ ok(`Roku ${model} ${state}`,!!qa(e,".roku-box")&&hc.classList.contains(expected),hc.className);e.el.remove()}
+ const c=card("tv-box",{entity:"media_player.a",model},[mp("idle")],"en");ok(`Roku ${model}: idle still`,!hasAnimation(qa(c,".aur ellipse")));c.el.remove()}
+ const m=card("smart-speaker",{entity:"media_player.a",model:"sonos_roam_2",battery_level:"sensor.batt",battery_charging:"binary_sensor.chg"},[mp("idle"),mk("sensor.batt","45",{unit_of_measurement:"%"}),mk("binary_sensor.chg","on")],"en");ok("AV portable speaker: battery from explicit sensor, charging does not imply sound",has(m,"av-charging")&&has(m,"st-idle")&&m.sr.textContent.includes("45 %"));m.el.remove();
+ const override=card("smart-speaker",{entity:"media_player.samsung_audio",model:"sonos_arc_ultra",finish:"white"},[mk("media_player.samsung_audio","playing")],"en");ok("AV manual override wins over inferred Samsung brand",!!qa(override,".av-speaker-range.m-sonos_arc_ultra.f-white"));override.el.remove();
+ const mutedRoku=card("tv-box",{entity:"media_player.a",model:"roku_ultra"},[mp("playing",{is_volume_muted:true})],"en");ok("Roku true mute silences illustrative audio waves",qa(mutedRoku,"ha-card").classList.contains("roku-muted")&&!hasAnimation(qa(mutedRoku,".waves path")));mutedRoku.el.remove();
+ const v=card("tv",{entity:"media_player.a",model:"samsung_frame",screen_switch:"binary_sensor.screen"},[mp("playing"),mk("binary_sensor.screen","off")],"en");ok("AV TV: known dark screen remains dark",has(v,"av-scene-dark"));v.el.remove();
+ const t=render("av-receiver","denon_avr_x4800h","idle",{finish:"silver"});t.h.states["media_player.a"]=mp("playing");t.el.hass=t.h;ok("AV receiver: playing update without model rebuild",has(t,"st-playing")&&qa(t,".av-roadmap")?.classList.contains("f-silver"));t.h.states["media_player.a"]=mp("playing",{is_volume_muted:true});t.el.hass=t.h;ok("AV receiver: muted from actual entity",has(t,"st-muted"));t.el.remove();
+ for(const [kind,keys] of [["av-receiver",Object.keys(AVR)],["smart-speaker",Object.keys(SPK)],["tv",Object.keys({...TV,...PJ})],["tv-box",ROKU]]) {
+   const klass=customElements.get("appliance-"+kind+"-card");let ed,form;
+   if(klass.getConfigForm) form=klass.getConfigForm();
+   else {ed=klass.getConfigElement();ed.hass=hassOf([], "en");ed.setConfig({entity:"media_player.a",model:keys[0]});document.getElementById("g").appendChild(ed);form=(ed._impl||ed)._form||ed.querySelector("ha-form")||ed.shadowRoot?.querySelector("ha-form");}
+   const fields=(a)=>a.flatMap(x=>x.schema?fields(x.schema):[x]),opts=fields(form?.schema||[]).find(x=>x.name==="model")?.selector?.select?.options||[];
+   ok(`AV ${kind} editor lists all new models`,keys.every(k=>opts.some(o=>o.value===k)),opts.length);ed?.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

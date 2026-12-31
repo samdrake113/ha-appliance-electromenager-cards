@@ -60,3 +60,5 @@ entity_remote: remote.google_tv
 
 
 [← All cards](../../README.md#the-cards)
+
+See [additional AV model ranges](av-model-ranges.md) for television, projector, receiver, speaker and Roku model keys, finishes, supported states and OEM references.

@@ -60,7 +60,69 @@ const tvAmbi = (c) => {
   return `<g class="tv-ambi">${AMBI_COLORS.map((_, n) => img(n, `tv-am tv-am${n}`)).join("")}</g>`;
 };
 
-SVG.tv = (c) => `
+/* Regional representative model families. Display geometry normalized to the existing card coordinates, not screen inches.
+   Frame colours are interchangeable cosmetic bezels, not states. */
+const TV_AV_RANGE = {
+  samsung_frame: ["Samsung The Frame", "frame", ["black","brown","teak","white","sand_gold"], "wall"],
+  samsung_frame_pro: ["Samsung The Frame Pro", "framepro", ["black","brown","teak","white","sand_gold"], "wall"],
+  samsung_serif: ["Samsung The Serif", "serif", ["white","ivy_green"], "feet"],
+  samsung_terrace: ["Samsung The Terrace", "terrace", ["black"], "wall"],
+  samsung_sero: ["Samsung The Sero", "sero", ["navy_blue"], "stand"],
+  samsung_qn90f: ["Samsung QN90F (2025)", "thin", ["black"], "stand"],
+  samsung_qn80f: ["Samsung QN80F (2025)", "thin", ["silver","black"], "stand"],
+  samsung_s90f: ["Samsung S90F (2025)", "thin", ["black"], "stand"],
+  samsung_s95f: ["Samsung S95F (2025)", "thin", ["black"], "stand"],
+  sony_bravia_a80l: ["Sony BRAVIA A80L (2023)", "sony", ["black"], "feet"],
+  sony_bravia_a95l: ["Sony BRAVIA A95L (2023)", "sony", ["black"], "feet"],
+  sony_bravia_3: ["Sony BRAVIA 3 (2024)", "sony", ["black"], "feet"],
+  sony_bravia_7: ["Sony BRAVIA 7 (2024)", "sony", ["dark_silver"], "feet"],
+  sony_bravia_8: ["Sony BRAVIA 8 (2024)", "sony", ["black"], "feet"],
+  sony_bravia_9: ["Sony BRAVIA 9 (2024)", "sony", ["dark_silver"], "feet"],
+  tcl_c6k: ["TCL C6K (UK Google TV)", "tcl", ["black"], "feet"],
+  tcl_c7k: ["TCL C7K (UK Google TV)", "tcl", ["black"], "stand"],
+  tcl_c855k: ["TCL C855K (UK Google TV)", "tcl", ["black"], "stand"],
+  tcl_roku_6_2018: ["TCL R617 / R613 (US Roku TV)", "tcl_roku", ["black"], "feet"],
+};
+const tvAvRange = c => Object.hasOwn(TV_AV_RANGE,c?.model) ? TV_AV_RANGE[c.model] : null;
+const tvAvView = c => {
+  const v=tvAvRange(c); if(!v) return "";
+  const [label, shape, finishes, stand]=v, f=finishes.includes(c.finish)?c.finish:finishes[0],
+    colors={black:"#24272a",brown:"#70432f",teak:"#b38a55",white:"#edece7",sand_gold:"#c3aa83",ivy_green:"#52634e",navy_blue:"#25364c",silver:"#777c81",dark_silver:"#51565a"},
+    col=colors[f], frame=shape.startsWith("frame"), serif=shape==="serif", terrace=shape==="terrace", sero=shape==="sero", narrow=shape==="thin",
+    support=tvStyle({...c,style:c.style||stand});
+  const holster=serif&&support==="feet"?`<path d="M10 104l-5 24h2l8-24m91 0l8 24h2l-5-24" fill="${col}" stroke="#777" stroke-width=".5"/>`:
+    sero&&support==="stand"?`<rect x="17" y="98" width="86" height="27" rx="1" fill="${col}"/><rect x="19" y="101" width="82" height="22" fill="url(#ID-avtv-mesh)"/>`:TV_STAND[support];
+  return `<defs>${DEFS}<clipPath id="ID-avtv-screen"><rect x="4" y="38" width="112" height="63" rx=".4"/></clipPath>
+  <linearGradient id="ID-avtv-panel" x2="1" y2="1"><stop stop-color="#18222b"/><stop offset=".5" stop-color="#0b0d12"/><stop offset="1" stop-color="#20272b"/></linearGradient>
+  <linearGradient id="ID-avtv-play" x2="1" y2="1"><stop stop-color="#305975"/><stop offset=".5" stop-color="#323c68"/><stop offset="1" stop-color="#141b23"/></linearGradient>
+  <pattern id="ID-avtv-mesh" width="1.4" height="1.4" patternUnits="userSpaceOnUse"><rect width="1.4" height="1.4" fill="${col}"/><circle cx=".7" cy=".7" r=".35" fill="#777"/></pattern></defs>
+  <g class="av-tv-range m-${c.model} f-${f}"><title>${label}</title>
+   ${tvAmbi(c)}${holster}
+   ${serif ? `<path d="M0 31h120v5h-2v67h2v5H0v-5h2V36H0z" fill="${col}" stroke="#777" stroke-width=".55"/>` :
+     `<rect x="${frame||terrace?0:narrow?3:2}" y="${frame||terrace?34:narrow?37:36}" width="${frame||terrace?120:narrow?114:116}" height="${frame||terrace?71:narrow?65:67}" rx="${narrow?.4:1}" fill="${col}" stroke="#737679" stroke-width=".6"/>`}
+   ${frame?'<path d="M1 35h118M1 104h118M1 35v69M119 35v69" stroke="#fff" stroke-opacity=".3" stroke-width=".55"/>':''}
+   ${shape==="framepro"?'<rect x="96" y="112" width="21" height="4.8" rx="1" fill="#202226" stroke="#64676b" stroke-width=".45"/>':''}
+   <rect x="4" y="38" width="112" height="63" rx=".4" fill="url(#ID-avtv-panel)"/>
+   <g clip-path="url(#ID-avtv-screen)">
+    <g class="tv-content">
+     <rect x="4" y="38" width="112" height="63" fill="url(#ID-avtv-play)"/>
+     <g class="av-tv-scene"><circle class="av-tv-light" cx="91" cy="55" r="14" fill="#ffb77c" opacity=".7"/><path d="M4 91L34 59l22 19 16-9 44 27v5H4z" fill="#152735"/><path d="M4 94l36-16 27 15 24-9 25 12v5H4z" fill="#33475d"/></g>
+     <g class="av-tv-pause" fill="#fff"><circle cx="60" cy="69.5" r="11" fill="#172331" opacity=".75"/><rect x="55" y="64" width="3.5" height="11" rx=".6"/><rect x="61.5" y="64" width="3.5" height="11" rx=".6"/></g>
+     <circle class="av-tv-buffer" cx="60" cy="69.5" r="8" fill="none" stroke="#fff" stroke-width="2.1" stroke-dasharray="29 20" stroke-linecap="round"/>
+     <g class="av-tv-mute" fill="#f3c583" stroke="#f3c583" stroke-width=".8"><path d="M96 45h3l4-3v10l-4-3h-3z" stroke="none"/><path d="M105 44l5 5m0-5l-5 5" fill="none"/></g>
+     <g class="av-tv-home"><path d="M9 81h27v13H9zm36 0h27v13H45zm36 0h28v13H81z" fill="#a0c8d8" opacity=".3"/><path d="M12 85h20m16 0h20m16 0h20" stroke="#f3f5f6" opacity=".65" stroke-width=".8"/></g>
+    </g>
+    <rect class="tv-flash" x="4" y="38" width="112" height="63" fill="#eaf5ff"/>
+   </g>
+   <path d="M4 38h35L4 64z" fill="#fff" opacity=".035"/>
+   ${shape==="sony"?'<rect x="40" y="101" width="40" height="1.3" rx=".3" fill="#1a1b1c"/>':''}
+   ${shape==="tcl"||shape==="tcl_roku"?'<rect x="2" y="100.8" width="116" height="2.4" fill="#22262a"/><text x="60" y="102.5" text-anchor="middle" font-size="1.6" fill="#ddd">TCL</text>':''}
+   ${terrace?'<path d="M1 37h2v64H1zm116 0h2v64h-2z" fill="#494d51"/>':''}
+   <circle class="tv-led" cx="60" cy="103.3" r=".7"/>
+  </g>`;
+};
+
+SVG.tv = (c) => tvAvView(c) || `
 <defs>${DEFS}<clipPath id="ID-scr"><rect x="4" y="38" width="112" height="63" rx="1"/></clipPath>
 <linearGradient id="ID-off" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2027"/><stop offset=".6" stop-color="#0a0c0f"/><stop offset="1" stop-color="#14181d"/></linearGradient>
 <linearGradient id="ID-hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f5a73"/><stop offset=".55" stop-color="#3b2a7a"/><stop offset="1" stop-color="#0f1420"/></linearGradient>

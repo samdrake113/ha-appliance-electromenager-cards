@@ -1,3 +1,43 @@
+// Additional OEM reference-based front elevations. Width is normalized; heights reflect the chassis families.
+const AV_RANGE = {
+  denon_avr_x4800h: ["Denon AVR/AVC-X4800H", "denon", 44, true, ["black","silver"]],
+  denon_avr_x6800h: ["Denon AVR/AVC-X6800H", "denon", 49, true, ["black"]],
+  denon_avr_s670h: ["Denon AVR-S670H", "denon", 40, false, ["black"]],
+  denon_avr_s770h: ["Denon AVR-S770H", "denon", 40, false, ["black"]],
+  denon_avr_s970h: ["Denon AVR-S970H", "denon", 43, false, ["black"]],
+  yamaha_rx_v4a: ["Yamaha RX-V4A", "yamaha", 39, false, ["black"]],
+  yamaha_rx_v6a: ["Yamaha RX-V6A", "yamaha", 42, false, ["black"]],
+  yamaha_rx_a2a: ["Yamaha RX-A2A", "yamaha", 42, false, ["black"]],
+  yamaha_rx_a4a: ["Yamaha RX-A4A", "yamaha", 45, true, ["black"]],
+  yamaha_rx_a6a: ["Yamaha RX-A6A", "yamaha", 49, true, ["black"]],
+  yamaha_rx_a8a: ["Yamaha RX-A8A", "yamaha", 50, true, ["black"]],
+  onkyo_tx_nr5100: ["Onkyo TX-NR5100", "onkyo", 37, false, ["black"]],
+  onkyo_tx_nr6100: ["Onkyo TX-NR6100", "onkyo", 42, false, ["black"]],
+  onkyo_tx_nr7100: ["Onkyo TX-NR7100", "onkyo", 42, false, ["black"]],
+  onkyo_tx_rz50: ["Onkyo TX-RZ50", "onkyo", 46, true, ["black"]],
+  onkyo_tx_rz70: ["Onkyo TX-RZ70", "onkyo", 51, true, ["black"]],
+};
+const avRange = c => Object.hasOwn(AV_RANGE, c?.model) ? AV_RANGE[c.model] : null;
+const avRangeView = c => {
+  const v = avRange(c); if (!v) return "";
+  const [name, brand, h, premium, finishes] = v;
+  const finish = finishes.includes(c.finish) ? c.finish : finishes[0], silver = finish === "silver";
+  const y = 96-h, bottom=96, yamaha=brand==="yamaha", onkyo=brand==="onkyo";
+  const knob=(x,cy,r)=>`<circle cx="${x}" cy="${cy}" r="${r}" fill="url(#ID-avmetal)" stroke="#08090a" stroke-width=".55"/><circle cx="${x}" cy="${cy}" r="${r-1.2}" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width=".45"/>`;
+  const display = (x,w) => `<rect x="${x}" y="${y+8}" width="${w}" height="14" rx="1" fill="#050809"/><text class="lcd av-lcd" x="${x+w/2}" y="${y+16}" text-anchor="middle" font-size="4.1">OFF</text><g class="av-eq">${Array.from({length:8},(_,i)=>`<rect x="${x+5+i*(w-10)/8}" y="${y+19}" width="${(w-12)/8}" height="2.1"/>`).join("")}</g>`;
+  return `<defs>${DEFS}
+  <linearGradient id="ID-avbody" x2="0" y2="1"><stop stop-color="${silver?"#d9dbd9":"#54575b"}"/><stop offset=".2" stop-color="${silver?"#b9bcbd":"#232629"}"/><stop offset="1" stop-color="${silver?"#929697":"#151719"}"/></linearGradient>
+  <linearGradient id="ID-avmetal" x2=".8" y2="1"><stop stop-color="${silver?"#d8d8d7":"#34373b"}"/><stop offset=".36" stop-color="${silver?"#f4f4f2":"#595e63"}"/><stop offset=".8" stop-color="${silver?"#9a9d9d":"#17191b"}"/></linearGradient></defs>
+  <g class="av-roadmap m-${c.model} f-${finish}">
+   <ellipse cx="60" cy="104" rx="58" ry="3" fill="url(#ID-shadow)"/><path d="M12 96h13v4H12zm83 0h13v4H95z" fill="#17191b"/>
+   <path d="M8 ${y}l4-3h96l4 3" fill="#373a3e"/><rect x="3" y="${y}" width="114" height="${h}" rx="1.3" fill="url(#ID-avbody)" stroke="#111" stroke-width=".6"/>
+   <text x="9" y="${y+5}" font-size="2.8" font-weight="bold" fill="${silver?"#222":"#cacecf"}">${name.split(" ")[0].toUpperCase()}</text>
+   ${yamaha ? `<rect x="5" y="${y+6}" width="110" height="${h-14}" rx="1.2" fill="#11171e"/><path d="M6 ${y+6}h108" stroke="#aaa" stroke-opacity=".25"/>${display(66,44)}${knob(60,y+h*.55,11)}<circle class="av-pwr" cx="12" cy="${y+12}" r="1.3"/>${knob(14,bottom-7,3.4)}<path d="M28 89h22m21 0h36" stroke="#888" stroke-width=".8" stroke-dasharray="3 2"/>`:
+   onkyo ? `${display(14,73)}${knob(101,y+17,premium?10:8)}<circle class="av-pwr" cx="9" cy="${y+12}" r="1"/><path d="M8 ${y+24}h80" stroke="#777" stroke-width=".8" stroke-dasharray="4 2"/>${premium?`<rect x="8" y="${bottom-16}" width="89" height="12" rx=".5" fill="#1b1d20" stroke="#777" stroke-width=".4"/>`:`<path d="M9 ${bottom-9}h78" stroke="#888" stroke-width="2" stroke-dasharray="3 3"/>`}<rect x="101" y="${bottom-9}" width="6" height="2" fill="#08090a"/>`:
+   `${display(29,62)}${knob(15,y+20,6)}${knob(102,y+20,8.6)}<circle class="av-pwr" cx="15" cy="${bottom-9}" r="1.2"/>${premium?`<rect x="31" y="${bottom-18}" width="59" height="15" rx=".6" fill="url(#ID-avbody)" stroke="#101214" stroke-width=".45"/><path d="M58 ${bottom-16}h5" stroke="#777" stroke-width=".6"/>`:`<path d="M29 ${y+25}h62" stroke="#aaa" stroke-width="1.3" stroke-dasharray="4 2"/><circle cx="36" cy="${bottom-7}" r="1.6" fill="#090a0b"/><rect x="81" y="${bottom-8}" width="6" height="2" fill="#090a0b"/>`}`}
+   <text x="112" y="94" text-anchor="end" font-size="2.35" fill="${silver?"#292929":"#c2c6c5"}">${name.split(" ").slice(1).join(" ")}</text>
+  </g>`;
+};
 // Vue de face. Les barres représentent l'activité audio, pas les niveaux de chaque canal.
 const denonView = (model) => {
   const index = ["denon_avr_x1800h", "denon_avr_x2800h", "denon_avr_x3800h"].indexOf(model);
@@ -36,7 +76,7 @@ const denonView = (model) => {
   </g>`;
 };
 
-SVG.av_receiver = (c) => denonView(c?.model) || `
+SVG.av_receiver = (c) => avRangeView(c) || denonView(c?.model) || `
 <defs>${DEFS}
 <linearGradient id="ID-avb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4048"/><stop offset=".15" stop-color="#1d2126"/><stop offset="1" stop-color="#0d0f12"/></linearGradient>
 <radialGradient id="ID-ring" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="#38d9ff" stop-opacity="0"/><stop offset=".85" stop-color="#38d9ff" stop-opacity=".9"/><stop offset="1" stop-color="#38d9ff" stop-opacity="0"/></radialGradient></defs>

@@ -598,6 +598,46 @@ SVG.airbowl = () => `
   </g>
 `;
 
+// Additional OEM reference-based front elevations. Width is normalized; heights reflect the chassis families.
+const AV_RANGE = {
+  denon_avr_x4800h: ["Denon AVR/AVC-X4800H", "denon", 44, true, ["black","silver"]],
+  denon_avr_x6800h: ["Denon AVR/AVC-X6800H", "denon", 49, true, ["black"]],
+  denon_avr_s670h: ["Denon AVR-S670H", "denon", 40, false, ["black"]],
+  denon_avr_s770h: ["Denon AVR-S770H", "denon", 40, false, ["black"]],
+  denon_avr_s970h: ["Denon AVR-S970H", "denon", 43, false, ["black"]],
+  yamaha_rx_v4a: ["Yamaha RX-V4A", "yamaha", 39, false, ["black"]],
+  yamaha_rx_v6a: ["Yamaha RX-V6A", "yamaha", 42, false, ["black"]],
+  yamaha_rx_a2a: ["Yamaha RX-A2A", "yamaha", 42, false, ["black"]],
+  yamaha_rx_a4a: ["Yamaha RX-A4A", "yamaha", 45, true, ["black"]],
+  yamaha_rx_a6a: ["Yamaha RX-A6A", "yamaha", 49, true, ["black"]],
+  yamaha_rx_a8a: ["Yamaha RX-A8A", "yamaha", 50, true, ["black"]],
+  onkyo_tx_nr5100: ["Onkyo TX-NR5100", "onkyo", 37, false, ["black"]],
+  onkyo_tx_nr6100: ["Onkyo TX-NR6100", "onkyo", 42, false, ["black"]],
+  onkyo_tx_nr7100: ["Onkyo TX-NR7100", "onkyo", 42, false, ["black"]],
+  onkyo_tx_rz50: ["Onkyo TX-RZ50", "onkyo", 46, true, ["black"]],
+  onkyo_tx_rz70: ["Onkyo TX-RZ70", "onkyo", 51, true, ["black"]],
+};
+const avRange = c => Object.hasOwn(AV_RANGE, c?.model) ? AV_RANGE[c.model] : null;
+const avRangeView = c => {
+  const v = avRange(c); if (!v) return "";
+  const [name, brand, h, premium, finishes] = v;
+  const finish = finishes.includes(c.finish) ? c.finish : finishes[0], silver = finish === "silver";
+  const y = 96-h, bottom=96, yamaha=brand==="yamaha", onkyo=brand==="onkyo";
+  const knob=(x,cy,r)=>`<circle cx="${x}" cy="${cy}" r="${r}" fill="url(#ID-avmetal)" stroke="#08090a" stroke-width=".55"/><circle cx="${x}" cy="${cy}" r="${r-1.2}" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width=".45"/>`;
+  const display = (x,w) => `<rect x="${x}" y="${y+8}" width="${w}" height="14" rx="1" fill="#050809"/><text class="lcd av-lcd" x="${x+w/2}" y="${y+16}" text-anchor="middle" font-size="4.1">OFF</text><g class="av-eq">${Array.from({length:8},(_,i)=>`<rect x="${x+5+i*(w-10)/8}" y="${y+19}" width="${(w-12)/8}" height="2.1"/>`).join("")}</g>`;
+  return `<defs>${DEFS}
+  <linearGradient id="ID-avbody" x2="0" y2="1"><stop stop-color="${silver?"#d9dbd9":"#54575b"}"/><stop offset=".2" stop-color="${silver?"#b9bcbd":"#232629"}"/><stop offset="1" stop-color="${silver?"#929697":"#151719"}"/></linearGradient>
+  <linearGradient id="ID-avmetal" x2=".8" y2="1"><stop stop-color="${silver?"#d8d8d7":"#34373b"}"/><stop offset=".36" stop-color="${silver?"#f4f4f2":"#595e63"}"/><stop offset=".8" stop-color="${silver?"#9a9d9d":"#17191b"}"/></linearGradient></defs>
+  <g class="av-roadmap m-${c.model} f-${finish}">
+   <ellipse cx="60" cy="104" rx="58" ry="3" fill="url(#ID-shadow)"/><path d="M12 96h13v4H12zm83 0h13v4H95z" fill="#17191b"/>
+   <path d="M8 ${y}l4-3h96l4 3" fill="#373a3e"/><rect x="3" y="${y}" width="114" height="${h}" rx="1.3" fill="url(#ID-avbody)" stroke="#111" stroke-width=".6"/>
+   <text x="9" y="${y+5}" font-size="2.8" font-weight="bold" fill="${silver?"#222":"#cacecf"}">${name.split(" ")[0].toUpperCase()}</text>
+   ${yamaha ? `<rect x="5" y="${y+6}" width="110" height="${h-14}" rx="1.2" fill="#11171e"/><path d="M6 ${y+6}h108" stroke="#aaa" stroke-opacity=".25"/>${display(66,44)}${knob(60,y+h*.55,11)}<circle class="av-pwr" cx="12" cy="${y+12}" r="1.3"/>${knob(14,bottom-7,3.4)}<path d="M28 89h22m21 0h36" stroke="#888" stroke-width=".8" stroke-dasharray="3 2"/>`:
+   onkyo ? `${display(14,73)}${knob(101,y+17,premium?10:8)}<circle class="av-pwr" cx="9" cy="${y+12}" r="1"/><path d="M8 ${y+24}h80" stroke="#777" stroke-width=".8" stroke-dasharray="4 2"/>${premium?`<rect x="8" y="${bottom-16}" width="89" height="12" rx=".5" fill="#1b1d20" stroke="#777" stroke-width=".4"/>`:`<path d="M9 ${bottom-9}h78" stroke="#888" stroke-width="2" stroke-dasharray="3 3"/>`}<rect x="101" y="${bottom-9}" width="6" height="2" fill="#08090a"/>`:
+   `${display(29,62)}${knob(15,y+20,6)}${knob(102,y+20,8.6)}<circle class="av-pwr" cx="15" cy="${bottom-9}" r="1.2"/>${premium?`<rect x="31" y="${bottom-18}" width="59" height="15" rx=".6" fill="url(#ID-avbody)" stroke="#101214" stroke-width=".45"/><path d="M58 ${bottom-16}h5" stroke="#777" stroke-width=".6"/>`:`<path d="M29 ${y+25}h62" stroke="#aaa" stroke-width="1.3" stroke-dasharray="4 2"/><circle cx="36" cy="${bottom-7}" r="1.6" fill="#090a0b"/><rect x="81" y="${bottom-8}" width="6" height="2" fill="#090a0b"/>`}`}
+   <text x="112" y="94" text-anchor="end" font-size="2.35" fill="${silver?"#292929":"#c2c6c5"}">${name.split(" ").slice(1).join(" ")}</text>
+  </g>`;
+};
 // Vue de face. Les barres représentent l'activité audio, pas les niveaux de chaque canal.
 const denonView = (model) => {
   const index = ["denon_avr_x1800h", "denon_avr_x2800h", "denon_avr_x3800h"].indexOf(model);
@@ -636,7 +676,7 @@ const denonView = (model) => {
   </g>`;
 };
 
-SVG.av_receiver = (c) => denonView(c?.model) || `
+SVG.av_receiver = (c) => avRangeView(c) || denonView(c?.model) || `
 <defs>${DEFS}
 <linearGradient id="ID-avb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4048"/><stop offset=".15" stop-color="#1d2126"/><stop offset="1" stop-color="#0d0f12"/></linearGradient>
 <radialGradient id="ID-ring" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="#38d9ff" stop-opacity="0"/><stop offset=".85" stop-color="#38d9ff" stop-opacity=".9"/><stop offset="1" stop-color="#38d9ff" stop-opacity="0"/></radialGradient></defs>
@@ -5562,7 +5602,7 @@ const SPK_MODELS = [...Object.keys(SPK_GEO).filter((k) => !k.includes("__")), ..
 // modèle : option model (ou style), sinon deviné depuis l'entité (sonos, nest / google, homepod, devialet), sinon Echo Dot
 function spkModel(c) {
   const raw = String((c && (c.model || c.style)) || "").toLowerCase().replace(/[\s-]+/g, "_");
-  if (SPK_MODELS.includes(raw)) return raw;
+  if (SPK_MODELS.includes(raw) || Object.hasOwn(SPK_AV_RANGE,raw)) return raw;
   if (SPK_GEO[`echo_${raw}`]) return `echo_${raw}`;
   const e = String((c && c.entity) || "").toLowerCase();
   if (/fire_?tv_?cube|fire_?cube/.test(e)) return "fire_tv_cube";
@@ -5578,7 +5618,49 @@ function spkKey(c, md) {
   return `${md}__${fins.includes(f) ? f : fins[0]}`;
 }
 const spkBrand = (md) => (md.startsWith("homepod") ? "apple" : md.split("_")[0]);
+/* OEM reference-based alternatives, independent of the existing photo models. */
+const SPK_AV_RANGE = {
+  sonos_arc: ["Sonos Arc", "bar", 114, 12, ["black","white"]],
+  sonos_arc_ultra: ["Sonos Arc Ultra", "roundbar", 116, 10, ["black","white"]],
+  sonos_beam_gen2: ["Sonos Beam (Gen 2)", "bar", 95, 13, ["black","white"]],
+  sonos_ray: ["Sonos Ray", "ray", 83, 15, ["black","white"]],
+  sonos_move: ["Sonos Move", "move", 58, 101, ["black","white"]],
+  sonos_move_2: ["Sonos Move 2", "move2", 58, 101, ["black","white","olive"]],
+  sonos_roam_2: ["Sonos Roam 2", "roam", 35, 103, ["black","white","olive","sunset","wave"]],
+  sonos_sub_4: ["Sonos Sub 4", "sub", 88, 104, ["black","white"]],
+  sonos_amp: ["Sonos Amp", "amp", 99, 30, ["black"]],
+  sonos_port: ["Sonos Port", "port", 91, 24, ["black"]],
+  denon_home_150: ["Denon Home 150", "speaker", 66, 103, ["black","white"]],
+  denon_home_250: ["Denon Home 250", "speaker", 108, 79, ["black","white"]],
+  denon_home_350: ["Denon Home 350", "speaker", 116, 69, ["black","white"]],
+  yamaha_musiccast_20: ["Yamaha MusicCast 20", "speaker", 76, 105, ["black","white"]],
+  yamaha_musiccast_50: ["Yamaha MusicCast 50", "musiccast", 116, 52, ["black","white"]],
+  yamaha_musiccast_bar400: ["Yamaha MusicCast BAR 400", "bar_sub", 115, 11, ["black"]]
+};
+const spkAvModel = c => {
+  const raw=String(c?.model || c?.style || "").toLowerCase().replace(/[\s-]+/g,"_");
+  return Object.hasOwn(SPK_AV_RANGE,raw) ? raw : "";
+};
+const spkAvRange = c => SPK_AV_RANGE[spkAvModel(c)] || null;
+const spkAvView = (c) => {
+  const md=spkAvModel(c),v=spkAvRange(c); if(!v) return "";
+  const [label, shape, W, H, finishes] = v, f=finishes.includes(c.finish)?c.finish:finishes[0],
+    shades={ black:["#16191b","#55595c"], white:["#e9e8e4","#a4a7a7"], olive:["#67715a","#9aa287"], sunset:["#be6852","#de9881"], wave:["#4c8196","#75a9bd"] },
+    [base,grille]=shades[f], x=60-W/2, y=132-H, cx=60, cy=y+H/2, wide=W/H>3;
+  let body="";
+  if (shape==="sub") body=`<path d="M${x+10} ${y}h${W-20}q10 0 10 10v${H-20}q0 10-10 10H${x+10}q-10 0-10-10V${y+10}q0-10 10-10z M44 ${y+18}q16-2 32 0v${H-36}q-16 2-32 0z" fill-rule="evenodd" fill="url(#ID-spav-body)" stroke="#767a7b" stroke-width=".6"/><path d="M44 ${y+20}q16-4 32 0v${H-40}q-16 4-32 0z" fill="#11151a" opacity=".45"/><ellipse cx="60" cy="${cy}" rx="12" ry="${H*.24}" fill="#121719"/>`;
+  else if(shape==="amp"||shape==="port") body=`<path d="M${x} ${y+6}l7-6h${W-14}l7 6z" fill="#4c5155"/><rect x="${x}" y="${y+6}" width="${W}" height="${H-6}" rx="2.3" fill="url(#ID-spav-body)" stroke="#777" stroke-width=".5"/><path d="M${x+5} ${y+4}h${W-10}" stroke="#000" stroke-dasharray="1.5 1.6"/>${shape==="amp"?'<path d="M52 117h5m6 0h5" stroke="#8e9093" stroke-width="1"/><path d="M59 115l3 2-3 2z" fill="#9a9b9b"/>':''}`;
+  else if(shape==="roam") body=`<path d="M${x+5} ${y}q12-4 24 2l4 7v${H-18}l-4 8q-12 4-24 0l-4-8V${y+9}z" fill="url(#ID-spav-body)" stroke="#777" stroke-width=".55"/><path d="M${x+5} ${y+11}q12-3 24 0v${H-22}q-12 3-24 0z" fill="url(#ID-spav-mesh)" stroke="#777" stroke-width=".3"/>`;
+  else if(wide||shape==="musiccast") body=`<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="${shape==="roundbar"?H/2:shape==="ray"?2:H*.33}" fill="url(#ID-spav-body)" stroke="#777" stroke-width=".5"/><rect x="${x+2}" y="${y+H*.18}" width="${W-4}" height="${H*.72}" rx="${H*.25}" fill="url(#ID-spav-mesh)"/><path d="M57 ${y+2}h6" stroke="${grille}" stroke-width=".7"/>`;
+  else body=`<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="${shape==="speaker"?7:W*.24}" fill="url(#ID-spav-body)" stroke="#777" stroke-width=".55"/><rect x="${x+2}" y="${y+(shape==="speaker"?10:13)}" width="${W-4}" height="${H-(shape==="speaker"?13:25)}" rx="${shape==="speaker"?4:W*.16}" fill="url(#ID-spav-mesh)"/>${shape==="move2"?`<path d="M${x+9} ${y+5.5}h${W-18}" stroke="${base}" stroke-width="2" stroke-linecap="round"/><path d="M${x+11} ${y+5.5}h${W-22}" stroke="${grille}" stroke-width=".5"/>`:`<path d="M${x+7} ${y+6}h${W-14}" stroke="${grille}" stroke-width="1" stroke-dasharray="4 4"/>`}${shape.startsWith("move")?`<rect x="${x-1}" y="126" width="${W+2}" height="6" rx="3" fill="${base}" stroke="#777" stroke-width=".4"/>`:''}`;
+  if(shape==="bar_sub") body=`<rect x="42" y="28" width="36" height="82" rx="2" fill="url(#ID-spav-body)" stroke="#777" stroke-width=".5"/><rect x="44" y="38" width="32" height="68" rx="1.6" fill="url(#ID-spav-mesh)"/><path d="M42 32h36" stroke="#777" stroke-width=".5"/>`+body;
+  const wave=[0,1,2].map(i=>wide?`<ellipse cx="60" cy="${cy}" rx="${W*.43}" ry="${H*1.2}" style="animation-delay:${i*.5}s"/>`:`<ellipse cx="60" cy="${cy}" rx="${W*.43}" ry="${H*.42}" style="animation-delay:${i*.5}s"/>`).join("");
+  return `<defs>${DEFS}<linearGradient id="ID-spav-body"><stop stop-color="${base}"/><stop offset=".45" stop-color="${grille}"/><stop offset="1" stop-color="${base}"/></linearGradient><pattern id="ID-spav-mesh" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><rect width="1.6" height="1.6" fill="${base}"/><circle cx=".8" cy=".8" r=".4" fill="${grille}"/></pattern></defs>
+  <g class="spk spk-${md.split("_")[0]} m-${md} f-${f} av-speaker-range"><title>${label}</title><ellipse cx="60" cy="135" rx="${W*.45}" ry="3" fill="url(#ID-shadow)"/><g class="sp-waves">${wave}</g><g class="sp-photo">${body}</g><g class="av-sp-indicator"><circle class="av-sp-dot" cx="60" cy="${y+3.5}" r="1.6"/><g class="av-sp-paused" fill="#a7cddd"><rect x="56" y="${y-8}" width="2.5" height="5" rx=".5"/><rect x="61.5" y="${y-8}" width="2.5" height="5" rx=".5"/></g><circle class="av-sp-buffer" cx="60" cy="${y-5}" r="3" fill="none" stroke="#83cffa" stroke-width="1.2" stroke-dasharray="10 10"/><path class="av-sp-muted" d="M55 ${y-8}l10 6m0-6l-10 6" stroke="#f3ae62" stroke-width="1.2" stroke-linecap="round"/></g></g>`;
+};
+
 SVG.smart_speaker = (c) => {
+  const av = spkAvView(c); if (av) return av;
   const md = spkModel(c), key = spkKey(c, md), g = SPK_GEO[key], br = spkBrand(md);
   // photo posée en bas de la zone 112 × 124, centrée
   const s = Math.min(112 / g.w, 124 / g.h), W = g.w * s, H = g.h * s, x0 = 60 - W / 2, y0 = 134 - H;
@@ -6099,7 +6181,69 @@ const tvAmbi = (c) => {
   return `<g class="tv-ambi">${AMBI_COLORS.map((_, n) => img(n, `tv-am tv-am${n}`)).join("")}</g>`;
 };
 
-SVG.tv = (c) => `
+/* Regional representative model families. Display geometry normalized to the existing card coordinates, not screen inches.
+   Frame colours are interchangeable cosmetic bezels, not states. */
+const TV_AV_RANGE = {
+  samsung_frame: ["Samsung The Frame", "frame", ["black","brown","teak","white","sand_gold"], "wall"],
+  samsung_frame_pro: ["Samsung The Frame Pro", "framepro", ["black","brown","teak","white","sand_gold"], "wall"],
+  samsung_serif: ["Samsung The Serif", "serif", ["white","ivy_green"], "feet"],
+  samsung_terrace: ["Samsung The Terrace", "terrace", ["black"], "wall"],
+  samsung_sero: ["Samsung The Sero", "sero", ["navy_blue"], "stand"],
+  samsung_qn90f: ["Samsung QN90F (2025)", "thin", ["black"], "stand"],
+  samsung_qn80f: ["Samsung QN80F (2025)", "thin", ["silver","black"], "stand"],
+  samsung_s90f: ["Samsung S90F (2025)", "thin", ["black"], "stand"],
+  samsung_s95f: ["Samsung S95F (2025)", "thin", ["black"], "stand"],
+  sony_bravia_a80l: ["Sony BRAVIA A80L (2023)", "sony", ["black"], "feet"],
+  sony_bravia_a95l: ["Sony BRAVIA A95L (2023)", "sony", ["black"], "feet"],
+  sony_bravia_3: ["Sony BRAVIA 3 (2024)", "sony", ["black"], "feet"],
+  sony_bravia_7: ["Sony BRAVIA 7 (2024)", "sony", ["dark_silver"], "feet"],
+  sony_bravia_8: ["Sony BRAVIA 8 (2024)", "sony", ["black"], "feet"],
+  sony_bravia_9: ["Sony BRAVIA 9 (2024)", "sony", ["dark_silver"], "feet"],
+  tcl_c6k: ["TCL C6K (UK Google TV)", "tcl", ["black"], "feet"],
+  tcl_c7k: ["TCL C7K (UK Google TV)", "tcl", ["black"], "stand"],
+  tcl_c855k: ["TCL C855K (UK Google TV)", "tcl", ["black"], "stand"],
+  tcl_roku_6_2018: ["TCL R617 / R613 (US Roku TV)", "tcl_roku", ["black"], "feet"],
+};
+const tvAvRange = c => Object.hasOwn(TV_AV_RANGE,c?.model) ? TV_AV_RANGE[c.model] : null;
+const tvAvView = c => {
+  const v=tvAvRange(c); if(!v) return "";
+  const [label, shape, finishes, stand]=v, f=finishes.includes(c.finish)?c.finish:finishes[0],
+    colors={black:"#24272a",brown:"#70432f",teak:"#b38a55",white:"#edece7",sand_gold:"#c3aa83",ivy_green:"#52634e",navy_blue:"#25364c",silver:"#777c81",dark_silver:"#51565a"},
+    col=colors[f], frame=shape.startsWith("frame"), serif=shape==="serif", terrace=shape==="terrace", sero=shape==="sero", narrow=shape==="thin",
+    support=tvStyle({...c,style:c.style||stand});
+  const holster=serif&&support==="feet"?`<path d="M10 104l-5 24h2l8-24m91 0l8 24h2l-5-24" fill="${col}" stroke="#777" stroke-width=".5"/>`:
+    sero&&support==="stand"?`<rect x="17" y="98" width="86" height="27" rx="1" fill="${col}"/><rect x="19" y="101" width="82" height="22" fill="url(#ID-avtv-mesh)"/>`:TV_STAND[support];
+  return `<defs>${DEFS}<clipPath id="ID-avtv-screen"><rect x="4" y="38" width="112" height="63" rx=".4"/></clipPath>
+  <linearGradient id="ID-avtv-panel" x2="1" y2="1"><stop stop-color="#18222b"/><stop offset=".5" stop-color="#0b0d12"/><stop offset="1" stop-color="#20272b"/></linearGradient>
+  <linearGradient id="ID-avtv-play" x2="1" y2="1"><stop stop-color="#305975"/><stop offset=".5" stop-color="#323c68"/><stop offset="1" stop-color="#141b23"/></linearGradient>
+  <pattern id="ID-avtv-mesh" width="1.4" height="1.4" patternUnits="userSpaceOnUse"><rect width="1.4" height="1.4" fill="${col}"/><circle cx=".7" cy=".7" r=".35" fill="#777"/></pattern></defs>
+  <g class="av-tv-range m-${c.model} f-${f}"><title>${label}</title>
+   ${tvAmbi(c)}${holster}
+   ${serif ? `<path d="M0 31h120v5h-2v67h2v5H0v-5h2V36H0z" fill="${col}" stroke="#777" stroke-width=".55"/>` :
+     `<rect x="${frame||terrace?0:narrow?3:2}" y="${frame||terrace?34:narrow?37:36}" width="${frame||terrace?120:narrow?114:116}" height="${frame||terrace?71:narrow?65:67}" rx="${narrow?.4:1}" fill="${col}" stroke="#737679" stroke-width=".6"/>`}
+   ${frame?'<path d="M1 35h118M1 104h118M1 35v69M119 35v69" stroke="#fff" stroke-opacity=".3" stroke-width=".55"/>':''}
+   ${shape==="framepro"?'<rect x="96" y="112" width="21" height="4.8" rx="1" fill="#202226" stroke="#64676b" stroke-width=".45"/>':''}
+   <rect x="4" y="38" width="112" height="63" rx=".4" fill="url(#ID-avtv-panel)"/>
+   <g clip-path="url(#ID-avtv-screen)">
+    <g class="tv-content">
+     <rect x="4" y="38" width="112" height="63" fill="url(#ID-avtv-play)"/>
+     <g class="av-tv-scene"><circle class="av-tv-light" cx="91" cy="55" r="14" fill="#ffb77c" opacity=".7"/><path d="M4 91L34 59l22 19 16-9 44 27v5H4z" fill="#152735"/><path d="M4 94l36-16 27 15 24-9 25 12v5H4z" fill="#33475d"/></g>
+     <g class="av-tv-pause" fill="#fff"><circle cx="60" cy="69.5" r="11" fill="#172331" opacity=".75"/><rect x="55" y="64" width="3.5" height="11" rx=".6"/><rect x="61.5" y="64" width="3.5" height="11" rx=".6"/></g>
+     <circle class="av-tv-buffer" cx="60" cy="69.5" r="8" fill="none" stroke="#fff" stroke-width="2.1" stroke-dasharray="29 20" stroke-linecap="round"/>
+     <g class="av-tv-mute" fill="#f3c583" stroke="#f3c583" stroke-width=".8"><path d="M96 45h3l4-3v10l-4-3h-3z" stroke="none"/><path d="M105 44l5 5m0-5l-5 5" fill="none"/></g>
+     <g class="av-tv-home"><path d="M9 81h27v13H9zm36 0h27v13H45zm36 0h28v13H81z" fill="#a0c8d8" opacity=".3"/><path d="M12 85h20m16 0h20m16 0h20" stroke="#f3f5f6" opacity=".65" stroke-width=".8"/></g>
+    </g>
+    <rect class="tv-flash" x="4" y="38" width="112" height="63" fill="#eaf5ff"/>
+   </g>
+   <path d="M4 38h35L4 64z" fill="#fff" opacity=".035"/>
+   ${shape==="sony"?'<rect x="40" y="101" width="40" height="1.3" rx=".3" fill="#1a1b1c"/>':''}
+   ${shape==="tcl"||shape==="tcl_roku"?'<rect x="2" y="100.8" width="116" height="2.4" fill="#22262a"/><text x="60" y="102.5" text-anchor="middle" font-size="1.6" fill="#ddd">TCL</text>':''}
+   ${terrace?'<path d="M1 37h2v64H1zm116 0h2v64h-2z" fill="#494d51"/>':''}
+   <circle class="tv-led" cx="60" cy="103.3" r=".7"/>
+  </g>`;
+};
+
+SVG.tv = (c) => tvAvView(c) || `
 <defs>${DEFS}<clipPath id="ID-scr"><rect x="4" y="38" width="112" height="63" rx="1"/></clipPath>
 <linearGradient id="ID-off" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2027"/><stop offset=".6" stop-color="#0a0c0f"/><stop offset="1" stop-color="#14181d"/></linearGradient>
 <linearGradient id="ID-hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f5a73"/><stop offset=".55" stop-color="#3b2a7a"/><stop offset="1" stop-color="#0f1420"/></linearGradient>
@@ -6166,8 +6310,33 @@ const PJ_IMG = {
 };
 // vrai si la carte TV est configurée en vidéoprojecteur (model: projector / projector_compact)
 const tvProjector = (c) => /^projector|^compact/.test(String((c && c.model) || "").toLowerCase().replace(/[^a-z_]/g, ""));
+const PJ_AV_RANGE = {
+  projector_epson_ls800: ["Epson EH-LS800B / LS800W", "ust", ["black","white"]],
+  projector_epson_ls12000b: ["Epson EH-LS12000B", "laser", ["black"]],
+  projector_epson_tw7000: ["Epson EH-TW7000", "lamp", ["white"]],
+  projector_epson_tw7100: ["Epson EH-TW7100", "lamp", ["white"]]
+};
+const pjAvRange = c => Object.hasOwn(PJ_AV_RANGE,c?.model) ? PJ_AV_RANGE[c.model] : null;
+const pjAvView = c => {
+ const v=pjAvRange(c); if(!v)return "";
+ const [label,mode,finishes]=v,f=finishes.includes(c.finish)?c.finish:finishes[0], white=f==="white", ust=mode==="ust", laser=mode==="laser",
+ x=8,y=ust?76:66,w=104,h=ust?28:laser?40:36,lx=ust?60:laser?60:38,ly=ust?y+3:y+h*.48;
+ const body=ust?`<rect x="8" y="${y}" width="104" height="${h}" rx="5" fill="url(#ID-pjcase)" stroke="#777" stroke-width=".6"/><path d="M20 ${y+2}h80l-4 5H24z" fill="#14191c"/><rect x="11" y="${y+10}" width="98" height="${h-13}" rx="3" fill="url(#ID-pjvent)"/><rect x="52" y="${y+2}" width="16" height="3.5" rx="1.5" fill="#151c24"/>`:
+  `<rect x="8" y="${y}" width="104" height="${h}" rx="${laser?3:6}" fill="url(#ID-pjcase)" stroke="#777" stroke-width=".65"/><rect x="${laser?13:60}" y="${y+6}" width="${laser?24:45}" height="${h-12}" rx="2.8" fill="url(#ID-pjvent)"/><circle cx="${lx}" cy="${ly}" r="15" fill="#181e23" stroke="#7c7d7d" stroke-width=".65"/><circle cx="${lx}" cy="${ly}" r="10" fill="url(#ID-pjlens)" stroke="#03070a" stroke-width="2"/><path d="M${lx-7} ${ly-3}q5-7 11-5" fill="none" stroke="#a0bad3" stroke-width="1.3" opacity=".7"/>${laser?'<rect x="84" y="72" width="20" height="28" rx="1.8" fill="url(#ID-pjvent)"/>':''}`;
+ return `<defs>${DEFS}<linearGradient id="ID-pjcase" x2="0" y2="1"><stop stop-color="${white?"#f7f6f2":"#62666a"}"/><stop offset=".25" stop-color="${white?"#e1e0dc":"#34373a"}"/><stop offset="1" stop-color="${white?"#b6b8b8":"#171a1c"}"/></linearGradient><pattern id="ID-pjvent" width="2.2" height="1.6" patternUnits="userSpaceOnUse"><rect width="2.2" height="1.6" fill="${white?"#bfc0be":"#333638"}"/><path d="M.5 0v1.6" stroke="${white?"#989c9b":"#141617"}" stroke-width=".7"/></pattern><radialGradient id="ID-pjlens"><stop stop-color="#759ed0"/><stop offset=".6" stop-color="#26354b"/><stop offset="1" stop-color="#080d14"/></radialGradient><linearGradient id="ID-pjlight" x2="0" y2="1"><stop stop-color="#bfe6ff" stop-opacity="${ust?0:.7}"/><stop offset="1" stop-color="#cfefff" stop-opacity="${ust?.55:0}"/></linearGradient><radialGradient id="ID-pjglow"><stop stop-color="#fff"/><stop offset="1" stop-color="#acdfff" stop-opacity="0"/></radialGradient></defs>
+ <g class="pj av-pj-range m-${c.model} f-${f}"><title>${label}</title><ellipse cx="60" cy="110" rx="49" ry="3" fill="url(#ID-shadow)"/>
+ ${ust?`<path class="av-pj-beam" d="M56 ${ly}l-50-43h104L64 ${ly}z" fill="url(#ID-pjlight)"/>`:""}
+ <g class="pj-photo">${body}</g>
+ ${ust?"":`<path class="av-pj-beam" d="M${lx-3} ${ly}l-29 46h64L${lx+3} ${ly}z" fill="url(#ID-pjlight)"/>`}
+ <circle class="av-pj-glow" cx="${lx}" cy="${ly}" r="${ust?8:15}" fill="url(#ID-pjglow)"/>
+ <circle class="av-pj-status" cx="97" cy="${y+4}" r="1.1"/>
+ <rect class="tv-flash" width="0" height="0"/>
+ </g>`;
+};
+
 const PJ_TV = SVG.tv;
 SVG.tv = (c) => {
+  const av=pjAvView(c); if(av) return av;
   const k = String((c && c.model) || "").toLowerCase().replace(/[^a-z_]/g, "");
   const g = PJ_IMG[k === "projector_compact" || k === "compact" ? "projector_compact" : k === "projector" ? "projector" : ""];
   if (!g) return PJ_TV(c);
@@ -8610,7 +8779,7 @@ ApplianceCardBase.prototype._tvScreen = function (m) {
   if (big) { this.setAttribute("tiles-pos", "bottom"); il.querySelector("svg").setAttribute("viewBox", "0 23 120 93"); } // même centre que l'écran, sans le vide au-dessus et en dessous
   this.shadowRoot.getElementById("wrap").classList.toggle("tv-big", big);
   let el = il.querySelector(".tv-src");
-  const a = c.screen === "source" && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : null;
+  const a = c.screen === "source" && m.status === "screen_on" && m.avScene !== "dark" && m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : null;
   const src = a && (a.app_name || a.source), inf = src ? this._srcInfo(src) : null;
   this.shadowRoot.getElementById("wrap").classList.toggle("src-on", !!inf); // l'accueil animé s'efface derrière
   if (!inf) { if (el) el.remove(); return; }
@@ -9097,7 +9266,13 @@ ApplianceCardBase.prototype._compute = function () {
     else m.status = base === "running" ? "playing" : "standby";
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     if (m.status === "playing" && a.is_volume_muted) m.status = "muted";
-    m.vol = a.volume_level != null ? Number(a.volume_level) : null;
+    if (avRange(c)) {
+      if (isMp) m.status = BAD.includes(ms) ? "unavailable" : ({playing:"playing",paused:"paused",buffering:"buffering",idle:"idle",on:"idle",standby:"standby",off:"off"}[ms] || "unavailable");
+      else if (m.status === "playing") m.status = "idle"; // power measures the receiver, not actual sound
+      if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+      if (m.status === "playing" && a.is_volume_muted) m.status = "muted";
+    }
+    m.vol = a.volume_level != null && Number.isFinite(Number(a.volume_level)) ? Number(a.volume_level) : null;
     m.source = a.source || null;
     const maxP = c.max_power ?? 250;
     m.amp = m.vol != null ? m.vol : (watts !== null ? Math.max(.25, Math.min(1, watts / maxP)) : .6);
@@ -9112,6 +9287,14 @@ ApplianceCardBase.prototype._compute = function () {
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     m.muted = !!a.is_volume_muted;
     if (m.status === "playing" && m.muted) m.status = "muted";
+    if (spkAvRange(c)) {
+      if (isMp) m.status = BAD.includes(ms) ? "unavailable" : ({playing:"playing",paused:"paused",buffering:"buffering",idle:"idle",on:"idle",standby:"standby",off:"off"}[ms] || "unavailable");
+      else if (m.status === "playing") m.status = "idle";
+      if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+      if (m.status === "playing" && m.muted) m.status = "muted";
+      const charge = S(c.battery_charging);
+      m.avCharging = !!charge && isOn(charge);
+    }
     m.vol = a.volume_level != null && Number.isFinite(Number(a.volume_level)) ? Number(a.volume_level) : null;
     m.app = a.app_name || a.source || null;
     m.track = [a.media_artist, a.media_title].filter(Boolean).join(" · ") || null;
@@ -9125,6 +9308,16 @@ ApplianceCardBase.prototype._compute = function () {
     else if (watts !== null) m.status = watts > threshold ? "screen_on" : watts >= (c.standby_threshold ?? 0.2) ? "standby" : "off";
     else m.status = base === "running" ? "screen_on" : "standby";
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+    if (tvAvRange(c) || pjAvRange(c)) {
+      if (dom === "media_player") {
+        m.status = ["on","playing","paused","idle","buffering"].includes(ms) ? "screen_on" : ms==="standby" ? "standby" : ms==="off" ? "off" : "unavailable";
+        if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+      }
+      m.avScene = m.status === "screen_on" ? ({playing:"play",paused:"pause",buffering:"load",idle:"idle"}[ms]||"home") : "off";
+      const screen = S(c.screen_switch);
+      if (m.avScene !== "off" && screen?.state === "off") { m.avScene = "dark"; m.wmText = tr(hass,"screen_dark"); }
+      else if (m.status === "screen_on" && ["playing","paused","idle","buffering"].includes(ms)) m.wmText = tr(hass,ms);
+    }
   } else if (kind === "range_hood") {
     const sp = m.speed ? String(m.speed.state).toLowerCase() : "", spn = num(m.speed);
     const hi = c.high_threshold ?? 130, lightT = c.light_threshold ?? 3;
@@ -9643,6 +9836,7 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     if (["off", "unavailable", "standby"].includes(m.status)) return "";
     if (m.status === "muted") return "MUTE";
     if (m.status === "paused") return "PAUSE";
+    if (m.status === "buffering") return "LOAD";
     if (m.source) return String(m.source).toUpperCase().slice(0, 9);
     return m.vol != null ? `VOL ${Math.round(m.vol * 100)}` : "ON";
   }
@@ -10269,10 +10463,20 @@ ApplianceCardBase.prototype._render = function (m) {
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
+  // The new AV model ranges keep power, playback and buffer states distinct.
+  if (kind === "tv" && (tvAvRange(c) || pjAvRange(c))) {
+    $("wrap").classList.add("av-range-tv", "av-scene-" + (m.avScene || "off"));
+    if (m.main?.attributes?.is_volume_muted === true) $("wrap").classList.add("av-muted");
+    if (m.status === "unavailable") {
+      this.shadowRoot.querySelector("svg")?.classList.remove("tv-boot","tv-shut");
+      clearTimeout(this._tvT);
+    }
+  }
+  if (kind === "smart_speaker" && spkAvRange(c)) $("wrap").classList.toggle("av-charging", !!m.avCharging);
   // illustration dynamic parts
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.
-    const marker = $("wrap").querySelector(".denon .av-lcd");
+    const marker = $("wrap").querySelector(".denon .av-lcd, .av-roadmap .av-lcd");
     if (marker) {
       const next = m.status;
       if (marker.dataset.lastState && marker.dataset.lastState !== next && c.animations !== false &&
@@ -10379,7 +10583,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (kind === "tv") {
     const prev = this._tvPrev, on = m.status === "screen_on";
     const scr = this.shadowRoot.querySelector(".tv-flash");
-    if (prev !== undefined && scr && (prev === "screen_on") !== on) {
+    if (prev !== undefined && scr && (prev === "screen_on") !== on && (!(tvAvRange(c) || pjAvRange(c)) || (prev !== "unavailable" && m.status !== "unavailable" && c.animations !== false && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches))) {
       const g = this.shadowRoot.querySelector("svg");
       g.classList.remove("tv-boot", "tv-shut"); void g.getBoundingClientRect(); g.classList.add(on ? "tv-boot" : "tv-shut");
       clearTimeout(this._tvT); this._tvT = setTimeout(() => g.classList.remove("tv-boot", "tv-shut"), 3400);
@@ -11221,6 +11425,7 @@ ApplianceCardBase.prototype._render = function (m) {
   } else if (kind === "smart_speaker") {
     if (m.vol != null && !["off", "standby", "unavailable"].includes(m.status)) tile(m.muted ? "mdi:volume-off" : "mdi:volume-high", `${Math.round(m.vol * 100)} %`, lb("volume"), c.entity, m.muted ? "warn" : "");
     if (spOn && m.app) tile("mdi:music-box-outline", m.app, lb("source"), c.entity);
+    if (spkAvRange(c) && m.batt != null && !["unavailable","off"].includes(m.status)) tile(m.avCharging ? "mdi:battery-charging" : "mdi:battery", `${fmtNum(hass,m.batt,0,0,c.battery_level)} %`, lb("battery"), c.battery_level);
   } else if (FIT_KINDS.includes(kind)) {
     const f = m.fit, rower = kind === "rowing_machine", belt = kind === "treadmill";
     if (m.speed) tile("mdi:speedometer", fmtUnit(hass, m.speed, 1), lb("speed"), c.speed);
@@ -11780,7 +11985,9 @@ function buildForm(kind) {
               { value: "denon_avr_x1800h", label: "Denon AVR-X1800H" },
               { value: "denon_avr_x2800h", label: "Denon AVR-X2800H" },
               { value: "denon_avr_x3800h", label: "Denon AVR-X3800H" },
+              ...Object.entries(AV_RANGE).map(([value,m])=>({value,label:m[0]})),
             ] } } },
+            { name: "finish", selector: { select: { mode: "dropdown", options: [{value:"black",label:"Noir / Black"},{value:"silver",label:"Argent / Silver"}] } } },
             { name: "max_power", selector: { number: { min: 50, max: 2000, step: 10, mode: "box", unit_of_measurement: "W" } } },
             { name: "show_controls", selector: { boolean: {} }, default: true },
             { name: "show_source", selector: { boolean: {} }, default: true },
@@ -11810,14 +12017,16 @@ function buildForm(kind) {
               { value: "devialet_phantom_i", label: "Devialet Phantom I" }, { value: "devialet_phantom_ii", label: "Devialet Phantom II" },
               { value: "devialet_phantom_ultimate", label: "Devialet Phantom Ultimate" },
               { value: "samsung_hw_q800c", label: "Samsung HW-Q800C (photo)" }, { value: "samsung_hw_q800c_svg", label: "Samsung HW-Q800C (SVG)" },
-              { value: "homepod", label: "Apple HomePod (2e gén. / 2nd gen)" }, { value: "homepod_mini", label: "Apple HomePod mini 2" }] } } },
+              { value: "homepod", label: "Apple HomePod (2e gén. / 2nd gen)" }, { value: "homepod_mini", label: "Apple HomePod mini 2" }, ...Object.entries(SPK_AV_RANGE).map(([value,m])=>({value,label:m[0]}))] } } },
             // finish : couleur de l'enceinte (Devialet : blanc / noir ; HomePod : minuit / blanc ; HomePod mini : 6 couleurs ; Nest Mini : craie / charbon / corail / ciel)
             { name: "finish", selector: { select: { mode: "dropdown", options: [
               { value: "white", label: "Blanc / White" }, { value: "black", label: "Noir / Black" }, { value: "midnight", label: "Minuit / Midnight" },
               { value: "pink", label: "Rose / Pink" }, { value: "green", label: "Vert / Green" }, { value: "blue", label: "Bleu / Blue" }, { value: "yellow", label: "Jaune / Yellow" },
-              { value: "chalk", label: "Nest Mini : Craie / Chalk" }, { value: "charcoal", label: "Nest Mini : Charbon / Charcoal" }, { value: "coral", label: "Nest Mini : Corail / Coral" }, { value: "sky", label: "Nest Mini : Ciel / Sky" }] } } },
+              { value: "chalk", label: "Nest Mini : Craie / Chalk" }, { value: "charcoal", label: "Nest Mini : Charbon / Charcoal" }, { value: "coral", label: "Nest Mini : Corail / Coral" }, { value: "sky", label: "Nest Mini : Ciel / Sky" }, {value:"olive",label:"Olive"},{value:"sunset",label:"Sunset"},{value:"wave",label:"Wave"}] } } },
             { name: "show_controls", selector: { boolean: {} }, default: true },
             { name: "show_volume_slider", selector: { boolean: {} }, default: true },
+            { name: "battery_level", selector: { entity: { domain: "sensor" } } },
+            { name: "battery_charging", label: edLabel("charging"), selector: { entity: { domain: ["binary_sensor", "input_boolean"] } } },
             // buttons : boutons affichés, dans l'ordre choisi (glisser pour réordonner)
             { name: "buttons", selector: { select: { multiple: true, reorder: true, mode: "list", options: [
               { value: "power", label: "Marche / arrêt / Power" }, { value: "vol_down", label: "Volume − / Volume down" }, { value: "play_pause", label: "Lecture / pause / Play / pause" },
@@ -11830,8 +12039,8 @@ function buildForm(kind) {
             { name: "model", selector: { select: { mode: "dropdown", options: [
               { value: "", label: "Télé (dessin) / TV (drawing)" },
               { value: "projector", label: "Vidéoprojecteur classique / Projector (short throw)" },
-              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } },
-            { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir / Black" }, { value: "white", label: "Blanc / White" }, { value: "snow_white", label: "Snow White" }, { value: "warm_walnut", label: "Warm Walnut" }] } } }, // LG LQ63, Gallery TV
+              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...Object.entries(TV_AV_RANGE).map(([value,m])=>({value,label:m[0]})), ...Object.entries(PJ_AV_RANGE).map(([value,m])=>({value,label:m[0]})), ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } },
+            { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir / Black" }, { value: "white", label: "Blanc / White" }, { value: "snow_white", label: "Snow White" }, { value: "warm_walnut", label: "Warm Walnut" },{value:"brown",label:"Brun / Brown"},{value:"teak",label:"Teck / Teak"},{value:"sand_gold",label:"Sand Gold"},{value:"ivy_green",label:"Ivy Green"},{value:"navy_blue",label:"Navy Blue"},{value:"silver",label:"Carbon Silver"},{value:"dark_silver",label:"Dark Silver"}] } } }, // LG LQ63, Gallery TV
             { name: "screen_switch", selector: { entity: { domain: ["switch", "binary_sensor", "input_boolean"] } } }, // LG televisions: on = the screen is lit
             { name: "style", selector: { select: { mode: "dropdown", options: [
               { value: "wall", label: "Murale, sans pied / Wall-mounted, no stand" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }] } } },
@@ -13250,6 +13459,25 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .tv-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 300px; margin: 2px auto 0; }
 .k-tv .tv-nav button { min-height: 42px; color: var(--primary-text-color); } .k-tv .tv-nav ha-icon { --mdc-icon-size: 24px; }
 .tv-nav .n-up { grid-column: 2; } .tv-nav .n-left { grid-column: 1; } .k-tv .tv-nav .n-ok { font-weight: 700; font-size: 14px; background: color-mix(in srgb, var(--c) 30%, transparent); }
+.av-tv-pause,.av-tv-buffer,.av-tv-home{opacity:0}
+.av-scene-pause .av-tv-pause,.av-scene-load .av-tv-buffer,.av-scene-idle .av-tv-home,.av-scene-home .av-tv-home{opacity:1}
+.av-scene-play .av-tv-light{animation:av-tv-motion 4.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.av-scene-load .av-tv-buffer{animation:av-tv-spin 1s linear infinite;transform-box:fill-box;transform-origin:center}
+.av-scene-pause .av-tv-scene,.av-scene-load .av-tv-scene{opacity:.48}
+.av-scene-dark .av-tv-range .tv-content{opacity:0}
+.av-range-tv:not(.av-scene-play):not(.av-scene-load) .tv-src ha-icon,.av-range-tv:not(.av-scene-play):not(.av-scene-load) .tv-src img,.av-range-tv:not(.av-scene-play) .tv-ambi .tv-am{animation:none!important}
+.av-range-tv.st-unavailable .av-tv-range,.av-range-tv.st-unavailable .av-pj-range{filter:grayscale(1);opacity:.66}
+.av-range-tv.st-unavailable .tv-led{fill:#444;filter:none;animation:none}
+.av-pj-beam,.av-pj-glow{opacity:0;transition:opacity .7s;mix-blend-mode:screen}
+.av-range-tv.st-screen_on:not(.av-scene-dark) .av-pj-beam,.av-range-tv.st-screen_on:not(.av-scene-dark) .av-pj-glow{opacity:1}
+.av-range-tv .tv-boot .av-pj-beam,.av-range-tv .tv-boot .av-pj-glow{animation:pj-warm 1.6s ease-out both}
+.av-pj-status{fill:#34383b}
+.av-range-tv.st-standby .av-pj-status{fill:#ba6666}
+.av-range-tv.st-screen_on .av-pj-status{fill:#71ce9a}
+@keyframes av-tv-motion{to{transform:translate(-12px,2px);opacity:.45}}
+@keyframes av-tv-spin{to{transform:rotate(360deg)}}
+.av-tv-mute{opacity:0}
+.av-range-tv.av-muted.st-screen_on:not(.av-scene-dark) .av-tv-mute{opacity:1}
 .hd-fan { transform-box: view-box; transform-origin: 60px 60px; }
 .k-range_hood.st-speed1 .hd-fan { animation: ac-rot .9s linear infinite; }
 .k-range_hood.st-speed2 .hd-fan { animation: ac-rot .28s linear infinite; }
@@ -13531,6 +13759,13 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .av-vol-row ha-icon { --mdc-icon-size: 18px; flex: none; }
 .av-vol { flex: 1; min-width: 0; accent-color: var(--c, #38d9ff); margin: 0; }
 .av-vol-v { flex: none; min-width: 3.2em; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+.k-av_receiver.st-idle .av-roadmap .av-lcd,.k-av_receiver.st-buffering .av-roadmap .av-lcd{fill:#a6cde8}
+.k-av_receiver.st-idle .av-roadmap .av-pwr,.k-av_receiver.st-buffering .av-roadmap .av-pwr{fill:#70b5dc}
+.k-av_receiver.st-buffering .av-roadmap .av-eq rect{animation:av-load .8s ease-in-out infinite alternate;fill:#8aa6b7}
+.k-av_receiver.st-buffering .av-roadmap .av-eq rect:nth-child(odd){animation-delay:-.4s!important}
+.k-av_receiver.st-unavailable .av-roadmap{filter:grayscale(1);opacity:.65}
+.k-av_receiver.st-unavailable .av-roadmap .av-pwr{fill:#343637}
+@keyframes av-load{from{opacity:.15}to{opacity:.6}}
 .k-smart_speaker svg { overflow: visible; }
 .spk { --sp-wave: #2bb6f9; --sp-led: #1aa7ff; }
 .spk-nest { --sp-wave: #8ab4f8; }
@@ -13607,6 +13842,16 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 @keyframes sb-upx { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: .85; } 100% { opacity: 0; transform: translateY(-32px); } }
 .sp-lum { opacity: var(--lum, 1); transition: opacity .5s; }
 .sp-lamp-off { fill: #3b3a40; opacity: calc((1 - var(--lum, 1)) * .88); transition: opacity .5s; pointer-events: none; }
+.av-sp-dot{fill:#878f91;opacity:0;transition:fill .3s,opacity .3s}
+.av-sp-paused,.av-sp-buffer,.av-sp-muted{opacity:0;transition:opacity .2s}
+.k-smart_speaker.st-playing .av-sp-dot{fill:#8ed3ff;opacity:.9}
+.k-smart_speaker.st-idle .av-sp-dot{opacity:.55}
+.k-smart_speaker.st-standby .av-sp-dot{fill:#c29a67;opacity:.45}
+.k-smart_speaker.st-paused .av-sp-paused,.k-smart_speaker.st-muted .av-sp-muted,.k-smart_speaker.st-buffering .av-sp-buffer{opacity:1}
+.k-smart_speaker.st-buffering .av-sp-buffer{transform-box:fill-box;transform-origin:center;animation:av-sp-load .9s linear infinite}
+.k-smart_speaker.av-charging:not(.st-unavailable) .av-sp-dot{fill:#65d19a;opacity:.9}
+.k-smart_speaker.st-unavailable .av-speaker-range{filter:grayscale(1);opacity:.65}
+@keyframes av-sp-load{to{transform:rotate(360deg)}}
 .k-fan svg { overflow: visible; }
 .k-fan { --fspd: 1s; }
 .k-fan.st-fan_1 { --fspd: .55s; } .k-fan.st-fan_2 { --fspd: .28s; } .k-fan.st-fan_3 { --fspd: .16s; }

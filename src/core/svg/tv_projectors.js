@@ -8,8 +8,33 @@ const PJ_IMG = {
 };
 // vrai si la carte TV est configurée en vidéoprojecteur (model: projector / projector_compact)
 const tvProjector = (c) => /^projector|^compact/.test(String((c && c.model) || "").toLowerCase().replace(/[^a-z_]/g, ""));
+const PJ_AV_RANGE = {
+  projector_epson_ls800: ["Epson EH-LS800B / LS800W", "ust", ["black","white"]],
+  projector_epson_ls12000b: ["Epson EH-LS12000B", "laser", ["black"]],
+  projector_epson_tw7000: ["Epson EH-TW7000", "lamp", ["white"]],
+  projector_epson_tw7100: ["Epson EH-TW7100", "lamp", ["white"]]
+};
+const pjAvRange = c => Object.hasOwn(PJ_AV_RANGE,c?.model) ? PJ_AV_RANGE[c.model] : null;
+const pjAvView = c => {
+ const v=pjAvRange(c); if(!v)return "";
+ const [label,mode,finishes]=v,f=finishes.includes(c.finish)?c.finish:finishes[0], white=f==="white", ust=mode==="ust", laser=mode==="laser",
+ x=8,y=ust?76:66,w=104,h=ust?28:laser?40:36,lx=ust?60:laser?60:38,ly=ust?y+3:y+h*.48;
+ const body=ust?`<rect x="8" y="${y}" width="104" height="${h}" rx="5" fill="url(#ID-pjcase)" stroke="#777" stroke-width=".6"/><path d="M20 ${y+2}h80l-4 5H24z" fill="#14191c"/><rect x="11" y="${y+10}" width="98" height="${h-13}" rx="3" fill="url(#ID-pjvent)"/><rect x="52" y="${y+2}" width="16" height="3.5" rx="1.5" fill="#151c24"/>`:
+  `<rect x="8" y="${y}" width="104" height="${h}" rx="${laser?3:6}" fill="url(#ID-pjcase)" stroke="#777" stroke-width=".65"/><rect x="${laser?13:60}" y="${y+6}" width="${laser?24:45}" height="${h-12}" rx="2.8" fill="url(#ID-pjvent)"/><circle cx="${lx}" cy="${ly}" r="15" fill="#181e23" stroke="#7c7d7d" stroke-width=".65"/><circle cx="${lx}" cy="${ly}" r="10" fill="url(#ID-pjlens)" stroke="#03070a" stroke-width="2"/><path d="M${lx-7} ${ly-3}q5-7 11-5" fill="none" stroke="#a0bad3" stroke-width="1.3" opacity=".7"/>${laser?'<rect x="84" y="72" width="20" height="28" rx="1.8" fill="url(#ID-pjvent)"/>':''}`;
+ return `<defs>${DEFS}<linearGradient id="ID-pjcase" x2="0" y2="1"><stop stop-color="${white?"#f7f6f2":"#62666a"}"/><stop offset=".25" stop-color="${white?"#e1e0dc":"#34373a"}"/><stop offset="1" stop-color="${white?"#b6b8b8":"#171a1c"}"/></linearGradient><pattern id="ID-pjvent" width="2.2" height="1.6" patternUnits="userSpaceOnUse"><rect width="2.2" height="1.6" fill="${white?"#bfc0be":"#333638"}"/><path d="M.5 0v1.6" stroke="${white?"#989c9b":"#141617"}" stroke-width=".7"/></pattern><radialGradient id="ID-pjlens"><stop stop-color="#759ed0"/><stop offset=".6" stop-color="#26354b"/><stop offset="1" stop-color="#080d14"/></radialGradient><linearGradient id="ID-pjlight" x2="0" y2="1"><stop stop-color="#bfe6ff" stop-opacity="${ust?0:.7}"/><stop offset="1" stop-color="#cfefff" stop-opacity="${ust?.55:0}"/></linearGradient><radialGradient id="ID-pjglow"><stop stop-color="#fff"/><stop offset="1" stop-color="#acdfff" stop-opacity="0"/></radialGradient></defs>
+ <g class="pj av-pj-range m-${c.model} f-${f}"><title>${label}</title><ellipse cx="60" cy="110" rx="49" ry="3" fill="url(#ID-shadow)"/>
+ ${ust?`<path class="av-pj-beam" d="M56 ${ly}l-50-43h104L64 ${ly}z" fill="url(#ID-pjlight)"/>`:""}
+ <g class="pj-photo">${body}</g>
+ ${ust?"":`<path class="av-pj-beam" d="M${lx-3} ${ly}l-29 46h64L${lx+3} ${ly}z" fill="url(#ID-pjlight)"/>`}
+ <circle class="av-pj-glow" cx="${lx}" cy="${ly}" r="${ust?8:15}" fill="url(#ID-pjglow)"/>
+ <circle class="av-pj-status" cx="97" cy="${y+4}" r="1.1"/>
+ <rect class="tv-flash" width="0" height="0"/>
+ </g>`;
+};
+
 const PJ_TV = SVG.tv;
 SVG.tv = (c) => {
+  const av=pjAvView(c); if(av) return av;
   const k = String((c && c.model) || "").toLowerCase().replace(/[^a-z_]/g, "");
   const g = PJ_IMG[k === "projector_compact" || k === "compact" ? "projector_compact" : k === "projector" ? "projector" : ""];
   if (!g) return PJ_TV(c);

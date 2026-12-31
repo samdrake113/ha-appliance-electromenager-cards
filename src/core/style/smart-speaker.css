@@ -87,3 +87,15 @@
 /* lampe SYMFONISK : l'abat-jour suit l'entité light (option light) ; sans entité, toujours allumé */
 .sp-lum { opacity: var(--lum, 1); transition: opacity .5s; }
 .sp-lamp-off { fill: #3b3a40; opacity: calc((1 - var(--lum, 1)) * .88); transition: opacity .5s; pointer-events: none; }
+
+/* New speakers use a separate illustrative indicator, not a claim to expose the actual hardware LED. */
+.av-sp-dot{fill:#878f91;opacity:0;transition:fill .3s,opacity .3s}
+.av-sp-paused,.av-sp-buffer,.av-sp-muted{opacity:0;transition:opacity .2s}
+.k-smart_speaker.st-playing .av-sp-dot{fill:#8ed3ff;opacity:.9}
+.k-smart_speaker.st-idle .av-sp-dot{opacity:.55}
+.k-smart_speaker.st-standby .av-sp-dot{fill:#c29a67;opacity:.45}
+.k-smart_speaker.st-paused .av-sp-paused,.k-smart_speaker.st-muted .av-sp-muted,.k-smart_speaker.st-buffering .av-sp-buffer{opacity:1}
+.k-smart_speaker.st-buffering .av-sp-buffer{transform-box:fill-box;transform-origin:center;animation:av-sp-load .9s linear infinite}
+.k-smart_speaker.av-charging:not(.st-unavailable) .av-sp-dot{fill:#65d19a;opacity:.9}
+.k-smart_speaker.st-unavailable .av-speaker-range{filter:grayscale(1);opacity:.65}
+@keyframes av-sp-load{to{transform:rotate(360deg)}}

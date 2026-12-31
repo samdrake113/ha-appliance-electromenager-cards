@@ -21,10 +21,20 @@ ApplianceCardBase.prototype._render = function (m) {
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
+  // The new AV model ranges keep power, playback and buffer states distinct.
+  if (kind === "tv" && (tvAvRange(c) || pjAvRange(c))) {
+    $("wrap").classList.add("av-range-tv", "av-scene-" + (m.avScene || "off"));
+    if (m.main?.attributes?.is_volume_muted === true) $("wrap").classList.add("av-muted");
+    if (m.status === "unavailable") {
+      this.shadowRoot.querySelector("svg")?.classList.remove("tv-boot","tv-shut");
+      clearTimeout(this._tvT);
+    }
+  }
+  if (kind === "smart_speaker" && spkAvRange(c)) $("wrap").classList.toggle("av-charging", !!m.avCharging);
   // illustration dynamic parts
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.
-    const marker = $("wrap").querySelector(".denon .av-lcd");
+    const marker = $("wrap").querySelector(".denon .av-lcd, .av-roadmap .av-lcd");
     if (marker) {
       const next = m.status;
       if (marker.dataset.lastState && marker.dataset.lastState !== next && c.animations !== false &&
@@ -131,7 +141,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (kind === "tv") {
     const prev = this._tvPrev, on = m.status === "screen_on";
     const scr = this.shadowRoot.querySelector(".tv-flash");
-    if (prev !== undefined && scr && (prev === "screen_on") !== on) {
+    if (prev !== undefined && scr && (prev === "screen_on") !== on && (!(tvAvRange(c) || pjAvRange(c)) || (prev !== "unavailable" && m.status !== "unavailable" && c.animations !== false && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches))) {
       const g = this.shadowRoot.querySelector("svg");
       g.classList.remove("tv-boot", "tv-shut"); void g.getBoundingClientRect(); g.classList.add(on ? "tv-boot" : "tv-shut");
       clearTimeout(this._tvT); this._tvT = setTimeout(() => g.classList.remove("tv-boot", "tv-shut"), 3400);
@@ -973,6 +983,7 @@ ApplianceCardBase.prototype._render = function (m) {
   } else if (kind === "smart_speaker") {
     if (m.vol != null && !["off", "standby", "unavailable"].includes(m.status)) tile(m.muted ? "mdi:volume-off" : "mdi:volume-high", `${Math.round(m.vol * 100)} %`, lb("volume"), c.entity, m.muted ? "warn" : "");
     if (spOn && m.app) tile("mdi:music-box-outline", m.app, lb("source"), c.entity);
+    if (spkAvRange(c) && m.batt != null && !["unavailable","off"].includes(m.status)) tile(m.avCharging ? "mdi:battery-charging" : "mdi:battery", `${fmtNum(hass,m.batt,0,0,c.battery_level)} %`, lb("battery"), c.battery_level);
   } else if (FIT_KINDS.includes(kind)) {
     const f = m.fit, rower = kind === "rowing_machine", belt = kind === "treadmill";
     if (m.speed) tile("mdi:speedometer", fmtUnit(hass, m.speed, 1), lb("speed"), c.speed);

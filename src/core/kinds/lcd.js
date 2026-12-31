@@ -85,6 +85,7 @@ ApplianceCardBase.prototype._lcdText = function (m) {
     if (["off", "unavailable", "standby"].includes(m.status)) return "";
     if (m.status === "muted") return "MUTE";
     if (m.status === "paused") return "PAUSE";
+    if (m.status === "buffering") return "LOAD";
     if (m.source) return String(m.source).toUpperCase().slice(0, 9);
     return m.vol != null ? `VOL ${Math.round(m.vol * 100)}` : "ON";
   }
