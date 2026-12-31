@@ -1015,7 +1015,8 @@
     "btn_stop": "Stop",
     "btn_close": "Zárás",
     "btn_command": "Parancs",
-    "btn_pedestrian": "Gyalogos"
+    "btn_pedestrian": "Gyalogos",
+    "fault": "Hiba"
   },
   "sauna": {
     "name": "Szauna",
@@ -5336,5 +5337,27 @@
     "power": "Teljesítmény",
     "energy": "Energia",
     "f_show": "Megjelenítés: {v}"
+  },
+  "energy_equipment": {
+    "name": "Energiaberendezés",
+    "model": "Modell",
+    "power": "Teljesítmény",
+    "soc": "Töltöttség",
+    "energy": "Energia",
+    "status": "Állapot szenzor",
+    "charging": "Töltés",
+    "discharging": "Kisütés",
+    "idle": "Tétlen",
+    "active": "Termelés",
+    "drawing": "Hálózatról vételez",
+    "injecting": "Betáplál",
+    "fault": "Hiba",
+    "unavailable": "Nem elérhető",
+    "unknown": "Ismeretlen",
+    "off": "Ki",
+    "standby": "Készenlét",
+    "paused": "Szüneteltetve",
+    "grid": "Hálózat",
+    "offgrid": "Szigetüzem"
   }
 }

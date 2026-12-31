@@ -150,6 +150,7 @@ Klicke auf eine Karte für ihre Optionen und Beispiele.
 | [Solarmodule](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/solar.md) | `custom:appliance-solar-card` |
 | [Solarhaus (Energiefluss)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/solar-house.md) | `custom:appliance-solar-house-card` |
 | [Heimspeicher](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/battery.md) | `custom:appliance-battery-card` |
+| [Energiegeräte (Tesla, Fronius, SolarEdge)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/energy-equipment.md) | `custom:appliance-energy-equipment-card` |
 | [Deye SE-G5.1 Pro-B Batterie (stapelbare Module)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/deye-pro-b-battery.md) | `custom:appliance-deye-pro-b-battery-card` |
 | [Anker Solix Solarbatterie (Solarbank 2 / 3 / 4 + Power Dock)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/solarbank.md) | `custom:appliance-solarbank-card` |
 | [E-Auto-Ladestation (Wallbox + Auto)](https://github.com/skyrotter/ha-appliance-electromenager-cards/blob/main/docs/cards/ev-charger.md) | `custom:appliance-ev-charger-card` |

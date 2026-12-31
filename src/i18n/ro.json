@@ -1015,7 +1015,8 @@
     "btn_stop": "Stop",
     "btn_close": "Închide",
     "btn_command": "Comandă",
-    "btn_pedestrian": "Pietonal"
+    "btn_pedestrian": "Pietonal",
+    "fault": "Eroare"
   },
   "sauna": {
     "name": "Saună",
@@ -5336,5 +5337,27 @@
     "power": "Putere",
     "energy": "Energie",
     "f_show": "Afișează: {v}"
+  },
+  "energy_equipment": {
+    "name": "Echipament energetic",
+    "model": "Model",
+    "power": "Putere",
+    "soc": "Încărcare",
+    "energy": "Energie",
+    "status": "Senzor de stare",
+    "charging": "Se încarcă",
+    "discharging": "Se descarcă",
+    "idle": "Repaus",
+    "active": "Producție",
+    "drawing": "Consumă din rețea",
+    "injecting": "Injectează",
+    "fault": "Eroare",
+    "unavailable": "Indisponibil",
+    "unknown": "Necunoscut",
+    "off": "Oprit",
+    "standby": "Standby",
+    "paused": "În pauză",
+    "grid": "Rețea",
+    "offgrid": "Off-grid"
   }
 }

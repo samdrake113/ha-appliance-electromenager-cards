@@ -1015,7 +1015,8 @@
     "btn_stop": "Стоп",
     "btn_close": "Закрыть",
     "btn_command": "Команда",
-    "btn_pedestrian": "Калитка"
+    "btn_pedestrian": "Калитка",
+    "fault": "Ошибка"
   },
   "sauna": {
     "name": "Сауна",
@@ -5336,5 +5337,27 @@
     "power": "Мощность",
     "energy": "Энергия",
     "f_show": "Показывать: {v}"
+  },
+  "energy_equipment": {
+    "name": "Энергетическое оборудование",
+    "model": "Модель",
+    "power": "Мощность",
+    "soc": "Заряд",
+    "energy": "Энергия",
+    "status": "Датчик статуса",
+    "charging": "Зарядка",
+    "discharging": "Разрядка",
+    "idle": "Простой",
+    "active": "Генерация",
+    "drawing": "Потребление из сети",
+    "injecting": "Отдача в сеть",
+    "fault": "Ошибка",
+    "unavailable": "Недоступно",
+    "unknown": "Неизвестно",
+    "off": "Выкл.",
+    "standby": "Ожидание",
+    "paused": "Пауза",
+    "grid": "Сеть",
+    "offgrid": "Автономно"
   }
 }

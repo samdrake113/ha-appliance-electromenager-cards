@@ -76,3 +76,29 @@ entity_open: button.portail_ouverture
 entity_close: button.portail_fermeture
 entity_pedestrian: script.portail_pieton
 ```
+
+## Somfy motor range (original illustrations)
+
+![Somfy access cards using simulated Home Assistant feedback](../roadmap-somfy.gif)
+
+On the garage door, sliding gate and swing gate cards, `model` can specify a Somfy motor. These render a separate motor silhouette alongside the existing generic garage/gate scene, with animated direction indication only if actual movement is reported.
+
+| Card | Model IDs |
+|---|---|
+| Garage door | `somfy_dexxo_smart_800_io`, `somfy_dexxo_smart_1000_io`, `somfy_dexxo_pro_800_rts`, `somfy_dexxo_pro_1000_rts`, `somfy_dexxo_pro_800_io`, `somfy_dexxo_pro_1000_io` |
+| Sliding gate | `somfy_elixo_500_3s_io` |
+| Swing gate | `somfy_exavia_500`, `somfy_exavia_star`, `somfy_exavia_star_connect` |
+
+References: [Dexxo Smart 800 io](https://www.somfy.fr/produits/1216540/dexxo-800-smart-io-pack-confort), [Dexxo Smart 1000 io](https://www.somfy.co.uk/products/1241570/dexxo-smart-1000-io), [Dexxo Pro 800 RTS](https://www.somfy.co.uk/products/1216269/dexxo-pro-800-rts-motor-head), [Somfy RTS compatible motor list](https://boutique.somfy.fr/commande-murale-rts-3-canaux-portail-et-porte-de-garage.html), [Somfy io technology](https://www.somfy.co.uk/help-me-choose/somfy-motor), [Elixo 500 3S io](https://www.somfy.fr/produits/1216365/motorisation-elixo-500-3s-io-pack-confort-pour-portail-coulissant), [Exavia Star](https://www.somfy.co.uk/products/1240653/exavia-star), [Exavia Star Connect](https://www.somfy.fr/produits/1241957/exavia-star-connect-motorisation-a-vis-sans-fin-pour-portail-battant-connecte). The specific Dexxo Pro io casing variants use the Pro family drawing pending exact straight-on references. The original illustrations are approximate. No marketed alternative housing color was established, so no unverified finish is selectable. Elixo other generations and Exavia regional revisions require separate reference verification.
+
+```yaml
+type: custom:appliance-garage-door-card
+model: somfy_dexxo_smart_1000_io
+entity: cover.garage
+# entity_fault: binary_sensor.garage_obstruction
+# show_controls: true  # opt in only after entity and control path are verified
+```
+
+The [Overkiz](https://www.home-assistant.io/integrations/overkiz/) integration reports actual position only when the supported device provides it; RTS products are stateless. The Somfy views specifically **ignore presumed RTS cover state**. You may supply an actual independent `binary_sensor` contact as the main entity instead; it can report open versus closed but does not tell the card how far open the gate is. Only io covers with numeric `current_position` show a percentage. A real closed state may close the graphic; open without position and movement without position show a question mark rather than pretend a known angle. Contradictory endpoint and position reports remain unknown rather than implying a safely closed gate. Fault indication uses an optional `entity_fault` binary sensor supplied by the installation. No movement or timed return is faked based on a command, motor wattage or auto-close setting.
+
+For Somfy models, controls are hidden unless `show_controls: true` is explicit. Open/close and other movement requests require confirmation, and an unsupported operation, missing command entity or unavailable equipment is disabled; a stop is not delayed by confirmation. No controls are shown or executed by default. Existing generic models and older settings retain their original behavior.

@@ -80,6 +80,7 @@ Alcuni esempi (elenco completo con anteprime nel [README in inglese](README.md#t
 | Contatore elettrico (generico) | `custom:appliance-electric-meter-card` |
 | Valvola termostatica | `custom:appliance-trv-card` |
 | Batteria domestica | `custom:appliance-battery-card` |
+| [Dispositivi energetici (Tesla, Fronius, SolarEdge)](docs/cards/energy-equipment.md) | `custom:appliance-energy-equipment-card` |
 | Batteria Deye SE-G5.1 Pro-B (moduli impilabili) | `custom:appliance-deye-pro-b-battery-card` |
 | Colonnina di ricarica EV | `custom:appliance-ev-charger-card` |
 | Tesla (auto elettrica) | `custom:appliance-tesla-card` |

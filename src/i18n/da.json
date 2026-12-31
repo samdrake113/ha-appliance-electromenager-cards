@@ -1015,7 +1015,8 @@
     "btn_stop": "Stop",
     "btn_close": "Luk",
     "btn_command": "Kommando",
-    "btn_pedestrian": "Gående"
+    "btn_pedestrian": "Gående",
+    "fault": "Fejl"
   },
   "sauna": {
     "name": "Sauna",
@@ -5336,5 +5337,27 @@
     "power": "Effekt",
     "energy": "Energi",
     "f_show": "Vis: {v}"
+  },
+  "energy_equipment": {
+    "name": "Energiudstyr",
+    "model": "Model",
+    "power": "Effekt",
+    "soc": "Opladning",
+    "energy": "Energi",
+    "status": "Statussensor",
+    "charging": "Oplader",
+    "discharging": "Aflader",
+    "idle": "Inaktiv",
+    "active": "Produktion",
+    "drawing": "Køber fra nettet",
+    "injecting": "Eksporterer",
+    "fault": "Fejl",
+    "unavailable": "Utilgængelig",
+    "unknown": "Ukendt",
+    "off": "Slukket",
+    "standby": "Standby",
+    "paused": "På pause",
+    "grid": "Net",
+    "offgrid": "Off-grid"
   }
 }

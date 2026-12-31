@@ -1015,7 +1015,8 @@
     "btn_stop": "Stopp",
     "btn_close": "Lukk",
     "btn_command": "Kommando",
-    "btn_pedestrian": "Gangport"
+    "btn_pedestrian": "Gangport",
+    "fault": "Feil"
   },
   "sauna": {
     "name": "Badstue",
@@ -5336,5 +5337,27 @@
     "power": "Effekt",
     "energy": "Energi",
     "f_show": "Vis: {v}"
+  },
+  "energy_equipment": {
+    "name": "Energiutstyr",
+    "model": "Modell",
+    "power": "Effekt",
+    "soc": "Ladning",
+    "energy": "Energi",
+    "status": "Statussensor",
+    "charging": "Lader",
+    "discharging": "Utlader",
+    "idle": "Inaktiv",
+    "active": "Produksjon",
+    "drawing": "Kjøper fra nettet",
+    "injecting": "Eksporterer",
+    "fault": "Feil",
+    "unavailable": "Utilgjengelig",
+    "unknown": "Ukjent",
+    "off": "Av",
+    "standby": "Hvilemodus",
+    "paused": "Pause",
+    "grid": "Nett",
+    "offgrid": "Uten nett"
   }
 }

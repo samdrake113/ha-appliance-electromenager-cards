@@ -1015,7 +1015,8 @@
     "btn_stop": "Stopp",
     "btn_close": "Stäng",
     "btn_command": "Kommando",
-    "btn_pedestrian": "Gångpassage"
+    "btn_pedestrian": "Gångpassage",
+    "fault": "Fel"
   },
   "sauna": {
     "name": "Bastu",
@@ -5336,5 +5337,27 @@
     "power": "Effekt",
     "energy": "Energi",
     "f_show": "Visa: {v}"
+  },
+  "energy_equipment": {
+    "name": "Energiutrustning",
+    "model": "Modell",
+    "power": "Effekt",
+    "soc": "Laddning",
+    "energy": "Energi",
+    "status": "Statussensor",
+    "charging": "Laddar",
+    "discharging": "Laddar ur",
+    "idle": "Inaktiv",
+    "active": "Produktion",
+    "drawing": "Tar från nätet",
+    "injecting": "Exporterar",
+    "fault": "Fel",
+    "unavailable": "Otillgänglig",
+    "unknown": "Okänd",
+    "off": "Av",
+    "standby": "Viloläge",
+    "paused": "Pausad",
+    "grid": "Elnät",
+    "offgrid": "Fristående"
   }
 }

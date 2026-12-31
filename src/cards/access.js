@@ -18,6 +18,48 @@
   try { CSS.registerProperty({ name: '--acc-p', syntax: '<number>', inherits: true, initialValue: '0' }); typed = true; }
   catch (e) { typed = !!e && e.name === 'InvalidModificationError'; } // déjà enregistrée par une autre copie
 
+  // Somfy hardware illustrations: only the selected model opts in to measured-state policy.
+  const SOMFY = {
+    garage_door: {
+      somfy_dexxo_smart_800_io: ['Somfy Dexxo Smart 800 io', 'smart', false],
+      somfy_dexxo_smart_1000_io: ['Somfy Dexxo Smart 1000 io', 'smart', false],
+      somfy_dexxo_pro_800_rts: ['Somfy Dexxo Pro 800 RTS', 'pro', true],
+      somfy_dexxo_pro_1000_rts: ['Somfy Dexxo Pro 1000 RTS', 'pro', true],
+      somfy_dexxo_pro_800_io: ['Somfy Dexxo Pro 800 io', 'pro', false],
+      somfy_dexxo_pro_1000_io: ['Somfy Dexxo Pro 1000 io', 'pro', false],
+    },
+    sliding_gate: {
+      somfy_elixo_500_3s_io: ['Somfy Elixo 500 3S io', 'elixo', false],
+    },
+    swing_gate: {
+      somfy_exavia_500: ['Somfy Exavia 500', 'exavia', true],
+      somfy_exavia_star: ['Somfy Exavia Star', 'exavia', true],
+      somfy_exavia_star_connect: ['Somfy Exavia Star Connect', 'exavia', true],
+    },
+  };
+  const SOMFY_ART = m => {
+    const [label, shape] = m, branding = `<text x="130" y="48" text-anchor="middle" fill="var(--primary-text-color)" font-size="9" font-weight="600">${esc(label)}</text>`;
+    const brand = (x,y) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="6" fill="#242628" font-weight="700">somfy</text>`;
+    let body;
+    if (shape === 'smart' || shape === 'pro') {
+      body = `<rect x="90" y="4" width="80" height="32" rx="6" fill="#b8bcbf" stroke="#8e969c"/>
+       <rect x="93" y="5" width="74" height="25" rx="5" fill="#eeeff0"/>
+       <rect x="104" y="25" width="${shape === 'smart' ? 52 : 34}" height="8" rx="2" fill="#3a3e44"/>
+       <path d="M101 8H159" stroke="#fff" stroke-width="2"/>${brand(130,18)}<path d="M170 21H191" stroke="#a5adb3" stroke-width="5"/>`;
+    } else if (shape === 'elixo') {
+      body = `<path d="M114 7H146L155 15V34H105V15Z" fill="#43484c" stroke="#25292d"/>
+       <path d="M114 8H146L150 14H110Z" fill="#63696e"/><rect x="111" y="17" width="38" height="17" rx="3" fill="#e3e5e6"/>
+       ${brand(130,28)}<rect x="104" y="33" width="52" height="4" rx="1" fill="#32373b"/>`;
+    } else {
+      body = [0,1].map(i=>`<g transform="translate(${i ? 133 : 53} 12)"><rect width="46" height="15" rx="6" fill="#34383d"/>
+       <rect x="5" y="3" width="30" height="9" rx="4" fill="#777e84"/><rect x="39" y="5" width="25" height="5" rx="2" fill="#babfc3"/>
+       <circle cx="5" cy="7.5" r="2.5" fill="#757b81"/></g>`).join('')+brand(130,34);
+    }
+    // The moving chevrons are a UI overlay, not a manufacturer's actual status LED.
+    return `<svg class="somfy-art" viewBox="0 0 260 54" aria-hidden="true">${body}${branding}
+      <g class="somfy-motion" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 19l5 5-5 5m9-10 5 5-5 5"/><path d="M219 19l5 5-5 5m9-10 5 5-5 5"/></g>
+    </svg>`;
+  };
   const CSS_TXT = `
 :host{display:block}:host{height:100%} ha-card{height:100%;box-sizing:border-box}
 ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--appliance-heat-color,#ff8a3d);--acc-ok:var(--appliance-ok-color,#43a047);
@@ -87,6 +129,16 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
 .bulb{opacity:0;transition:opacity .6s}
 .open .bulb,.partial .bulb,.opening .bulb,.closing .bulb{opacity:1}
 .noanim *{animation:none!important}
+.somfy-art{display:block;width:100%;max-width:calc(260px * var(--illus-scale,1));margin:2px auto 0;height:auto}
+.somfy-motion{opacity:0}.somfy .moving .somfy-motion{opacity:1}
+.somfy.moving .somfy-motion{opacity:1;animation:accblinkled .8s steps(2) infinite}
+.somfy.closing .somfy-motion{transform-box:view-box;transform-origin:130px 24px;transform:scaleX(-1)}
+.somfy.no-position .scene{opacity:.35;filter:grayscale(.7)}
+.somfy.no-position .scene .mv{visibility:hidden}
+.somfy .scene{position:relative}.somfy.no-position .scene::after{content:"?";position:absolute;inset:33% 0 0;text-align:center;font-size:40px;font-weight:700;color:var(--primary-text-color)}
+.somfy.no-position .scene .bulb{opacity:0}.somfy.fault .badge{color:var(--error-color,#d94336);background:color-mix(in srgb,var(--error-color,#d94336) 15%,transparent)}
+@media(prefers-reduced-motion:reduce){.somfy *{animation:none!important;transition:none!important}}
+
 `;
 
   const GROUND = (w, y) => `<ellipse cx="${w / 2}" cy="${y + 6}" rx="${w / 2 - 8}" ry="5" fill="#000" opacity=".16"/>`;
@@ -306,6 +358,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_position: true, show_power: true, show_energy: true, show_cost: true, show_since: true,
         travel_time: KINDS[this.kind].travel, moving_threshold: 15, invert: false, leaves: 2, pedestrian_position: 30, ...c };
+      if (this._somfy()) this._c.show_controls = c.show_controls === true;
       this._built = false; this._pos = null; this._anim = null; this._opt = null;
       if (this._hass) this._render();
     }
@@ -314,6 +367,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
+    _somfy() { return SOMFY[this.kind]?.[this._c?.model]; }
     _t(k) { return T[this._lang()][k] ?? T.en[k] ?? k; }
     // libellé perso (option labels) sinon traduction
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
@@ -341,6 +395,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       const K = KINDS[this.kind];
       root.innerHTML = `<style>${CSS_TXT}</style><ha-card class="${typed ? '' : 'notyped'}">
         <div class="head"><div class="title" id="acctitle"></div><div class="badge" id="accbadge"></div></div>
+        ${this._somfy() ? SOMFY_ART(this._somfy()) : ''}
         ${this._scene()}
         <div class="ctl" id="accctl">
           <button data-a="open"><ha-icon icon="${esc(K.ico[0])}"></ha-icon><span></span></button>
@@ -379,6 +434,17 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
     // pour beaucoup d'équipements). L'état réel reprend la main dès qu'il change (voir _compute).
     _action(a) {
       const c = this._c; if (!this._hass) return;
+      if (this._somfy()) {
+        if (!this._somfyActionAllowed(a) || c.show_controls !== true || this._compute().st === 'unavailable' || (this._compute().st === 'fault' && a !== 'stop')) return;
+        const run = () => {
+          if(!this._somfyActionAllowed(a) || this._compute().st === 'unavailable' || (this._compute().st === 'fault' && a !== 'stop') || c !== this._c || c.show_controls !== true) return;
+          // A command is not confirmation of movement. Never change measured state here.
+          this._send(a);
+        };
+        if (a === 'stop') run();
+        else window.applianceConfirm(this, { action: 'toggle', confirmation: true }, run);
+        return;
+      }
       if (['open', 'close', 'stop', 'pedestrian'].includes(a)) {
         const s = this._st(c.entity), cur = this._cur();
         this._opt = { a, t: Date.now(), from: cur, pos: cur, lu0: s && s.last_updated, lc0: s && s.last_changed };
@@ -387,6 +453,17 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       if (this._opt) this._render();
     }
 
+    _somfyActionAllowed(a) {
+      const c=this._c, target = a==='pedestrian'?c.entity_pedestrian:a==='command'?c.entity_control:(c['entity_'+a]||c.entity);
+      const state=this._st(target);
+      if (!target || !state || state.state==='unavailable') return false;
+      const d=target.split('.')[0];
+      if(d==='cover') {
+        const flag={open:1,close:2,stop:8}[a];
+        return !!flag && !!(Number(state.attributes?.supported_features)&flag);
+      }
+      return ['button','input_button','switch','input_boolean','script','scene'].includes(d) && (a==='pedestrian'||a==='command'||!!c['entity_'+a]);
+    }
     _send(a) {
       const c = this._c, h = this._hass;
       if (a === 'pedestrian') { this._fire(c.entity_pedestrian); return; } // ouverture partielle : entité dédiée
@@ -408,6 +485,29 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
     _compute() {
       const c = this._c, s = this._st(c.entity);
       let st = 'unavailable', pos = NaN;
+      if (this._somfy()) {
+        const d = (c.entity || '').split('.')[0], v = String(s?.state ?? '').toLowerCase(), stateless = this._somfy()[2];
+        // RTS covers have no position feedback. A separate binary contact is an
+        // actual measurement; a stateless Overkiz cover's assumed value is not.
+        if ((!s && !c.entity) || v === 'unknown' || (s && stateless && d === 'cover' && v !== 'unavailable')) st = 'unknown';
+        else if (!s || v === 'unavailable') st = 'unavailable';
+        else if (d === 'cover' && !stateless && ['open','closed','opening','closing'].includes(v)) {
+          st = v;
+          const p = s.attributes?.current_position;
+          if (p != null && Number.isFinite(Number(p))) pos = Math.max(0, Math.min(100, Number(p)));
+          else if (v === 'closed') pos = 0;
+          // 'open' without actual position does not establish fully open.
+        } else if (d === 'binary_sensor' && ['on','off'].includes(v)) {
+          st = (v === 'on') !== !!c.invert ? 'open' : 'closed';
+          if (st === 'closed') pos = 0;
+        } else st = 'unknown';
+        // Contradictory endpoint and position data cannot establish a secure closed or open state.
+        if (Number.isFinite(pos) && ((st==='closed' && pos>0)||(st==='open' && pos===0))) st='unknown';
+        else if (st === 'open' && Number.isFinite(pos) && pos>0 && pos<100) st='partial';
+        if (c.entity_fault && this._st(c.entity_fault)?.state === 'on') st='fault';
+        const known = Number.isFinite(pos) && !['unknown','unavailable','fault'].includes(st);
+        return {st,pos:known?pos:0,known,pw:this._watts(c.entity_power),moving:st==='opening'||st==='closing',s,tfull:0};
+      }
       // unknown : l'état est inconnu (cover sans retour de position, ou commandes séparées sans entité d'état) mais les commandes restent utilisables ;
       // unavailable : équipement indisponible, commandes désactivées
       if (s && /^unknown$/i.test(String(s.state))) {
@@ -491,7 +591,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
       if (!this._built) this._build();
       const c = this._c, r = this._root, K = KINDS[this.kind];
       const { st, pos, known, pw, moving, s, tfull } = this._compute();
-      this._card.className = `${typed ? '' : 'notyped'} ${st} ${moving ? 'moving' : ''} ${c.animations === false ? 'noanim' : ''}`;
+      this._card.className = `${typed ? '' : 'notyped'} ${st} ${moving ? 'moving' : ''} ${c.animations === false ? 'noanim' : ''}${this._somfy() ? ' somfy' + (!known ? ' no-position' : '') : ''}`;
 
       // course : la transition dure le temps que met le moteur à parcourir l'écart
       if (pos !== this._pos) {
@@ -502,12 +602,12 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
         this._pos = pos;
       }
 
-      const name = c.name || this._t(this.kind);
+      const name = c.name || this._somfy()?.[0] || this._t(this.kind);
       r.getElementById('acctitle').textContent = name;
       this._sceneEl.setAttribute('role', 'img'); this._sceneEl.setAttribute('aria-label', `${name} – ${this._t(st)}`);
       const badge = r.getElementById('accbadge');
       badge.textContent = st === 'partial' ? `${this._t('partial')} ${Math.round(pos)} %` : this._t(st);
-      badge.style.display = c.show_status === false || st === 'unknown' ? 'none' : '';
+      badge.style.display = c.show_status === false || (st === 'unknown' && !this._somfy()) ? 'none' : '';
 
       // commandes : ouvrir / stop / fermer pour une cover, sinon un bouton d'impulsion
       const d = (c.entity || '').split('.')[0], dual = !!(c.entity_open || c.entity_close || c.entity_stop), isCover = (d === 'cover' && !c.entity_control) || dual;
@@ -519,7 +619,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
         const a = b.dataset.a;
         b.querySelector('span').textContent = this._t(`btn_${a}`);
         b.classList.toggle('hide', a === 'pedestrian' ? !c.entity_pedestrian : a === 'command' ? isCover || !canCmd : dual ? !c[`entity_${a}`] : !isCover || (a === 'stop' && isFinite(sf) && sf > 0 && !(sf & 8)));
-        b.disabled = st === 'unavailable' || (a === 'open' && (st === 'open' || st === 'opening')) || (a === 'close' && (st === 'closed' || st === 'closing'));
+        b.disabled = st === 'unavailable' || (this._somfy() && !this._somfyActionAllowed(a)) || (this._somfy() && st === 'fault' && a !== 'stop') || (a === 'open' && (st === 'open' || st === 'opening')) || (a === 'close' && (st === 'closed' || st === 'closing'));
       });
       if (K.ico) ctl.querySelector('[data-a="command"] ha-icon').setAttribute('icon', st === 'closed' ? K.ico[0] : K.ico[1]);
 
@@ -571,6 +671,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
+        ...(SOMFY[this.kind] ? [{name:'model',selector:{select:{mode:'dropdown',options:[{value:'default',label:'Generic'},...Object.entries(SOMFY[this.kind]).map(([value,m])=>({value,label:m[0]}))]}}},ent('entity_fault','binary_sensor')] : []),
         ent('entity'), ent('entity_control'), ent('entity_open'), ent('entity_close'), ent('entity_stop'), ent('entity_pedestrian'),
         ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'), ent('entity_cost', 'sensor'),
         { name: 'price_per_kwh', selector: { text: {} } },
@@ -583,7 +684,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--acc-move:var(--ap
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [
-          bool('show_status'), bool('show_controls'), bool('show_position'), bool('show_power'),
+          bool('show_status'), ...(SOMFY[this.kind]?.[this._c.model] ? [{name:'show_controls',selector:{boolean:{}}}] : [bool('show_controls')]), bool('show_position'), bool('show_power'),
           bool('show_energy'), bool('show_cost'), bool('show_since'), bool('animations'),
         ] },
       ];

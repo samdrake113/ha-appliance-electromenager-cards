@@ -1015,7 +1015,8 @@
     "btn_stop": "Stop",
     "btn_close": "Sluiten",
     "btn_command": "Bediening",
-    "btn_pedestrian": "Voetganger"
+    "btn_pedestrian": "Voetganger",
+    "fault": "Fout"
   },
   "sauna": {
     "name": "Sauna",
@@ -5336,5 +5337,27 @@
     "power": "Vermogen",
     "energy": "Energie",
     "f_show": "Tonen: {v}"
+  },
+  "energy_equipment": {
+    "name": "Energieapparatuur",
+    "model": "Model",
+    "power": "Vermogen",
+    "soc": "Lading",
+    "energy": "Energie",
+    "status": "Statussensor",
+    "charging": "Laden",
+    "discharging": "Ontladen",
+    "idle": "Inactief",
+    "active": "Opwekking",
+    "drawing": "Afname van het net",
+    "injecting": "Terugleveren",
+    "fault": "Fout",
+    "unavailable": "Niet beschikbaar",
+    "unknown": "Onbekend",
+    "off": "Uit",
+    "standby": "Stand-by",
+    "paused": "Gepauzeerd",
+    "grid": "Net",
+    "offgrid": "Off-grid"
   }
 }

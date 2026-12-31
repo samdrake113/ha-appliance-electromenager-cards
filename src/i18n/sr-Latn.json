@@ -1015,7 +1015,8 @@
     "btn_stop": "Zaustavi",
     "btn_close": "Zatvori",
     "btn_command": "Komanda",
-    "btn_pedestrian": "Pešački prolaz"
+    "btn_pedestrian": "Pešački prolaz",
+    "fault": "Greška"
   },
   "sauna": {
     "name": "Sauna",
@@ -5336,5 +5337,27 @@
     "power": "Snaga",
     "energy": "Energija",
     "f_show": "Prikaži: {v}"
+  },
+  "energy_equipment": {
+    "name": "Energetska oprema",
+    "model": "Model",
+    "power": "Snaga",
+    "soc": "Napunjenost",
+    "energy": "Energija",
+    "status": "Senzor statusa",
+    "charging": "Punjenje",
+    "discharging": "Pražnjenje",
+    "idle": "Mirovanje",
+    "active": "Proizvodnja",
+    "drawing": "Preuzimanje iz mreže",
+    "injecting": "Predaja u mrežu",
+    "fault": "Greška",
+    "unavailable": "Nedostupno",
+    "unknown": "Nepoznato",
+    "off": "Isključeno",
+    "standby": "Pripravnost",
+    "paused": "Pauzirano",
+    "grid": "Mreža",
+    "offgrid": "Van mreže"
   }
 }

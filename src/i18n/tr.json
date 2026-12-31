@@ -1015,7 +1015,8 @@
     "btn_stop": "Durdur",
     "btn_close": "Kapat",
     "btn_command": "Komut",
-    "btn_pedestrian": "Yaya"
+    "btn_pedestrian": "Yaya",
+    "fault": "Hata"
   },
   "sauna": {
     "name": "Sauna",
@@ -5336,5 +5337,27 @@
     "power": "Güç",
     "energy": "Enerji",
     "f_show": "Göster: {v}"
+  },
+  "energy_equipment": {
+    "name": "Enerji ekipmanı",
+    "model": "Model",
+    "power": "Güç",
+    "soc": "Şarj",
+    "energy": "Enerji",
+    "status": "Durum sensörü",
+    "charging": "Şarj oluyor",
+    "discharging": "Deşarj oluyor",
+    "idle": "Boşta",
+    "active": "Üretim",
+    "drawing": "Şebekeden çekiyor",
+    "injecting": "Şebekeye veriyor",
+    "fault": "Hata",
+    "unavailable": "Kullanılamıyor",
+    "unknown": "Bilinmiyor",
+    "off": "Kapalı",
+    "standby": "Beklemede",
+    "paused": "Duraklatıldı",
+    "grid": "Şebeke",
+    "offgrid": "Şebeke dışı"
   }
 }

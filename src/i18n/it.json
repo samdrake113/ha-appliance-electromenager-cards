@@ -1015,7 +1015,8 @@
     "btn_stop": "Stop",
     "btn_close": "Chiudi",
     "btn_command": "Comando",
-    "btn_pedestrian": "Pedonale"
+    "btn_pedestrian": "Pedonale",
+    "fault": "Errore"
   },
   "sauna": {
     "name": "Sauna",
@@ -5336,5 +5337,27 @@
     "power": "Potenza",
     "energy": "Energia",
     "f_show": "Mostra: {v}"
+  },
+  "energy_equipment": {
+    "name": "Dispositivi energetici",
+    "model": "Modello",
+    "power": "Potenza",
+    "soc": "Carica",
+    "energy": "Energia",
+    "status": "Sensore di stato",
+    "charging": "In carica",
+    "discharging": "In scarica",
+    "idle": "Inattiva",
+    "active": "Produzione",
+    "drawing": "Prelievo dalla rete",
+    "injecting": "Immissione",
+    "fault": "Errore",
+    "unavailable": "Non disponibile",
+    "unknown": "Sconosciuto",
+    "off": "Spento",
+    "standby": "Stand-by",
+    "paused": "In pausa",
+    "grid": "Rete",
+    "offgrid": "Off-grid"
   }
 }

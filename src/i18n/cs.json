@@ -1015,7 +1015,8 @@
     "btn_stop": "Stop",
     "btn_close": "Zavřít",
     "btn_command": "Povel",
-    "btn_pedestrian": "Pro pěší"
+    "btn_pedestrian": "Pro pěší",
+    "fault": "Chyba"
   },
   "sauna": {
     "name": "Sauna",
@@ -5336,5 +5337,27 @@
     "power": "Výkon",
     "energy": "Energie",
     "f_show": "Zobrazit: {v}"
+  },
+  "energy_equipment": {
+    "name": "Energetické zařízení",
+    "model": "Model",
+    "power": "Výkon",
+    "soc": "Nabití",
+    "energy": "Energie",
+    "status": "Senzor stavu",
+    "charging": "Nabíjí se",
+    "discharging": "Vybíjí se",
+    "idle": "Nečinná",
+    "active": "Výroba",
+    "drawing": "Odběr ze sítě",
+    "injecting": "Přetok do sítě",
+    "fault": "Chyba",
+    "unavailable": "Nedostupné",
+    "unknown": "Neznámé",
+    "off": "Vypnuto",
+    "standby": "Pohotovost",
+    "paused": "Pozastaveno",
+    "grid": "Síť",
+    "offgrid": "Ostrovní provoz"
   }
 }
