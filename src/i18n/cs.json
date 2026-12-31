@@ -930,6 +930,8 @@
     "buffer": "Akumulační nádrž"
   },
   "air_water_heat_pump": {
+    "unavailable": "Nedostupné",
+    "defrost": "Odmrazování",
     "name": "Air-to-water heat pump",
     "off": "Off",
     "standby": "Standby",

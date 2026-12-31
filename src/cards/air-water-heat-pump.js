@@ -52,6 +52,9 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
 .dsp{fill:#7fe3ff;font:700 11px/1 var(--paper-font-body1_-_font-family,Roboto,sans-serif);text-anchor:middle}
 .alarm .dsp{fill:#ffb74d}.off .dsp{fill:#3b4a5c}
 .off .body-shade{opacity:.55}
+.unavailable [data-model="mitsubishi_ecodan_r290"]{opacity:.5}.cc-ah-defrost{opacity:0;stroke:#a9d4ea;stroke-width:2;fill:none;stroke-linecap:round}.defrost .cc-ah-defrost{opacity:.8;animation:ccahmist 2s ease-in-out infinite}
+@keyframes ccahmist{50%{opacity:.25;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.cc-ah-defrost{animation:none!important}}
 .zlabel{fill:var(--secondary-text-color);font:600 9px/1 var(--paper-font-body1_-_font-family,Roboto,sans-serif);text-anchor:middle}
 .rad{fill:#e9edf1;transition:fill .8s}
 .z1 .rad1{fill:color-mix(in srgb,var(--ah-flowc,#e5533d) 38%,#f4f6f8)}.z2 .rad2{fill:color-mix(in srgb,var(--ah-flowc,#e5533d) 38%,#f4f6f8)}
@@ -67,6 +70,18 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
 `;
 
   // Schéma : unité extérieure (g.), module intérieur (m.), collecteurs départ / retour, 2 circulateurs, 2 émetteurs
+  function ecodanArt() {
+    // Ecodan R290 has a light panel and dark rectangular vertical grille with one fan.
+    const front = `<g data-model="mitsubishi_ecodan_r290" aria-label="Mitsubishi Electric Ecodan R290 PUZ-WZ">
+      <rect class="body-shade" x="32" y="58" width="84" height="76" rx="2" fill="#e3e5e5" stroke="#aeb6c0" stroke-width="1.2"/>
+      <rect x="35" y="61" width="53" height="70" rx="1" fill="#15191e" stroke="#606870"/>
+      <circle cx="61" cy="96" r="23" fill="#282e34"/><g class="fan" fill="#444c55">${[0,72,144,216,288].map(a=>`<path transform="rotate(${a} 61 96)" d="M61 96Q53 84 59 76Q72 81 61 96Z"/>`).join('')}</g><circle cx="61" cy="96" r="4.5" fill="#4d555c"/>
+      <g stroke="#626a70" stroke-width=".5">${Array.from({length:26},(_,i)=>`<path d="M${37+i*2} 62V130"/>`).join('')}</g>
+      <g class="cc-ah-defrost"><path d="M47 60q-3-8 0-14t0-12M62 58q-3-8 0-14t0-12M77 60q-3-8 0-14t0-12"/></g><rect x="94" y="68" width="17" height="10" rx="1" fill="#44494e"/><text x="102.5" y="74" font-size="3.6" text-anchor="middle" fill="#fff">ECODAN</text><path d="M90 116H115" stroke="#bcc2c7"/>
+      <rect x="37" y="134" width="12" height="4" rx="1" fill="#9aa3ad"/><rect x="100" y="134" width="12" height="4" rx="1" fill="#9aa3ad"/>
+      </g>`;
+    return SVG.replace(/<!-- unité extérieure -->[\s\S]*?(?=<!-- liaisons unité extérieure)/, front);
+  }
   const SVG = `
 <svg viewBox="0 0 330 190" role="img" aria-label="air water heat pump">
  <defs>
@@ -304,7 +319,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card><div class="wrap">
         <div class="head"><div class="title" id="title"></div><div class="badge" id="badge"></div></div>
-        ${SVG}
+        ${this._c.model === 'mitsubishi_ecodan_r290' ? ecodanArt() : SVG}
         <div class="tiles" id="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </div></ha-card>`;
       if (window.applianceLgArt) window.applianceLgArt(this, 'air_water_heat_pump', this._c, root.querySelector('svg')); // LG: drawing in the file of the LG models
@@ -339,6 +354,12 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       else if (+c.standby_threshold > 0 && !isNaN(pw) && pw > +c.standby_threshold) st = 'standby';
       else st = 'off';
       // en mode eau chaude, la vanne 3 voies ferme les zones : seul le circuit primaire est animé
+      if (c.model === 'mitsubishi_ecodan_r290') {
+        if (c.entity_status && (!s || /^(unknown|unavailable)$/.test(state))) return {st:'unavailable',run:false,z1:false,z2:false,dhw:false,pw,heat,freq};
+        if (st === 'off' || st === 'alarm') return {st,run:false,z1:false,z2:false,dhw:false,pw,heat,freq};
+        if (/defrost/.test(key)) return {st:'defrost',run:false,z1:false,z2:false,dhw:false,pw,heat,freq};
+        if (st === 'heating' && !action && isNaN(freq) && isNaN(pw) && isNaN(heat)) return {st:'standby',run:false,z1:false,z2:false,dhw:false,pw,heat,freq};
+      }
       const dhw = st === 'dhw' || valve;
       // zone ballon (zoneN_type: dhw, #1009) : circulée en mode eau chaude (circulateur réglé, sinon compresseur en marche ou état « eau chaude »),
       // à l'arrêt en chauffage ; les autres zones s'arrêtent en mode eau chaude
@@ -392,7 +413,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
 
       r.getElementById('title').textContent = c.name || this._t('name');
       const badge = r.getElementById('badge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
-      r.getElementById('dsp').textContent = st === 'off' ? 'OFF' : st === 'alarm' ? 'Err' : isNaN(flow) ? '--' : `${Math.round(flow)}°`;
+      r.getElementById('dsp').textContent = st === 'off' ? 'OFF' : st === 'alarm' ? 'Err' : st === 'unavailable' ? '--' : isNaN(flow) ? '--' : `${Math.round(flow)}°`;
       // zone ballon sans libellé perso : « Eau chaude »
       const zl = (n) => { const L = c.labels && c.labels['zone' + n]; return L != null && L !== '' ? String(L) : this._zt(n) === 'dhw' ? this._t('dhw') : this._t('zone' + n); };
       r.getElementById('zl1').textContent = zl(1);

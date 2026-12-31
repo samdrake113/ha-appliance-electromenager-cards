@@ -255,6 +255,15 @@ ha-card.st-double_ring{padding:14px 14px 0;--t9:var(--appliance-temperature-colo
 /* ---- afficheurs numériques (variant: display_rect / display_round) : photo + écran redessiné ---- */
 .st-display_rect .disp,.st-display_round .disp{display:block;width:calc(170px * var(--illus-scale,1));max-width:100%;height:auto;margin:4px auto 2px}
 .st-display_rect .meta,.st-display_round .meta{justify-content:center}
+/* ecobee: model-specific screen geometry and orange/blue active frame. */
+.ecobee-screen { display:block;width:calc(190px * var(--illus-scale,1));height:auto;max-width:100%;margin:4px auto; }
+.ecobee-screen .eco-heat,.ecobee-screen .eco-cool{opacity:0}
+.ecobee-screen[data-action="heating"] .eco-frame {stroke:#ff9d56;stroke-width:3}
+.ecobee-screen[data-action="cooling"] .eco-frame {stroke:#56bcf4;stroke-width:3}
+.ecobee-screen[data-action="heating"] .eco-heat,.ecobee-screen[data-action="cooling"] .eco-cool {opacity:1;animation:eco-pulse 2.6s ease-in-out infinite}
+.ecobee-screen[data-action="unavailable"] .eco-content { opacity:.45; }
+@keyframes eco-pulse {50%{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.ecobee-screen *{animation:none!important}}
 /* ---- Vaillant sensoCOMFORT VRC 720 (variant: vaillant_sensocomfort) : photo, écran et bande tactile redessinés, tuiles à côté en largeur ---- */
 .vlt{display:flex;flex-direction:column;gap:10px;align-items:stretch;margin-top:4px}
 svg.vsc{display:block;width:calc(320px * var(--illus-scale,1));max-width:100%;height:auto;margin:0 auto;overflow:visible}
@@ -371,7 +380,8 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
 
   const DROP = 'M15 3C15 3 4 17 4 26a11 11 0 0 0 22 0C26 17 15 3 15 3Z';
   const WAVE = '<svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5Q12.5 0 25 5T50 5T75 5T100 5T125 5T150 5T175 5T200 5V10H0Z" fill="#fff"/></svg>';
-  const STYLES = ['standard', 'gauge', 'gradient', 'minimal', 'lcd', 'tile', 'thermometer', 'gradient_ring', 'double_ring', 'dial', 'neon', 'bars', 'netatmo', 'shelly', 'tado_v3', 'tado_x', 'nest', 'display_rect', 'display_round', 'vaillant_sensocomfort'];
+  const STYLES = ['standard', 'gauge', 'gradient', 'minimal', 'lcd', 'tile', 'thermometer', 'gradient_ring', 'double_ring', 'dial', 'neon', 'bars', 'netatmo', 'shelly', 'tado_v3', 'tado_x', 'nest', 'display_rect', 'display_round', 'vaillant_sensocomfort', 'ecobee_premium', 'ecobee_enhanced', 'ecobee3_lite', 'ecobee_essential'];
+  const ECOBEE_LABELS = {ecobee_premium:'ecobee Smart Thermostat Premium',ecobee_enhanced:'ecobee Smart Thermostat Enhanced',ecobee3_lite:'ecobee3 lite',ecobee_essential:'ecobee Smart Thermostat Essential'};
   // illustration Netatmo (même photo détourée que appliance-trv-card, model: netatmo) : écran e-ink redessiné en direct
   const NET_IMG = window.__acImg("room-climate",0);
   const SNOW = (x, y, s, col) => `<g class="tv-snow" stroke="${col}" stroke-width="${s / 8}" stroke-linecap="round"><path d="M${x} ${y - s / 2} v${s} M${x - s * .43} ${y - s / 4} l${s * .86} ${s / 2} M${x - s * .43} ${y + s / 4} l${s * .86} ${-s / 2}"/></g>`;
@@ -452,7 +462,24 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
   const HVAC_ORDER = ['off', 'fan_only', 'dry', 'cool', 'heat', 'heat_cool', 'auto'];
   const MM = '<div class="mm" id="mm">' + ['min', 'avg', 'max'].map((k) => `<div data-k="${k}"><span></span><b></b><i></i></div>`).join('') + '</div>';
 
+  const ecobeeSvg = (model) => {
+    const large = /premium|enhanced/.test(model), premium = model === 'ecobee_premium', essential = model === 'ecobee_essential';
+    const w = large ? 168 : essential ? 126 : 164, h = large ? 168 : essential ? 166 : 164, x = (220-w)/2, y = (220-h)/2;
+    const sw = large ? 137 : essential ? 74 : 100, sh = large ? 139 : essential ? 103 : 101;
+    const sx = (220-sw)/2, sy = (220-sh)/2;
+    return `${HEAD()}<svg class="ecobee-screen" data-model="${model}" data-action="unknown" viewBox="0 0 220 220" role="img" aria-label="${ECOBEE_LABELS[model]}">
+      <defs><linearGradient id="ecoglass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#32383d"/><stop offset=".48" stop-color="#101418"/><stop offset="1" stop-color="#06080a"/></linearGradient></defs>
+      <rect x="${x+1}" y="${y+4}" width="${w}" height="${h}" rx="${large?41:27}" fill="black" opacity=".18"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${large?41:27}" fill="${premium?'#aab4bb':'#f5f6f7'}" stroke="${premium?'#69777f':'#c8cfd3'}" stroke-width="2.5"/>
+      <rect x="${x+3}" y="${y+1}" width="${w-6}" height="${h-6}" rx="${large?39:25}" fill="url(#ecoglass)" stroke="#0c1012"/>
+      <rect class="eco-frame" x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${large?22:12}" fill="#101519" stroke="#39424a" stroke-width="2"/>
+      <g class="eco-content" fill="#f2f5f7" text-anchor="middle" font-family="sans-serif"><text id="ecostate" x="110" y="${sy+14}" font-size="${large?8:6}" font-weight="500"></text><text id="t" x="110" y="${sy+sh*.56}" font-size="${large?37:26}" font-weight="400">--</text><text id="tu" x="110" y="${sy+sh*.68}" font-size="8">°</text><text id="ecotarget" x="110" y="${sy+sh*.83}" font-size="${large?12:8}"></text><text id="h" x="110" y="${sy+sh*.93}" font-size="8"></text></g>
+      <path class="eco-heat" d="M${sx+8} ${sy+sh-20}q-3-5 0-10t0-10" stroke="#ff9d56" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path class="eco-cool" d="M${sx+sw-8} ${sy+sh-38}v14m-5-11 10 8m0-8-10 8" stroke="#56bcf4" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <text x="110" y="${y+h-10}" fill="#a5b1b6" text-anchor="middle" font-family="sans-serif" font-size="5.5">ecobee</text></svg>${META}${NOTES}`;
+  };
   const TPL = {
+    ...Object.fromEntries(Object.keys(ECOBEE_LABELS).map(k=>[k,()=>ecobeeSvg(k)])),
     standard: (id) => `<div class="halo"></div>${HEAD()}
       <div class="body"><div class="vals">${VT}<div class="vh"><span id="h"></span><span class="trend" id="trend"></span></div>${META}</div>
         <div class="gfx">
@@ -834,7 +861,14 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
 
     _compute() {
       const c = this._c, now = Date.now(), tmp = this._tmp();
-      const t = this._temp(c.entity_temperature), h = this._raw(c.entity_humidity);
+      let t = this._temp(c.entity_temperature), h = this._raw(c.entity_humidity);
+      if (Object.hasOwn(ECOBEE_LABELS,this._style())) {
+        const cl = this._st(c.entity_climate), a = cl?.attributes || {};
+        if (cl && !/^(unavailable|unknown)$/i.test(String(cl.state))) {
+          if (!c.entity_temperature && a.current_temperature != null && Number.isFinite(Number(a.current_temperature))) t = tmp.conv(Number(a.current_temperature),cl);
+          if (!c.entity_humidity && a.current_humidity != null && Number.isFinite(Number(a.current_humidity))) h = Number(a.current_humidity);
+        }
+      }
       const tOut = this._temp(c.entity_outdoor_temperature), hOut = this._raw(c.entity_outdoor_humidity);
       const toC = (v) => tmp.toC(v);
       const sT = this._series('t', now, t), sH = this._series('h', now, h);
@@ -1115,7 +1149,19 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       }
       const [pLo, pHi] = this._out() ? OUT : [10, 30], pT = clamp01((tmp.toC(s.t) - pLo) / (pHi - pLo)); // 10 → 30 °C (outdoor_mode : −20 → 45 °C) : remplissage des anneaux
       const ring = (id, p) => { const e = $(id); if (e) e.style.strokeDasharray = `${(p * 100).toFixed(1)} 100`; };
+      const paintEcobee = () => {
+        const v = r.querySelector('.ecobee-screen'); const dead = !ck || /^(unknown|unavailable)$/i.test(String(ck.cs.state));
+        const raw = dead ? 'unavailable' : ck.cs.state === 'off' ? 'off' : String(ck.a.hvac_action || 'unknown');
+        const phase = /^(heating|preheating)$/.test(raw) ? 'heating' : raw === 'cooling' ? 'cooling' : /^(idle|off|fan|unavailable)$/.test(raw) ? raw : 'unknown';
+        v.dataset.action = phase;
+        txt('ecostate', dead ? this._t('unavailable') : this._climLabel(ck.cs, phase==='off' ? null : 'hvac_action', phase==='unknown' ? String(ck.cs.state) : phase));
+        const shown = ck && this._pending != null ? this._pending : ck?.t;
+        const target = phase==='off'||dead ? '' : fin(shown) ? `${this._fmt(shown)}°` : fin(ck.lo)&&fin(ck.hi) ? `${this._fmt(ck.lo)}–${this._fmt(ck.hi)}°` : '';
+        txt('ecotarget',target);
+        if (dead) {txt('t','--');txt('h','');}
+      };
       const paint = {
+        ...Object.fromEntries(Object.keys(ECOBEE_LABELS).map(k=>[k,paintEcobee])),
         standard: () => {
           const pct = fin(s.t) ? Math.max(0.12, pT) : 0.12, mh = 34 * pct;
           $('merc').setAttribute('y', (36 - mh).toFixed(1)); $('merc').setAttribute('height', (mh + 2).toFixed(1));
@@ -1730,7 +1776,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       const num = (name, min, max, step, unit, def) => ({ name, ...(def != null ? { default: def } : {}), selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       const tr = (name, minC, maxC, def) => { const g = tmp.range(minC, maxC); return num(name, g.min, g.max, 0.5, u, def); };
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
-      const sel = (name, opts) => ({ name, selector: { select: { mode: 'dropdown', options: opts.map(([value, k]) => ({ value, label: (T[this._lang()] || T.en)[k] || T.en[k] })) } } });
+      const sel = (name, opts) => ({ name, selector: { select: { mode: 'dropdown', options: opts.map(([value, k]) => ({ value, label: (T[this._lang()] || T.en)[k] || T.en[k] || ECOBEE_LABELS[value] || value })) } } });
       this._form.hass = this._hass;
       const d = { ...this._c };
       if (!d.variant && typeof d.style === 'string' && STYLES.includes(d.style)) { d.variant = d.style; delete d.style; }

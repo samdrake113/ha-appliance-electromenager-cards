@@ -41,3 +41,13 @@
 /* humidité sous la température sur l'écran du split */
 .wrap.k-ac_split svg text.lcd.with-hum { font-size: 7.6px !important; }
 .k-ac_split .lcdh { fill: var(--acc); font: 700 5.4px var(--paper-font-body1_-_font-family, Roboto, sans-serif); text-anchor: middle; opacity: .9; }
+/* Branded models show real action, not estimated idle airflow or unsupported swing. */
+.k-ac_split .cc-split .ac-flap { animation:none; }
+.k-ac_split.st-at_target .cc-split .ac-air path,.k-ac_split.st-standby .cc-split .ac-air path { animation:none; opacity:0; }
+.k-ac_split:is(.st-at_target,.st-standby,.st-defrost) .cc-split .ac-flap { transform:none; }
+.k-ac_split:is(.st-at_target,.st-standby,.st-defrost) .cc-split .ac-slot { opacity:0; }
+.cc-cassette-flap { transform:scaleY(1); transition:transform .35s; }
+.k-ac_split.active .cc-cassette-flap { transform:scaleY(.4); transform-origin:center; transform-box:fill-box; }
+.cc-cassette-air path { fill:none; stroke:var(--acc); stroke-width:1.8; stroke-dasharray:4 7; stroke-linecap:round; opacity:0; }
+.k-ac_split:is(.st-cooling,.st-heating,.st-ac_fan,.st-ac_dry) .cc-cassette-air path { opacity:.8;animation:ac-blow 1.2s linear infinite; }
+.k-ac_split.st-defrost .cc-cassette-flap { transform:none; }

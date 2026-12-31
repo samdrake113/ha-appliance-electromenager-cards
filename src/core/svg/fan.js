@@ -32,3 +32,25 @@ SVG.fan = () => `
   <path d="M34 34a35 35 0 0 1 22-15" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" fill="none" stroke-linecap="round"/>
   <g class="fn-ribbon"><path d="M93 44q8 2 12 -2q-4 6 -12 6z" fill="#ff7a59"/></g>
 </g>`;
+
+const CC_FANS = {
+  switchbot_circulator_fan: ['SwitchBot Circulator Fan', '#f2f4f6', '#242b32', false],
+  switchbot_battery_circulator_fan: ['SwitchBot Battery Circulator Fan', '#f2f4f6', '#242b32', true],
+  switchbot_circulator_fan_pro_white: ['SwitchBot Battery Circulator Fan 2 Pro White', '#f3f0eb', '#896b53', true],
+  switchbot_circulator_fan_pro_black: ['SwitchBot Battery Circulator Fan 2 Pro Black', '#282d33', '#3f464e', true],
+};
+const ccFanOriginal = SVG.fan;
+SVG.fan = c => {
+  const m = c && Object.hasOwn(CC_FANS,c.model) && CC_FANS[c.model];if(!m)return ccFanOriginal(c);
+  const [label, shell, grille, battery] = m, pro = c.model.includes('_pro_');
+  return `<defs>${DEFS}<linearGradient id="ID-ccfan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${shell}"/><stop offset="1" stop-color="${grille}"/></linearGradient></defs><g role="img" data-model="${c.model}" aria-label="${label}">
+    <ellipse cx="60" cy="128" rx="34" ry="3" fill="url(#ID-shadow)"/><path d="M32 113Q29 99 36 82L44 78L48 113H72L76 78L84 82Q91 99 88 113Z" fill="${shell}" stroke="${grille}" stroke-width="1.1"/>
+    <rect x="33" y="111" width="54" height="15" rx="6" fill="url(#ID-ccfan)" stroke="${grille}" stroke-width=".6"/><circle cx="47" cy="118" r="2" fill="${grille}"/><circle class="fn-led l1" cx="56" cy="119" r="1.5"/><circle class="fn-led l2" cx="61" cy="119" r="1.5"/><circle class="fn-led l3" cx="66" cy="119" r="1.5"/>${battery?'<path d="M75 117h6v4h-6zM81 118h1v2h-1" stroke="#a3acb3" fill="none" stroke-width=".6"/>':''}
+    ${pro?`<circle cx="60" cy="118" r="7" fill="#171a1d"/><text class="cc-fan-display" x="60" y="120" text-anchor="middle" font-size="5.5" fill="#fff">--</text><path class="cc-fan-light" d="M38 124H82" stroke="#42525c" stroke-width="2" fill="none" stroke-linecap="round"/>`:''}
+    <g class="fn-air"><path d="M23 35Q10 50 20 70M13 31Q0 50 12 74M97 35Q110 50 100 70M107 31Q120 50 108 74"/></g>
+    <g class="fn-head"><circle cx="60" cy="52" r="42" fill="${shell}" stroke="${grille}" stroke-width="1.8"/><circle cx="60" cy="52" r="37" fill="#343c44" stroke="${grille}" stroke-width=".8"/>
+      <g class="fn-blades" fill="${pro?'#77736a':'#626b73'}">${[0,72,144,216,288].map(a=>`<path transform="rotate(${a} 60 52)" d="M60 52Q46 42 55 21Q77 24 60 52Z"/>`).join('')}</g>
+      <circle class="fn-blur" cx="60" cy="52" r="34" fill="#c6d0da"/><g stroke="${grille}" fill="none" stroke-width="1.25">${Array.from({length:36},(_,i)=>`<path transform="rotate(${i*10} 60 52)" d="M60 46Q68 33 60 15"/>`).join('')}<circle cx="60" cy="52" r="37.2" stroke-width="2"/></g>
+      <circle cx="60" cy="52" r="11" fill="${grille}" stroke="${shell}" stroke-width=".4"/><text x="60" y="53" font-size="2.6" text-anchor="middle" font-family="sans-serif" fill="#fafafa">SwitchBot</text></g>
+  </g>`;
+};

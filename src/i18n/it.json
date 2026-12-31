@@ -930,6 +930,8 @@
     "buffer": "Serbatoio inerziale"
   },
   "air_water_heat_pump": {
+    "unavailable": "Non disponibile",
+    "defrost": "Sbrinamento",
     "name": "Pompa di calore aria-acqua",
     "off": "Spento",
     "standby": "Standby",

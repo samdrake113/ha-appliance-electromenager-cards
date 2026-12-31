@@ -930,6 +930,8 @@
     "buffer": "Puffertartály"
   },
   "air_water_heat_pump": {
+    "unavailable": "Nem elérhető",
+    "defrost": "Kiolvasztás",
     "name": "Air-to-water heat pump",
     "off": "Off",
     "standby": "Standby",

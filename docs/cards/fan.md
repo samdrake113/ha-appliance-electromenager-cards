@@ -15,3 +15,5 @@ entity: fan.bedroom_fan      # or power: sensor.fan_plug_power
 
 
 [← All cards](../../README.md#the-cards)
+
+See [the iRobot, SwitchBot, Daikin, Mitsubishi Electric and ecobee model choices](../cleaning-climate-models.md) for the additional manufacturer artwork, entity mapping and compatibility limitations.

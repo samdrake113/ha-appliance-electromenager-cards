@@ -18,7 +18,8 @@
   const IMG = window.__acImg("humidifier",0);
   // photo officielle détourée du Xiaomi Smart Humidifier 2 (645 × 1163 à l'origine, fenêtre de niveau d'eau en x 315-329, y 78-648)
   const IMG2 = window.__acImg("humidifier",1);
-  const STYLES = ['svg', 'smartmi', 'xiaomi2', 'mijiapro'];
+  const STYLES = ['svg', 'smartmi', 'xiaomi2', 'mijiapro', 'switchbot_humidifier', 'switchbot_evaporative'];
+  const SWITCHBOT_STYLES = {switchbot_humidifier:'SwitchBot Smart Humidifier (WoHumi)',switchbot_evaporative:'SwitchBot Evaporative Humidifier'};
   const OFF_RE = /^(off|false|0|standby|idle_off)$/i, BAD_RE = /^(unavailable|unknown|none|)$/i;
   const CLEAN_RE = /clean|nettoy|reinig|pulizia|schoon|czysz|curat|очист|clea/i, DRY_RE = /^(dry|sec|trocken|secco|droog|suchy|uscat|сух)|dry/i;
 
@@ -34,6 +35,8 @@
 .lowwater .badge{background:color-mix(in srgb,var(--hm-alert) 22%,transparent);color:var(--hm-alert)}
 .alert-line{display:none;margin-top:4px;font-size:12px;font-weight:600;color:var(--hm-alert);align-items:center;gap:4px}.lowwater .alert-line{display:flex}.alert-line ha-icon{--mdc-icon-size:16px}
 .body{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:4px}
+ha-card.lowwater:has([data-model^="switchbot_"]) :is(.mist,.pfan,.hm-evap-air){animation:none!important;opacity:0}
+@media(prefers-reduced-motion:reduce) { ha-card:has([data-model^="switchbot_"]) * { animation:none!important; } }
 svg{display:block;flex:0 1 calc(190px * var(--illus-scale,1));width:calc(190px * var(--illus-scale,1));max-width:100%;height:auto;margin:0 auto;cursor:pointer;overflow:visible}
 .tiles{flex:1 1 130px;display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;min-width:0}
 .tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
@@ -70,6 +73,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .unavailable svg{filter:grayscale(.85) opacity(.65)}
 .noanim *{animation:none!important}
 .pfan{transform-box:fill-box;transform-origin:center}.humidifying .pfan,.dry .pfan,.clean .pfan{animation:hmspin calc(2.4s * var(--spd)) linear infinite}
+.hm-evap-air{opacity:0}.humidifying .hm-evap-air,.dry .hm-evap-air{opacity:.65;animation:hm-airflow 1.8s linear infinite}
+@keyframes hm-airflow{to{stroke-dashoffset:-108}}
 @keyframes hmspin{to{transform:rotate(360deg)}}
 @keyframes hmrise{0%{opacity:0;transform:translateY(40px) scale(.6)}15%{opacity:.8}100%{opacity:0;transform:translateY(-260px) scale(1.7)}}
 @keyframes hmpulse{50%{opacity:.3}}
@@ -78,6 +83,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
   // corps : photo détourée (smartmi) ou dessin générique, dans le repère 1023 × 1590
   const BODY = {
+    // WoHumi: tall ultrasonic unit with 3.5 L removable tank and 360° outlet.
+    switchbot_humidifier: () => `<defs><linearGradient id="hmsbw"><stop stop-color="#d2d8dd"/><stop offset=".3" stop-color="#fff"/><stop offset=".75" stop-color="#f7f8f9"/><stop offset="1" stop-color="#d0d5da"/></linearGradient><linearGradient id="hmsbt"><stop stop-color="#171d23"/><stop offset=".28" stop-color="#78828a"/><stop offset=".63" stop-color="#343e47"/><stop offset="1" stop-color="#192026"/></linearGradient><clipPath id="hmsbwc"><path d="M80 171Q73 94 512 79Q949 94 944 171L912 1052Q510 1105 111 1052Z"/></clipPath></defs>
+      <g data-model="switchbot_humidifier"><path d="M80 171Q73 94 512 79Q949 94 944 171L912 1052Q510 1105 111 1052Z" fill="url(#hmsbt)" stroke="#60696f" stroke-width="7"/><rect id="hmxw" x="80" y="1055" width="864" height="0" opacity=".35" clip-path="url(#hmsbwc)" data-y="175" data-h="880"/><path d="M481 182H542V1035H481Z" fill="#a9bac7" opacity=".21"/><path d="M80 171Q510 226 944 171" stroke="#e2e7ec" opacity=".4" fill="none" stroke-width="9"/><ellipse cx="512" cy="101" rx="412" ry="54" fill="#e5e9ec" stroke="#aab5bc" stroke-width="6"/><ellipse cx="512" cy="101" rx="140" ry="26" fill="#303e48"/><path d="M111 1052Q512 1100 912 1052L898 1440Q512 1515 126 1440Z" fill="url(#hmsbw)" stroke="#cad1d5" stroke-width="5"/><path d="M114 1058Q512 1100 910 1058" stroke="#f7f9fa" stroke-width="5" fill="none"/><circle cx="512" cy="1257" r="49" fill="#eef2f4" stroke="#acb8c1" stroke-width="8"/><path d="M512 1225v25M490 1240a30 30 0 1 0 44 0" stroke="#82959f" stroke-width="6" fill="none" stroke-linecap="round"/><text x="512" y="1032" text-anchor="middle" fill="#a9b2b7" font-size="36" font-family="sans-serif">SwitchBot</text></g>`,
+    // Tall translucent reservoir, white rectangular shell; mist-free airflow only.
+    switchbot_evaporative: () => `<defs><linearGradient id="hmsbew"><stop stop-color="#d5dade"/><stop offset=".32" stop-color="#fff"/><stop offset=".82" stop-color="#f4f5f6"/><stop offset="1" stop-color="#d3d8db"/></linearGradient><linearGradient id="hmsbet"><stop stop-color="#c8d0d5" stop-opacity=".88"/><stop offset=".25" stop-color="#e4e8ec" stop-opacity=".8"/><stop offset=".8" stop-color="#aeb9c1" stop-opacity=".58"/><stop offset="1" stop-color="#e8ebec" stop-opacity=".7"/></linearGradient><clipPath id="hmsbwc"><rect x="83" y="204" width="532" height="1040" rx="40"/></clipPath></defs>
+      <g data-model="switchbot_evaporative"><path d="M70 134L260 75H936L978 123V1444L791 1550H70Z" fill="#e7eaed" stroke="#c6cdd3" stroke-width="6"/><path d="M621 134L978 123V1444L621 1548Z" fill="url(#hmsbew)" stroke="#c0c7cb" stroke-width="5"/><path d="M70 134L260 75H936L978 123L621 178Z" fill="#f2f4f5" stroke="#c6ccd0" stroke-width="5"/><path d="M70 134L621 178V1550H70Z" fill="url(#hmsbew)" stroke="#c6cdd3" stroke-width="5"/>
+      <rect x="83" y="204" width="532" height="1040" rx="40" fill="url(#hmsbet)" stroke="#bfc8cc" stroke-width="4"/><rect id="hmxw" x="83" y="1244" width="532" height="0" opacity=".3" clip-path="url(#hmsbwc)" data-y="204" data-h="1040"/><path d="M246 240H450" stroke="#fff" stroke-width="7"/><text x="349" y="277" fill="#fff" text-anchor="middle" font-size="32" font-family="sans-serif">MAX</text><path d="M159 1538Q158 1496 190 1496H496Q529 1496 528 1538Z" fill="#aab3ba"/>
+      <g stroke="#a9b3b9" stroke-width="5" fill="none" opacity=".55">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${350+i*45} ${90+i}l170 37"/>`).join('')}</g><text x="798" y="1150" fill="#adb6bd" font-size="38" text-anchor="middle" font-family="sans-serif">SwitchBot</text><g class="hm-evap-air" stroke="#81b7d0" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="24 30"><path d="M240 83Q188 7 218 -108M440 76Q410 -10 447 -124M640 83Q667 -10 635 -115"/></g></g>`,
     smartmi: () => `<image href="${IMG}" x="0" y="0" width="1023" height="1590"/>`,
     // Xiaomi Smart Humidifier 2 : photo mise à la hauteur du repère, fenêtre verticale de niveau d'eau qui se remplit en bleu
     xiaomi2: () => { const k = 1590 / 1163, x0 = (1023 - 645 * k) / 2, wx = x0 + 315 * k, ww = 14 * k, wy = 78 * k, wh = 570 * k;
@@ -145,9 +158,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     <ellipse class="shadow" cx="511" cy="1590" rx="470" ry="26" fill="#000"/>
     ${(BODY[style] || BODY.svg)()}
     <!-- brume : monte de l'ouverture du dessus -->
-    <g filter="url(#hmblur)" fill="#8fc2e8"><ellipse class="mist m1" cx="330" cy="90" rx="95" ry="48"/><ellipse class="mist m2" cx="520" cy="80" rx="110" ry="50"/><ellipse class="mist m3" cx="700" cy="92" rx="95" ry="46"/><ellipse class="mist m4" cx="450" cy="86" rx="80" ry="42"/></g>
+    <g${style === 'switchbot_evaporative' ? ' display="none"' : ''} filter="url(#hmblur)" fill="#8fc2e8"><ellipse class="mist m1" cx="330" cy="90" rx="95" ry="48"/><ellipse class="mist m2" cx="520" cy="80" rx="110" ry="50"/><ellipse class="mist m3" cx="700" cy="92" rx="95" ry="46"/><ellipse class="mist m4" cx="450" cy="86" rx="80" ry="42"/></g>
     <!-- écran LCD redessiné : humidité, wifi, barre d'eau, vitesse, mode (le Xiaomi Smart Humidifier 2 n'a pas d'écran) -->
-    <g${style === 'xiaomi2' || style === 'mijiapro' ? ' display="none"' : ''}>
+    <g${style === 'xiaomi2' || style === 'mijiapro' || Object.hasOwn(SWITCHBOT_STYLES,style) ? ' display="none"' : ''}>
     <rect x="322" y="334" width="400" height="76" rx="14" fill="url(#hmlcd)"/>
     <g class="lcd" fill="#f4f7f9">
       <text id="hmv" x="362" y="394" font-size="68" font-family="Roboto,Arial,sans-serif" font-weight="300" letter-spacing="-2">--</text>
@@ -329,7 +342,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const pv = r.getElementById('hmpv'); if (pv) pv.textContent = hv.textContent;
       r.getElementById('hmf').textContent = this._fanLetter(fanTxt) || '';
       const mm = r.getElementById('hmm'); mm.textContent = st === 'clean' ? 'CLEAN' : st === 'dry' ? 'DRY' : ''; mm.setAttribute('fill', st === 'clean' ? '#7fe9ff' : '#ffb74d');
-      const full = isNaN(water) ? (low ? 1 : 20) : Math.round(Math.max(0, Math.min(100, water)) / 5);
+      const full = isNaN(water) ? (low ? 1 : Object.hasOwn(SWITCHBOT_STYLES,this._style()) ? 0 : 20) : Math.round(Math.max(0, Math.min(100, water)) / 5);
       r.querySelectorAll('#hmw .wbar').forEach((b, i) => b.classList.toggle('e', i >= full));
       const xw = r.getElementById('hmxw'); if (xw) { const h = Number(xw.dataset.h) * full / 20; xw.setAttribute('height', h.toFixed(1)); xw.setAttribute('y', (Number(xw.dataset.y) + Number(xw.dataset.h) - h).toFixed(1)); }
 
@@ -382,7 +395,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'style', selector: { select: { mode: 'dropdown', options: STYLES.map((value) => ({ value, label: tr[`style_${value}`] || T.en[`style_${value}`] || value })) } } },
+        { name: 'style', selector: { select: { mode: 'dropdown', options: STYLES.map((value) => ({ value, label: SWITCHBOT_STYLES[value] || tr[`style_${value}`] || T.en[`style_${value}`] || value })) } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },

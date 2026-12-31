@@ -930,6 +930,8 @@
     "buffer": "Denge tankı"
   },
   "air_water_heat_pump": {
+    "unavailable": "Kullanılamıyor",
+    "defrost": "Buz çözme",
     "name": "Hava-su ısı pompası",
     "off": "Kapalı",
     "standby": "Beklemede",

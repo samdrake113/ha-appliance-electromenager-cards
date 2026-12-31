@@ -930,6 +930,8 @@
     "buffer": "Zbiornik buforowy"
   },
   "air_water_heat_pump": {
+    "unavailable": "Niedostępny",
+    "defrost": "Rozmrażanie",
     "name": "Air-to-water heat pump",
     "off": "Off",
     "standby": "Standby",

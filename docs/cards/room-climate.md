@@ -172,3 +172,5 @@ grid_options:
 | `entity_target` | target read from a sensor when there is no `entity_climate` (display only) |
 
 The time at the top right follows the Home Assistant language (24 h or AM/PM). Without heating the screen is slightly dimmed (standby look), and dimmed further when the thermostat is off. The default size of the card in a sections view is the full width (12 columns).
+
+See [the iRobot, SwitchBot, Daikin, Mitsubishi Electric and ecobee model choices](../cleaning-climate-models.md) for the additional manufacturer artwork, entity mapping and compatibility limitations.

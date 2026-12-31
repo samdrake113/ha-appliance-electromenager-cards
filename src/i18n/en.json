@@ -930,6 +930,8 @@
     "buffer": "Buffer tank"
   },
   "air_water_heat_pump": {
+    "unavailable": "Unavailable",
+    "defrost": "Defrosting",
     "name": "Air-to-water heat pump",
     "off": "Off",
     "standby": "Standby",

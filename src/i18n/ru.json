@@ -930,6 +930,8 @@
     "buffer": "Буферный бак"
   },
   "air_water_heat_pump": {
+    "unavailable": "Недоступно",
+    "defrost": "Разморозка",
     "name": "Air-to-water heat pump",
     "off": "Off",
     "standby": "Standby",

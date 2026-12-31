@@ -23,3 +23,24 @@ ${lcd(87.5, 86, 21, 12)}
 <g class="hp-out"><circle cx="46" cy="75" r="30"/><circle cx="46" cy="75" r="30"/><circle cx="46" cy="75" r="30"/></g>
 <path d="M112 98h4q3 0 3 3v19" stroke="#c77b3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
 <path d="M112 104h2q2 0 2 2v14" stroke="#2a2f35" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+
+const CC_OUTDOOR = {
+  daikin_cora_outdoor: ['Daikin Cora outdoor unit', '#e5e5e0', 'single'],
+  daikin_rzas_outdoor: ['Daikin RZAS ducted outdoor unit', '#e8e8e3', 'stacked'],
+  mitsubishi_ecodan_r290: ['Mitsubishi Electric Ecodan R290 PUZ-WZ', '#e1e2e0', 'r290'],
+};
+const ccOutdoorModel = c => Object.hasOwn(CC_OUTDOOR, c.model) ? CC_OUTDOOR[c.model] : null;
+const ccOutdoorOriginal = SVG.heat_pump;
+SVG.heat_pump = c => {
+  const m = ccOutdoorModel(c || {}); if (!m) return ccOutdoorOriginal(c);
+  const [label, colour, variant] = m, r290 = variant === 'r290', tall = variant === 'stacked' || r290;
+  const centres = variant === 'stacked' ? [[46,49],[46,96]] : [[46,77]];
+  const fan = ([x,y]) => `<g transform="translate(${x} ${y})"><circle r="23" fill="#20262b" stroke="#7c8790" stroke-width=".9"/><g class="cc-hp-fan" fill="#8d969d">${[0,90,180,270].map(a=>`<path transform="rotate(${a})" d="M0 0C-8-8-6-17 1-20Q8-15 0 0Z"/>`).join('')}</g><circle r="3.5" fill="#6c757a"/><g stroke="${r290?'#555c61':'#c6cbd0'}" fill="none" stroke-width=".8">${[7,12,18,22].map(r=>`<circle r="${r}"/>`).join('')}<path d="M-23 0H23M0-23V23M-16-16L16 16M16-16L-16 16"/></g></g>`;
+  return `<defs>${DEFS}<linearGradient id="ID-ccout" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${colour}"/><stop offset="1" stop-color="${r290?'#b6b8b8':'#aab0b3'}"/></linearGradient></defs><g data-model="${c.model}" role="img" aria-label="${label}">
+  <rect x="8" y="${tall?20:43}" width="104" height="${tall?105:75}" rx="2" fill="url(#ID-ccout)" stroke="#89939b"/><rect x="16" y="125" width="17" height="5" fill="#515a63"/><rect x="88" y="125" width="17" height="5" fill="#515a63"/>
+  <path d="M78 ${tall?22:45}V117M81 ${tall?22:45}V117" stroke="#89939b" stroke-width=".7"/>${r290 ? '<rect x="12" y="24" width="62" height="97" rx="1" fill="#212529"/>' : ''}${centres.map(fan).join('')}${r290?`<g stroke="#555c61" stroke-width=".52" opacity=".85">${Array.from({length:30},(_,i)=>`<path d="M${14+i*2} 26V119"/>`).join('')}</g>`:''}
+  <g stroke="${r290?'#8a949d':'#9fa7ad'}" stroke-width=".55">${Array.from({length:6},(_,i)=>`<path d="M85 ${57+i*4}H105"/>`).join('')}</g>
+  <text x="96" y="${tall?31:52}" font-size="3.6" fill="${r290?'#303437':'#3c515f'}" text-anchor="middle" font-family="sans-serif">${r290?'ECODAN':'DAIKIN'}</text>
+  <circle class="hp-led" cx="104" cy="106" r="1.4"/><g class="hp-steam"><path d="M32 25q-3-5 0-9t0-9M50 25q-3-5 0-9t0-9M68 25q-3-5 0-9t0-9"/></g>
+  </g>`;
+};

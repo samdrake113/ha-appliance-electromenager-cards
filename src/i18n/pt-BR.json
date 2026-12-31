@@ -930,6 +930,8 @@
     "buffer": "Tanque de inércia"
   },
   "air_water_heat_pump": {
+    "unavailable": "Indisponível",
+    "defrost": "Descongelando",
     "name": "Bomba de calor ar-água",
     "off": "Desligado",
     "standby": "Em espera",

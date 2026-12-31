@@ -930,6 +930,8 @@
     "buffer": "Ballon tampon"
   },
   "air_water_heat_pump": {
+    "unavailable": "Indisponible",
+    "defrost": "Dégivrage",
     "name": "PAC air/eau",
     "off": "Arrêt",
     "standby": "Veille",

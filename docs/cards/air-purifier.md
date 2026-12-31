@@ -50,3 +50,5 @@ Every tile opens the more-info dialog of its entity.
 **LG**: `model: lg_…` draws the LG PuriCare air purifiers, with every state of LG ThinQ and SmartThinQ: see [LG air care and vacuums](lg-air-care.md).
 
 [← All cards](../../README.md#the-cards)
+
+See [the iRobot, SwitchBot, Daikin, Mitsubishi Electric and ecobee model choices](../cleaning-climate-models.md) for the additional manufacturer artwork, entity mapping and compatibility limitations.

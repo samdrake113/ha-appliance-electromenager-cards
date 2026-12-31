@@ -20,3 +20,5 @@
 .k-fan.st-standby .l1 { fill: #ff8a3d; }
 @keyframes fn-osc { 0%, 100% { transform: scaleX(1) translateX(0); } 25% { transform: scaleX(.82) translateX(-4px); } 50% { transform: scaleX(1) translateX(0); } 75% { transform: scaleX(.82) translateX(4px); } }
 @keyframes fn-flap { from { transform: rotate(-12deg) scaleY(.8); } to { transform: rotate(14deg) scaleY(1.1); } }
+.cc-fan-light { opacity:.3; }
+.k-fan.lights-on .cc-fan-light { stroke:var(--cc-light,#fff1bf);opacity:1; }

@@ -930,6 +930,8 @@
     "buffer": "Ackumulatortank"
   },
   "air_water_heat_pump": {
+    "unavailable": "Otillgänglig",
+    "defrost": "Avfrostas",
     "name": "Luft/vatten-värmepump",
     "off": "Av",
     "standby": "Standby",

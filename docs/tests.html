@@ -5861,6 +5861,58 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// iRobot / SwitchBot cleaning and manufacturer climate models, exact state and animation behaviour.
+{
+ const base={entity:'vacuum.v',entity_battery:'sensor.b',entity_status:'sensor.s',entity_charging:'binary_sensor.charge',entity_emptying:'binary_sensor.bin',entity_mop:'binary_sensor.mop'};
+ const schema=customElements.get('appliance-robot-vacuum-solo-card').getConfigForm().schema;
+ const models=schema.find(o=>o.name==='model').selector.select.options.map(o=>o.value).filter(x=>/^(roomba_|braava_|switchbot_)/.test(x));
+ ok('Cleaning ranges expose 29 new choices and preserve existing LG options',models.length===29&&schema.filter(o=>o.name==='model').length===1&&schema.find(o=>o.name==='model').selector.select.options.some(o=>o.value==='lg_r9'),models.length);
+ const states=(st,stat='idle',ch='off',empty='off',mop='off',features=8192|4|16)=>[mk('vacuum.v',st,{supported_features:features}),mk('sensor.b',62),mk('sensor.s',stat),mk('binary_sensor.charge',ch),mk('binary_sensor.bin',empty),mk('binary_sensor.mop',mop)];
+ for(const model of models)for(const layout of ['default','compact']){
+  const c=card('robot-vacuum-solo',{...base,model,layout},states('idle'),'en'),v=c.sr.querySelector('#svg'),bad=[];
+  for(const [st,data] of [['idle',states('idle')],['cleaning',states('cleaning')],['paused',states('paused','charging','on','on')],['returning',states('returning')],['docked',states('docked')],['charging',states('docked','charging','on')],['emptying',states('docked','charging','on','on')],['error',states('error','charging','on','on')],['unknown',states('unknown','charging','on','on')],['unavailable',states('unavailable','charging','on','on')],['unavailable',[]]]){
+    c.el.hass=hassOf(data,'en'); const shown=[...v.querySelectorAll('.cc-sign path')].filter(x=>getComputedStyle(x).display!=='none');
+    if(v!==c.sr.querySelector('#svg')||v.dataset.model!==model||!v.classList.contains(st)||shown.length!==1||!shown[0].classList.contains('cc-'+st))bad.push(st+':class');
+    if((c.sr.querySelector('#cc-level').style.display==='none')!==['unknown','unavailable'].includes(st))bad.push(st+':battery');
+    const br=v.querySelector('.cc-brush');if(br&&matchMedia('(prefers-reduced-motion:no-preference)').matches&&(getComputedStyle(br).animationName!=='none')!==(st==='cleaning'))bad.push(st+':brush');
+    if(['unknown','unavailable'].includes(st)&&[...c.sr.querySelectorAll('.btn')].some(b=>!b.disabled))bad.push(st+':buttons');
+  }
+  c.el.hass=hassOf(states('cleaning','idle','off','off','on',8192|16),'en');if(!v.classList.contains('mop-attached')||!c.sr.querySelector('[data-a="pause"]').disabled)bad.push('mop/capability');
+  ok('Cleaning states '+model+' '+layout,!bad.length,bad.join(','));c.el.remove();
+ }
+ const c=card('robot-vacuum-solo',{...base,model:'roomba_690',animations:false},states('cleaning'),'en');ok('Branded vacuum animations off',getComputedStyle(c.sr.querySelector('.cc-brush')).animationName==='none');c.el.remove();
+ const x=card('robot-vacuum-solo',{...base,model:'roomba_690',image:'/local/robot.png'},states('cleaning'),'en');ok('Custom vacuum image overrides new art',!!x.sr.querySelector('image.uimg')&&!x.sr.querySelector('.cc-model'));x.el.remove();
+}
+{
+ const models=['daikin_cora','daikin_airbase_fdya','mitsubishi_msz_ap','mitsubishi_msz_ay','mitsubishi_msz_ln_pearl_white','mitsubishi_msz_ln_natural_white','mitsubishi_msz_ln_onyx_black','mitsubishi_msz_ln_ruby_red','mitsubishi_msz_ef_white','mitsubishi_msz_ef_silver','mitsubishi_msz_ef_black','mitsubishi_slz_m'];
+ const state=(s,a)=>[mk('climate.c',s,{...(a?{hvac_action:a}:{}),current_temperature:20,temperature:22})];
+ for(const model of models){const c=card('ac-split',{entity:'climate.c',model},state('heat','heating'),'en'),bad=[];const art=c.sr.querySelector('[data-model]'),flow=art?.querySelector('.ac-air path,.cc-cassette-air path');
+  for(const [s,a,key,run] of [['heat','heating','heating',true],['cool','cooling','cooling',true],['dry','drying','ac_dry',true],['fan_only','fan','ac_fan',true],['heat','idle','at_target',false],['heat',null,'standby',false],['heat','defrosting','defrost',false],['off','off','off',false],['unknown','heating','unavailable',false],['unavailable','heating','unavailable',false]]){c.el.hass=hassOf(state(s,a),'en');if(!art||c.sr.querySelector('[data-model]')!==art||!c.wrap.classList.contains('st-'+key))bad.push(key);if(flow&&matchMedia('(prefers-reduced-motion:no-preference)').matches&&(getComputedStyle(flow).animationName!=='none')!==run)bad.push(key+':air');}
+  ok('Branded HVAC states '+model,!bad.length,bad.join(','));c.el.remove();}
+ for(const model of ['daikin_cora_outdoor','daikin_rzas_outdoor','mitsubishi_ecodan_r290']){const c=card('heat-pump',{entity:'climate.c',model},state('heat','heating'),'en'),f=c.sr.querySelector('.cc-hp-fan'),bad=[];for(const [s,a,run] of [['heat','heating',true],['cool','cooling',true],['heat','idle',false],['off','off',false],['unavailable','heating',false]]){c.el.hass=hassOf(state(s,a),'en');if(!f||(matchMedia('(prefers-reduced-motion:no-preference)').matches&&(getComputedStyle(f).animationName!=='none')!==run))bad.push(s+':'+a);}ok('Branded outdoor fan states '+model,!bad.length,bad.join(','));c.el.remove();}
+ const ea=card('air-water-heat-pump',{model:'mitsubishi_ecodan_r290',entity_power:'sensor.p',entity_status:'climate.e'},[mk('sensor.p',900,W),mk('climate.e','heat',{hvac_action:'heating'})],'en');ok('Ecodan two-zone schematic uses actual one-fan casing',ea.sr.querySelectorAll('[data-model="mitsubishi_ecodan_r290"] .fan').length===1);
+ const ec=ea.sr.querySelector('ha-card'),check= (s,a,cls)=>{ea.el.hass=hassOf([mk('sensor.p',900,W),mk('climate.e',s,{hvac_action:a})],'en'); return ec.classList.contains(cls)&&!ec.classList.contains('run')&&!ec.classList.contains('z1')&&!ec.classList.contains('z2');};
+ ok('Ecodan stops fan and zone motion on off, fault, unknown and defrost',check('off','off','off')&&check('unknown','heating','unavailable')&&check('unavailable','heating','unavailable')&&check('heat','defrosting','defrost')&&check('error','error','alarm'));ea.el.remove();
+}
+{
+ const fans=['switchbot_circulator_fan','switchbot_battery_circulator_fan','switchbot_circulator_fan_pro_white','switchbot_circulator_fan_pro_black'];
+ const states=(s,p,l='off',osc=false)=>[mk('fan.f',s,{percentage:p,oscillating:osc}),mk('light.l',l,{rgb_color:[10,20,30]})];
+ for(const model of fans){const c=card('fan',{entity:'fan.f',model,light:'light.l'},states('on',30),'en'),b=c.sr.querySelector('.fn-blades'),bad=[];
+  for(const [s,p,key,run] of [['on',20,'fan_1',true],['on',50,'fan_2',true],['on',90,'fan_3',true],['off',0,'off',false],['unknown',90,'unavailable',false],['unavailable',90,'unavailable',false]]){c.el.hass=hassOf(states(s,p),'en');if(!b||!c.wrap.classList.contains('st-'+key)||(matchMedia('(prefers-reduced-motion:no-preference)').matches&&(getComputedStyle(b).animationName!=='none')!==run))bad.push(key);}
+  c.el.hass=hassOf(states('off',0,'on'),'en');if(!c.wrap.classList.contains('lights-on'))bad.push('independent light');ok('SwitchBot fan '+model,!bad.length,bad.join(','));c.el.remove();}
+ for(const model of ['switchbot_air_purifier','switchbot_air_purifier_table_white','switchbot_air_purifier_table_wood']){const c=card('air-purifier',{entity:'fan.f',model,light:'light.l',filter:'sensor.filter'},states('on',30),'en'),flow=c.sr.querySelector('.ap-flow path'),bad=[];
+  for(const [s,p,key,run] of [['on',20,'fan_1',true],['on',50,'fan_2',true],['on',90,'fan_3',true],['off',0,'off',false],['unknown',90,'unavailable',false]]){c.el.hass=hassOf([...states(s,p),mk('sensor.filter',10,{unit_of_measurement:'h'})],'en');if(!flow||!c.wrap.classList.contains('st-'+key)||c.wrap.classList.contains('filter-bad')||(matchMedia('(prefers-reduced-motion:no-preference)').matches&&(getComputedStyle(flow).animationName!=='none')!==run))bad.push(key);}
+  ok('SwitchBot purifier '+model+' does not treat usage hours as percent',!bad.length,bad.join(','));c.el.remove();}
+}
+{
+ for(const style of ['switchbot_humidifier','switchbot_evaporative']){const H=(s,a)=>[mk('humidifier.h',s,{current_humidity:40,humidity:60,action:a})];const c=card('humidifier',{entity:'humidifier.h',style},H('on','humidifying'),'en'),s=c.sr.querySelector('svg'),bad=[];if(!s.querySelector('[data-model="'+style+'"]'))bad.push('art');
+  if(style.endsWith('evaporative')&&getComputedStyle(s.querySelector('.mist').parentNode).display!=='none')bad.push('evaporative mist');
+  for(const [st,a,key] of [['on','humidifying','humidifying'],['on','idle','target'],['off','off','off'],['unavailable','humidifying','unavailable']]){c.el.hass=hassOf(H(st,a),'en');if(!c.sr.querySelector('ha-card').classList.contains(key))bad.push(key);}
+  ok('SwitchBot humidifier '+style,!bad.length,bad.join(','));c.el.remove();}
+ for(const variant of ['ecobee_premium','ecobee_enhanced','ecobee3_lite','ecobee_essential']){const H=(s,a)=>[mk('climate.c',s,{current_temperature:21,temperature:22,current_humidity:40,hvac_action:a})],c=card('room-climate',{variant,entity_climate:'climate.c'},H('heat','heating'),'en'),art=c.sr.querySelector('[data-model]'),bad=[];
+  for(const [st,a,key] of [['heat','heating','heating'],['cool','cooling','cooling'],['heat','idle','idle'],['off','off','off'],['unknown','heating','unavailable'],['unavailable','heating','unavailable']]){c.el.hass=hassOf(H(st,a),'en');if(!art||art.dataset.action!==key)bad.push(key); if(key==='unavailable'&&c.sr.getElementById('t')?.textContent!=='--')bad.push('unavailable stale temp');}
+  ok('Ecobee '+variant+' live action and stale-state suppression',!bad.length,bad.join(','));c.el.remove();}
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

@@ -930,6 +930,8 @@
     "buffer": "Buffervat"
   },
   "air_water_heat_pump": {
+    "unavailable": "Niet beschikbaar",
+    "defrost": "Ontdooien",
     "name": "Lucht-water-warmtepomp",
     "off": "Uit",
     "standby": "Stand-by",

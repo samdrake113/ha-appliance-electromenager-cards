@@ -221,6 +221,97 @@ function dbState(state, status) {
   return ['idle', 'cleaning', 'docked', 'returning', 'paused', 'charging', 'error', 'unavailable'].includes(state) ? state : 'unknown';
 }
 
+// iRobot and SwitchBot: top views of the actual robot, without a docking station,
+// like the other solo models. A finish is a distinct ID only where marketed.
+const CLEANING_MODELS = new Map([
+  ['roomba_690', ['iRobot Roomba 690', 'classic', '#34363a', '#bfc4c8']],
+  ['roomba_960', ['iRobot Roomba 960', 'classicCam', '#383a3d', '#a1a3a5']],
+  ['roomba_980', ['iRobot Roomba 980', 'classicCam', '#36383c', '#65594b']],
+  ['roomba_e5', ['iRobot Roomba e5', 'classic', '#24272b', '#373a40']],
+  ['roomba_i5_plus', ['iRobot Roomba i5+', 'cloth', '#3e4246', '#74787a']],
+  ['roomba_i7_plus', ['iRobot Roomba i7+', 'vision', '#232629', '#6e7278']],
+  ['roomba_s9_plus', ['iRobot Roomba s9+', 'd', '#202328', '#a56e53']],
+  ['roomba_j7_plus', ['iRobot Roomba j7+', 'frontCam', '#181a1d', '#9fa2a5']],
+  ['roomba_j9_plus', ['iRobot Roomba j9+', 'frontCam', '#19191a', '#63564b']],
+  ['roomba_combo_j7_plus', ['iRobot Roomba Combo j7+', 'arm', '#1c1e20', '#8e969a']],
+  ['roomba_combo_10_max', ['iRobot Roomba Combo 10 Max', 'arm', '#282a2c', '#595c5d']],
+  ['braava_m6_white', ['iRobot Braava jet m6 White', 'square', '#eef0f3', '#f9fafb']],
+  ['braava_m6_black', ['iRobot Braava jet m6 Black', 'square', '#24272b', '#24272b']],
+  ['braava_m6_graphite', ['iRobot Braava jet m6 Graphite', 'square', '#575b5e', '#55595e']],
+  ['roomba_105_combo_black', ['iRobot Roomba 105 Combo Black', 'lidar', '#292c30', '#383b3f']],
+  ['roomba_205_combo_white', ['iRobot Roomba 205 DustCompactor Combo White', 'dustcompact', '#e8eaec', '#f9fafb']],
+  ['roomba_205_combo_black', ['iRobot Roomba 205 DustCompactor Combo Black', 'dustcompact', '#212325', '#343537']],
+  ['roomba_405_black', ['iRobot Roomba Plus 405 Combo Black', 'dual', '#242527', '#292c30']],
+  ['roomba_405_white', ['iRobot Roomba Plus 405 Combo White', 'dual', '#e6e8eb', '#fbfcfc']],
+  ['roomba_505_white', ['iRobot Roomba Plus 505 Combo White', 'dualPro', '#e6e8eb', '#fbfcfc']],
+  ['roomba_505_black', ['iRobot Roomba Plus 505 Combo Black', 'dualPro', '#25272c', '#212327']],
+  ['roomba_705_combo_white', ['iRobot Roomba Max 705 Combo White', 'rollerMax', '#e6e8eb', '#fbfcfc']],
+  ['roomba_705_combo_black', ['iRobot Roomba Max 705 Combo Black', 'rollerMax', '#242527', '#323439']],
+  ['roomba_705_vac_black', ['iRobot Roomba Max 705 Vac Black', 'lidar', '#25282c', '#2f3135']],
+  ['roomba_705_vac_white', ['iRobot Roomba Max 705 Vac White', 'lidar', '#e6e8eb', '#fbfcfc']],
+  ['switchbot_k10_plus', ['SwitchBot K10+', 'mini', '#e3e6e7', '#fafbfc']],
+  ['switchbot_k10_plus_pro', ['SwitchBot K10+ Pro', 'miniPro', '#e3e6e7', '#fafbfc']],
+  ['switchbot_s10', ['SwitchBot S10', 'roller', '#e0e3e6', '#fafbfc']],
+  ['switchbot_s20', ['SwitchBot S20', 'rollerPro', '#e0e3e6', '#fafbfc']],
+]);
+const cleaningModel = c => !String(c.image || '').trim() && CLEANING_MODELS.has(c.model) ? c.model : null;
+function cleaningArt(model, compact) {
+  const [label, kind, shell, top] = CLEANING_MODELS.get(model);
+  const square = kind === 'square', d = kind === 'd', switchbot = model.startsWith('switchbot_');
+  const mini = kind.startsWith('mini'), dual = kind.startsWith('dual'), roller = kind.startsWith('roller');
+  const lidar = mini || dual || roller || kind === 'lidar', arm = kind === 'arm';
+  const light = parseInt(shell.slice(1, 3), 16) > 150, line = light ? '#aeb6bc' : '#111418', ink = light ? '#68717b' : '#d3d8df';
+  const shape = square ? '<rect x="-53" y="-53" width="106" height="106" rx="15"' : d ? '<path d="M-53-46Q-53-53-46-53H46Q53-53 53-46V0A53 53 0 0 1-53 0Z"' : '<circle r="53"';
+  const brush = x => `<g transform="translate(${x} -36)"><g class="cc-brush">${[0,120,240].map(a=>`<path d="M0 0Q9 -2 20 0" transform="rotate(${a})" fill="none" stroke="#747a82" stroke-width="1.7" stroke-linecap="round"/>`).join('')}</g><circle r="3" fill="#a1a5ab"/></g>`;
+  const marks={cleaning:'M-5-2L-1 2 6-5M0-6v4M-2-4h4',returning:'M-6 0L0-6 6 0M-4 0v6h8V0',charging:'M2-6L-5 1H0L-2 6 5-1H0z',docked:'M-5-2h10v7h-10zM-2-6v4M2-6v4',paused:'M-3-5v10M3-5v10',idle:'M-4 0h.1M0 0h.1M4 0h.1',error:'M0-6v7M0 4v1',unknown:'M-4-3Q0-8 3-3Q5 0 0 2M0 5v.1',unavailable:'M-5-5l10 10M5-5l-10 10',emptying:'M-5-3H5M-3-5H3M-4-3l1 8h6l1-8'};
+  const side = square ? '' : brush(d ? -38 : 39);
+  const mop = square ? '<rect x="-46" y="37" width="92" height="19" rx="4" fill="#808b94"/><path class="cc-mop-lines" d="M-40 44H40M-40 50H40" stroke="#a6cde4" stroke-width="2"/>' : dual ? [-30,30].map(x=>`<circle class="cc-pad" cx="${x}" cy="36" r="21" fill="#d2d6d8" stroke="#a7acb0" stroke-width="2" stroke-dasharray="1 1"/>`).join('') : roller ? '<rect x="-28" y="42" width="56" height="12" rx="4" fill="#656e77" stroke="#adb2b7" stroke-dasharray="2 2"/>' : '';
+  return `<svg id="svg" viewBox="${compact ? '43 0 154 142' : '0 0 240 142'}" role="img" aria-label="${label}" data-model="${model}"><defs>
+    <linearGradient id="cc-shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${top}"/><stop offset=".65" stop-color="${shell}"/><stop offset="1" stop-color="${line}"/></linearGradient>
+    <linearGradient id="cc-trim"><stop stop-color="${top}"/><stop offset=".5" stop-color="${light ? '#fff' : '#c0b9ae'}"/><stop offset="1" stop-color="${top}"/></linearGradient>
+    <pattern id="cc-cloth" width="1.8" height="1.8" patternUnits="userSpaceOnUse"><path d="M0 0L1.8 1.8M1.8 0L0 1.8" stroke="#e7e9eb" opacity=".16" stroke-width=".45"/></pattern>
+    </defs><g transform="translate(120 72)"><g class="cc-body"${mini||square?` transform="scale(${mini?.78:.86})"`:""}>${mop}${side}
+    ${shape} fill="#14191e" stroke="${line}" stroke-width="1.8" transform="translate(0 1.5)"/>
+    ${shape} fill="url(#cc-shell)" stroke="${line}" stroke-width="1.1"/>
+    ${square ? `<circle r="34" fill="${top}" stroke="${line}" stroke-width=".75"/><circle r="26" fill="url(#cc-trim)" opacity=".32"/><path d="M-12-52H12M-8-49H8" stroke="${ink}" stroke-width="1.7"/>` : d ? `<circle cy="6" r="36" fill="${top}" stroke="${line}" stroke-width="1.2"/><circle cy="6" r="32" fill="none" stroke="url(#cc-trim)" stroke-width="2"/><path d="M-44-42H44" stroke="#5b5d5e"/>` : `<circle r="46.5" fill="${top}" stroke="${line}" stroke-width=".55"/>${kind === 'cloth' ? '<circle r="46.5" fill="url(#cc-cloth)"/>' : ''}<path d="M-47-14Q0-41 47-14" stroke="${line}" fill="none" stroke-width=".6"/>` }
+    ${lidar ? `<circle cy="${mini ? -9 : -20}" r="${mini ? 13 : 15}" fill="${shell}" stroke="${line}"/><circle cy="${mini ? -9 : -20}" r="${mini ? 10 : 12}" fill="url(#cc-trim)" stroke="${line}" stroke-width="1.2"/><path d="M-8 ${mini ? -9:-20}H8" stroke="${ink}" opacity=".55"/>` : ['classicCam','vision'].includes(kind) ? `<rect x="-8" y="-43" width="16" height="8" rx="2" fill="#181c1f" stroke="${ink}" stroke-width=".5"/><circle cy="-39" r="2.9" fill="#5c6a79"/>` : ''}
+    ${['frontCam','arm','dualPro','roller','rollerPro','rollerMax'].includes(kind) || model.startsWith('roomba_705_vac') ? `<rect x="-12" y="-52" width="24" height="7" rx="3" fill="#11171c"/><circle cy="-49" r="2.6" fill="#73838f"/><path d="M-7-49h2M5-49h2" stroke="#9ba8ae"/>` : ''}
+    ${kind === 'dustcompact' ? `<path d="M-45 2H45A46.5 46.5 0 0 1-45 2Z" fill="${light ? '#edf0f2' : '#3d3f40'}" stroke="${line}"/><path d="M-10 17h20v4h-20z" fill="${light ? '#727b83' : '#15181a'}" stroke="#8a8c8e" stroke-width=".6"/><path d="M-39-22L-10-41M39-22L10-41" stroke="#55585a" stroke-width=".5"/>` : ''}
+    ${arm ? `<path d="M-46 10A48 48 0 0 0 46 10V17L35 31Q0 49-35 31L-46 17Z" fill="${shell}" stroke="${line}"/><path d="M-36 30Q0 45 36 30" stroke="${ink}" stroke-width=".5" fill="none"/>` : ''}
+    <g transform="translate(${d ? '31 -34' : lidar ? '0 -40' : kind === 'classic' || kind === 'classicCam' ? '0 -2' : '0 -25'})"><circle r="${kind.startsWith('classic') ? 10 : 4.5}" fill="${shell}" stroke="${ink}" stroke-width=".8"/><circle class="cc-led" r="${kind.startsWith('classic') ? 8 : 3.6}" fill="none" stroke-width="1.2"/>${kind.startsWith('classic') ? `<text y="1.4" text-anchor="middle" font-size="3.3" fill="${ink}">CLEAN</text>` : '<path d="M0-2v2" stroke="'+ink+'" stroke-width=".6"/>'}</g>
+    ${mini && kind === 'miniPro' ? `<rect x="45" y="-12" width="5" height="12" rx="2" fill="#29343b"/>` : ''}
+    <text y="${square ? 8 : d ? 15 : 28}" font-family="sans-serif" font-size="4.1" text-anchor="middle" fill="${ink}" letter-spacing=".25">${switchbot ? 'SwitchBot' : 'iRobot'}</text>
+    </g><circle id="cc-level" r="67" fill="none" stroke-width="1.8" pathLength="100" transform="rotate(-90)" stroke-linecap="round"/>
+    <g class="cc-sign" transform="translate(-60 -51)"><circle r="10.3" stroke="#fff" stroke-width=".8"/><g stroke="#fff" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">${Object.entries(marks).map(([k,path])=>`<path class="cc-${k}" d="${path}"/>`).join('')}</g></g>
+    <g class="cc-mop" transform="translate(-60 51)"><circle r="9" fill="#117dac" stroke="#fff"/><path d="M0-6C-1-4-4 0-4 1a4 4 0 0 0 8 0C4 0 1-4 0-6" fill="#fff"/></g></g></svg>`;
+}
+const CC_CSS = `
+  .cc-model { --cc:#677486; } .cc-model.cleaning { --cc:#058064; } .cc-model.returning { --cc:#1672c2; }
+  .cc-model.charging { --cc:#13804d; } .cc-model.docked { --cc:#536aa0; } .cc-model.paused { --cc:#ae6200; }
+  .cc-model.error { --cc:#c73238; } .cc-model.emptying { --cc:#7642bc; }
+  .cc-sign circle { fill:var(--cc); } .cc-led { stroke:var(--cc); }
+  .cc-sign path,.cc-mop { display:none; } .mop-attached .cc-mop { display:inline; }
+  .cleaning .cc-cleaning,.returning .cc-returning,.charging .cc-charging,.docked .cc-docked,.paused .cc-paused,.idle .cc-idle,.error .cc-error,.emptying .cc-emptying,.unknown .cc-unknown,.unavailable .cc-unavailable { display:inline; }
+  .unavailable .cc-body { opacity:.42; } .unknown .cc-body { opacity:.68; }
+  @media(prefers-reduced-motion:no-preference) {
+    .cc-model:not(.noanim).cleaning .cc-brush { animation:spin .65s linear infinite; }
+    .cc-model:not(.noanim).cleaning .cc-led,.cc-model:not(.noanim).charging #cc-level { animation:breathe 1.6s ease-in-out infinite; }
+    .cc-model:not(.noanim).returning .cc-returning,.cc-model:not(.noanim).emptying .cc-emptying { animation:hop 1.3s ease-in-out infinite; }
+    .cc-model:not(.noanim).error .cc-sign circle { animation:breathe 1s ease-in-out infinite; }
+    .cc-model:not(.noanim).cleaning.mop-attached .cc-mop { animation:breathe 1.2s ease-in-out infinite; }
+  }
+`;
+
+function cleaningState(state, status, charge, dust) {
+  // Primary HA state always wins over stale station or diagnostic signals.
+  if (['unavailable','unknown','error','paused','returning','cleaning'].includes(state)) return state;
+  if (!['docked','idle','charging'].includes(state)) return 'unknown';
+  if (status === 'error') return 'error';
+  if (dust === 'on' || (dust !== 'off' && /^(emptying|dust_collection)$/.test(status))) return 'emptying';
+  if (state === 'charging' || charge === 'on' || (charge !== 'off' && status === 'charging')) return 'charging';
+  return state;
+}
+
 // Logique commune (états, services, stats) — le dessin est dans la carte « seule » ci-dessous
 class ApplianceRobotVacuumCard extends HTMLElement {
   // option `device` (see core/device.js)
@@ -234,6 +325,8 @@ class ApplianceRobotVacuumCard extends HTMLElement {
   static getStubConfig(hass) { return { entity: Object.keys((hass && hass.states) || {}).find((i) => i.startsWith('vacuum.')) || '' }; }
 
   static getConfigForm() {
+    const lgForm = window.applianceLgForm ? window.applianceLgForm('robot_vacuum') : [];
+    const lgModels = lgForm.find(x => x.name === 'model')?.selector?.select?.options || [];
     return {
       computeHelper: (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help') : undefined),
       schema: [
@@ -244,6 +337,8 @@ class ApplianceRobotVacuumCard extends HTMLElement {
           { value: 'default', label: window.applianceEditorLabel('bulb_model_drawing') },
           ...Array.from(ROBOROCK, ([value, label]) => ({ value, label })),
           ...Array.from(DEEBOTS, ([value, label]) => ({ value, label })),
+          ...Array.from(CLEANING_MODELS, ([value, [label]]) => ({ value, label })),
+          ...lgModels.filter(({value}) => value),
         ] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
@@ -260,7 +355,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
         { name: 'entity_fan', selector: { entity: { domain: ['select', 'input_select', 'number', 'input_number', 'sensor'] } } },
         { name: 'entity_filter', selector: { entity: { domain: 'sensor' } } },
         { name: 'entity_brush', selector: { entity: { domain: 'sensor' } } },
-        ...(window.applianceLgForm ? window.applianceLgForm('robot_vacuum') : []),
+        ...lgForm.filter(x => x.name !== 'model'),
         { type: 'grid', name: '', schema: [
           { name: 'show_battery', selector: { boolean: {} }, default: true },
           { name: 'show_area', selector: { boolean: {} }, default: true },
@@ -301,8 +396,15 @@ class ApplianceRobotVacuumCard extends HTMLElement {
   // libellé perso (option labels) sinon traduction
   _l(k) { const L = this._config && this._config.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
 
+  _ccControlAllowed(action, e) {
+    if (!cleaningModel(this._config)) return true;
+    if (!e || ['unknown','unavailable'].includes(e.state)) return false;
+    const f = e.attributes?.supported_features;
+    const needed = {start:8192,pause:4,dock:16}[action]; // HA VacuumEntityFeature
+    return !!needed && (typeof f === 'number' ? !!(f & needed) : false);
+  }
   _call(action) {
-    if (!this._hass) return;
+    if (!this._hass || !this._ccControlAllowed(action,this._st(this._config.entity))) return;
     const svc = { start: 'start', pause: 'pause', dock: 'return_to_base' }[action];
     this._hass.callService('vacuum', svc, { entity_id: this._config.entity });
   }
@@ -332,8 +434,8 @@ class ApplianceRobotVacuumCard extends HTMLElement {
 
   _update() {
     if (!this._built || !this._hass) return;
-    const c = this._config, r = this.shadowRoot, rr = rrModel(c), db = dbModel(c);
-    const e = this._st(c.entity) || ((rr || db) && { state: 'unavailable' });
+    const c = this._config, r = this.shadowRoot, rr = rrModel(c), db = dbModel(c), cc = cleaningModel(c);
+    const e = this._st(c.entity) || ((rr || db || cc) && { state: 'unavailable' });
     if (!e) return;
     const a = e.attributes || {};
     const status = String((this._st(c.entity_status) || {}).state || a.status || '').toLowerCase();
@@ -341,15 +443,16 @@ class ApplianceRobotVacuumCard extends HTMLElement {
     if (st === 'docked' && /charg/.test(status)) st = 'charging';
     if (rr) st = rrState(e.state, status, this._st(c.entity_charging)?.state, this._st(c.entity_emptying)?.state);
     else if (db) st = dbState(e.state, status);
-    const emptying = !rr && !db && /empt|vidage|evacu|self.?clean/.test(status);
+    else if (cc) st = cleaningState(e.state, status, this._st(c.entity_charging)?.state, this._st(c.entity_emptying)?.state);
+    const emptying = !rr && !db && !cc && /empt|vidage|evacu|self.?clean/.test(status);
 
     // LG: the word of the appliance (or of Home Assistant) says more than the five states of the card
     const lgIds = this._lgOwn && st !== 'error' ? [c.entity_status, c.entity].filter((id) => this._txt(id) !== '—') : [], said = !this._lgOwn || st === 'error' ? this._t(emptying ? 'emptying' : st) : lgIds.length && e.state !== 'unavailable' ? this._txt(lgIds[0]) : this._state(e);
 
     const svg = r.getElementById('svg');
-    if (rr || db) {
+    if (rr || db || cc) {
       // Only signal a change. A resting device stays still and a refresh does not replay it.
-      const marker = svg.querySelector(rr ? '.rr-sign' : '.db-sign');
+      const marker = svg.querySelector(rr ? '.rr-sign' : db ? '.db-sign' : '.cc-sign');
       if (marker) {
         const next = st;
         if (marker.dataset.lastState && marker.dataset.lastState !== next && c.animations !== false &&
@@ -359,7 +462,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
         marker.dataset.lastState = next;
       }
     }
-    svg.setAttribute('class', rr ? `${st} roborock` : db ? `${st} deebot${!['unavailable', 'unknown'].includes(st) && this._st(c.entity_mop)?.state === 'on' ? ' mop-attached' : ''}` : `${st}${emptying ? ' emptying' : ''}${st === 'charging' ? ' docked' : ''}`);
+    svg.setAttribute('class', rr ? `${st} roborock` : db ? `${st} deebot${!['unavailable', 'unknown'].includes(st) && this._st(c.entity_mop)?.state === 'on' ? ' mop-attached' : ''}` : cc ? `${st} cc-model${c.animations === false ? ' noanim' : ''}${!['unavailable','unknown'].includes(st) && this._st(c.entity_mop)?.state === 'on' ? ' mop-attached' : ''}` : `${st}${emptying ? ' emptying' : ''}${st === 'charging' ? ' docked' : ''}`);
     r.getElementById('card').classList.toggle('error', st === 'error');
     r.getElementById('err').textContent = st === 'error' ? (a.error || this._t('error')) : '';
     if (this._lgOwn) r.getElementById('err').style.cssText = c.layout === 'compact' ? 'display:none' : 'margin:-12px 0'; // LG: the card keeps its height, with a name or without
@@ -367,12 +470,12 @@ class ApplianceRobotVacuumCard extends HTMLElement {
 
     // Boutons : met en évidence l'action correspondant à l'état
     const active = { cleaning: 'start', paused: 'pause', returning: 'dock', docked: 'dock', charging: 'dock' }[st];
-    r.querySelectorAll('.btn').forEach((b) => b.classList.toggle('on', b.dataset.a === active));
+    r.querySelectorAll('.btn').forEach((b) => { b.classList.toggle('on', b.dataset.a === active); if (cc) b.disabled = !this._ccControlAllowed(b.dataset.a,e); });
     r.getElementById('btns').style.display = c.show_buttons ? '' : 'none';
 
     const batt = this._num(c.entity_battery) ?? (a.battery_level ?? null);
-    if (rr || db) {
-      const ring = r.getElementById(rr ? 'rr-level' : 'db-level'), pct = Math.max(0, Math.min(100, Number(batt)));
+    if (rr || db || cc) {
+      const ring = r.getElementById(rr ? 'rr-level' : db ? 'db-level' : 'cc-level'), pct = Math.max(0, Math.min(100, Number(batt)));
       ring.style.display = batt === null || !Number.isFinite(pct) || ['unknown', 'unavailable'].includes(st) ? 'none' : '';
       ring.setAttribute('stroke-dasharray', `${pct || 0} 100`);
       ring.setAttribute('stroke', pct < 20 ? '#e53935' : pct < 50 ? '#e58b20' : '#20a477');
@@ -464,8 +567,8 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
       `<circle class="dust" cx="${70 + (i * 37) % 100}" cy="${132 + (i % 3) * 3}" r="${1.2 + (i % 3) * .5}" style="animation-delay:${(i * .17) % 1.4}s"/>`).join('');
     const compact = this._config.layout === 'compact', img = String(this._config.image || '').trim();
     // option image : la photo de l'utilisateur remplace le dessin (mêmes classes d'état pour l'atténuer à l'arrêt)
-    const rr = rrModel(this._config), db = dbModel(this._config);
-    const art = rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
+    const rr = rrModel(this._config), db = dbModel(this._config), cc = cleaningModel(this._config);
+    const art = rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : cc ? cleaningArt(cc, compact) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
       <svg viewBox="${compact ? '28 4 196 136' : '0 0 240 142'}" id="svg">
         <defs>
           <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3d8dd"/></linearGradient>
@@ -492,7 +595,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
       </svg>`;
     const btns = `<div class="btns" id="btns">${['start', 'pause', 'dock'].map((a) => `<button class="btn" data-a="${a}"><svg viewBox="0 0 24 24">${ICONS_VAC[a]}</svg>${this._t(a)}</button>`).join('')}</div>`;
     this.shadowRoot.innerHTML = `
-    <style>${COMMON_CSS_VAC}${rr ? RR_CSS : db ? DB_CSS : ''}
+    <style>${COMMON_CSS_VAC}${rr ? RR_CSS : db ? DB_CSS : cc ? CC_CSS : ''}
       .bot { transform-origin:120px 100px; }
       .cleaning .bot { animation:wiggle 2.4s ease-in-out infinite; }
       .returning .bot { animation:wiggle 1.6s ease-in-out infinite; }
@@ -536,7 +639,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
     super._update();
     if (!this._built || !this._hass) return;
     const e = this._st(this._config.entity); if (!e) return;
-    if (rrModel(this._config) || dbModel(this._config)) return;
+    if (rrModel(this._config) || dbModel(this._config) || cleaningModel(this._config)) return;
     // Anneau lumineux = niveau de batterie
     const b = this._num(this._config.entity_battery) ?? (e.attributes.battery_level ?? null);
     const pct = b === null ? 100 : Math.max(0, Math.min(100, b));

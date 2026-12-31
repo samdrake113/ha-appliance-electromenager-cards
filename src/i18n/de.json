@@ -930,6 +930,8 @@
     "buffer": "Pufferspeicher"
   },
   "air_water_heat_pump": {
+    "unavailable": "Nicht verfügbar",
+    "defrost": "Abtauen",
     "name": "Luft-Wasser-Wärmepumpe",
     "off": "Aus",
     "standby": "Standby",

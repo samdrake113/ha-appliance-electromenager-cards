@@ -36,3 +36,6 @@
 
 /* écran : PM2.5 */
 .wrap.k-air_purifier svg text.lcd, .wrap.k-air_purifier .lcd { font-size: 7.5px !important; letter-spacing: 0 !important; }
+.cc-ap-light { opacity:.25; }
+.k-air_purifier.lights-on .cc-ap-light { fill:var(--cc-light,#6dc9f5);opacity:.85; }
+.k-air_purifier.air-poor:not(.lights-on) .cc-ap-light { fill:#e6a345; }

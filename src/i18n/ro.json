@@ -930,6 +930,8 @@
     "buffer": "Rezervor tampon"
   },
   "air_water_heat_pump": {
+    "unavailable": "Indisponibil",
+    "defrost": "Dezghețare",
     "name": "Air-to-water heat pump",
     "off": "Off",
     "standby": "Standby",

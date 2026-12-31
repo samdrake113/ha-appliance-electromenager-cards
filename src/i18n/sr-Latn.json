@@ -930,6 +930,8 @@
     "buffer": "Akumulacioni rezervoar"
   },
   "air_water_heat_pump": {
+    "unavailable": "Nedostupno",
+    "defrost": "Odmrzavanje",
     "name": "Toplotna pumpa vazduh-voda",
     "off": "Isključeno",
     "standby": "Pripravnost",

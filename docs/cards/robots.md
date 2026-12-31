@@ -227,3 +227,5 @@ entity_rain: binary_sensor.garden_rain_detected
 
 The tyres move while mowing or returning. Grass appears only while mowing. The charging sensor adds a lightning bolt when docked or paused. A paused mower keeps its pause symbol while charging. The lights indicate movement on the card and do not report the physical LEDs. A custom `image` takes priority.
 If you have a separate sensor for leaving the station, set `entity_leaving` to that binary sensor to show a departure arrow and suppress clippings while the mower leaves.
+
+See [the iRobot, SwitchBot, Daikin, Mitsubishi Electric and ecobee model choices](../cleaning-climate-models.md) for the additional manufacturer artwork, entity mapping and compatibility limitations.

@@ -930,6 +930,8 @@
     "buffer": "Buffertank"
   },
   "air_water_heat_pump": {
+    "unavailable": "Utilgjengelig",
+    "defrost": "Avriming",
     "name": "Air-to-water heat pump",
     "off": "Off",
     "standby": "Standby",

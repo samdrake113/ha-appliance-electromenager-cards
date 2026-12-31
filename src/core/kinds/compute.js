@@ -408,6 +408,11 @@ ApplianceCardBase.prototype._compute = function () {
     // puissance sous le seuil : le groupe extérieur ne tourne pas (veille du contrôleur), on ignore hvac_action/mode
     if (watts !== null && !powered && (m.status === "cooling" || m.status === "heating")) m.status = "at_target";
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
+    // Branded AC drawings: an enabled mode alone is not evidence that a fan/compressor runs.
+    if ((kind === "ac_split" ? ccSplitModel(c) : ccOutdoorModel(c)) && isClim) {
+      if (BAD.includes(mode)) m.status = "unavailable";
+      else if (mode !== "off" && (!act || act === "off" || act === "unknown") && watts === null) m.status = "standby";
+    }
     m.acMode = mode && mode !== "off" ? mode : null;
     m.accent = m.status === "heating" ? "heat" : "cold";
   } else if (kind === "fan" || kind === "ceiling_fan") {
@@ -422,8 +427,13 @@ ApplianceCardBase.prototype._compute = function () {
     } else lvl = ["running", "on"].includes(base) ? 2 : 0;
     m.status = st || (lvl ? `fan_${lvl}` : "off");
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
-    if (kind === "fan") m.osc = isFan && main.attributes.oscillating != null ? !!main.attributes.oscillating : c.oscillating !== false;
-    else {
+    if (kind === "fan" && Object.hasOwn(CC_FANS, c.model)) {
+      if (isFan && BAD.includes(fs)) m.status = "unavailable";
+      m.lights = isOn(m.light);
+    }
+    if (kind === "fan") {
+      m.osc = isFan && main.attributes.oscillating != null ? !!main.attributes.oscillating : Object.hasOwn(CC_FANS,c.model) ? c.oscillating === true : c.oscillating !== false;
+    } else {
       // ventilateur de plafond : lampe intégrée (entité `light`), « lumière seule » si les pales sont à l'arrêt
       m.lights = c.show_light !== false && isOn(m.light);
       if (m.lights && m.status === "off" && base !== "unavailable") m.status = "lights";
@@ -449,6 +459,12 @@ ApplianceCardBase.prototype._compute = function () {
     m.status = st || (lvl ? `fan_${lvl}` : "off");
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     // qualité de l'air (PM2.5, µg/m³) et filtre (% de vie restante, ou binary_sensor « à remplacer »)
+    if (Object.hasOwn(CC_PURIFIERS,c.model)) {
+      if (isFan && BAD.includes(fs)) m.status = "unavailable";
+      m.lights = isOn(m.light);
+      // SwitchBot reports filter usage in hours, which isn't a remaining-percent sensor.
+      if (m.filterE && /^(h|hr|hrs|hours?)$/i.test(String(m.filterE.attributes?.unit_of_measurement || ''))) m.filterE = null;
+    }
     m.pm = num(m.pm25);
     if (m.pm != null && m.pm > (c.pm25_max ?? 35)) m.alerts.push("air_poor");
     const fv = m.filterE && !BAD.includes(String(m.filterE.state).toLowerCase()) ? m.filterE : null;

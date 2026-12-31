@@ -21,6 +21,13 @@ ApplianceCardBase.prototype._render = function (m) {
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
+  if ((kind === "fan" && Object.hasOwn(CC_FANS,c.model)) || (kind === "air_purifier" && Object.hasOwn(CC_PURIFIERS,c.model))) {
+    const display = this.shadowRoot.querySelector(".cc-fan-display");
+    if (display) display.textContent = m.status === "unavailable" ? "--" : m.status === "off" ? "" : m.pct != null ? String(Math.round(m.pct)) : "--";
+    const rgb = m.light?.attributes?.rgb_color;
+    if (Array.isArray(rgb) && rgb.length === 3 && rgb.every(v => Number.isFinite(v) && v >= 0 && v <= 255)) $("wrap").style.setProperty("--cc-light", `rgb(${rgb.join(',')})`);
+    else $("wrap").style.removeProperty("--cc-light");
+  }
   // illustration dynamic parts
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.

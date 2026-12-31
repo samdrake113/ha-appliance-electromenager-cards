@@ -930,6 +930,8 @@
     "buffer": "Depósito de inercia"
   },
   "air_water_heat_pump": {
+    "unavailable": "No disponible",
+    "defrost": "Desescarchando",
     "name": "Bomba de calor aire-agua",
     "off": "Apagado",
     "standby": "En espera",

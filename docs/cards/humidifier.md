@@ -61,3 +61,5 @@ water_low: 20
 **LG**: `model: lg_…` draws the LG HydroTower and HydroEssential, with every state of LG ThinQ: see [LG air care and vacuums](lg-air-care.md). It takes the place of `style`.
 
 [← All cards](../../README.md#the-cards)
+
+See [the iRobot, SwitchBot, Daikin, Mitsubishi Electric and ecobee model choices](../cleaning-climate-models.md) for the additional manufacturer artwork, entity mapping and compatibility limitations.

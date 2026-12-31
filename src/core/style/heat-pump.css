@@ -25,3 +25,6 @@
 
 /* écran : puissance */
 .wrap.k-heat_pump svg text.lcd, .wrap.k-heat_pump .lcd { font-size: 6px !important; letter-spacing: 0 !important; }
+.cc-hp-fan { transform-box:fill-box;transform-origin:center; }
+.k-heat_pump:is(.st-heating,.st-cooling,.st-ac_dry) .cc-hp-fan { animation:ac-rot .55s linear infinite; }
+.k-heat_pump.st-ac_fan .cc-hp-fan { animation:ac-rot 2s linear infinite; }
