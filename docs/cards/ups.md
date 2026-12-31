@@ -1,5 +1,7 @@
 # UPS
 
+The model selector also includes original drawings of 15 verified UPS variants. See the [peripherals evidence ledger](peripherals-range.md#ups-15-new-model-choices) for models, telemetry mapping and limits.
+
 `custom:appliance-ups-card`
 
 **UPS**: wall socket → tower UPS → protected internet box and NAS. On mains, current flows from the socket through the UPS to the devices. On battery, the socket goes dark with a crossed-out bolt, the screen turns orange, the UPS beeps and current flows from the battery only. The battery seen through the side panel follows `entity_charge`, the 5-LED bar follows `entity_load`, the screen shows the charge and the input voltage (runtime when on battery).

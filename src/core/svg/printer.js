@@ -36,13 +36,69 @@ const prLayers = (g, art) => {
   </g></g>
   <polygon class="pr-lcd-off" points="${g.lcd}" fill="#0b0e11"/>
   <polygon class="pr-lcd-on" points="${g.lcd}" fill="#8ff0ff"/>
-  <path class="pr-scan" d="${g.scan}" pathLength="100" fill="none" stroke="#9ff3ff" stroke-width="${g.beam}" stroke-linecap="round"/>
+  ${g.scan ? `<path class="pr-scan" d="${g.scan}" pathLength="100" fill="none" stroke="#9ff3ff" stroke-width="${g.beam}" stroke-linecap="round"/>` : ""}
   <circle class="pr-led${g.ledg ? " g" : ""}" cx="${lx}" cy="${ly}" r="${(lr * 1.8).toFixed(1)}" fill="url(#ID-led${g.ledg ? "g" : ""})"/>`;
+};
+// Original OEM-inspired front elevations. Exact model, front geometry and finish are separate
+// from the state graphic; airprint/SNMP capabilities are documented in docs/cards/printer.md.
+const PRINTER_RANGE = {
+  __proto__: null,
+  brother_hll2400dw: ["Brother HL-L2400DW", "laser", "#34373b", "#24272c"],
+  brother_hll2865dw: ["Brother HL-L2865DW", "laser-lcd", "#34373b", "#24272c"],
+  brother_dcpl2620dw: ["Brother DCP-L2620DW", "mfp", "#34373b", "#25282b"],
+  brother_mfcl2800dw: ["Brother MFC-L2800DW", "mfp-adf", "#34373b", "#25282b"],
+  brother_mfcl3740cdw: ["Brother MFC-L3740CDW", "mfp-color", "#e7e8e9", "#35393d"],
+  epson_et2850_black: ["Epson ET-2850 (black)", "tank-small", "#26282c", "#16181c"],
+  epson_et2870: ["Epson ET-2870", "tank-small", "#26282c", "#16181c"],
+  epson_et2871: ["Epson ET-2871", "tank-small", "#26282c", "#16181c"],
+  epson_et3850: ["Epson ET-3850", "tank-adf", "#242628", "#16181a"],
+  epson_et4850: ["Epson ET-4850", "tank-touch", "#242628", "#16181a"],
+  epson_et5850: ["Epson ET-5850", "tank-office", "#25282a", "#16181b"],
+  hp_laserjet_4002dw: ["HP LaserJet Pro 4002dw", "laser-hp", "#eceeef", "#92969c"],
+  hp_laserjet_4102fdw: ["HP LaserJet Pro MFP 4102fdw", "mfp-hp", "#eceeef", "#92969c"],
+  hp_officejet_9135e: ["HP OfficeJet Pro 9135e", "ink-office", "#e5e7e9", "#636a71"],
+  hp_officejet_9730e: ["HP OfficeJet Pro 9730e", "ink-wide", "#e5e7e9", "#60676e"],
+  canon_ts5350: ["Canon PIXMA TS5350 (black)", "pixma", "#27292d", "#16181a"],
+  canon_ts5351: ["Canon PIXMA TS5351 (white)", "pixma", "#f0f1f2", "#d9dce0"],
+  canon_ts5352: ["Canon PIXMA TS5352 (pink)", "pixma", "#e9a6b1", "#cf8996"],
+  canon_tr4650: ["Canon PIXMA TR4650 (black)", "pixma-adf", "#27292d", "#16181a"],
+  canon_tr4651: ["Canon PIXMA TR4651 (white)", "pixma-adf", "#f0f1f2", "#d9dce0"],
+  canon_gx7050: ["Canon MAXIFY GX7050", "maxify", "#e9ebed", "#d4d7da"],
+};
+const printerRangeArt = ([name, form, body, panel]) => {
+  const mono = form.startsWith("laser"), tank = form.startsWith("tank") || form === "maxify",
+    adf = /adf|touch|office|wide|mfp-color|mfp-hp|maxify/.test(form), scanner = !mono;
+  const h = mono ? 42 : form === "pixma" || form === "tank-small" ? 41 : /office|maxify|wide/.test(form) ? 68 : 56,
+    width = /wide/.test(form) ? 112 : /office|maxify|mfp-color/.test(form) ? 102 : 90, x = 60-width/2, y = 110-h, r = form === "pixma" ? 6 : 3;
+  const lcdX = mono ? (form === "laser-hp" ? x+width-23 : x+8) : form.startsWith("tank") ? x+12 : form.startsWith("pixma") ? x+width-25 : x+10;
+  const lcdW = /touch|office|wide|mfp-hp|mfp-color|maxify/.test(form) ? 20 : form === "laser" ? 10 : 15;
+  const lcdY = mono ? y+5 : y+11;
+  const art = `<g class="pr-range" data-printer-model="${esc(name)}">
+    <path d="M${x} ${y+6}l8 -8h${width-7}l-1 8v${h-4}h-${width}z" fill="${panel}" stroke="#5d6064" stroke-width=".45"/>
+    <rect x="${x}" y="${y+5}" width="${width}" height="${h-5}" rx="${r}" fill="${body}" stroke="#6f747a" stroke-width=".5"/>
+    ${scanner ? `<rect x="${x}" y="${y}" width="${width}" height="6" rx="2" fill="${panel}" stroke="#71757b" stroke-width=".4"/>` : `<rect x="${x+19}" y="${y}" width="${width-43}" height="5" rx="1.5" fill="#121519"/>`}
+    ${adf ? `<path d="M${x+8} ${y}v-7l12-5h${width-40}l8 5v7z" fill="${panel}" stroke="#74777a" stroke-width=".5"/><path d="M${x+19} ${y-7}h${width-38}m-${width-41} 3h${width-44}" fill="none" stroke="#92969b" stroke-width=".5"/>` : ""}
+    ${mono ? "" : `<rect x="${x+2}" y="${y+8}" width="${width-4}" height="18" rx="2" fill="${panel}"/>`}
+    <rect x="${lcdX-1}" y="${lcdY-1}" width="${lcdW+2}" height="8" rx="1" fill="#11171a"/>
+    ${Array.from({length:form==="mfp-adf"||form==="pixma-adf"?5:3},(_,i)=>`<circle cx="${lcdX+3+i*4}" cy="${lcdY+11}" r="1.3" fill="#92969b"/>`).join("")}
+    <rect x="${x+9}" y="${y+h*.52}" width="${width-18-(tank?20:0)}" height="12" rx="1" fill="#14171a" stroke="#555b60" stroke-width=".4"/>
+    <rect x="${x+5}" y="${y+h*.79}" width="${width-10}" height="${h*.15}" rx="1.5" fill="${panel}" stroke="#72757a" stroke-width=".4"/>
+    <path d="M${x+width*.42} ${y+h*.86}h${width*.16}" stroke="#81858b" stroke-width="1" stroke-linecap="round"/>
+    ${tank ? Array.from({length:4},(_,i)=>{ const tx=x+width-25+5.3*i; return `<rect x="${tx}" y="${y+h*.47}" width="4.5" height="${h*.26}" rx="1" fill="#2d3136" stroke="#747a80" stroke-width=".5"/><path d="M${tx+1} ${y+h*.52}v${h*.15}" stroke="#a1a7ac" opacity=".4"/>`; }).join("") : ""}
+    <text x="60" y="118" fill="var(--secondary-text-color,#8b939c)" font-size="5.5" font-weight="600" text-anchor="middle">${esc(name.replace(/\s+\([^)]+\)$/, ""))}</text></g>`;
+  const a=x+12,b=y+h*.52+2,w=width-24-(tank?20:0);
+  // The scanner layer is only included in scanner-capable models. Ink data remains in real tiles.
+  const g = {led:[x+width-8,lcdY+4,1.5],beam:1.3,lcd:`${lcdX},${lcdY} ${lcdX+lcdW},${lcdY} ${lcdX+lcdW},${lcdY+6} ${lcdX},${lcdY+6}`,
+    slot:`${a-2},${b-3} ${a+w+2},${b-3} ${a+w+2},${b+18} ${a-2},${b+18}`,
+    sheet:`${a},${b} ${a+w},${b} ${a+w},${b+15} ${a},${b+15}`,
+    sheetLines:[a+3,b+4,a+w-3,b+4,3],dy:[-18,2],scan:scanner?`M${x+5} ${y+2}H${x+width-5}`:""};
+  return {g,art};
 };
 SVG.printer = (c = {}) => {
   const k0 = String((c && c.model) || "").toLowerCase().replace(/[^a-z0-9]/g, ""), g = PRINTER_PHOTO[(c && c.model) || ""] || PRINTER_PHOTO[PRINTER_ALIAS[k0] || k0];
+  const range = PRINTER_RANGE[c.model], prRange = range && printerRangeArt(range);
   const defs = `<defs>${DEFS}
-<clipPath id="ID-slot"><polygon points="${(g || PRINTER_DRAWN).slot}"/></clipPath>
+<clipPath id="ID-slot"><polygon points="${(g || prRange?.g || PRINTER_DRAWN).slot}"/></clipPath>
 <radialGradient id="ID-led"><stop offset="0" stop-color="#8fd0ff"/><stop offset=".45" stop-color="#38a8ff" stop-opacity=".7"/><stop offset="1" stop-color="#38a8ff" stop-opacity="0"/></radialGradient>
 <radialGradient id="ID-ledg"><stop offset="0" stop-color="#b6ffb0"/><stop offset=".45" stop-color="#3ddc5a" stop-opacity=".7"/><stop offset="1" stop-color="#3ddc5a" stop-opacity="0"/></radialGradient>
 <linearGradient id="ID-sheet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9edf1"/></linearGradient>
@@ -50,6 +106,7 @@ SVG.printer = (c = {}) => {
 <linearGradient id="ID-prs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4d9df"/><stop offset="1" stop-color="#b6bdc6"/></linearGradient>
 <linearGradient id="ID-prl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#1a1d21"/></linearGradient>
 </defs>`;
+  if (prRange) return `${defs}<ellipse cx="60" cy="123" rx="50" ry="4" fill="url(#ID-shadow)"/>${prLayers(prRange.g, prRange.art)}`;
   if (g) {
     const s = 112 / g.w;
     return `${defs}<ellipse cx="60" cy="${g.sy || 122.5}" rx="48" ry="4" fill="url(#ID-shadow)"/>

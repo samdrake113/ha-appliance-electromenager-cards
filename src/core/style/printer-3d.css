@@ -298,3 +298,12 @@
 .k-printer_3d .info :is(.sub, .alert-line) { box-sizing: border-box; height: 18px; line-height: 18px; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @container (max-width: 280px) { :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
 @container (max-width: 320px) { :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
+
+/* Exact peripheral range: a state illustration, not measured gantry position. No fabricated vertical progress. */
+.indeterminate.st-printing .p3-periph .pd-gantry,.indeterminate.st-printing .p3-periph .pd-zbed{animation:none;transform:none;}
+.k-printer_3d:not(.st-printing) .p3-periph .pd-x,.k-printer_3d:not(.st-printing) .p3-periph .pd-bed,.k-printer_3d:not(.st-printing) .p3-periph .pd-reel{animation:none;}
+@media(prefers-reduced-motion:reduce){.p3-periph *{animation:none!important;transition:none!important}}
+/* fault alone does not prove a detached part */
+.k-printer_3d.st-failed .p3-periph .object{transform:none;}
+/* unknown progress is not a completed object */
+.k-printer_3d.indeterminate .p3-periph .object{opacity:0;}

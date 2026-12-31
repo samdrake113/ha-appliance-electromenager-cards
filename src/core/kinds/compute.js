@@ -248,6 +248,16 @@ ApplianceCardBase.prototype._compute = function () {
     // >= standby_threshold (1 W) = veille ; une entité d'état texte (IPP...) prime si elle le dit explicitement
     const raw = main && !["switch", "light", "input_boolean", "binary_sensor"].includes(domainOf(c.entity)) ? String(main.state).toLowerCase() : "";
     if (base === "unavailable" || base === "off" || (sw && !isOn(sw))) m.status = base === "unavailable" ? base : "off";
+    // Verified model-range illustrations require real status for mechanical activity.
+    // IPP doesn't expose a scan state; only an explicitly reported scanner state does.
+    else if (PRINTER_RANGE[c.model]) {
+      if (/error|erreur|jam|bourrage|fault|d[eé]faut|^stopped$/.test(raw)) m.status = "failed";
+      else if (/scan|num[eé]ris/.test(raw) && !PRINTER_RANGE[c.model][1].startsWith("laser")) m.status = "scanning";
+      else if (/print|impress|^processing$/.test(raw)) m.status = "printing";
+      else if (/deep.?sleep|hibernat|power.?off|[eé]teint|sommeil.?prof/.test(raw)) m.status = "off";
+      else if (/idle|ready|wait|sleep|standby|veille|attente|pr[eê]t|warm|cool|chauff|refroid|inactive|paused/.test(raw)) m.status = "standby";
+      else m.status = "unavailable";
+    }
     // « stopped » (IPP) : l'imprimante attend une intervention (papier, encre, capot…)
     else if (/error|erreur|jam|bourrage|fault|d[eé]faut|^stopped$/.test(raw)) m.status = "failed";
     else if (/scan|num[eé]ris/.test(raw)) m.status = "scanning";
@@ -279,7 +289,18 @@ ApplianceCardBase.prototype._compute = function () {
   } else if (kind === "printer_3d") {
     const raw = main ? `${main.state}`.toLowerCase() : "";
     m.eg = egState(hass, c, m.progress); // Elegoo: its own table (printer_3d_elegoo.js)
-    if (m.eg) m.status = m.eg.status;
+    if (P3_PERIPHERALS[c.model]) {
+      // Manual explicit printer/job state from the documented integration; no power-based job inference.
+      m.eg = null;
+      m.status = /error|failed|fault|^shutdown$/.test(raw) ? "failed"
+        : /^(paused|pausing)$/.test(raw) ? "paused"
+        : /^(finish|finished|done|complete|completed)$/.test(raw) ? "finished"
+        : /^(preparing|heating|preheating|homing|leveling|calibrating)$/.test(raw) ? "heating"
+        : /^(stopped|cancelled|canceled)$/.test(raw) ? "stopped"
+        : /^(printing|print_started|running)$/.test(raw) ? "printing"
+        : /^(idle|ready|standby|operational)$/.test(raw) ? "ready"
+        : /^(offline|off)$/.test(raw) ? "off" : "unavailable";
+    } else if (m.eg) m.status = m.eg.status;
     else if (/fail|error|erreur|[eé]chec|^shutdown$/.test(raw)) m.status = "failed"; // « shutdown » : Klipper arrêté sur défaut
     else if (/paus/.test(raw)) m.status = "paused";
     else if (/finish|done|complete|termin|fini/.test(raw)) m.status = "finished";
@@ -650,6 +671,13 @@ ApplianceCardBase.prototype._compute = function () {
       if (/^(not charging|unplugged|discharging|d[ée]branch|pas en charge|non en charge|entl[äa]dt)/.test(bs)) m.status = full ? "charged" : "standby";
       else if (/^(full|charged|plein|charg[ée]e?|voll)/.test(bs)) m.status = "charged";
       else if (/^(charging|en charge|l[äa]dt)/.test(bs)) m.status = full ? "charged" : "charging";
+    }
+    if (kind === "phone_charger" && PHN_MOBILE_MODELS[c.model]) {
+      const bs = String(main?.state ?? "").toLowerCase().replace(/[_-]+/g, " ").trim();
+      const binary = ["binary_sensor", "input_boolean"].includes(domainOf(c.entity));
+      m.status = (binary && bs === "on") || /^(charging|en charge)$/.test(bs) ? "charging"
+        : /^(full|charged)$/.test(bs) ? "charged"
+        : (binary && bs === "off") || /^(not charging|unplugged|discharging)$/.test(bs) ? "standby" : "unavailable";
     }
     if (kind === "phone_charger") {
       // mode Concentration (binary_sensor on / capteur texte avec le nom du mode), activité (Stationary, Walking…), présence (person / device_tracker)

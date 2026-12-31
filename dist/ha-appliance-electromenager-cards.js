@@ -2492,7 +2492,86 @@ const phnPad = (cx, cy, rx, ry, h) => `
 <ellipse class="phn-ring" cx="${cx}" cy="${cy}" rx="${rx - 3.5}" ry="${ry - 1.6}" fill="none" stroke-width="1.8"/>
 <circle class="phn-ring" cx="${cx + rx * .55}" cy="${cy + ry * .84 + h * .5}" r="1.1" fill="#38a8ff" stroke-width="0"/>
 <path d="${PHN_APPLE}" fill="#fff" opacity=".55" transform="translate(${cx - 2.6} ${cy + ry + h * .5 - 2.9}) scale(.22)"/>`;
+// Exact marketed finishes; native rear-view geometry preserves visible material and camera layout.
+// No screen, dock or notification is inferred from Companion App battery telemetry.
+const PHN_MOBILE_GROUPS = [
+  [["iPhone 13","iPhone 13 mini"],"apple-diagonal",[["Midnight","#252a34"],["Starlight","#f0ede6"],["(PRODUCT)RED","#c72534"],["Blue","#3e6b91"],["Pink","#f0d8d7"],["Green","#405649"]]],
+  [["iPhone 13 Pro","iPhone 13 Pro Max"],"apple-triple",[["Graphite","#515256"],["Gold","#ead8b7"],["Silver","#edf0ed"],["Sierra Blue","#9ab4cd"],["Alpine Green","#596d59"]]],
+  [["iPhone 14","iPhone 14 Plus"],"apple-diagonal",[["Midnight","#282b36"],["Starlight","#eeeae1"],["(PRODUCT)RED","#c62e37"],["Blue","#a7c2d9"],["Purple","#d7d0e5"],["Yellow","#f8dc61"]]],
+  [["iPhone 14 Pro","iPhone 14 Pro Max"],"apple-triple",[["Silver","#f1f0ed"],["Gold","#e1cba6"],["Space Black","#39383a"],["Deep Purple","#50465b"]]],
+  [["iPhone 15","iPhone 15 Plus"],"apple-diagonal",[["Black","#303335"],["Blue","#d8e7ed"],["Green","#c9ded1"],["Yellow","#f3e8b1"],["Pink","#edc3cb"]]],
+  [["iPhone 15 Pro","iPhone 15 Pro Max"],"apple-triple",[["Black Titanium","#444447"],["White Titanium","#e8e8e6"],["Blue Titanium","#485366"],["Natural Titanium","#b0ada5"]]],
+  [["iPhone 16","iPhone 16 Plus"],"apple-vertical",[["Black","#313235"],["White","#eff1ee"],["Pink","#e594b8"],["Teal","#71adb1"],["Ultramarine","#657ad5"]]],
+  [["iPhone 16 Pro","iPhone 16 Pro Max"],"apple-triple",[["Black Titanium","#353639"],["White Titanium","#edeeec"],["Natural Titanium","#b4b0a7"],["Desert Titanium","#c6a78d"]]],
+  [["iPhone 16e"],"apple-single",[["Black","#303135"],["White","#f0f0ed"]]],
+  [["iPhone 17e"],"apple-single",[["Black","#303135"],["White","#f0f0ed"],["Soft Pink","#ebcfd8"]]],
+  [["iPhone 17"],"apple-vertical",[["Black","#303135"],["White","#f0f0ee"],["Mist Blue","#afc3d7"],["Sage","#b5c5b5"],["Lavender","#c7bed9"]]],
+  [["iPhone 17 Pro","iPhone 17 Pro Max"],"apple-plateau",[["Silver","#dfe1e3"],["Cosmic Orange","#d77636"],["Deep Blue","#324a6b"]]],
+  [["iPhone Air"],"apple-air",[["Space Black","#353638"],["Cloud White","#edf0ee"],["Light Gold","#e4dccb"],["Sky Blue","#cad9e3"]]],
+  [["iPad mini (A17 Pro)","iPad Air 11 (M4)","iPad Air 13 (M4)"],"tablet-single",[["Space Grey","#666a70"],["Blue","#9aafc5"],["Purple","#b0a8c2"],["Starlight","#e2d9c8"]]],
+  [["iPad Pro 11 (M4)","iPad Pro 13 (M4)"],"tablet-square",[["Space Black","#3e4042"],["Silver","#d9dadb"]]],
+  [["Pixel 6"],"pixel-6",[["Stormy Black","#424448"],["Kinda Coral","#f7b8aa"],["Sorta Seafoam","#b7d7c7"]]],
+  [["Pixel 7"],"pixel-bar",[["Obsidian","#303236"],["Snow","#e9eae8"],["Lemongrass","#d3d5a0"]]],
+  [["Pixel 8"],"pixel-bar",[["Obsidian","#303236"],["Hazel","#a4a89e"],["Rose","#e7b1a9"],["Mint","#b6dfc7"]]],
+  [["Pixel 9"],"pixel-pill",[["Obsidian","#333437"],["Porcelain","#eae6df"],["Peony","#da7396"],["Wintergreen","#b6d6be"]]],
+  [["Pixel 10"],"pixel-pill3",[["Indigo","#6677bc"],["Frost","#bfc9df"],["Lemongrass","#cbd59d"],["Obsidian","#303235"]]],
+  [["Galaxy S22","Galaxy S22+"],"galaxy-island",[["Phantom Black","#343638"],["Phantom White","#eeefed"],["Green","#426960"],["Pink Gold","#e4baaa"]]],
+  [["Galaxy S23","Galaxy S23+"],"galaxy-rings",[["Phantom Black","#333536"],["Green","#727e6f"],["Cream","#e6e0d0"],["Lavender","#d8c8d8"]]],
+  [["Galaxy S24","Galaxy S24+"],"galaxy-rings",[["Onyx Black","#414145"],["Marble Grey","#b5b5b4"],["Cobalt Violet","#73677e"],["Amber Yellow","#dfd2a0"],["Sapphire Blue","#9aaec5"],["Sandstone Orange","#e6b595"],["Jade Green","#9eaea1"]]],
+  [["Galaxy S25","Galaxy S25+"],"galaxy-rings",[["Navy","#3c5276"],["Icyblue","#c5d8e5"],["Mint","#bfcfc6"],["Silver Shadow","#b5bac0"],["Blueblack","#343944"],["Coralred","#ce6259"],["Pinkgold","#dfc2ba"]]],
+  [["Galaxy S26","Galaxy S26+"],"galaxy-pill",[["Cobalt Violet","#746b91"],["Sky Blue","#afc9df"],["Black","#303236"],["White","#f1f1ef"],["Silver Shadow","#b8bbc0"],["Pink Gold","#dfc2b3"]]],
+  [["Galaxy Tab S11"],"tablet-single",[["Grey","#64686c"],["Silver","#d3d5d7"]]],
+  [["Galaxy Tab S11 Ultra"],"tablet-double",[["Grey","#64686c"],["Silver","#d3d5d7"]]]
+];
+const phnSlug = (s) => s.toLowerCase().replace(/\+/g," plus").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+const PHN_MOBILE_MODELS = Object.assign(Object.create(null), Object.fromEntries(PHN_MOBILE_GROUPS.flatMap(([names,design,finishes]) =>
+  names.flatMap(name => finishes.map(([finish,color]) => [phnSlug(name)+"_"+phnSlug(finish), { label: name+" – "+finish, name, design, finish, color }])))));
+function phnMobileArt({label,name,design,finish,color}) {
+  const tab=design.startsWith("tablet"), large=/Plus|\+|Max|Ultra|13 \(/.test(name), mini=/mini/.test(name);
+  const h=tab?(mini?84:large?106:96):(mini?80:/iPhone Air/.test(name)?96:large?99:91), w=tab?(large?72:mini?55:64):h*.485;
+  const x=60-w/2, y=8+(106-h)/2, r=tab?4.5:6.3, lens=(cx,cy,lr=4.1) =>
+    `<circle cx="${cx}" cy="${cy}" r="${lr+1}" fill="#22272d" stroke="#a6aaae" stroke-width=".45"/><circle cx="${cx}" cy="${cy}" r="${lr-.5}" fill="#131922"/><circle cx="${cx-1}" cy="${cy-1}" r="${lr*.32}" fill="#42536e"/>`;
+  const cx=x+8, cy=y+8, flash=(fx,fy)=>`<circle cx="${fx}" cy="${fy}" r="1.4" fill="#f6e7c2" opacity=".85"/>`;
+  let cam="";
+  if(design.startsWith("apple")) {
+    const diagonal=design==="apple-diagonal", triple=/triple|plateau/.test(design), plateau=/plateau|air/.test(design),
+      single=/single|air/.test(design), islandW=plateau?w-5:triple||diagonal?22:12, islandH=single?13:23;
+    cam=`<rect x="${x+2.5}" y="${y+2.5}" width="${islandW}" height="${islandH}" rx="${single?6:5}" fill="${color}" stroke="#272b30" stroke-opacity=".4"/>`+
+      lens(cx,cy)+(single?"":lens(diagonal?cx+10:cx,cy+10))+(triple?lens(cx+10,cy+5):"")+
+      flash(plateau?x+w-7:diagonal||triple?cx+10:cx+7,diagonal?cy:cy+11)+
+      (triple?`<circle cx="${plateau?x+w-7:cx+10}" cy="${cy+16}" r="1.7" fill="#33383d"/>`:"");
+  } else if(design.startsWith("pixel")) {
+    const first=design==="pixel-6", pill=design.includes("pill"), third=design==="pixel-pill3", barX=pill?x+3:x, barW=pill?w-6:w, by=y+13;
+    cam=`<rect x="${barX}" y="${by}" width="${barW}" height="15" rx="${pill?7.5:1}" fill="${first?"#202327":color}" stroke="#34383c" stroke-width=".55"/><rect x="${barX+3}" y="${by+3}" width="${third?28:22}" height="9" rx="4.5" fill="#1b2026"/>`+
+      lens(barX+8,by+7.5,3)+lens(barX+17,by+7.5,3)+(third?lens(barX+25,by+7.5,2.5):"")+flash(barX+barW-5,by+7.5);
+  } else if(design.startsWith("galaxy")) {
+    cam=(design==="galaxy-rings"?"":`<rect x="${design==="galaxy-island"?x:x+3}" y="${y+2}" width="14" height="35" rx="6" fill="${color}" stroke="#373b40" stroke-width=".5"/>`)+
+      [0,1,2].map(i=>lens(cx,cy+10*i)).join("")+flash(cx+9,cy+3);
+  } else {
+    const square=design==="tablet-square", twin=design==="tablet-double";
+    cam=(square?`<rect x="${x+3}" y="${y+3}" width="15" height="15" rx="3.5" fill="${color}" stroke="#40444a" stroke-width=".5"/>`:"")+
+      lens(cx,cy,tab?3.6:4)+(twin?lens(cx,cy+10,3.6):"")+(square?flash(cx+6,cy+6):"");
+  }
+  return `<defs>${DEFS}<linearGradient id="ID-mobile-sheen" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".25"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient></defs>
+  <g class="phn-range" data-mobile-model="${esc(label)}" data-mobile-finish="${esc(finish)}">
+    <ellipse cx="60" cy="${y+h+3}" rx="${w*.59}" ry="4.3" fill="url(#ID-shadow)"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}" stroke="#24272a" stroke-width="1.1"/>
+    <rect x="${x+1}" y="${y+1}" width="${w-2}" height="${h-2}" rx="${r-1}" fill="url(#ID-mobile-sheen)" stroke="#fff" stroke-opacity=".35" stroke-width=".4"/>
+    <rect x="${x-.6}" y="${y+22}" width="1.4" height="8" rx=".5" fill="#9a9a9c"/><rect x="${x+w-.8}" y="${y+23}" width="1.4" height="11" rx=".5" fill="#9b9b9d"/>
+    ${cam}
+    ${design.startsWith("apple")||name.startsWith("iPad")?`<path d="${PHN_APPLE}" fill="#fff" opacity=".35" transform="translate(55 ${y+h*.54}) scale(.42)"/>`:""}
+    <g class="mobile-indicator">
+      <rect x="39" y="118" width="34" height="10" rx="3" fill="#171c20" stroke="#828b93" stroke-width="1"/>
+      <rect x="73" y="121" width="2.5" height="4" rx="1" fill="#828b93"/>
+      <rect class="mobile-level" x="41" y="120" width="30" height="6" rx="1.3"/>
+      <path class="mobile-bolt" d="M58 116l-5 7h4l-1 6 7-9h-4z" fill="#fff" stroke="#222" stroke-width=".4"/>
+      <text class="mobile-value" x="60" y="137" text-anchor="middle" font-size="7" fill="currentColor" font-family="sans-serif">–</text>
+    </g>
+  </g>`;
+}
+
 SVG.phone_charger = (c) => {
+  if (PHN_MOBILE_MODELS[c?.model]) return phnMobileArt(PHN_MOBILE_MODELS[c.model]);
   const model = c && ["ipad", "apple_watch"].includes(c.model) ? c.model : "iphone";
   const defs = `<defs>${DEFS}${PHN_DEFS}</defs>`;
   if (model === "ipad") return `${defs}
@@ -2691,13 +2770,69 @@ const prLayers = (g, art) => {
   </g></g>
   <polygon class="pr-lcd-off" points="${g.lcd}" fill="#0b0e11"/>
   <polygon class="pr-lcd-on" points="${g.lcd}" fill="#8ff0ff"/>
-  <path class="pr-scan" d="${g.scan}" pathLength="100" fill="none" stroke="#9ff3ff" stroke-width="${g.beam}" stroke-linecap="round"/>
+  ${g.scan ? `<path class="pr-scan" d="${g.scan}" pathLength="100" fill="none" stroke="#9ff3ff" stroke-width="${g.beam}" stroke-linecap="round"/>` : ""}
   <circle class="pr-led${g.ledg ? " g" : ""}" cx="${lx}" cy="${ly}" r="${(lr * 1.8).toFixed(1)}" fill="url(#ID-led${g.ledg ? "g" : ""})"/>`;
+};
+// Original OEM-inspired front elevations. Exact model, front geometry and finish are separate
+// from the state graphic; airprint/SNMP capabilities are documented in docs/cards/printer.md.
+const PRINTER_RANGE = {
+  __proto__: null,
+  brother_hll2400dw: ["Brother HL-L2400DW", "laser", "#34373b", "#24272c"],
+  brother_hll2865dw: ["Brother HL-L2865DW", "laser-lcd", "#34373b", "#24272c"],
+  brother_dcpl2620dw: ["Brother DCP-L2620DW", "mfp", "#34373b", "#25282b"],
+  brother_mfcl2800dw: ["Brother MFC-L2800DW", "mfp-adf", "#34373b", "#25282b"],
+  brother_mfcl3740cdw: ["Brother MFC-L3740CDW", "mfp-color", "#e7e8e9", "#35393d"],
+  epson_et2850_black: ["Epson ET-2850 (black)", "tank-small", "#26282c", "#16181c"],
+  epson_et2870: ["Epson ET-2870", "tank-small", "#26282c", "#16181c"],
+  epson_et2871: ["Epson ET-2871", "tank-small", "#26282c", "#16181c"],
+  epson_et3850: ["Epson ET-3850", "tank-adf", "#242628", "#16181a"],
+  epson_et4850: ["Epson ET-4850", "tank-touch", "#242628", "#16181a"],
+  epson_et5850: ["Epson ET-5850", "tank-office", "#25282a", "#16181b"],
+  hp_laserjet_4002dw: ["HP LaserJet Pro 4002dw", "laser-hp", "#eceeef", "#92969c"],
+  hp_laserjet_4102fdw: ["HP LaserJet Pro MFP 4102fdw", "mfp-hp", "#eceeef", "#92969c"],
+  hp_officejet_9135e: ["HP OfficeJet Pro 9135e", "ink-office", "#e5e7e9", "#636a71"],
+  hp_officejet_9730e: ["HP OfficeJet Pro 9730e", "ink-wide", "#e5e7e9", "#60676e"],
+  canon_ts5350: ["Canon PIXMA TS5350 (black)", "pixma", "#27292d", "#16181a"],
+  canon_ts5351: ["Canon PIXMA TS5351 (white)", "pixma", "#f0f1f2", "#d9dce0"],
+  canon_ts5352: ["Canon PIXMA TS5352 (pink)", "pixma", "#e9a6b1", "#cf8996"],
+  canon_tr4650: ["Canon PIXMA TR4650 (black)", "pixma-adf", "#27292d", "#16181a"],
+  canon_tr4651: ["Canon PIXMA TR4651 (white)", "pixma-adf", "#f0f1f2", "#d9dce0"],
+  canon_gx7050: ["Canon MAXIFY GX7050", "maxify", "#e9ebed", "#d4d7da"],
+};
+const printerRangeArt = ([name, form, body, panel]) => {
+  const mono = form.startsWith("laser"), tank = form.startsWith("tank") || form === "maxify",
+    adf = /adf|touch|office|wide|mfp-color|mfp-hp|maxify/.test(form), scanner = !mono;
+  const h = mono ? 42 : form === "pixma" || form === "tank-small" ? 41 : /office|maxify|wide/.test(form) ? 68 : 56,
+    width = /wide/.test(form) ? 112 : /office|maxify|mfp-color/.test(form) ? 102 : 90, x = 60-width/2, y = 110-h, r = form === "pixma" ? 6 : 3;
+  const lcdX = mono ? (form === "laser-hp" ? x+width-23 : x+8) : form.startsWith("tank") ? x+12 : form.startsWith("pixma") ? x+width-25 : x+10;
+  const lcdW = /touch|office|wide|mfp-hp|mfp-color|maxify/.test(form) ? 20 : form === "laser" ? 10 : 15;
+  const lcdY = mono ? y+5 : y+11;
+  const art = `<g class="pr-range" data-printer-model="${esc(name)}">
+    <path d="M${x} ${y+6}l8 -8h${width-7}l-1 8v${h-4}h-${width}z" fill="${panel}" stroke="#5d6064" stroke-width=".45"/>
+    <rect x="${x}" y="${y+5}" width="${width}" height="${h-5}" rx="${r}" fill="${body}" stroke="#6f747a" stroke-width=".5"/>
+    ${scanner ? `<rect x="${x}" y="${y}" width="${width}" height="6" rx="2" fill="${panel}" stroke="#71757b" stroke-width=".4"/>` : `<rect x="${x+19}" y="${y}" width="${width-43}" height="5" rx="1.5" fill="#121519"/>`}
+    ${adf ? `<path d="M${x+8} ${y}v-7l12-5h${width-40}l8 5v7z" fill="${panel}" stroke="#74777a" stroke-width=".5"/><path d="M${x+19} ${y-7}h${width-38}m-${width-41} 3h${width-44}" fill="none" stroke="#92969b" stroke-width=".5"/>` : ""}
+    ${mono ? "" : `<rect x="${x+2}" y="${y+8}" width="${width-4}" height="18" rx="2" fill="${panel}"/>`}
+    <rect x="${lcdX-1}" y="${lcdY-1}" width="${lcdW+2}" height="8" rx="1" fill="#11171a"/>
+    ${Array.from({length:form==="mfp-adf"||form==="pixma-adf"?5:3},(_,i)=>`<circle cx="${lcdX+3+i*4}" cy="${lcdY+11}" r="1.3" fill="#92969b"/>`).join("")}
+    <rect x="${x+9}" y="${y+h*.52}" width="${width-18-(tank?20:0)}" height="12" rx="1" fill="#14171a" stroke="#555b60" stroke-width=".4"/>
+    <rect x="${x+5}" y="${y+h*.79}" width="${width-10}" height="${h*.15}" rx="1.5" fill="${panel}" stroke="#72757a" stroke-width=".4"/>
+    <path d="M${x+width*.42} ${y+h*.86}h${width*.16}" stroke="#81858b" stroke-width="1" stroke-linecap="round"/>
+    ${tank ? Array.from({length:4},(_,i)=>{ const tx=x+width-25+5.3*i; return `<rect x="${tx}" y="${y+h*.47}" width="4.5" height="${h*.26}" rx="1" fill="#2d3136" stroke="#747a80" stroke-width=".5"/><path d="M${tx+1} ${y+h*.52}v${h*.15}" stroke="#a1a7ac" opacity=".4"/>`; }).join("") : ""}
+    <text x="60" y="118" fill="var(--secondary-text-color,#8b939c)" font-size="5.5" font-weight="600" text-anchor="middle">${esc(name.replace(/\s+\([^)]+\)$/, ""))}</text></g>`;
+  const a=x+12,b=y+h*.52+2,w=width-24-(tank?20:0);
+  // The scanner layer is only included in scanner-capable models. Ink data remains in real tiles.
+  const g = {led:[x+width-8,lcdY+4,1.5],beam:1.3,lcd:`${lcdX},${lcdY} ${lcdX+lcdW},${lcdY} ${lcdX+lcdW},${lcdY+6} ${lcdX},${lcdY+6}`,
+    slot:`${a-2},${b-3} ${a+w+2},${b-3} ${a+w+2},${b+18} ${a-2},${b+18}`,
+    sheet:`${a},${b} ${a+w},${b} ${a+w},${b+15} ${a},${b+15}`,
+    sheetLines:[a+3,b+4,a+w-3,b+4,3],dy:[-18,2],scan:scanner?`M${x+5} ${y+2}H${x+width-5}`:""};
+  return {g,art};
 };
 SVG.printer = (c = {}) => {
   const k0 = String((c && c.model) || "").toLowerCase().replace(/[^a-z0-9]/g, ""), g = PRINTER_PHOTO[(c && c.model) || ""] || PRINTER_PHOTO[PRINTER_ALIAS[k0] || k0];
+  const range = PRINTER_RANGE[c.model], prRange = range && printerRangeArt(range);
   const defs = `<defs>${DEFS}
-<clipPath id="ID-slot"><polygon points="${(g || PRINTER_DRAWN).slot}"/></clipPath>
+<clipPath id="ID-slot"><polygon points="${(g || prRange?.g || PRINTER_DRAWN).slot}"/></clipPath>
 <radialGradient id="ID-led"><stop offset="0" stop-color="#8fd0ff"/><stop offset=".45" stop-color="#38a8ff" stop-opacity=".7"/><stop offset="1" stop-color="#38a8ff" stop-opacity="0"/></radialGradient>
 <radialGradient id="ID-ledg"><stop offset="0" stop-color="#b6ffb0"/><stop offset=".45" stop-color="#3ddc5a" stop-opacity=".7"/><stop offset="1" stop-color="#3ddc5a" stop-opacity="0"/></radialGradient>
 <linearGradient id="ID-sheet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9edf1"/></linearGradient>
@@ -2705,6 +2840,7 @@ SVG.printer = (c = {}) => {
 <linearGradient id="ID-prs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4d9df"/><stop offset="1" stop-color="#b6bdc6"/></linearGradient>
 <linearGradient id="ID-prl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#1a1d21"/></linearGradient>
 </defs>`;
+  if (prRange) return `${defs}<ellipse cx="60" cy="123" rx="50" ry="4" fill="url(#ID-shadow)"/>${prLayers(prRange.g, prRange.art)}`;
   if (g) {
     const s = 112 / g.w;
     return `${defs}<ellipse cx="60" cy="${g.sy || 122.5}" rx="48" ry="4" fill="url(#ID-shadow)"/>
@@ -4451,6 +4587,61 @@ ${rt(322.500, 562, 15, 16, "02").replace("rotate(90)", "")}<path d="M314.500 572
 <path class="pd-err" d="${win}"/>`, RS_DEFS + bfGrad("rscab", "h", [[0, "#2b2b2f"], [.4, "#1d1d20"], [1, "#0c0c0e"]]) + bfGrad("rsgrip", "h", [[0, "#8a8a8c"], [1, "#4f4f51"]]) + `<linearGradient id="ID-rssheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></linearGradient><linearGradient id="ID-rsb" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#8b8b8d"/><stop offset=".5" stop-color="#656567"/><stop offset="1" stop-color="#454547"/></linearGradient>` + bfGrad("rsr", "v", [[0, "#6d6d6f"], [.6, "#58585a"], [1, "#3b3b3d"]]) + `<clipPath id="ID-rslid"><path d="${win}"/></clipPath>` + pdClip("rsair", 302, 302, 269, 185));
 };
 Object.assign(EG_MODELS, { jupiterse: RS_JUPSE, jupiter: RS_JUP, jupiter6k: RS_JUP, jupiter2: RS_JUP2 });
+
+/* Original front-view outlines of exact FDM printer models. Shared pd components display
+   the job animation, not live axis telemetry. Physical finishes reference OEM product pages. */
+const P3_PERIPHERALS = {
+  __proto__: null,
+  kobra2_svg: {name:"KOBRA 2", width:72, gantry:95, bed:47, side:"spool", shape:"k2", accent:"#de5935"},
+  kobra2pro_svg: {name:"KOBRA 2 PRO", width:72, gantry:95, bed:47, side:"spool", shape:"k2pro", accent:"#df5937"},
+  kobra2max_svg: {name:"KOBRA 2 MAX", width:89, gantry:102, bed:68, side:"spool", shape:"k2max", accent:"#dd5936"},
+  kobra3_svg: {name:"KOBRA 3", width:75, gantry:93, bed:52, side:"spool", shape:"k3", accent:"#e4653e"},
+  kobras1_svg: {name:"KOBRA S1", width:76, gantry:98, bed:55, shape:"s1", accent:"#f16a32"},
+  neptune4max_svg: {name:"NEPTUNE 4 MAX", width:86, gantry:99, bed:68, side:"top", shape:"n4max", accent:"#d8e1e9"}
+};
+const p3PeriphArt = (o,c) => {
+  const enclosed=o.shape==="s1", nep=o.shape==="n4max", k3=o.shape==="k3", big=/max/.test(o.shape),
+    cx=enclosed||nep?55:64, x=cx-o.width/2, r=cx+o.width/2, top=116-o.gantry,
+    bx=cx-o.bed/2, by=111, noz=111, beamY=noz-14, stroke="#20252a";
+  const text=(a,b,s,size=4.1)=>`<text x="${a}" y="${b}" font-family="sans-serif" font-size="${size}" fill="#e6e8ec" text-anchor="middle" font-weight="600">${esc(s)}</text>`;
+  const post=(p)=>`<rect x="${p}" y="${top}" width="5.5" height="${114-top}" rx=".7" fill="url(#ID-pdpost)" stroke="${stroke}" stroke-width=".55"/><path d="M${p+1.4} ${top+1}V113" stroke="#8a9097" stroke-width=".45"/><path d="M${p+3.8} ${top+1}V113" stroke="#24272a" stroke-width=".7"/>`;
+  const screw=(p)=>`<rect x="${p}" y="${top+9}" width="1.5" height="${99-top}" fill="url(#ID-k2rod)"/><path d="M${p} ${top+11}v${96-top}" stroke="#424749" stroke-width=".75" stroke-dasharray="1.2 1.1"/>`;
+  const tool = `<g class="pd-x"><rect x="${cx-9}" y="${beamY-7}" width="18" height="16" rx="${k3||enclosed?3:1.5}" fill="url(#ID-pdcoal)" stroke="${stroke}" stroke-width=".6"/>
+   ${k3||enclosed?`<path d="M${cx-7} ${beamY-4}H${cx+7}L${cx+5} ${beamY+6}H${cx-5}Z" fill="#dedfe1"/><path d="M${cx-5} ${beamY+6}h10" stroke="${o.accent}" stroke-width="1.4"/>`
+   :`<rect x="${cx-7}" y="${beamY-5}" width="14" height="10" rx="1.1" fill="${nep?"#40444c":"#45494f"}"/><path d="M${cx-6} ${beamY-3}H${cx+6}" stroke="${o.accent}" stroke-width="1.1"/><path d="M${cx-4} ${beamY+1}h8m-8 2h8m-8 2h8" stroke="#171a1c" stroke-width=".8"/>`}
+   ${pdNozzle(cx,noz,.9)}</g>`;
+  const screenX=enclosed?r-16:Math.min(r-1,96), screenY=enclosed?top+5:111, screenW=enclosed?13.5:20;
+  let chassis;
+  if(enclosed){
+    chassis=`<rect x="${x-2}" y="${top-5}" width="${o.width+4}" height="${132-top+5}" rx="5" fill="url(#ID-pdcoal)" stroke="#20262b"/>
+     <rect x="${x+5}" y="${top+14}" width="${o.width-10}" height="${113-top-11}" rx="3" fill="#1d232b" stroke="#717981"/>
+     <path d="M${x+8} ${top+24}V110M${r-8} ${top+24}V110" stroke="#7d858e" stroke-width="1.2"/>
+     <g class="pd-zbed"><rect x="${bx}" y="${by}" width="${o.bed}" height="3.4" rx=".8" fill="url(#ID-pdgold)" stroke="#30291c"/>${pdPart(cx,by,.9)}</g>
+     <g transform="translate(0 -35)"><rect x="${x+6}" y="${beamY-2}" width="${o.width-12}" height="4.5" fill="#4d5359"/>${tool}</g>
+     <rect x="${x+5}" y="${top+14}" width="${o.width-10}" height="${113-top-11}" rx="3" fill="#9faab8" fill-opacity=".12" stroke="#8b949c" stroke-opacity=".7"/><path d="M${x+8} ${top+16}h18l-12 ${85-top}" fill="none" stroke="#f2f4f6" stroke-opacity=".09" stroke-width="2.5"/>
+     <rect x="${r-10}" y="${top+52}" width="2" height="11" rx="1" fill="#a5adb4"/>${text(cx,125,o.name)}`;
+  } else {
+    chassis=`${big?`<path d="M${x+3} ${top+16}L${x-5} 122M${r-3} ${top+16}L${r+5} 122" stroke="#4b5962" stroke-width="3"/>`:""}
+      ${post(x)}${post(r-5.5)}${screw(x+7)}${screw(r-8.5)}
+      <rect x="${x}" y="${top-2}" width="${o.width}" height="5.5" rx="1" fill="url(#ID-pdcoal)" stroke="${stroke}" stroke-width=".55"/>
+      ${nep?`<path d="M${x+1} ${top+8}v37m2-25v30m${o.width-6} -46v37m-2-25v30" stroke="#d9e0e5" stroke-width="1.4" stroke-dasharray="8 4"/>`:""}
+      <g class="pd-bed"><rect x="${bx}" y="${by}" width="${o.bed}" height="2.3" rx=".35" fill="url(#ID-pdgold)" stroke="#493b23"/><rect x="${bx+3}" y="${by+2.3}" width="${o.bed-6}" height="3.2" fill="#272c31"/>${pdPart(cx,by,.8)}</g>
+      <g class="pd-gantry">
+       ${nep?`<g><rect x="${x+10}" y="${beamY-9}" width="${o.width-20}" height="6" rx="1" fill="#171b20"/>${[0,1,2,3].map(i=>`<circle cx="${x+16+i*(o.width-32)/3}" cy="${beamY-6}" r="2.2" fill="#4b5054" stroke="#15181b"/>`).join("")}</g>`:""}
+       <rect x="${x+3}" y="${beamY-2}" width="${o.width-6}" height="4.5" rx=".5" fill="url(#ID-pdpost)" stroke="${stroke}" stroke-width=".5"/>${tool}</g>
+       <path d="M${x-2} 117H${r+2}L${r+1} 129H${x-1}Z" fill="url(#ID-pdcoal)" stroke="${stroke}" stroke-width=".8"/>
+       <rect x="${x+2}" y="129" width="7" height="3" fill="#16191c"/><rect x="${r-9}" y="129" width="7" height="3" fill="#16191c"/>
+       <path d="M${x+3} 119H${r-3}" stroke="#969ba3" stroke-width=".5"/>
+       ${text(cx,126,o.name)}`;
+  }
+  const spool=nep?`<path d="M${cx-7} ${top-2}v-10h9" stroke="#262b31" fill="none" stroke-width="2"/>${pdReel(cx-9,top-8,8)}<path d="M${cx-10} ${top-1}q8 4 10 11" stroke="#828990" fill="none" stroke-width=".6"/>`
+    : o.side==="spool"?`<path d="M${x-3} 116V${top+18}h-6" stroke="#41474e" stroke-width="2" fill="none"/>${pdReel(x-10,top+20,8.5)}`:"";
+  return pdWrap("p3-periph "+(enclosed?"p3-periph-corexy":"p3-periph-bed"),1,0,0,pdVars(enclosed?28.8:26,enclosed?6:18,Math.min(13,o.bed*.19),-12),47,
+    spool+chassis+`<rect x="${screenX-1}" y="${screenY-1}" width="${screenW+2}" height="${enclosed?10:13}" rx="1.5" fill="#25292d" stroke="#555b61" stroke-width=".5"/>${pdScreen(screenX,screenY,screenW,enclosed?8:11,1.2,3.3)}`+
+    `<text x="60" y="139" font-size="3.4" text-anchor="middle" fill="currentColor">${esc(o.name)}</text>`);
+};
+const P3D_BEFORE_PERIPHERALS = SVG.printer_3d;
+SVG.printer_3d = (c) => P3_PERIPHERALS[c?.model] ? p3PeriphArt(P3_PERIPHERALS[c.model],c) : P3D_BEFORE_PERIPHERALS(c);
 
 /* Original Prusa printers, drawn in SVG straight from the front (no photo, no logo): MK4S, MK3.9S, MK3.9, MK3.5S, MINI+, CORE One and One+, CORE One L+, both also with the INDX tool changer (one to eight tools), XL and XL+ with one to five tools; the MMU3 on the MK models.
    Each one is laid out in the units of its reference photo and scaled as a whole, so the proportions are the real ones.
@@ -8873,6 +9064,16 @@ ApplianceCardBase.prototype._compute = function () {
     // >= standby_threshold (1 W) = veille ; une entité d'état texte (IPP...) prime si elle le dit explicitement
     const raw = main && !["switch", "light", "input_boolean", "binary_sensor"].includes(domainOf(c.entity)) ? String(main.state).toLowerCase() : "";
     if (base === "unavailable" || base === "off" || (sw && !isOn(sw))) m.status = base === "unavailable" ? base : "off";
+    // Verified model-range illustrations require real status for mechanical activity.
+    // IPP doesn't expose a scan state; only an explicitly reported scanner state does.
+    else if (PRINTER_RANGE[c.model]) {
+      if (/error|erreur|jam|bourrage|fault|d[eé]faut|^stopped$/.test(raw)) m.status = "failed";
+      else if (/scan|num[eé]ris/.test(raw) && !PRINTER_RANGE[c.model][1].startsWith("laser")) m.status = "scanning";
+      else if (/print|impress|^processing$/.test(raw)) m.status = "printing";
+      else if (/deep.?sleep|hibernat|power.?off|[eé]teint|sommeil.?prof/.test(raw)) m.status = "off";
+      else if (/idle|ready|wait|sleep|standby|veille|attente|pr[eê]t|warm|cool|chauff|refroid|inactive|paused/.test(raw)) m.status = "standby";
+      else m.status = "unavailable";
+    }
     // « stopped » (IPP) : l'imprimante attend une intervention (papier, encre, capot…)
     else if (/error|erreur|jam|bourrage|fault|d[eé]faut|^stopped$/.test(raw)) m.status = "failed";
     else if (/scan|num[eé]ris/.test(raw)) m.status = "scanning";
@@ -8904,7 +9105,18 @@ ApplianceCardBase.prototype._compute = function () {
   } else if (kind === "printer_3d") {
     const raw = main ? `${main.state}`.toLowerCase() : "";
     m.eg = egState(hass, c, m.progress); // Elegoo: its own table (printer_3d_elegoo.js)
-    if (m.eg) m.status = m.eg.status;
+    if (P3_PERIPHERALS[c.model]) {
+      // Manual explicit printer/job state from the documented integration; no power-based job inference.
+      m.eg = null;
+      m.status = /error|failed|fault|^shutdown$/.test(raw) ? "failed"
+        : /^(paused|pausing)$/.test(raw) ? "paused"
+        : /^(finish|finished|done|complete|completed)$/.test(raw) ? "finished"
+        : /^(preparing|heating|preheating|homing|leveling|calibrating)$/.test(raw) ? "heating"
+        : /^(stopped|cancelled|canceled)$/.test(raw) ? "stopped"
+        : /^(printing|print_started|running)$/.test(raw) ? "printing"
+        : /^(idle|ready|standby|operational)$/.test(raw) ? "ready"
+        : /^(offline|off)$/.test(raw) ? "off" : "unavailable";
+    } else if (m.eg) m.status = m.eg.status;
     else if (/fail|error|erreur|[eé]chec|^shutdown$/.test(raw)) m.status = "failed"; // « shutdown » : Klipper arrêté sur défaut
     else if (/paus/.test(raw)) m.status = "paused";
     else if (/finish|done|complete|termin|fini/.test(raw)) m.status = "finished";
@@ -9275,6 +9487,13 @@ ApplianceCardBase.prototype._compute = function () {
       if (/^(not charging|unplugged|discharging|d[ée]branch|pas en charge|non en charge|entl[äa]dt)/.test(bs)) m.status = full ? "charged" : "standby";
       else if (/^(full|charged|plein|charg[ée]e?|voll)/.test(bs)) m.status = "charged";
       else if (/^(charging|en charge|l[äa]dt)/.test(bs)) m.status = full ? "charged" : "charging";
+    }
+    if (kind === "phone_charger" && PHN_MOBILE_MODELS[c.model]) {
+      const bs = String(main?.state ?? "").toLowerCase().replace(/[_-]+/g, " ").trim();
+      const binary = ["binary_sensor", "input_boolean"].includes(domainOf(c.entity));
+      m.status = (binary && bs === "on") || /^(charging|en charge)$/.test(bs) ? "charging"
+        : /^(full|charged)$/.test(bs) ? "charged"
+        : (binary && bs === "off") || /^(not charging|unplugged|discharging)$/.test(bs) ? "standby" : "unavailable";
     }
     if (kind === "phone_charger") {
       // mode Concentration (binary_sensor on / capteur texte avec le nom du mode), activité (Stationary, Walking…), présence (person / device_tracker)
@@ -10319,7 +10538,13 @@ ApplianceCardBase.prototype._render = function (m) {
       g.classList.toggle("on", on && (outs.length ? !!outs[i] : plug));
     });
   }
-  if (kind === "phone_charger") {
+  if (kind === "phone_charger" && PHN_MOBILE_MODELS[c.model]) {
+    const raw = m.batt, lv = raw != null && Number.isFinite(raw) && raw >= 0 && raw <= 100 ? raw : null;
+    const sr = this.shadowRoot;
+    $("wrap").style.setProperty("--mobile-bat", String(lv == null ? 0 : lv / 100));
+    $("wrap").classList.toggle("mobile-known", lv != null);
+    sr.querySelector(".mobile-value").textContent = lv == null ? "–" : Math.round(lv) + " %";
+  } else if (kind === "phone_charger") {
     const lv = m.batt != null ? Math.max(0, Math.min(100, m.batt)) : null;
     $("wrap").style.setProperty("--batt", String(lv != null ? Math.max(.04, lv / 100) : m.status === "charged" ? 1 : .6));
     $("wrap").classList.toggle("seq", m.status === "charging" && lv == null);
@@ -11711,7 +11936,7 @@ function buildForm(kind) {
               { value: "ender3v3_svg", label: "Creality Ender-3 V3 (SVG)" }, { value: "ender3v3plus_svg", label: "Creality Ender-3 V3 Plus (SVG)" }, { value: "ender3v3ke_svg", label: "Creality Ender-3 V3 KE (SVG)" },
               { value: "centauricarbon_svg", label: "Elegoo Centauri Carbon (SVG)" }, { value: "centauricarbon_canvas_svg", label: "Elegoo Centauri Carbon + CANVAS (SVG)" },
               { value: "centauricarbon2_svg", label: "Elegoo Centauri Carbon 2 (SVG)" }, { value: "centauricarbon2_combo_svg", label: "Elegoo Centauri Carbon 2 Combo, CANVAS (SVG)" },
-              { value: "neptune4_svg", label: "Elegoo Neptune 4 (SVG)" }, { value: "neptune4pro_svg", label: "Elegoo Neptune 4 Pro (SVG)" }, { value: "neptune4plus_svg", label: "Elegoo Neptune 4 Plus (SVG)" },
+              { value: "neptune4_svg", label: "Elegoo Neptune 4 (SVG)" }, { value: "neptune4pro_svg", label: "Elegoo Neptune 4 Pro (SVG)" }, { value: "neptune4plus_svg", label: "Elegoo Neptune 4 Plus (SVG)" }, { value:"neptune4max_svg",label:"Elegoo Neptune 4 Max (SVG)" }, { value:"kobra2_svg", label:"Anycubic Kobra 2 (SVG)" }, { value:"kobra2pro_svg",label:"Anycubic Kobra 2 Pro (SVG)" }, { value:"kobra2max_svg",label:"Anycubic Kobra 2 Max (SVG)" }, { value:"kobra3_svg",label:"Anycubic Kobra 3 (SVG)" }, { value:"kobras1_svg",label:"Anycubic Kobra S1 (SVG)" },
               { value: "mars5_svg", label: "Elegoo Mars 5 (SVG)" }, { value: "mars5ultra_svg", label: "Elegoo Mars 5 Ultra (SVG)" }, { value: "saturn4_svg", label: "Elegoo Saturn 4 (SVG)" },
               { value: "saturn4ultra_svg", label: "Elegoo Saturn 4 Ultra (SVG)" }, { value: "saturn4ultra16k_svg", label: "Elegoo Saturn 4 Ultra 16K (SVG)" },
               { value: "mars3_svg", label: "Elegoo Mars 3 (SVG)" }, { value: "mars4ultra_svg", label: "Elegoo Mars 4 Ultra (SVG)" }, { value: "saturn2_svg", label: "Elegoo Saturn 2 (SVG)" }, { value: "saturn3ultra_svg", label: "Elegoo Saturn 3 Ultra (SVG)" },
@@ -11955,7 +12180,7 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "printer" ? [
             { name: "model", selector: { select: { mode: "dropdown", options: [
-              { value: "", label: tr(null, "printer_drawing") }, { value: "samsung_c480", label: "Samsung Xpress C480W (photo)" }, { value: "brother_mfcj5955dw", label: "Brother MFC-J5955DW (photo)" }, { value: "brother_hl3270cdw", label: "Brother HL-L3270CDW (photo)" }, { value: "epson_et2850", label: "Epson EcoTank ET-2850 (photo)" }, { value: "hp_3202dw", label: "HP Color LaserJet Pro 3202dw (photo)" }, { value: "hp_3201dw", label: "HP Color LaserJet Pro 3201dw (photo)" }] } } },
+              { value: "", label: tr(null, "printer_drawing") }, { value: "samsung_c480", label: "Samsung Xpress C480W (photo)" }, { value: "brother_mfcj5955dw", label: "Brother MFC-J5955DW (photo)" }, { value: "brother_hl3270cdw", label: "Brother HL-L3270CDW (photo)" }, { value: "epson_et2850", label: "Epson EcoTank ET-2850 (photo)" }, { value: "hp_3202dw", label: "HP Color LaserJet Pro 3202dw (photo)" }, { value: "hp_3201dw", label: "HP Color LaserJet Pro 3201dw (photo)" }, ...Object.entries(PRINTER_RANGE).map(([value,[label]])=>({value,label})) ] } } },
             // niveaux d'encre (tous les modèles), message d'état (Brother) et seuil d'encre faible
             ...["ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color", "status_message"].map((name) => ({ name, selector: { entity: { domain: "sensor" } } })),
             { name: "ink_low", selector: { number: { min: 1, max: 100, step: 1, mode: "box", unit_of_measurement: "%" } } },
@@ -11973,7 +12198,7 @@ function buildForm(kind) {
               { value: "glow", label: tr(null, "ind_glow") }, { value: "flow", label: tr(null, "ind_flow") }] } } },
           ] : []),
           ...(kind === "phone_charger" ? [{ name: "always_on_screen", selector: { boolean: {} }, default: true }] : []),
-          ...(kind === "phone_charger" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "iPhone / " + tr(null, "printer_drawing") }, { value: "ipad", label: "iPad" }, { value: "apple_watch", label: "Apple Watch" }] } } }] : []),
+          ...(kind === "phone_charger" ? [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: "iPhone / " + tr(null, "printer_drawing") }, { value: "ipad", label: "iPad" }, { value: "apple_watch", label: "Apple Watch" }, ...Object.entries(PHN_MOBILE_MODELS).map(([value,{label}]) => ({value,label}))] } } }] : []),
           ...(["phone_charger", "piano"].includes(kind) ? [
             { name: "standby_threshold", selector: { number: { min: 0, max: 10, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
@@ -12990,6 +13215,11 @@ margin-top: 1.5px !important;
 .k-printer_3d .info :is(.sub, .alert-line) { box-sizing: border-box; height: 18px; line-height: 18px; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @container (max-width: 280px) { :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
 @container (max-width: 320px) { :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .name { flex: 0 0 calc(55% - 8px); min-width: 0; } :host(:not([title-layout="stacked"])[illus-big]) .wrap.k-printer_3d:not(.layout-split) .info .status { flex: 0 0 45%; } }
+.indeterminate.st-printing .p3-periph .pd-gantry,.indeterminate.st-printing .p3-periph .pd-zbed{animation:none;transform:none;}
+.k-printer_3d:not(.st-printing) .p3-periph .pd-x,.k-printer_3d:not(.st-printing) .p3-periph .pd-bed,.k-printer_3d:not(.st-printing) .p3-periph .pd-reel{animation:none;}
+@media(prefers-reduced-motion:reduce){.p3-periph *{animation:none!important;transition:none!important}}
+.k-printer_3d.st-failed .p3-periph .object{transform:none;}
+.k-printer_3d.indeterminate .p3-periph .object{opacity:0;}
 .k-pool_pump { --spd: 1; }
 .flow { fill: none; stroke: #36b4f5; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 3 5; opacity: 0; transition: opacity .6s; }
 .k-pool_pump.st-filtering .flow { opacity: .95; animation: ac-flow calc(.7s / var(--spd)) linear infinite; }
@@ -13996,6 +14226,14 @@ fill: var(--ac-alert, #ff3b30) !important;
 .k-power_strip .modes { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
 .outlet-btn { font-weight: 600; }
 .outlet-btn:disabled { opacity: .45; cursor: default; }
+.mobile-level {fill:#9ea7b1;transform-box:fill-box;transform-origin:left center;transform:scaleX(var(--mobile-bat,0));opacity:0;}
+.k-phone_charger.mobile-known .mobile-level{opacity:1;}
+.k-phone_charger.st-charging .mobile-level{fill:#36aaff;}
+.k-phone_charger.st-charged .mobile-level{fill:#43c07a;}
+.k-phone_charger.st-unavailable .mobile-level{fill:#737b83;}
+.mobile-bolt{opacity:0;}
+.k-phone_charger.st-charging .mobile-bolt{opacity:1;animation:ac-pulse 1.6s ease-in-out infinite;}
+@media(prefers-reduced-motion:reduce){.phn-range *{animation:none!important;transition:none!important}}
 .k-wet_vacuum svg { overflow: visible; }
 .k-wet_vacuum .lcd { font-size: 5px; }
 .wv-clean { transform: translateY(calc((1 - var(--clean, .7)) * 30px)); transition: transform .8s ease; }

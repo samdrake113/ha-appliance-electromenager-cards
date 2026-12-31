@@ -47,7 +47,86 @@ const phnPad = (cx, cy, rx, ry, h) => `
 <ellipse class="phn-ring" cx="${cx}" cy="${cy}" rx="${rx - 3.5}" ry="${ry - 1.6}" fill="none" stroke-width="1.8"/>
 <circle class="phn-ring" cx="${cx + rx * .55}" cy="${cy + ry * .84 + h * .5}" r="1.1" fill="#38a8ff" stroke-width="0"/>
 <path d="${PHN_APPLE}" fill="#fff" opacity=".55" transform="translate(${cx - 2.6} ${cy + ry + h * .5 - 2.9}) scale(.22)"/>`;
+// Exact marketed finishes; native rear-view geometry preserves visible material and camera layout.
+// No screen, dock or notification is inferred from Companion App battery telemetry.
+const PHN_MOBILE_GROUPS = [
+  [["iPhone 13","iPhone 13 mini"],"apple-diagonal",[["Midnight","#252a34"],["Starlight","#f0ede6"],["(PRODUCT)RED","#c72534"],["Blue","#3e6b91"],["Pink","#f0d8d7"],["Green","#405649"]]],
+  [["iPhone 13 Pro","iPhone 13 Pro Max"],"apple-triple",[["Graphite","#515256"],["Gold","#ead8b7"],["Silver","#edf0ed"],["Sierra Blue","#9ab4cd"],["Alpine Green","#596d59"]]],
+  [["iPhone 14","iPhone 14 Plus"],"apple-diagonal",[["Midnight","#282b36"],["Starlight","#eeeae1"],["(PRODUCT)RED","#c62e37"],["Blue","#a7c2d9"],["Purple","#d7d0e5"],["Yellow","#f8dc61"]]],
+  [["iPhone 14 Pro","iPhone 14 Pro Max"],"apple-triple",[["Silver","#f1f0ed"],["Gold","#e1cba6"],["Space Black","#39383a"],["Deep Purple","#50465b"]]],
+  [["iPhone 15","iPhone 15 Plus"],"apple-diagonal",[["Black","#303335"],["Blue","#d8e7ed"],["Green","#c9ded1"],["Yellow","#f3e8b1"],["Pink","#edc3cb"]]],
+  [["iPhone 15 Pro","iPhone 15 Pro Max"],"apple-triple",[["Black Titanium","#444447"],["White Titanium","#e8e8e6"],["Blue Titanium","#485366"],["Natural Titanium","#b0ada5"]]],
+  [["iPhone 16","iPhone 16 Plus"],"apple-vertical",[["Black","#313235"],["White","#eff1ee"],["Pink","#e594b8"],["Teal","#71adb1"],["Ultramarine","#657ad5"]]],
+  [["iPhone 16 Pro","iPhone 16 Pro Max"],"apple-triple",[["Black Titanium","#353639"],["White Titanium","#edeeec"],["Natural Titanium","#b4b0a7"],["Desert Titanium","#c6a78d"]]],
+  [["iPhone 16e"],"apple-single",[["Black","#303135"],["White","#f0f0ed"]]],
+  [["iPhone 17e"],"apple-single",[["Black","#303135"],["White","#f0f0ed"],["Soft Pink","#ebcfd8"]]],
+  [["iPhone 17"],"apple-vertical",[["Black","#303135"],["White","#f0f0ee"],["Mist Blue","#afc3d7"],["Sage","#b5c5b5"],["Lavender","#c7bed9"]]],
+  [["iPhone 17 Pro","iPhone 17 Pro Max"],"apple-plateau",[["Silver","#dfe1e3"],["Cosmic Orange","#d77636"],["Deep Blue","#324a6b"]]],
+  [["iPhone Air"],"apple-air",[["Space Black","#353638"],["Cloud White","#edf0ee"],["Light Gold","#e4dccb"],["Sky Blue","#cad9e3"]]],
+  [["iPad mini (A17 Pro)","iPad Air 11 (M4)","iPad Air 13 (M4)"],"tablet-single",[["Space Grey","#666a70"],["Blue","#9aafc5"],["Purple","#b0a8c2"],["Starlight","#e2d9c8"]]],
+  [["iPad Pro 11 (M4)","iPad Pro 13 (M4)"],"tablet-square",[["Space Black","#3e4042"],["Silver","#d9dadb"]]],
+  [["Pixel 6"],"pixel-6",[["Stormy Black","#424448"],["Kinda Coral","#f7b8aa"],["Sorta Seafoam","#b7d7c7"]]],
+  [["Pixel 7"],"pixel-bar",[["Obsidian","#303236"],["Snow","#e9eae8"],["Lemongrass","#d3d5a0"]]],
+  [["Pixel 8"],"pixel-bar",[["Obsidian","#303236"],["Hazel","#a4a89e"],["Rose","#e7b1a9"],["Mint","#b6dfc7"]]],
+  [["Pixel 9"],"pixel-pill",[["Obsidian","#333437"],["Porcelain","#eae6df"],["Peony","#da7396"],["Wintergreen","#b6d6be"]]],
+  [["Pixel 10"],"pixel-pill3",[["Indigo","#6677bc"],["Frost","#bfc9df"],["Lemongrass","#cbd59d"],["Obsidian","#303235"]]],
+  [["Galaxy S22","Galaxy S22+"],"galaxy-island",[["Phantom Black","#343638"],["Phantom White","#eeefed"],["Green","#426960"],["Pink Gold","#e4baaa"]]],
+  [["Galaxy S23","Galaxy S23+"],"galaxy-rings",[["Phantom Black","#333536"],["Green","#727e6f"],["Cream","#e6e0d0"],["Lavender","#d8c8d8"]]],
+  [["Galaxy S24","Galaxy S24+"],"galaxy-rings",[["Onyx Black","#414145"],["Marble Grey","#b5b5b4"],["Cobalt Violet","#73677e"],["Amber Yellow","#dfd2a0"],["Sapphire Blue","#9aaec5"],["Sandstone Orange","#e6b595"],["Jade Green","#9eaea1"]]],
+  [["Galaxy S25","Galaxy S25+"],"galaxy-rings",[["Navy","#3c5276"],["Icyblue","#c5d8e5"],["Mint","#bfcfc6"],["Silver Shadow","#b5bac0"],["Blueblack","#343944"],["Coralred","#ce6259"],["Pinkgold","#dfc2ba"]]],
+  [["Galaxy S26","Galaxy S26+"],"galaxy-pill",[["Cobalt Violet","#746b91"],["Sky Blue","#afc9df"],["Black","#303236"],["White","#f1f1ef"],["Silver Shadow","#b8bbc0"],["Pink Gold","#dfc2b3"]]],
+  [["Galaxy Tab S11"],"tablet-single",[["Grey","#64686c"],["Silver","#d3d5d7"]]],
+  [["Galaxy Tab S11 Ultra"],"tablet-double",[["Grey","#64686c"],["Silver","#d3d5d7"]]]
+];
+const phnSlug = (s) => s.toLowerCase().replace(/\+/g," plus").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+const PHN_MOBILE_MODELS = Object.assign(Object.create(null), Object.fromEntries(PHN_MOBILE_GROUPS.flatMap(([names,design,finishes]) =>
+  names.flatMap(name => finishes.map(([finish,color]) => [phnSlug(name)+"_"+phnSlug(finish), { label: name+" – "+finish, name, design, finish, color }])))));
+function phnMobileArt({label,name,design,finish,color}) {
+  const tab=design.startsWith("tablet"), large=/Plus|\+|Max|Ultra|13 \(/.test(name), mini=/mini/.test(name);
+  const h=tab?(mini?84:large?106:96):(mini?80:/iPhone Air/.test(name)?96:large?99:91), w=tab?(large?72:mini?55:64):h*.485;
+  const x=60-w/2, y=8+(106-h)/2, r=tab?4.5:6.3, lens=(cx,cy,lr=4.1) =>
+    `<circle cx="${cx}" cy="${cy}" r="${lr+1}" fill="#22272d" stroke="#a6aaae" stroke-width=".45"/><circle cx="${cx}" cy="${cy}" r="${lr-.5}" fill="#131922"/><circle cx="${cx-1}" cy="${cy-1}" r="${lr*.32}" fill="#42536e"/>`;
+  const cx=x+8, cy=y+8, flash=(fx,fy)=>`<circle cx="${fx}" cy="${fy}" r="1.4" fill="#f6e7c2" opacity=".85"/>`;
+  let cam="";
+  if(design.startsWith("apple")) {
+    const diagonal=design==="apple-diagonal", triple=/triple|plateau/.test(design), plateau=/plateau|air/.test(design),
+      single=/single|air/.test(design), islandW=plateau?w-5:triple||diagonal?22:12, islandH=single?13:23;
+    cam=`<rect x="${x+2.5}" y="${y+2.5}" width="${islandW}" height="${islandH}" rx="${single?6:5}" fill="${color}" stroke="#272b30" stroke-opacity=".4"/>`+
+      lens(cx,cy)+(single?"":lens(diagonal?cx+10:cx,cy+10))+(triple?lens(cx+10,cy+5):"")+
+      flash(plateau?x+w-7:diagonal||triple?cx+10:cx+7,diagonal?cy:cy+11)+
+      (triple?`<circle cx="${plateau?x+w-7:cx+10}" cy="${cy+16}" r="1.7" fill="#33383d"/>`:"");
+  } else if(design.startsWith("pixel")) {
+    const first=design==="pixel-6", pill=design.includes("pill"), third=design==="pixel-pill3", barX=pill?x+3:x, barW=pill?w-6:w, by=y+13;
+    cam=`<rect x="${barX}" y="${by}" width="${barW}" height="15" rx="${pill?7.5:1}" fill="${first?"#202327":color}" stroke="#34383c" stroke-width=".55"/><rect x="${barX+3}" y="${by+3}" width="${third?28:22}" height="9" rx="4.5" fill="#1b2026"/>`+
+      lens(barX+8,by+7.5,3)+lens(barX+17,by+7.5,3)+(third?lens(barX+25,by+7.5,2.5):"")+flash(barX+barW-5,by+7.5);
+  } else if(design.startsWith("galaxy")) {
+    cam=(design==="galaxy-rings"?"":`<rect x="${design==="galaxy-island"?x:x+3}" y="${y+2}" width="14" height="35" rx="6" fill="${color}" stroke="#373b40" stroke-width=".5"/>`)+
+      [0,1,2].map(i=>lens(cx,cy+10*i)).join("")+flash(cx+9,cy+3);
+  } else {
+    const square=design==="tablet-square", twin=design==="tablet-double";
+    cam=(square?`<rect x="${x+3}" y="${y+3}" width="15" height="15" rx="3.5" fill="${color}" stroke="#40444a" stroke-width=".5"/>`:"")+
+      lens(cx,cy,tab?3.6:4)+(twin?lens(cx,cy+10,3.6):"")+(square?flash(cx+6,cy+6):"");
+  }
+  return `<defs>${DEFS}<linearGradient id="ID-mobile-sheen" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".25"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient></defs>
+  <g class="phn-range" data-mobile-model="${esc(label)}" data-mobile-finish="${esc(finish)}">
+    <ellipse cx="60" cy="${y+h+3}" rx="${w*.59}" ry="4.3" fill="url(#ID-shadow)"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}" stroke="#24272a" stroke-width="1.1"/>
+    <rect x="${x+1}" y="${y+1}" width="${w-2}" height="${h-2}" rx="${r-1}" fill="url(#ID-mobile-sheen)" stroke="#fff" stroke-opacity=".35" stroke-width=".4"/>
+    <rect x="${x-.6}" y="${y+22}" width="1.4" height="8" rx=".5" fill="#9a9a9c"/><rect x="${x+w-.8}" y="${y+23}" width="1.4" height="11" rx=".5" fill="#9b9b9d"/>
+    ${cam}
+    ${design.startsWith("apple")||name.startsWith("iPad")?`<path d="${PHN_APPLE}" fill="#fff" opacity=".35" transform="translate(55 ${y+h*.54}) scale(.42)"/>`:""}
+    <g class="mobile-indicator">
+      <rect x="39" y="118" width="34" height="10" rx="3" fill="#171c20" stroke="#828b93" stroke-width="1"/>
+      <rect x="73" y="121" width="2.5" height="4" rx="1" fill="#828b93"/>
+      <rect class="mobile-level" x="41" y="120" width="30" height="6" rx="1.3"/>
+      <path class="mobile-bolt" d="M58 116l-5 7h4l-1 6 7-9h-4z" fill="#fff" stroke="#222" stroke-width=".4"/>
+      <text class="mobile-value" x="60" y="137" text-anchor="middle" font-size="7" fill="currentColor" font-family="sans-serif">–</text>
+    </g>
+  </g>`;
+}
+
 SVG.phone_charger = (c) => {
+  if (PHN_MOBILE_MODELS[c?.model]) return phnMobileArt(PHN_MOBILE_MODELS[c.model]);
   const model = c && ["ipad", "apple_watch"].includes(c.model) ? c.model : "iphone";
   const defs = `<defs>${DEFS}${PHN_DEFS}</defs>`;
   if (model === "ipad") return `${defs}

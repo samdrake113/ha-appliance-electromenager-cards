@@ -71,7 +71,13 @@ ApplianceCardBase.prototype._render = function (m) {
       g.classList.toggle("on", on && (outs.length ? !!outs[i] : plug));
     });
   }
-  if (kind === "phone_charger") {
+  if (kind === "phone_charger" && PHN_MOBILE_MODELS[c.model]) {
+    const raw = m.batt, lv = raw != null && Number.isFinite(raw) && raw >= 0 && raw <= 100 ? raw : null;
+    const sr = this.shadowRoot;
+    $("wrap").style.setProperty("--mobile-bat", String(lv == null ? 0 : lv / 100));
+    $("wrap").classList.toggle("mobile-known", lv != null);
+    sr.querySelector(".mobile-value").textContent = lv == null ? "–" : Math.round(lv) + " %";
+  } else if (kind === "phone_charger") {
     const lv = m.batt != null ? Math.max(0, Math.min(100, m.batt)) : null;
     $("wrap").style.setProperty("--batt", String(lv != null ? Math.max(.04, lv / 100) : m.status === "charged" ? 1 : .6));
     $("wrap").classList.toggle("seq", m.status === "charging" && lv == null);

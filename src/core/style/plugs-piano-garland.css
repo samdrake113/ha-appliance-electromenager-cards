@@ -85,3 +85,13 @@
 .k-power_strip .modes { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
 .outlet-btn { font-weight: 600; }
 .outlet-btn:disabled { opacity: .45; cursor: default; }
+
+/* Exact mobile models: a separate telemetry gauge, not a simulated device screen. */
+.mobile-level {fill:#9ea7b1;transform-box:fill-box;transform-origin:left center;transform:scaleX(var(--mobile-bat,0));opacity:0;}
+.k-phone_charger.mobile-known .mobile-level{opacity:1;}
+.k-phone_charger.st-charging .mobile-level{fill:#36aaff;}
+.k-phone_charger.st-charged .mobile-level{fill:#43c07a;}
+.k-phone_charger.st-unavailable .mobile-level{fill:#737b83;}
+.mobile-bolt{opacity:0;}
+.k-phone_charger.st-charging .mobile-bolt{opacity:1;animation:ac-pulse 1.6s ease-in-out infinite;}
+@media(prefers-reduced-motion:reduce){.phn-range *{animation:none!important;transition:none!important}}

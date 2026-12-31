@@ -82,6 +82,15 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
 .offline .devled{fill:#4a4f56;animation:none}
 @keyframes upblink{50%{opacity:.3}}
 .noanim *{animation:none!important}
+.ups-range-model.unavailable .devled,.ups-range-model.offline .devled{fill:#4a4f56;animation:none}
+.ups-range-model .devled{animation:none}
+.ups-range-model .beep{display:none}
+.ups-range-model.unavailable .mains,.ups-range-model.unavailable .dev{opacity:.4}
+.ups-range-model.unavailable .cut{opacity:0}
+.ups-range-model.unavailable .lcdbg{fill:#17191a}
+.ups-range-model.unavailable .lcd,.ups-range-model.unavailable .lcds{fill:#7b7e80}
+.ups-range-model.unavailable .ups-state-marker{fill:#777;animation:none}
+@media(prefers-reduced-motion:reduce){.ups-range-model *{animation:none!important}}
 `;
 
   // Photo détourée du CyberPower VP1000ELCD (172 × 300, fond transparent) : modèle « cyberpower_vp1000 »
@@ -93,6 +102,72 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
   // Photos détourées des Eaton 5SC (tour à écran) et 3S (multiprise), fond transparent : modèles « eaton_5sc » et « eaton_3s »
   const IMG_5SC = window.__acImg("ups",2);
   const IMG_3S = window.__acImg("ups",3);
+
+  // Original SVG front elevations; fixed OEM finishes, not simulated hardware LEDs.
+  // Model geometry and protocol references: docs/cards/ups.md.
+  const UPS_RANGE = {
+    __proto__: null,
+    apc_bx1200mi: ['APC BX1200MI', 'bx', '#26282b'],
+    apc_br1500gi: ['APC BR1500GI', 'br', '#202225'],
+    apc_be850g2_uk: ['APC BE850G2-UK', 'strip', '#242628'],
+    apc_smt1500i: ['APC SMT1500I', 'smt', '#25282d'],
+    apc_smt1500rmi2u: ['APC SMT1500RMI2U', 'rack-apc', '#212427'],
+    apc_smx1500rmi2u: ['APC SMX1500RMI2U', 'rack-apc-x', '#212427'],
+    cyberpower_cp850pfclcd: ['CyberPower CP850PFCLCD', 'pfc-small', '#28292b'],
+    cyberpower_cp1000pfclcd: ['CyberPower CP1000PFCLCD', 'pfc-small', '#28292b'],
+    cyberpower_cp1350pfclcd: ['CyberPower CP1350PFCLCD', 'pfc', '#28292b'],
+    cyberpower_cp1500pfclcd: ['CyberPower CP1500PFCLCD', 'pfc', '#28292b'],
+    cyberpower_vp1200elcd: ['CyberPower VP1200ELCD', 'value', '#222427'],
+    cyberpower_pr1500rt2u: ['CyberPower PR1500RT2U', 'rack-cp', '#25282c'],
+    eaton_5e650iusb: ['Eaton 5E650iUSB', '5e', '#24272b'],
+    eaton_5px1500irt: ['Eaton 5PX1500IRT', 'rack-eaton-5', '#272a2c'],
+    eaton_9px1500irt2u: ['Eaton 9PX1500IRT2U', 'rack-eaton-9', '#272a2c'],
+  };
+  const upsNewArt = ([name, shape, finish]) => {
+    const logo = name.split(' ')[0], sku = name.slice(logo.length + 1);
+    const text = (x,y,str,size=6,fill='#ddd') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="600" text-anchor="middle" fill="${fill}">${esc(str)}</text>`;
+    const vent = (x,y,w,n) => Array.from({length:n}, (_,i) => `<path d="M${x} ${y+i*3}h${w}" stroke="#111316" stroke-width="1.4" stroke-linecap="round"/>`).join('');
+    const lcd = (x,y,w,h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" class="lcdbg" stroke="#101214"/><text class="lcd" id="uplcd" x="${x+w/2}" y="${y+h*.55}" style="font-size:7px">--</text><text class="lcds" id="uplcds" x="${x+w/2}" y="${y+h*.83}" style="font-size:4px">UPS</text>`;
+    const noLcd = '<g display="none"><text id="uplcd">--</text><text id="uplcds">UPS</text></g>';
+    const neutralButtons = (x,y,n) => Array.from({length:n},(_,i)=>`<circle cx="${x+i*7}" cy="${y}" r="2.3" fill="#34383c" stroke="#5a5d61" stroke-width=".5"/>`).join('');
+    const pwr = (x,y) => `<circle cx="${x}" cy="${y}" r="6" fill="#191a1c" stroke="#4f5357"/><path d="M${x} ${y-3}v4m-2.2-2.5a3.5 3.5 0 1 0 4.4 0" fill="none" stroke="#a2a5aa" stroke-width="1"/>`;
+    const status = `<circle cx="110" cy="19" r="3" class="pwr ups-state-marker" stroke="#92969b" stroke-width=".7"/>${text(110,12,sku,6.3,'var(--primary-text-color,#777)')}`;
+    let art;
+    if (shape.startsWith('rack-')) {
+      // Front rack panel, not a claim about internal battery layout or load LEDs.
+      let screenX = shape === 'rack-apc' ? 139 : shape === 'rack-apc-x' ? 126 : shape === 'rack-cp' ? 110 : 105;
+      let screenY=75, grille=shape.startsWith('rack-eaton') ? '#a8aaab' : '#373a3d';
+      art = `<rect x="49" y="68" width="122" height="46" rx="2" fill="${finish}" stroke="#151619"/><rect x="43" y="67" width="7" height="48" rx="1" fill="#33363a"/><rect x="171" y="67" width="7" height="48" rx="1" fill="#33363a"/>
+        <g fill="#121417"><circle cx="46.5" cy="72" r="1.4"/><circle cx="46.5" cy="109" r="1.4"/><circle cx="174.5" cy="72" r="1.4"/><circle cx="174.5" cy="109" r="1.4"/></g>
+        <rect x="54" y="72" width="${screenX-61}" height="37" rx="2" fill="${grille}"/>${vent(57,77,screenX-68,10)}
+        ${shape === 'rack-eaton-9' ? '<path d="M54 73h42v4H54z" fill="#c4c6c8"/>' : ''}
+        ${lcd(screenX,screenY,Math.min(27,166-screenX),18)}${neutralButtons(screenX+3,100,Math.min(4,Math.floor((167-screenX)/7)))}
+        ${text(78,106,logo,6.2)}`;
+    } else if (shape === 'strip') {
+      // BE850G2-UK – 2 rows of four British sockets, shown unoccupied.
+      art = `<rect x="61" y="56" width="98" height="89" rx="8" fill="${finish}" stroke="#0d0e11"/><rect x="65" y="59" width="90" height="78" rx="6" fill="#323537"/>
+       ${Array.from({length:8},(_,i)=>{ const x=76+(i%4)*22, y=83+Math.floor(i/4)*28; return `<circle cx="${x}" cy="${y}" r="9" fill="#202225" stroke="#45484c"/><g fill="#111"><rect x="${x-1.3}" y="${y-5.7}" width="2.6" height="4"/><rect x="${x-6}" y="${y+1}" width="4" height="2.6"/><rect x="${x+2}" y="${y+1}" width="4" height="2.6"/></g>`;}).join('')}
+       ${pwr(76,67)}${text(125,69,logo,6)}${noLcd}`;
+    } else {
+      const wide = shape==='smt'||shape==='pfc'||shape==='value', width=wide?66:shape==='5e'?48:55, x=110-width/2, y=34, h=113;
+      const rounded=shape==='br'||shape==='smt'?8:shape.startsWith('pfc')?5:3;
+      art = `<path d="M${x+width} ${y}l11 -6v${h}l-11 6z" fill="#141619" stroke="#141619"/><rect x="${x}" y="${y}" width="${width}" height="${h}" rx="${rounded}" fill="${finish}" stroke="#15171a"/>
+        <path d="M${x+2} ${y+2}h${width-4}" stroke="#626467" stroke-opacity=".6"/>`;
+      if (shape==='bx'||shape==='5e') {
+        art += `${pwr(110,51)}${vent(x+10,87,width-20,13)}${text(110,77,logo,7)}${noLcd}`;
+      } else if(shape==='br') {
+        art += `<rect x="${x+4}" y="42" width="${width-8}" height="57" rx="7" fill="#141618"/>${lcd(x+9,47,width-18,25)}${neutralButtons(x+17,83,3)}${text(110,119,logo,8)}`;
+      } else if(shape==='smt') {
+        art += `${lcd(x+7,43,width-14,25)}${neutralButtons(x+15,75,5)}${vent(x+9,99,width-18,10)}${text(110,92,logo,7)}`;
+      } else if(shape.startsWith('pfc')) {
+        art += `<path d="M${x+2} 39h${width-4}v33H${x+2}z" fill="#333537"/>${lcd(x+8,46,width-16,22)}${neutralButtons(x+12,78,4)}<rect x="99" y="90" width="8" height="3" rx=".4" fill="#151719"/><rect x="113" y="90" width="8" height="3" rx=".4" fill="#151719"/>${text(110,118,logo,7)}`;
+      } else {
+        art += `${pwr(110,47)}${lcd(x+11,58,width-22,25)}${vent(x+8,103,width-16,8)}${text(110,96,logo,7)}`;
+      }
+    }
+    // Existing renderer expects these nodes; measured load stays in its tile.
+    return `<g class="ups-range" data-ups-sku="${esc(sku)}">${art}${status}</g>`;
+  };
 
   const SVG = (label, model) => `
 <svg viewBox="0 0 270 170" role="img" aria-label="${esc(label)}">
@@ -139,7 +214,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
   <text class="lcds" id="uplcds" x="97.5" y="70.6" style="font-size:3.6px">UPS</text>
   <circle class="pwr" cx="98" cy="40.4" r="4.2"/>
   <g id="upleds" style="display:none"><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/><rect class="ld" x="0" y="0" width="1" height="1"/></g>
- ` : `
+ ` : UPS_RANGE[model] ? upsNewArt(UPS_RANGE[model]) : `
  <!-- onduleur tour -->
  <path d="M126 30 L144 22 V142 L126 150 Z" fill="url(#upside)"/>
  <rect x="76" y="30" width="50" height="120" rx="5" fill="url(#upbody)" stroke="#16191c"/>
@@ -273,14 +348,14 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
       if (/\bOVER\b|OVERLOAD/.test(up) || (!isNaN(load) && load > Number(c.load_max))) alerts.push('overload');
       let st;
       if (s && /^(unavailable|unknown)$/.test(raw)) st = 'unavailable';
-      else if (s && s.entity_id.startsWith('binary_sensor.')) st = raw === 'on' ? 'online' : 'on_battery';
+      else if (s && s.entity_id.startsWith('binary_sensor.')) st = raw === 'on' ? 'online' : UPS_RANGE[c.model] && raw !== 'off' ? 'unavailable' : 'on_battery';
       else if (s && /\bOFF\b|OFFLINE|\bFSD\b/.test(up)) st = 'offline';
       else if (s && /\bOB\b|ON ?BATT|DISCHRG|DISCHARG|SUR BATTERIE/.test(up)) st = 'on_battery';
       else if (s && /\bLB\b|LOW ?BATT/.test(up)) st = 'on_battery';
       else if (s && /\bOL\b|ONLINE|SECTEUR|\bCHRG\b|CHARGING/.test(up)) st = 'online';
       else if (!isNaN(vin)) st = vin < Number(c.mains_min) ? 'on_battery' : 'online';
-      else if (!s && !isNaN(charge)) st = 'online';
-      else st = s ? 'online' : 'unavailable';
+      else if (!UPS_RANGE[c.model] && !s && !isNaN(charge)) st = 'online';
+      else st = UPS_RANGE[c.model] ? 'unavailable' : s ? 'online' : 'unavailable';
       const low = /\bLB\b|LOW ?BATT/.test(up) || (!isNaN(charge) && charge < Number(c.battery_low));
       if (st === 'on_battery' && low) st = 'low_battery';
       if (st === 'online' && /\bCHRG\b|CHARGING/.test(up)) st = 'charging';
@@ -294,7 +369,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
       const { st, charge, load, vin, alerts } = this._compute();
       const clamp = (x) => Math.max(0, Math.min(1, x));
       const bat = isNaN(charge) ? 1 : clamp(charge / 100);
-      card.className = `${st} ${bat < 0.2 ? 'lowbat' : bat < 0.5 ? 'midbat' : ''} ${c.animations === false ? 'noanim' : ''}`;
+      card.className = `${st}${UPS_RANGE[c.model] ? ' ups-range-model' : ''} ${bat < 0.2 ? 'lowbat' : bat < 0.5 ? 'midbat' : ''} ${c.animations === false ? 'noanim' : ''}`;
       card.style.setProperty('--bat', bat.toFixed(3));
       // barre de LED : une LED par tranche de 20 % de charge connectée
       const n = isNaN(load) ? 0 : Math.ceil(clamp(load / 100) * 5);
@@ -361,6 +436,14 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [
+          { value: '', label: ((this._hass && this._hass.localize && this._hass.localize('ui.common.default')) || 'Default') },
+          { value: 'apc_bx950', label: 'APC BX950' },
+          { value: 'eaton_5sc', label: 'Eaton 5SC' },
+          { value: 'eaton_3s', label: 'Eaton 3S' },
+          { value: 'cyberpower_vp1000', label: 'CyberPower VP1000ELCD' },
+          ...Object.entries(UPS_RANGE).map(([value,[label]]) => ({value,label})),
+        ] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
@@ -380,7 +463,7 @@ svg{display:block;width:100%;max-width:calc(270px * var(--illus-scale,1));height
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => ['entity_runtime', 'show_runtime'].includes(s.name)
         ? (T[window.applianceLang(T, null, this._hass)].runtime ?? T.en.runtime)
-        : window.applianceEditorLabel(s.name, this._hass);
+        : window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name, this._hass);
     }
   }
   (window.__acDefine||customElements.define.bind(customElements))(TAG + '-editor', ApplianceUpsCardEditor);

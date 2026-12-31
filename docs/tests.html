@@ -2048,6 +2048,74 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  c=card('printer',{model:'brother',entity:'sensor.st',ink_black:'sensor.k'},S('idle')); ok('brother alias model',rows(c).length===1&&!!c.sr.querySelector('image'),rows(c).length);
  document.querySelectorAll('appliance-printer-card').forEach((e)=>e.remove());
 }
+// Verified range: exercise real standalone UPS and printer card entry points.
+{const models=["apc_bx1200mi", "apc_br1500gi", "apc_be850g2_uk", "apc_smt1500i", "apc_smt1500rmi2u", "apc_smx1500rmi2u", "cyberpower_cp850pfclcd", "cyberpower_cp1000pfclcd", "cyberpower_cp1350pfclcd", "cyberpower_cp1500pfclcd", "cyberpower_vp1200elcd", "cyberpower_pr1500rt2u", "eaton_5e650iusb", "eaton_5px1500irt", "eaton_9px1500irt2u"];
+ const states=[['OL','online'],['OL CHRG','charging'],['OB','on_battery'],['OB LB','low_battery'],['OFF','offline'],['unavailable','unavailable'],['other','unavailable']];
+ for(const model of models){
+   const c=card('ups',{model,entity:'sensor.st',entity_charge:'sensor.c'},[mk('sensor.st','OL'),mk('sensor.c',73,{unit_of_measurement:'%'})]);
+   ok('UPS range artwork '+model,!!c.sr.querySelector('[data-ups-sku]')&&!!c.sr.getElementById('uplcd'));
+   for(const [raw,want] of states){c.sr.host.hass=hassOf([mk('sensor.st',raw),mk('sensor.c',73,{unit_of_measurement:'%'})]);ok('UPS range '+model+' '+raw,c.sr.querySelector('ha-card').classList.contains(want),c.sr.querySelector('ha-card').className);}
+   c.sr.host.remove();
+ }
+ const c=card('ups',{model:'apc_bx1200mi',entity_charge:'sensor.c'},[mk('sensor.c',73)]);
+ ok('UPS range charge alone is not online',c.sr.querySelector('ha-card').classList.contains('unavailable'));c.sr.host.remove();
+}
+{const models=["brother_hll2400dw", "brother_hll2865dw", "brother_dcpl2620dw", "brother_mfcl2800dw", "brother_mfcl3740cdw", "epson_et2850_black", "epson_et2870", "epson_et2871", "epson_et3850", "epson_et4850", "epson_et5850", "hp_laserjet_4002dw", "hp_laserjet_4102fdw", "hp_officejet_9135e", "hp_officejet_9730e", "canon_ts5350", "canon_ts5351", "canon_ts5352", "canon_tr4650", "canon_tr4651", "canon_gx7050"];
+ for(const model of models){
+  const c=card('printer',{model,entity:'sensor.st',power:'sensor.p',ink_black:'sensor.k'},[mk('sensor.st','idle'),mk('sensor.p',200,W),mk('sensor.k',73,{unit_of_measurement:'%'})]);
+  ok('printer range artwork '+model,!!c.sr.querySelector('[data-printer-model]'));
+  for(const [raw,want] of [['idle','standby'],['printing','printing'],['processing','printing'],['warmup','standby'],['paused','standby'],['stopped','failed'],['unavailable','unavailable'],['other','unavailable']]){
+   c.sr.host.hass=hassOf([mk('sensor.st',raw),mk('sensor.p',200,W),mk('sensor.k',73,{unit_of_measurement:'%'})]);
+   ok('printer range '+model+' '+raw,c.wrap.classList.contains('st-'+want),c.wrap.className);
+  }
+  c.sr.host.remove();
+ }
+ const c=card('printer',{model:'brother_hll2400dw',entity:'sensor.st'},[mk('sensor.st','scanning')]);ok('print-only model does not pretend to scan',c.wrap.classList.contains('st-unavailable')&&!c.sr.querySelector('.pr-scan'));c.sr.host.remove();
+}
+// Exact physical phone/tablet finishes, independent telemetry and manual model selection.
+{const sample=['iphone_13_midnight','iphone_13_mini_pink','iphone_14_plus_yellow','iphone_15_pro_max_natural_titanium','iphone_16e_black','iphone_17_pro_cosmic_orange','iphone_air_sky_blue','ipad_mini_a17_pro_space_grey','ipad_air_11_m4_purple','ipad_pro_13_m4_silver','pixel_6_sorta_seafoam','pixel_7_lemongrass','pixel_8_mint','pixel_9_peony','pixel_10_indigo','galaxy_s22_pink_gold','galaxy_s23_plus_cream','galaxy_s24_jade_green','galaxy_s25_navy','galaxy_s26_plus_pink_gold','galaxy_tab_s11_ultra_silver'];
+ for(const model of sample){
+  const c=card('phone-charger',{model,entity:'sensor.bs',battery_level:'sensor.bl',power:'sensor.p'},[mk('sensor.bs','Charging'),mk('sensor.bl',57),mk('sensor.p',0,W)]);
+  ok('mobile rear model '+model,!!c.sr.querySelector('[data-mobile-model]')&&!c.sr.querySelector('.phn-scr'));
+  for(const [raw,want] of [['Charging','charging'],['Full','charged'],['Discharging','standby'],['Not Charging','standby'],['unknown','unavailable']]){
+   c.el.hass=hassOf([mk('sensor.bs',raw),mk('sensor.bl',57),mk('sensor.p',200,W)]);
+   ok('mobile range '+model+' '+raw,c.wrap.classList.contains('st-'+want)&&c.sr.querySelector('.mobile-value')?.textContent==='57 %',c.wrap.className+' '+c.sr.querySelector('.mobile-value')?.textContent);
+  }
+  c.el.hass=hassOf([mk('sensor.bs','Charging'),mk('sensor.bl','unavailable')]);
+  ok('mobile range missing battery '+model,c.sr.querySelector('.mobile-value')?.textContent==='–'&&!c.wrap.classList.contains('mobile-known'));c.el.remove();
+ }
+ const c=card('phone-charger',{model:'pixel_10_indigo',entity:'binary_sensor.charging',battery_level:'sensor.bl'},[mk('binary_sensor.charging','off'),mk('sensor.bl',100)]);
+ ok('mobile companion Android charging binary off stays standby',c.wrap.classList.contains('st-standby'),c.wrap.className);
+ c.el.hass=hassOf([mk('binary_sensor.charging','on'),mk('sensor.bl',100)]);
+ ok('mobile companion Android charging binary on is charging, not inferred full',c.wrap.classList.contains('st-charging'),c.wrap.className);c.el.remove();
+}
+// Every exact mobile model/finish is reachable from the actual visual editor and renders its distinct selected finish.
+{const fields=customElements.get('appliance-phone-charger-card').getConfigForm().schema;
+ const find=(items)=>{for(const f of items){if(f.name==='model')return f;const d=f.schema&&find(f.schema);if(d)return d;}};
+ const opts=find(fields).selector.select.options, choices=opts.filter(o=>!['','ipad','apple_watch'].includes(o.value));
+ ok('mobile picker: legacy models retained and exact finishes unique',choices.length===192&&new Set(choices.map(x=>x.value)).size===192&&opts.length===195,opts.length);
+ for(const {value:model,label} of choices){
+   const c=card('phone-charger',{model,entity:'sensor.bs',battery_level:'sensor.bl'},[mk('sensor.bs','Charging'),mk('sensor.bl',42)]);
+   ok('mobile picker renders '+model,c.sr.querySelector('[data-mobile-model]')?.getAttribute('data-mobile-model')===label&&c.wrap.classList.contains('st-charging'),label);
+   c.el.hass=hassOf([mk('sensor.bs','Discharging'),mk('sensor.bl',42)]);
+   ok('mobile picker standby still '+model,c.wrap.classList.contains('st-standby')&&getComputedStyle(c.sr.querySelector('.mobile-bolt')).animationName==='none',c.wrap.className);
+   c.el.remove();
+ }
+}
+// Peripherals 3D: real integration state, no startup/power inference.
+{const models=['kobra2_svg','kobra2pro_svg','kobra2max_svg','kobra3_svg','kobras1_svg','neptune4max_svg'];
+ for(const model of models){
+  const c=card('printer-3d',{model,entity:'sensor.st',progress:'sensor.pct',power:'sensor.p'},[mk('sensor.st','idle'),mk('sensor.pct',36),mk('sensor.p',200,W)]);
+  ok('peripheral 3D original art '+model,!!c.sr.querySelector('.p3-periph')&&!!c.sr.querySelector('.pd-x')&&!!c.sr.querySelector(model==='kobras1_svg'?'.pd-zbed':'.pd-bed'));
+  for(const [raw,want] of [['idle','ready'],['printing','printing'],['paused','paused'],['preheating','heating'],['complete','finished'],['cancelled','stopped'],['error','failed'],['unknown','unavailable']]){
+   c.el.hass=hassOf([mk('sensor.st',raw),mk('sensor.pct',36),mk('sensor.p',200,W)]);
+   ok('peripheral 3D '+model+' '+raw,c.wrap.classList.contains('st-'+want),c.wrap.className);
+   const anim=getComputedStyle(c.sr.querySelector('.pd-x')).animationName;
+   ok('peripheral 3D motion '+model+' '+raw,raw==='printing'?anim!=='none':anim==='none',anim);
+  }
+  c.el.remove();
+ }
+}
 // prise connectée : interrupteur dans « entity » + conso faible (#296) = veille, pas éteinte
 {const st=(c)=>c.wrap.className;
  let c=card('smart-plug',{entity:'switch.s',power:'sensor.p'},[mk('switch.s','on'),mk('sensor.p',0.2,W)]); ok('smart plug: entity switch on + 0,2 W -> standby (not off)',/st-standby/.test(st(c)),st(c));
