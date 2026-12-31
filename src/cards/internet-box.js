@@ -247,6 +247,85 @@
     const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), mi = Math.floor((sec % 3600) / 60);
     return d ? `${f(d, 'day')} ${f(h, 'hour')}` : h ? `${f(h, 'hour')} ${f(mi, 'minute')}` : f(mi, 'minute');
   };
+  // Verified network silhouettes. Physical lamps remain neutral; separate status halo and port annotations represent HA entities.
+  const networkModel = (label, form, finish, rj = 0, sfp = 0, poe = 0) => {
+    let svg = '', pw=230, ph=130, box=[58,50,184,104], role='router';
+    const dark=finish==='black', body=dark?'#2b3035':'#eeeff0', side=dark?'#171d22':'#cbd2d8', edge=dark?'#505861':'#a8afb4';
+    const socket = (x,y,i,typ,portPoe=false) => `<g data-port="${i}" transform="translate(${x} ${y})">
+      <rect x="0" y="0" width="14" height="11" rx="1" fill="#13181b" stroke="${typ==='sfp'?'#909aa4':'#65707a'}" stroke-width="1"/><path d="M3 3h8M3 5h8" stroke="#9d8a5b" stroke-width=".7"/>
+      <circle class="port-state" cx="3" cy="-3.5" r="1.7"/>${portPoe?'<circle class="port-poe" cx="10.5" cy="-3.5" r="1.7"/>':''}
+      <text x="7" y="19" fill="#b8c1c9" font-size="5.5" text-anchor="middle">${typ==='sfp'?'SFP':i}</text></g>`;
+    if (form.startsWith('ap')) {
+      role='ap'; pw=140;ph=140;box=[80,30,140,140];
+      const diameter = {ap610:61,ap650:51,ap670:66,ap773:59}[form];
+      svg = `<circle cx="70" cy="72" r="${diameter}" fill="#cad0d3"/><circle cx="70" cy="68" r="${diameter}" fill="#f0f1f2" stroke="#bfc7cb"/>
+      <circle cx="70" cy="68" r="${diameter-5}" fill="none" stroke="#e2e4e5" stroke-width="1.3"/><rect x="66" y="${68+diameter-12}" width="8" height="2.6" rx="1.1" fill="#a2aeb6"/><text x="70" y="72" text-anchor="middle" font-size="9" fill="#7e8c98">Omada</text>`;
+    } else if (form.startsWith('rack')||form.startsWith('desktop')||form.startsWith('controller')) {
+      role=form.startsWith('controller')?'controller':label.includes('SG')?'switch':'router';
+      const cols=rj>12?12:Math.max(1,rj), rows=rj>12?2:1;
+      ph=rows===2?82:56; pw=Math.max(form==='controller-oc300'?190:100,cols*15+46+sfp*15); box=[40,88,220,220*ph/pw];
+      const opticalFirst = label.includes('ER8411');
+      let ports=Array.from({length:rj},(_,i)=>socket(31+(opticalFirst?sfp*15:0)+(i%cols)*15,20+Math.floor(i/cols)*27,i+1+(opticalFirst?sfp:0),'rj',i<poe)).join('');
+      ports+=Array.from({length:sfp},(_,i)=>socket(31+(opticalFirst?0:cols*15)+i*15,20,opticalFirst?i+1:rj+i+1,'sfp')).join('');
+      svg=`<rect x="1" y="7" width="${pw-2}" height="${ph-9}" rx="3" fill="#30363b" stroke="#68717a"/>
+        <path d="M3 9l8 -7h${pw-15}v7" fill="#444c54"/><text x="8" y="17" fill="#aeb9c1" font-size="7">Omada</text><rect x="8" y="23" width="13" height="6" rx="1" fill="#101519" stroke="#69727b"/><circle cx="12" cy="35" r="1.5" fill="#858d93"/>${ports}`;
+      if (form==='rack-gateway'||form==='rack-switch'||form==='controller-oc300') svg+=`<rect x="0" y="12" width="4" height="${ph-17}" fill="#525c63"/><rect x="${pw-4}" y="12" width="4" height="${ph-17}" fill="#525c63"/>`;
+    } else if (form.startsWith('mesh')||form.startsWith('vertical')) {
+      pw=115;ph=150;box=[100,22,100,130];
+      const ridged=form==='mesh-pro', upright=form==='vertical-fritz', cable=form==='vertical-fritz-cable';
+      if (upright) { pw=172;ph=122;box=[64,42,172,122]; }
+      if (cable) { pw=95;ph=170;box=[109,15,82,147]; }
+      svg=`<rect x="8" y="10" width="${pw-16}" height="${ph-15}" rx="8" fill="${body}" stroke="${edge}"/><path d="M${pw-26} 10l16 9v${ph-31}l-16 10z" fill="${side}"/>`;
+      if(ridged) svg+= Array.from({length:7},(_,i)=>`<path d="M${20+i*9} 48v${ph-65}" stroke="#454d57" stroke-width="2"/>`).join('')+`<rect x="10" y="8" width="${pw-20}" height="30" rx="5" fill="#4e6069" opacity=".65"/>`;
+      if(upright||cable||form==='vertical-fritz-small') svg += `<path d="M10 ${ph-28}h${pw-22}v17H10z" fill="#d83139"/>`;
+      if(form==='mesh-bq') svg+=`<path d="M35 68l14 -22 14 22h-6l-8 -13 -8 13z" fill="#b3a796"/>`;
+      svg+=`<rect x="${pw/2-5}" y="${ph-26}" width="9" height="2" rx="1" fill="#848e96"/>`;
+    } else if(form.startsWith('fritz')) {
+      pw=220;ph=65;box=[50,74,200,59];
+      const large=form==='fritz-large';
+      svg=`<path d="M12 28L${large?35:20} 8H${large?187:202}L208 28v22q0 8 -10 8H22q-10 0 -10 -8z" fill="#f6f6f5" stroke="#b1b5b8"/>
+      <path d="M22 45h176l-8 12H30z" fill="#d4323b"/><path d="M50 12h120" stroke="#dadcde" stroke-width="3"/>
+      ${Array.from({length:5},(_,i)=>`<rect x="${30+i*14}" y="30" width="5" height="2" rx="1" fill="#969fa4"/>`).join('')}<text x="156" y="34" fill="#5e6b76" font-size="9" text-anchor="middle">FRITZ!Box</text>`;
+    } else {
+      const upright=form==='asus-ax86', count=upright?3:4, accent=form==='asus-ax88'?'#ae9252':upright?'#bb3538':'#424951';
+      pw=230;ph=142;box=[50,31,200,123];
+      svg=`<g>${Array.from({length:count},(_,i)=>`<rect transform="rotate(${i===0?-9:i===count-1?9:0} ${34+i*(162/(count-1))} 100)" x="${29+i*(162/(count-1))}" y="5" width="10" height="100" rx="5" fill="#2a3035" stroke="#535d64"/>`).join('')}</g>
+        <path d="M12 ${upright?57:96}L34 ${upright?35:81}H196L218 ${upright?57:96}V128L200 139H30L12 128z" fill="#292e34" stroke="#697179"/>
+        <path d="M21 125h188v7H21z" fill="${accent}"/><path d="M40 ${upright?62:103}h150" stroke="#12171a" stroke-width="4"/>${Array.from({length:5},(_,i)=>`<circle cx="${70+i*17}" cy="119" r="1.6" fill="#869098"/>`).join('')}`;
+    }
+    // Labels are already localized product names; separate visual status glyph outside hardware.
+    return {label,pw,ph,box,wave:[150,box[1]-3],svg,led:'', native:true, role, rj,sfp,poe};
+  };
+  const verifiedNetworkModels = {
+    asus_zenwifi_xt8_black:['ASUS ZenWiFi XT8 Black','mesh-xt','black'],
+    asus_zenwifi_xt8_white:['ASUS ZenWiFi XT8 White','mesh-xt','white'],
+    asus_zenwifi_xt12:['ASUS ZenWiFi Pro XT12','mesh-pro','black'],
+    asus_zenwifi_et12:['ASUS ZenWiFi Pro ET12','mesh-pro','black'],
+    asus_zenwifi_bq16:['ASUS ZenWiFi BQ16 White','mesh-bq','white'],
+    asus_rt_ax58u:['ASUS RT-AX58U','asus-ax58','black'],
+    asus_rt_ax86u:['ASUS RT-AX86U','asus-ax86','black'],
+    asus_rt_ax88u:['ASUS RT-AX88U','asus-ax88','black'],
+    fritzbox_7590_ax:['FRITZ!Box 7590 AX','fritz-large','white'],
+    fritzbox_7530_ax:['FRITZ!Box 7530 AX','fritz-small','white'],
+    fritzbox_6690:['FRITZ!Box 6690 Cable','vertical-fritz-cable','white'],
+    fritzbox_5690_pro:['FRITZ!Box 5690 Pro','vertical-fritz','white'],
+    fritzbox_4060:['FRITZ!Box 4060','vertical-fritz-small','white'],
+    omada_eap610:['TP-Link Omada EAP610 V1','ap610','white'],
+    omada_eap650:['TP-Link Omada EAP650','ap650','white'],
+    omada_eap670:['TP-Link Omada EAP670','ap670','white'],
+    omada_eap773:['TP-Link Omada EAP773','ap773','white'],
+    omada_er605:['TP-Link Omada ER605 V2','desktop-gateway','black',5],
+    omada_er7206:['TP-Link Omada ER7206','desktop-gateway','black',5,1],
+    omada_er8411:['TP-Link Omada ER8411','rack-gateway','black',8,3],
+    omada_sg2008p:['TP-Link Omada SG2008P','desktop-switch','black',8,0,4],
+    omada_sg2210p:['TP-Link Omada SG2210P','desktop-switch','black',8,2,8],
+    omada_sg2428p:['TP-Link Omada SG2428P','rack-switch','black',24,4,24],
+    omada_sg3428:['TP-Link Omada SG3428','rack-switch','black',24,4,0],
+    omada_oc200:['TP-Link Omada OC200','controller-oc200','black',2],
+    omada_oc300:['TP-Link Omada OC300','controller-oc300','black',2]
+  };
+  Object.entries(verifiedNetworkModels).forEach(([key,args])=>{MODELS[key]=networkModel(...args);});
+
   const ALIAS = { bt: 'bt_whole_home', btwholehome: 'bt_whole_home', revolution: 'freebox_revolution', freeboxrevolution: 'freebox_revolution', freeboxv6: 'freebox_revolution', fritz: 'fritzbox', fritzbox7590: 'fritzbox', fritzbox7530: 'fritzbox', avm: 'fritzbox', generic: 'router', antennas: 'router', routeur: 'router', rog: 'asus_gt_be98', gtbe98: 'asus_gt_be98', rapture: 'asus_gt_be98', ac88u: 'asus_rt_ac88u', rtac88u: 'asus_rt_ac88u', be92u: 'asus_rt_be92u', rtbe92u: 'asus_rt_be92u', xiaomi: 'xiaomi_ax3000', deco: 'tplink_deco_m4', decom4: 'tplink_deco_m4', tplink: 'tplink_deco_m4', tplinkdeco: 'tplink_deco_m4', m4: 'tplink_deco_m4', ax3000: 'xiaomi_ax3000', freebox: 'freebox_pop', pop: 'freebox_pop', delta: 'freebox_delta', freeboxdelta: 'freebox_delta', ultra: 'freebox_ultra', freeboxultra: 'freebox_ultra', free: 'freebox_pop', sfr: 'sfr_box', sfrbox: 'sfr_box', box8: 'sfr_box', sfrbox8: 'sfr_box', orange: 'livebox', livebox6: 'livebox', livebox7: 'livebox', livebox5: 'livebox', liveboxfibre: 'livebox' };
   const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k]) return k; const n = k.replace(/[^a-z0-9]/g, ''); return ALIAS[n] || 'freebox_pop'; };
 
@@ -334,6 +413,19 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .dev.d2{animation:none}.online .dev.d2{animation:ibdev 3s ease-in-out infinite}
 .online .dev.d3{animation:ibdev 3s ease-in-out infinite;animation-delay:-1.5s}
 @keyframes ibdev{50%{opacity:.4}}
+.native .physical{animation:none}
+.native .pk{animation:none;opacity:0}
+.native.online.net-down .pk.dn,.native.online.net-up .pk.up{opacity:calc(.35 + var(--act) * .65);animation:ibpk var(--spd) linear infinite}
+.native.online .dev.d2,.native.online .dev.d3{animation:none}
+.native .status-glyph{fill:#7d8791;stroke:var(--primary-text-color);stroke-width:.6;opacity:.65}
+.native.online .status-glyph{fill:#43a047;opacity:1}
+.native.offline .status-glyph{fill:#db4437;opacity:1;animation:ibblink 1.2s steps(2) infinite}
+.native:not(.router-device) .net{display:none}
+.native .port-state,.native .port-poe{fill:#69757c}
+.native.online .port-link-up .port-state{fill:#43a047}
+.native.online .port-link-down .port-state{fill:#db4437}
+.native.online .port-powered .port-poe{fill:#ffb300;animation:ibled 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.native *{animation:none!important;transition:none!important}}
 .noanim *{animation:none!important;transition:none!important}
 
 /* ---- compact : petits emplacements fixes ; l'illustration prend la hauteur restante (même règles que les autres cartes) ---- */
@@ -382,6 +474,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   <g transform="translate(${bx} ${by}) scale(${k.toFixed(5)})">
    ${drawing ? `<g class="photo">${m.svg}</g>` : `<image class="photo" href="${m.img}" x="0" y="0" width="${m.pw}" height="${m.ph}"/>`}
    ${m.led}
+   ${m.native ? `<circle class="status-glyph" cx="${m.pw-6}" cy="${m.ph+7}" r="3.3"/>` : ''}
   </g>
  </g>
 </svg>`;
@@ -424,7 +517,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      this._c = { show_status: true, show_controls: true, show_download: true, show_upload: true, show_devices: true, show_wifi: true, ...c };
+      this._c = { show_status: true, show_controls: !MODELS[modelKey(c.model)].native, show_download: true, show_upload: true, show_devices: true, show_wifi: true, ...c };
       this._built = false;
       if (this._hass) this._render();
     }
@@ -494,10 +587,11 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const raw = String(s.state).trim();
         if (/^(unavailable|unknown)$/i.test(raw)) return 'unavailable';
         if (OFF_RE.test(raw)) return 'offline';
+        if (MODELS[modelKey(c.model)].native && !/^(on|online|connected|home|up|true|1|active)$/i.test(raw)) return 'unavailable';
         return 'online'; // on, connected, home… ou n'importe quel texte (type de connexion « FTTH », IP…)
       }
       // sans entité d'état : en ligne dès qu'un débit est lisible
-      const d = this._st(c.entity_download) || this._st(c.entity_upload);
+      const d = MODELS[modelKey(c.model)].native ? [this._st(c.entity_download), this._st(c.entity_upload)].find(x=>x && String(x.state).trim()!=='' && Number.isFinite(Number(x.state))) : this._st(c.entity_download) || this._st(c.entity_upload);
       return d && !/^(unavailable|unknown)$/i.test(String(d.state)) ? 'online' : 'unavailable';
     }
 
@@ -521,12 +615,20 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       const st = this._state();
       this._clock();
       const wifiS = this._st(c.entity_wifi), bandS = BANDS.map((b) => this._st(c['entity_' + b[0]])).filter(Boolean);
-      const wifiOn = wifiS ? String(wifiS.state).toLowerCase() === 'on' : !bandS.length || bandS.some((s) => String(s.state).toLowerCase() === 'on');
-      card.className = `${st}${wifiOn ? ' wifion' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      const wifiOn = wifiS ? String(wifiS.state).toLowerCase() === 'on' : (!m.native && !bandS.length) || bandS.some((s) => String(s.state).toLowerCase() === 'on');
+      card.className = `${st}${m.native ? ' native' : ''}${m.role === 'router' ? ' router-device' : ''}${wifiOn ? ' wifion' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
 
       // activité : débit cumulé / débit de référence (max_speed, 1000 Mb/s par défaut) → vitesse et visibilité des paquets
       const dn = this._num(c.entity_download), up = this._num(c.entity_upload);
       const mbDn = isNaN(dn) ? 0 : toMbps(dn, this._unit(c.entity_download)), mbUp = isNaN(up) ? 0 : toMbps(up, this._unit(c.entity_upload));
+      card.classList.toggle('net-down', mbDn > 0); card.classList.toggle('net-up', mbUp > 0);
+      if (m.native) r.querySelectorAll('[data-port]').forEach(el => {
+        const p = (c.port_entities || {})[el.dataset.port] || {}, link = this._st(p.link), poe = this._st(p.poe);
+        const l = String(link?.state || '').toLowerCase(), w = String(poe?.state || '').toLowerCase();
+        el.classList.toggle('port-link-up', /^(on|up|connected|true|1)$/.test(l));
+        el.classList.toggle('port-link-down', /^(off|down|disconnected|false|0)$/.test(l));
+        el.classList.toggle('port-powered', /^(on|active|true|1)$/.test(w));
+      });
       const ref = Number(c.max_speed) > 0 ? Number(c.max_speed) : 1000;
       const act = Math.max(0, Math.min(1, Math.sqrt((mbDn + mbUp) / ref)));
       card.style.setProperty('--act', act.toFixed(3));
@@ -601,6 +703,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } },
+        ...(MODELS[modelKey(this._c.model)].native && MODELS[modelKey(this._c.model)].rj ? [{ name: 'port_entities', selector: {object:{}} }] : []),
         { name: 'illustration', selector: { select: { mode: 'dropdown', options: [{ value: 'photo', label: 'Photo' }, { value: 'svg', label: 'SVG' }] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },

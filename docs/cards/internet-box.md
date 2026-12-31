@@ -101,3 +101,19 @@ extra_tiles:
   - { entity: sensor.freebox_server_ventilateur_1, name: Fan, icon: mdi:fan }
   - { entity: sensor.freebox_disque_dur_utilisation, name: Disk, icon: mdi:harddisk }
 ```
+
+### ASUS, FRITZ!Box and Omada model range
+
+See [evidence and scope](../computing-range-sources.md#network-equipment). The new native models use real explicit status/traffic sensors rather than assumed connectivity. Network indicators and WLAN activity remain neutral until the corresponding entity reports it; physical case LEDs do not simulate activity. Optional read-only switch/gateway port mapping:
+
+```yaml
+type: custom:appliance-internet-box-card
+model: omada_sg2008p
+entity: binary_sensor.omada_switch_online
+port_entities:
+  1:
+    link: binary_sensor.omada_port_1_link
+    poe: binary_sensor.omada_port_1_powered
+```
+
+The names above are examples, not automatically discovered entities. Use the actual controller or manually configured diagnostic sensors. No PoE control is implied.

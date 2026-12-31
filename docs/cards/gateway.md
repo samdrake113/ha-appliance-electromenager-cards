@@ -57,3 +57,14 @@ entity_tamper: binary_sensor.landing_extender_tamper
 | `entity_tamper` | closed case in green, open case in red and blinking when the device was opened or removed |
 
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+### USB and network coordinators
+
+Native illustrations include Home Assistant Connect ZBT-1/ZBT-2/ZWA-2, SONOFF ZBDongle-P/E and SMLIGHT SLZB-06M/06P7/07. Supply an explicit status entity for the particular coordinator; the integration-wide device list cannot establish the status of an individual USB adapter. An explicit `integration` can still supply an integration-wide device count, but never drives native coordinator availability or radio activity; `entity_devices` overrides the count for an actual coordinator if available. Optional firmware update/version and restart entities remain manual. See [evidence and scope](../computing-range-sources.md#coordinators).
+
+```yaml
+type: custom:appliance-gateway-card
+model: ha_connect_zbt2
+entity: binary_sensor.my_zigbee_coordinator_online
+# Example IDs only; use your actual device's diagnostics.
+```

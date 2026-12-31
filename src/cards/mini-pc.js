@@ -95,6 +95,77 @@
     pi3_plus: { pi: 'pi3_plus', cable: 'M226 144 C 252 144 250 20 222 13', cableRev: 'M222 13 C 250 20 252 144 226 144' },
     pi_zero_2w: { pi: 'pi_zero_2w' },
   };
+  // Original front-panel drawings based on the model-specific OEM manuals (docs/computing-range-sources.md).
+  // Hardware status LEDs are deliberately unlit: Glances supplies system telemetry, not lamp/drive states.
+  const compactDrawing = (label, kind, variant) => {
+    const apple = kind === 'apple', metal = variant === 'gray' ? '#72777c' : '#c8ccd0';
+    let front = '', w = 182, h = 39;
+    const usbA = (x, y) => `<rect x="${x}" y="${y}" width="15" height="7" rx="1" fill="#16191c" stroke="#737c86" stroke-width=".7"/><rect x="${x+2}" y="${y+2}" width="11" height="2" fill="#526e9b"/>`;
+    const usbC = (x, y) => `<rect x="${x}" y="${y}" width="12" height="5.5" rx="2.5" fill="#141719" stroke="#899096" stroke-width=".7"/><path d="M${x+4} ${y+2.7}h4" stroke="#606970"/>`;
+    const audio = (x,y) => `<circle cx="${x}" cy="${y}" r="3.4" fill="#0e1114" stroke="#8b9094" stroke-width=".5"/>`;
+    const power = (x,y,rect = false) => rect ? `<rect x="${x-5}" y="${y-3.5}" width="10" height="7" rx="1.2" fill="#22262a" stroke="#777d81"/>` : `<circle cx="${x}" cy="${y}" r="5" fill="#252a2e" stroke="#6a747d"/>`;
+    const stripe = (x,y,count,width,step) => Array.from({length:count},(_,i)=>`<path d="M${x} ${y+i*step}h${width}" stroke="#0f1214" stroke-width="1.7" stroke-linecap="round"/>`).join('');
+    if (apple) {
+      w = variant === 'm4' ? 139 : 176; h = variant === 'studio' ? 74 : variant === 'm4' ? 52 : 34;
+      const y = h / 2;
+      front = variant === 'studio' ? usbC(24,y-2)+usbC(43,y-2)+`<rect x="66" y="${y}" width="30" height="2.4" rx=".7" fill="#25292d"/>`+ `<circle cx="${w-16}" cy="${y}" r="1.6" fill="#72777c"/>` :
+        variant === 'm4' ? usbC(30,y-3)+usbC(47,y-3)+`<circle cx="${w-43}" cy="${y}" r="1.4" fill="#72777c"/>`+audio(w-18,y) :
+        `<circle cx="${w-18}" cy="${y+4}" r="1.6" fill="#72777c"/>`;
+    } else if (kind === 'hp') {
+      // Front from left: textured ventilation, USB-C/A, audio, drive lamp, rectangular dual-state power button.
+      front = stripe(7,9,6,51,4)+
+        (variant === 'pro400' ? usbA(73,17)+usbA(94,17) : usbC(65,18)+usbA(82,17)+usbA(103,17))+
+        audio(127,20)+(variant === 'g6' || variant === 'g8' ? '' : audio(140,20))+
+        `<circle cx="157" cy="20" r="1.6" fill="#82898e"/>`+power(172,20,true);
+      if (variant === 'g6' || variant === 'g8') front += `<path d="M5 6h54M5 32h54" stroke="#969b9e" stroke-width=".7"/>`;
+      if (variant === 'g3') front += `<rect x="3" y="5" width="58" height="29" rx="2" fill="none" stroke="#71777a"/>`;
+    } else if (kind === 'dell') {
+      // Two horizontal USB-A, audio and line-out, grid-style front air intake. 7000 has USB-C.
+      front = power(13,20)+`<circle cx="26" cy="20" r="1.3" fill="#81868b"/>`+ audio(39,20)+audio(51,20) +
+        (variant === '7000' ? usbC(65,17)+usbA(83,17) : usbA(64,17)+usbA(85,17))+
+        stripe(109,9,6,61,4);
+      if (variant === '3080' || variant === '3090' || variant === '7000') front += `<path d="M111 7l53 25M124 7l46 22" stroke="#42484b" stroke-width="1"/>`;
+    } else {
+      // ThinkCentre Tiny: front power, combo audio and model-specific USB-A/C, red accent on logo.
+      front = power(12,19)+`<circle cx="26" cy="19" r="1.4" fill="#72787d"/>`+
+        audio(39,19)+(variant === 'm710q' ? audio(51,19)+usbA(62,16)+usbA(83,16) : usbC(53,17)+usbA(71,16))+
+        stripe(103,7,6,68,4)+`<circle cx="157" cy="8" r="1.5" fill="#d62730"/>`;
+    }
+    const x = 112-w/2, y = 108-h/2, shell = apple ? metal : '#242a2e';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" width="300" height="180">
+      <defs><linearGradient id="surface" x2="0" y2="1"><stop stop-color="${apple?'#e8e9e9':'#51585f'}"/><stop offset="1" stop-color="${shell}"/></linearGradient></defs>
+      <ellipse cx="112" cy="${y+h+7}" rx="${w*.55}" ry="6" fill="#000" opacity=".2"/>
+      <path d="M${x} ${y+4}l11 -13h${w-10}l-1 15z" fill="${apple?metal:'#50565b'}"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${apple?8:3}" fill="${apple?shell:'url(#surface)'}" stroke="${apple?'#969ca0':'#687078'}" stroke-width="1"/>
+      <g transform="translate(${x} ${y})">${front}</g><text x="112" y="${y+h+15}" fill="#7e8b95" text-anchor="middle" font-size="8" font-family="sans-serif">${esc(label)}</text></svg>`;
+    return { native: true, label, img:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg), x:0,y:0,w:300,h:180,
+      aura:[112,108,w*.66,h*.9], shadow:[112,y+h+7,w*.55,6], cable:'M205 91 C 230 70 227 24 214 20', cableRev:'M214 20 C 227 24 230 70 205 91', heat:[], air:[], pwr:null, led:null };
+  };
+  const verifiedMiniModels = {
+    hp_elitedesk_800_g3: ['HP EliteDesk 800 G3 Desktop Mini','hp','g3'],
+    hp_elitedesk_800_g4: ['HP EliteDesk 800 G4 Desktop Mini','hp','g4'],
+    hp_elitedesk_800_g5: ['HP EliteDesk 800 G5 Desktop Mini','hp','g5'],
+    hp_elitedesk_800_g6: ['HP EliteDesk 800 G6 Desktop Mini','hp','g6'],
+    hp_elitedesk_800_g8: ['HP EliteDesk 800 G8 Desktop Mini','hp','g8'],
+    hp_prodesk_400_g3: ['HP ProDesk 400 G3 Desktop Mini','hp','pro400'],
+    dell_optiplex_3050_micro: ['Dell OptiPlex 3050 Micro','dell','3050'],
+    dell_optiplex_3060_micro: ['Dell OptiPlex 3060 Micro','dell','3060'],
+    dell_optiplex_3070_micro: ['Dell OptiPlex 3070 Micro','dell','3070'],
+    dell_optiplex_3080_micro: ['Dell OptiPlex 3080 Micro','dell','3080'],
+    dell_optiplex_3090_micro: ['Dell OptiPlex 3090 Micro','dell','3090'],
+    dell_optiplex_7000_micro: ['Dell OptiPlex 7000 Micro','dell','7000'],
+    lenovo_m710q: ['Lenovo ThinkCentre M710q Tiny','lenovo','m710q'],
+    lenovo_m720q: ['Lenovo ThinkCentre M720q Tiny','lenovo','m720q'],
+    lenovo_m75q: ['Lenovo ThinkCentre M75q Tiny','lenovo','m75q'],
+    lenovo_m90q: ['Lenovo ThinkCentre M90q Tiny','lenovo','m90q'],
+    mac_mini_intel_2018: ['Mac mini (Intel, 2018) Space Gray','apple','gray'],
+    mac_mini_m1: ['Mac mini M1 (2020) Silver','apple','silver'],
+    mac_mini_m2: ['Mac mini M2 (2023) Silver','apple','silver'],
+    mac_mini_m4: ['Mac mini M4 (2024) Silver','apple','m4'],
+    mac_studio: ['Mac Studio Silver','apple','studio']
+  };
+  Object.entries(verifiedMiniModels).forEach(([key,args]) => { MODELS[key] = compactDrawing(...args); });
+
   // Raspberry Pi boards: drawing and style shared with src/cards/raspberry-pi.js, put in by build.js
   const PI = (() => {
 /*@part raspberry-pi boards*/
@@ -209,6 +280,15 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .tp.top{border-color:var(--mp-warn)}.tp.bad{border-color:var(--mp-alert)}
 .compact .vols,.compact .temps{flex:none;gap:3px;margin-top:4px}.compact .vol{font-size:10px}.compact .tp{font-size:10px;padding:1px 6px}
 .noanim *{animation:none!important;transition:none!important}
+
+/* Native model drawings: motion is a system-status halo, not a hardware LED/fan reading. */
+.native .glint,.native .gscan{display:none}
+.native .pk.d,.native .pk.u{opacity:0;animation:none}
+.native.on-net.net-down .pk.d{opacity:calc(.25 + var(--net-d) * .75);animation:mpdown var(--sd,1.6s) linear infinite}
+.native.on-net.net-up .pk.u{opacity:calc(.25 + var(--net-u) * .75);animation:mpup var(--su,1.6s) linear infinite}
+.native.running .aura,.native.busy .aura{animation:mpaura 2s ease-in-out infinite}
+.native.idle .aura{animation:none}
+@media (prefers-reduced-motion: reduce){.native *{animation:none!important;transition:none!important}}
 
 /* ---- compact : petits emplacements fixes ; l'illustration prend la hauteur restante (même règles que les autres cartes) ---- */
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
@@ -439,6 +519,7 @@ ${GAUGES}
       let st;
       if (s && /^(unavailable|unknown)$/.test(raw)) st = 'unavailable';
       else if (s && /^(off|not_home|offline|down|false|stopped)$/.test(raw)) st = 'off';
+      else if (modelOf(c).native && ((c.entity && !s) || (s && !/^(on|home|online|connected|running|up|true|1|active|idle)$/.test(raw)) || (!s && [cpu,ram,dsk,tp.v,pw].every(isNaN) && !temps.length))) st = 'unavailable';
       else if (!s && !isNaN(pw) && pw < Number(c.off_threshold) && isNaN(cpu)) st = 'off';
       else if (!s && c.entity_cpu && isNaN(cpu)) st = 'unavailable';
       else st = 'running';
@@ -466,7 +547,7 @@ ${GAUGES}
       const dn = toMbit(this._num(c.entity_net_down), this._unit(c.entity_net_down)), upr = toMbit(this._num(c.entity_net_up), this._unit(c.entity_net_up));
       const lvl = (m) => (isNaN(m) || m <= 0.001 ? 0 : clamp((Math.log10(m) + 3) / 6));
       const nd = lvl(dn), nu = lvl(upr), net = on && (nd > 0 || nu > 0);
-      card.className = `${st}${net ? ' on-net' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      card.className = `${st}${modelOf(c).native ? ' native' : ''}${net ? ' on-net' : ''}${net && nd > 0 ? ' net-down' : ''}${net && nu > 0 ? ' net-up' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       const set = (k, v) => card.style.setProperty(k, v);
       set('--cpu', on ? clamp(cpu / 100).toFixed(3) : 0); set('--ram', clamp(ram / 100).toFixed(3)); set('--dsk', clamp(dsk / 100).toFixed(3));
       set('--spd', `${(2.4 - clamp(cpu / 100) * 1.9).toFixed(2)}s`);
@@ -483,7 +564,7 @@ ${GAUGES}
       r.querySelector('.g-dsk .gf').classList.toggle('bad', alerts.includes('disk_full'));
       r.querySelector('.g-cpu .gf').classList.toggle('bad', st === 'hot');
 
-      r.getElementById('mptitle').textContent = c.name || this._t('name');
+      r.getElementById('mptitle').textContent = c.name || (modelOf(c).native && modelOf(c).label) || this._t('name');
       const badge = r.getElementById('mpbadge'); badge.textContent = this._t(st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('mpalert'); al.textContent = alerts.map((a) => this._t(a) + (a === 'disk_full' && multi ? ` : ${full.name}` : '')).join(' · '); al.classList.toggle('on', alerts.length > 0);
 

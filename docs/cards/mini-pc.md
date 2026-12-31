@@ -135,3 +135,7 @@ With **Glances**: `sensor.<host>_cpu_usage`, `sensor.<host>_cpu_thermal_0_temper
 
 
 [← All cards](../../README.md#the-cards)
+
+## Manufacturer-specific vector range
+
+The new HP EliteDesk, Dell OptiPlex Micro, Lenovo ThinkCentre Tiny and Apple mini/studio model keys, supported finishes and OEM references are listed in the [computing range evidence ledger](../computing-range-sources.md#mini-pc). These models use a state halo and measured network activity rather than pretending the system monitor exposes physical LED or fan speeds. Select the exact model in the editor.

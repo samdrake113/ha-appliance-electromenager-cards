@@ -67,6 +67,35 @@
   const RING_CSS = RK.css + `.online{--rk-c:#35b4ff}.on_battery{--rk-c:#ff9f1c}.offline{--rk-c:var(--gw-alert)}.on_battery .badge{background:color-mix(in srgb,var(--gw-warn) 22%,transparent);color:var(--gw-warn)}.rk-lr,.rk-lg{fill:none;stroke:#35b35a;stroke-width:1.7;opacity:0}.rk-lg{stroke-width:5}.blue .rk-lr,.blue .rk-lg{stroke:#1f97f0}.online .rk-lr{opacity:1}.online .rk-lg{opacity:.3}.on_battery .rk-lr,.offline .rk-lr{stroke:var(--rk-c);opacity:1;animation:rkpulse 1s infinite}.on_battery .rk-lg,.offline .rk-lg{stroke:var(--rk-c);opacity:.35;animation:rkpulse 1s infinite}
 .rk-sw,.rk-wl{fill:#b4bbc1}.rk-g2{opacity:0}.online .rk-sw{fill:#2fb557}.online .rk-wl,.offline .rk-wl{fill:#1f97f0}.online .rk-g2,.offline .rk-wl.rk-g2{opacity:.3}.offline .rk-wl{animation:rkpulse 2.4s infinite}
 .online .rk-halo{opacity:.3}.on_battery .rk-halo{opacity:.45}.rk-air{fill:none;stroke:var(--rk-c);stroke-width:2.6;stroke-linecap:round;opacity:0}.online .rk-air,.on_battery .rk-air,.offline .rk-air{opacity:.9}.online .rk-air path{animation:rkpulse 2.4s infinite}.rk-air .a2{animation-delay:.3s!important}.rk-air .a3{animation-delay:.6s!important}.on_battery .rk-air .a3{opacity:0}.offline .rk-air{stroke-dasharray:2.4 6}`;
+  // USB/network coordinator illustrations, deliberately separate from actual radio/LED activity.
+  const coordinator = (label, design) => {
+    const tower = design === 'zbt2' || design === 'zwa2', stick = design === 'zbt1';
+    const lan = design === '06m' || design === '06p7';
+    const pw = tower ? 150 : 260, ph = tower ? (design === 'zwa2' ? 315 : 205) : 100;
+    let body;
+    if (tower) {
+      body = `<ellipse cx="75" cy="${ph-16}" rx="68" ry="13" fill="#c9ced3"/><ellipse cx="75" cy="${ph-20}" rx="68" ry="14" fill="#f4f5f6" stroke="#d8dce0"/><rect x="63" y="8" width="24" height="${ph-35}" rx="12" fill="#eef1f3" fill-opacity=".92" stroke="#d5dce0"/><rect x="69" y="15" width="5" height="${ph-57}" rx="2" fill="#fff" opacity=".8"/><circle cx="75" cy="13" r="2" fill="#a4aeb7"/>`;
+    } else if (stick) {
+      body = '<rect x="47" y="30" width="146" height="36" rx="7" fill="#287ba7" stroke="#326b85"/><rect x="193" y="37" width="40" height="22" rx="2" fill="#c8cbd0" stroke="#7c858e"/><rect x="205" y="41" width="7" height="5" fill="#69747c"/><rect x="205" y="51" width="7" height="5" fill="#69747c"/>';
+    } else if (lan) {
+      body = `<rect x="32" y="35" width="190" height="35" rx="4" fill="#e3e7e9" stroke="#a9b5be"/><rect x="36" y="39" width="182" height="26" rx="3" fill="#f5f6f7"/><rect x="32" y="42" width="19" height="22" rx="2" fill="#47555e"/><path d="M35 46h12v10H35z" fill="#999589"/><path d="M222 51l9-3 7 3" stroke="#838e95" stroke-width="7"/><rect x="230" y="13" width="8" height="42" rx="4" fill="#e4e8e9" stroke="#a5b1b9"/>${Array.from({length:8},(_,j)=>`<path d="M${94+j*10} 39v5" stroke="#9ba6ad" stroke-width="1.1"/>`).join('')}`;
+    } else {
+      const small = design === '07', dark = true;
+      body = `<rect x="40" y="39" width="36" height="23" rx="2" fill="#b4bdc6" stroke="#69747d"/><rect x="70" y="31" width="${small?80:120}" height="39" rx="4" fill="${dark?'#313a43':'#bec5cb'}" stroke="#6c7983"/><path d="M75 34h${small?68:108}" stroke="#7d8790"/><rect x="${small?149:189}" y="43" width="15" height="12" rx="2" fill="#a29266"/><rect x="${small?161:201}" y="8" width="11" height="49" rx="5" fill="#22292e" stroke="#66727b"/>`;
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${pw} ${ph}">${body}${tower?'':`<text x="${lan?131:stick?121:design==='07'?113:130}" y="55" text-anchor="middle" fill="${lan?'#546776':'#ecf4f8'}" font-family="sans-serif" font-size="8">${esc(label.replace('Home Assistant Connect ','').replace('SMLIGHT ','').replace('SONOFF ',''))}</text>`}</svg>`;
+    return {label,native:true,pw,ph,color:'#57a8d3',img:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),leds:[]};
+  };
+  Object.entries({
+    ha_connect_zbt1:['Home Assistant Connect ZBT-1','zbt1'],
+    ha_connect_zbt2:['Home Assistant Connect ZBT-2','zbt2'],
+    ha_connect_zwa2:['Home Assistant Connect ZWA-2','zwa2'],
+    sonoff_zbdongle_p:['SONOFF ZBDongle-P','sonoff-p'],
+    sonoff_zbdongle_e:['SONOFF ZBDongle-E','sonoff-e'],
+    smlight_slzb_06m:['SMLIGHT SLZB-06M','06m'],
+    smlight_slzb_06p7:['SMLIGHT SLZB-06P7','06p7'],
+    smlight_slzb_07:['SMLIGHT SLZB-07','07']
+  }).forEach(([key,args]) => { MODELS[key]=coordinator(...args); });
   const ALIAS = { tahomaswitch: 'tahoma_switch', switch: 'tahoma_switch', somfy: 'tahoma_switch', tahomapremium: 'tahoma', hue: 'hue_bridge', huebridge: 'hue_bridge', philipshue: 'hue_bridge', legrand: 'legrand_control', control: 'legrand_control', legrandcontrol: 'legrand_control', netatmo: 'legrand_control', legrandmobile: 'legrand_control_mobile', controlmobile: 'legrand_control_mobile', bubendorff: 'idiamant', zwave: 'zwave_stick', zstick: 'zwave_stick', zstick7: 'zwave_stick', aeotec: 'zwave_stick', zwavejs: 'zwave_stick' };
   const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k] || RINGS[k]) return k; return ALIAS[k.replace(/[^a-z0-9]/g, '')] || 'tahoma_switch'; };
 
@@ -99,6 +128,13 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 .tx .ring{opacity:.75;filter:drop-shadow(0 0 4px var(--gw-c))}
 .glow{opacity:0;mix-blend-mode:multiply;filter:blur(5px);transition:opacity .4s}.online .glow{opacity:.3}.tx .glow{opacity:.6}
 .offline .glow{opacity:.5;fill:var(--gw-alert);animation:gwblink 1.2s steps(1) infinite}
+.native .wave{display:none}
+.native .status-dot{fill:#909aa2;stroke:var(--primary-text-color);stroke-width:.7}
+.native.online .status-dot{fill:#43a047}
+.native.online.upd .status-dot{fill:#ffb300;animation:gwblink 1.4s ease-in-out infinite}
+.native.offline .status-dot{fill:#db4437;animation:gwblink 1.2s ease-in-out infinite}
+.native.noanim .status-dot{animation:none}
+@media (prefers-reduced-motion: reduce){.native *{animation:none!important;transition:none!important}}
 @keyframes gwwave{0%{opacity:.7;transform:scale(.6)}100%{opacity:0;transform:scale(1.7)}}
 @keyframes gwblink{0%,100%{opacity:1}50%{opacity:.25}}
 @keyframes gwflash{0%,100%{opacity:1}50%{opacity:.3}}
@@ -138,6 +174,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
   ${m.ring ? `<circle class="ring" cx="${m.ring[0]}" cy="${m.ring[1]}" r="${m.ring[2]}"/>` : ''}
   ${leds}
  </g>
+ ${m.native ? '<circle class="status-dot" cx="213" cy="151" r="4"/>' : ''}
 </svg>`;
   };
 
@@ -154,7 +191,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      this._c = { show_status: true, show_controls: true, show_devices: true, animations: true, ...c };
+      this._c = { show_status: true, show_controls: !MODELS[modelKey(c.model)]?.native, show_devices: true, animations: true, ...c };
       this._built = false; this._lastAct = null;
       if (this._hass) this._render();
     }
@@ -201,10 +238,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         const ring = RINGS[this._mk], a = (s && s.attributes) || {}; // Ring: info sensor
         if (ring && /^(unknown|unavailable)$/i.test(s.state)) return String(s.state).toLowerCase();
         if (ring && ring.ac && (/^error$/i.test(s.state) || a.acStatus === 'error')) return !a.commStatus || a.commStatus === 'ok' ? 'on_battery' : 'offline';
+        if (this._model().native) {
+          if (!this._ok(s)) return 'unavailable';
+          if (DOWN.test(String(s.state).trim())) return 'offline';
+          return /^(on|online|connected|up|true|1|active|home|running)$/i.test(String(s.state).trim()) ? 'online' : 'unavailable';
+        }
         if (!this._ok(s) || DOWN.test(String(s.state).trim())) return 'offline';
         return 'online';
       }
-      if (!dev.ids.length) return 'unavailable';
+      if (this._model().native || !dev.ids.length) return 'unavailable';
       return dev.ids.some((i) => this._ok(this._hass.states[i])) ? 'online' : 'offline';
     }
 
@@ -244,15 +286,15 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
       // activité : un appareil de l'intégration vient de changer d'état -> salve d'ondes et voyants qui clignotent
       let last = 0; dev.ids.forEach((i) => { const s = this._hass.states[i]; const t = s && this._ok(s) ? Date.parse(s.last_changed) : NaN; if (t > last) last = t; });
-      if (this._lastAct != null && last > this._lastAct && st === 'online' && c.animations !== false) {
+      if (!m.native && this._lastAct != null && last > this._lastAct && st === 'online' && c.animations !== false) {
         this._txUntil = Date.now() + 1600; clearTimeout(this._txT);
         this._txT = setTimeout(() => this._card && this._card.classList.remove('tx'), 1650);
       }
       this._lastAct = last;
 
       const upS = this._st(c.entity_update), upd = this._ok(upS) && String(upS.state) === 'on';
-      const tx = this._txUntil && Date.now() < this._txUntil;
-      card.className = `${st}${upd ? ' upd' : ''}${tx ? ' tx' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      const tx = !m.native && this._txUntil && Date.now() < this._txUntil;
+      card.className = `${st}${m.native ? ' native' : ''}${upd ? ' upd' : ''}${tx ? ' tx' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       card.style.setProperty('--gw-c', c.color || m.color);
 
       const ring = RINGS[this._mk];

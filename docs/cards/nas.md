@@ -154,3 +154,7 @@ entity_drive_2_temp: sensor.nasasustor_disk1_temperature
 The visual editor fills these in automatically when the entities exist.
 
 [← All cards](../../README.md#the-cards)
+
+## Synology and QNAP additional model drawings
+
+Six DiskStation and four QNAP models have front-panel vector drawings; see the [model/finish and integration ledger](../computing-range-sources.md#nas). The original keys remain available. Disk health markers only light for configured, available drive entities; the overlay is a health indication, not a live hardware LED or read/write detector.

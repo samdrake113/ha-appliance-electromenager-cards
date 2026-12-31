@@ -5861,6 +5861,76 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+
+// Computing/network range: actual distribution entry, all native keys and explicit state changes.
+{
+ const models={"mini-pc": ["hp_elitedesk_800_g3", "hp_elitedesk_800_g4", "hp_elitedesk_800_g5", "hp_elitedesk_800_g6", "hp_elitedesk_800_g8", "hp_prodesk_400_g3", "dell_optiplex_3050_micro", "dell_optiplex_3060_micro", "dell_optiplex_3070_micro", "dell_optiplex_3080_micro", "dell_optiplex_3090_micro", "dell_optiplex_7000_micro", "lenovo_m710q", "lenovo_m720q", "lenovo_m75q", "lenovo_m90q", "mac_mini_intel_2018", "mac_mini_m1", "mac_mini_m2", "mac_mini_m4", "mac_studio"], "nas": ["synology_ds220_plus", "synology_ds720_plus", "synology_ds920_plus", "synology_ds923_plus", "synology_ds1621_plus", "synology_ds1821_plus", "qnap_ts264", "qnap_ts464", "qnap_ts664", "qnap_ts873a"], "internet-box": ["asus_zenwifi_xt8_black", "asus_zenwifi_xt8_white", "asus_zenwifi_xt12", "asus_zenwifi_et12", "asus_zenwifi_bq16", "asus_rt_ax58u", "asus_rt_ax86u", "asus_rt_ax88u", "fritzbox_7590_ax", "fritzbox_7530_ax", "fritzbox_6690", "fritzbox_5690_pro", "fritzbox_4060", "omada_eap610", "omada_eap650", "omada_eap670", "omada_eap773", "omada_er605", "omada_er7206", "omada_er8411", "omada_sg2008p", "omada_sg2210p", "omada_sg2428p", "omada_sg3428", "omada_oc200", "omada_oc300"], "gateway": ["ha_connect_zbt1", "ha_connect_zbt2", "ha_connect_zwa2", "sonoff_zbdongle_p", "sonoff_zbdongle_e", "smlight_slzb_06m", "smlight_slzb_06p7", "smlight_slzb_07"]};
+ const state='binary_sensor.roadmap_online', cpu='sensor.roadmap_cpu';
+ for(const [kind,keys] of Object.entries(models)) for(const model of keys){
+   const cfg={model,entity:state,...(['mini-pc','nas'].includes(kind)?{entity_cpu:cpu}:{})};
+   const c=card(kind,cfg,[mk(state,'on'),mk(cpu,'0')],'en');
+   const ha=c.sr.querySelector('ha-card'), svg=c.sr.querySelector('svg'), image=svg.querySelector('image.photo');
+   ok('roadmap '+model+': native model drawn and labelled',ha.classList.contains('native')&&((image&&image.getAttribute('href').startsWith('data:image/svg+xml'))||(!image&&kind==='internet-box'))&&svg.getAttribute('aria-label'),ha.className);
+   const expected=['mini-pc','nas'].includes(kind)?'idle':'online';
+   ok('roadmap '+model+': explicit online/idle',ha.classList.contains(expected),ha.className);
+   const animation=el=>el&&getComputedStyle(el).animationName;
+   const compute=['mini-pc','nas'].includes(kind);
+   const motion=()=>compute?animation(svg.querySelector('.aura')):kind==='gateway'?animation(svg.querySelector('.status-dot')):animation(svg.querySelector('.status-glyph'));
+   ok('roadmap '+model+': idle/online remains static without activity input',motion()==='none',motion());
+   if(compute){
+     c.el.hass=hassOf([mk(state,'on'),mk(cpu,'95')],'en');
+     ok('roadmap '+model+': busy animates the status halo',ha.classList.contains('busy')&&motion()!=='none',ha.className+' '+motion());
+   }
+   c.el.hass=hassOf([mk(state,'off'),mk(cpu,'0')],'en');
+   ok('roadmap '+model+': explicit offline',ha.classList.contains(['mini-pc','nas'].includes(kind)?'off':'offline'),ha.className);
+   ok('roadmap '+model+': off computer stays static; connection faults animate status only',compute?motion()==='none':motion()!=='none',motion());
+   c.el.hass=hassOf([mk(state,'unknown'),mk(cpu,'0')],'en');
+   ok('roadmap '+model+': unknown is not online',ha.classList.contains('unavailable'),ha.className);
+   ok('roadmap '+model+': unknown status remains static',motion()==='none',motion());
+   c.el.hass=hassOf([],'en');
+   ok('roadmap '+model+': missing input stays unknown',ha.classList.contains('unavailable'),ha.className);
+   ok('roadmap '+model+': no calls on rendering',!c.h.calls.length);
+   c.el.remove();
+   const quiet=card(kind,{...cfg,animations:false},[mk(state,compute?'on':'off'),mk(cpu,'95')],'en');
+   const graphic=quiet.sr.querySelector(compute?'.aura':kind==='gateway'?'.status-dot':'.status-glyph');
+   ok('roadmap '+model+': animations:false honored',animation(graphic)==='none',animation(graphic));quiet.el.remove();
+ }
+ const router=card('internet-box',{model:'asus_zenwifi_xt8_black',entity:state,entity_download:'sensor.rate_down',entity_upload:'sensor.rate_up'},[mk(state,'on'),mk('sensor.rate_down','0'),mk('sensor.rate_up','0')],'en');
+ const ra=sel=>getComputedStyle(router.sr.querySelector(sel)).animationName;
+ ok('native router with zero throughput never pulses client icons or packets',ra('.dev.d2')==='none'&&ra('.dev.d3')==='none'&&ra('.pk.dn')==='none'&&ra('.pk.up')==='none');
+ router.el.hass=hassOf([mk(state,'on'),mk('sensor.rate_down','100',{unit_of_measurement:'Mbit/s'}),mk('sensor.rate_up','0')],'en');
+ ok('native router animates measured download direction only',ra('.pk.dn')!=='none'&&ra('.pk.up')==='none'&&ra('.dev.d2')==='none'&&ra('.dev.d3')==='none');
+ router.el.remove();
+ const hWithScope=(status,changed=now,count)=> {
+   const children=[{...mk('sensor.zha_a','12'),last_changed:changed},mk('sensor.zha_b','unavailable'),mk('sensor.other','on')];
+   if(status!==null) children.push(mk(state,status));
+   if(count!==undefined) children.push(mk('sensor.radio_count',count));
+   const h=hassOf(children,'en');
+   h.entities={'sensor.zha_a':{entity_id:'sensor.zha_a',device_id:'a',platform:'zha'},'sensor.zha_b':{entity_id:'sensor.zha_b',device_id:'b',platform:'zha'},'sensor.other':{entity_id:'sensor.other',device_id:'other',platform:'hue'}};
+   return h;
+ };
+ const scoped=card('gateway',{model:'ha_connect_zbt2',integration:'zha'},[],'en');
+ const scopedState=()=>scoped.sr.querySelector('ha-card').classList;
+ const tile=(key)=>scoped.sr.querySelector('.tile[data-k="'+key+'"]');
+ scoped.el.hass=hWithScope(null);
+ ok('native gateway explicit integration override counts only selected scope',!tile('devices').classList.contains('hide')&&tile('devices').querySelector('.v').textContent==='2'&&tile('devices_offline').querySelector('.v').textContent==='1');
+ ok('native gateway explicit integration scope never infers hardware availability',scopedState().contains('unavailable'));
+ scoped.el.setConfig({model:'ha_connect_zbt2',integration:'zha',entity:state,entity_devices:'sensor.radio_count'});
+ scoped.el.hass=hWithScope('on',now,7);
+ ok('native gateway manual count overrides scoped count',tile('devices').querySelector('.v').textContent==='7'&&tile('devices_offline').classList.contains('hide')&&scopedState().contains('online'));
+ scoped.el.hass=hWithScope('on',new Date(Date.parse(now)+1000).toISOString(),7);
+ ok('native gateway integration telemetry does not imply radio activity',!scopedState().contains('tx'));
+ scoped.el.setConfig({model:'ha_connect_zbt2',integration:'none',entity:state});
+ scoped.el.hass=hWithScope('on');
+ ok('native gateway integration none disables counts without hiding explicit status',tile('devices').classList.contains('hide')&&scopedState().contains('online'));
+ scoped.el.remove();
+ const port=card('internet-box',{model:'omada_sg2008p',entity:state,port_entities:{1:{link:'binary_sensor.test_link',poe:'binary_sensor.test_poe'}}},[mk(state,'on'),mk('binary_sensor.test_link','on'),mk('binary_sensor.test_poe','on')],'en');
+ const p=port.sr.querySelector('[data-port="1"]');
+ ok('Omada explicit port link and PoE',p.classList.contains('port-link-up')&&p.classList.contains('port-powered')&&port.sr.querySelectorAll('[data-port]').length===8);
+ port.el.hass=hassOf([mk(state,'on'),mk('binary_sensor.test_link','unknown'),mk('binary_sensor.test_poe','unavailable')],'en');
+ ok('Omada unknown port telemetry resets indicators',!p.classList.contains('port-link-up')&&!p.classList.contains('port-link-down')&&!p.classList.contains('port-powered'));port.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
