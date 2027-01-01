@@ -725,7 +725,11 @@
     "dv_rest_n": "Not on these devices ({n})",
     "dv_optional": "These are optional. Leave them empty, or choose an entity from somewhere else.",
     "dv_yours": "Chosen by you. Clear the field to use the device again.",
-    "dv_off": "Left empty on purpose"
+    "dv_off": "Left empty on purpose",
+    "rabbit_speed": "Reported fan speed",
+    "rabbit_preset": "Reported preset",
+    "rabbit_quality": "Reported air quality",
+    "f_rabbit_quality": "Rabbit Air air quality enum sensor"
   },
   "aquarium": {
     "power": "Power",

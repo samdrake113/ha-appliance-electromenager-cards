@@ -725,7 +725,11 @@
     "dv_rest_n": "Nicht auf diesen Geräten ({n})",
     "dv_optional": "Diese Felder sind optional. Leer lassen oder eine Entität von anderswo wählen.",
     "dv_yours": "Selbst ausgewählt. Feld leeren, um wieder das Gerät zu verwenden.",
-    "dv_off": "Absichtlich leer gelassen"
+    "dv_off": "Absichtlich leer gelassen",
+    "rabbit_speed": "Gemeldete Lüfterstufe",
+    "rabbit_preset": "Gemeldeter Modus",
+    "rabbit_quality": "Gemeldete Luftqualität",
+    "f_rabbit_quality": "Rabbit Air Luftqualitätssensor"
   },
   "aquarium": {
     "power": "Leistung",

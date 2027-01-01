@@ -725,7 +725,11 @@
     "dv_rest_n": "Bu cihazlarda yok ({n})",
     "dv_optional": "Bunlar isteğe bağlıdır. Boş bırakın veya başka bir yerden varlık seçin.",
     "dv_yours": "Siz seçtiniz. Cihazı yeniden kullanmak için alanı temizleyin.",
-    "dv_off": "Bilerek boş bırakıldı"
+    "dv_off": "Bilerek boş bırakıldı",
+    "rabbit_speed": "Bildirilen fan hızı",
+    "rabbit_preset": "Bildirilen mod",
+    "rabbit_quality": "Bildirilen hava kalitesi",
+    "f_rabbit_quality": "Rabbit Air hava kalitesi sensörü"
   },
   "aquarium": {
     "power": "Güç",

@@ -50,3 +50,7 @@ Every tile opens the more-info dialog of its entity.
 **LG**: `model: lg_…` draws the LG PuriCare air purifiers, with every state of LG ThinQ and SmartThinQ: see [LG air care and vacuums](lg-air-care.md).
 
 [← All cards](../../README.md#the-cards)
+
+### Rabbit Air exact front models
+
+Four supported Rabbit Air MinusA2 second-generation and A3 plain black/white drawing choices are available as read-only monitor profiles, with explicitly mapped fan telemetry and optional reported air quality. See the [exact model guide and actual animation](../rabbitair-native.md). The generic and LG models are unchanged.

@@ -725,7 +725,11 @@
     "dv_rest_n": "Ikke på disse enheder ({n})",
     "dv_optional": "Disse er valgfrie. Lad dem stå tomme, eller vælg en entitet et andet sted fra.",
     "dv_yours": "Valgt af dig. Ryd feltet for at bruge enheden igen.",
-    "dv_off": "Tomt med vilje"
+    "dv_off": "Tomt med vilje",
+    "rabbit_speed": "Rapporteret ventilatorhastighed",
+    "rabbit_preset": "Rapporteret forvalg",
+    "rabbit_quality": "Rapporteret luftkvalitet",
+    "f_rabbit_quality": "Rabbit Air luftkvalitetssensor"
   },
   "aquarium": {
     "power": "Effekt",

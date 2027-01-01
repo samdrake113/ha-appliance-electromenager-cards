@@ -725,7 +725,11 @@
     "dv_rest_n": "Absent de ces appareils ({n})",
     "dv_optional": "Ces champs sont facultatifs. Laissez-les vides, ou choisissez une entité venue d'ailleurs.",
     "dv_yours": "Choisi par vous. Videz le champ pour revenir à l'appareil.",
-    "dv_off": "Laissé vide volontairement"
+    "dv_off": "Laissé vide volontairement",
+    "rabbit_speed": "Vitesse du ventilateur rapportée",
+    "rabbit_preset": "Mode rapporté",
+    "rabbit_quality": "Qualité de l’air rapportée",
+    "f_rabbit_quality": "Capteur de qualité de l’air Rabbit Air"
   },
   "aquarium": {
     "power": "Puissance",

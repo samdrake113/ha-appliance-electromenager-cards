@@ -6883,6 +6883,28 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+
+// Rabbit Air native read-only exact A2 and A3 fronts
+{
+ const opts=window.applianceRabbitAir.options(),form=JSON.stringify(customElements.get('appliance-air-purifier-card').getConfigForm().schema);
+ ok('Rabbit Air native exact 4 model/finish options and quality input',opts.length===4&&opts.every(o=>form.includes(o.value))&&form.includes('rabbit_quality'));
+ for(const {value:model} of opts){const el=document.createElement('appliance-air-purifier-card'),a3=model.includes('1000');
+  el.setConfig({model,entity:'fan.rabbit',rabbit_quality:'sensor.q',pm25:'sensor.pm',filter:'sensor.filter',show_controls:true,extra_controls:[{entity:'switch.x'}],tap_action:{action:'toggle'},animations:false});
+  document.getElementById('g').append(el);
+  const feed=(state,attrs,quality='high',pm='12.5',deviceClass='enum')=>{const h=hassOf([mk('fan.rabbit',state,attrs),mk('sensor.q',quality,{device_class:deviceClass}),mk('sensor.pm',pm,{device_class:'pm25',unit_of_measurement:'µg/m³'}),mk('sensor.filter','0'),mk('switch.x','on')],'en');el.hass=h;return h;};
+  const h=feed('on',{percentage:40,preset_mode:'Auto'}),sr=el.shadowRoot;
+  ok(model+' exact front and native actual telemetry',!!sr.querySelector('.ra-front')&&sr.querySelector('.ra-speed b').textContent==='40 %'&&sr.querySelector('.ra-preset b').textContent==='Auto'&&sr.querySelector('.ra-quality b').textContent==='high');
+  ok(model+' PM optional only on A3 and no generic filter or controls',sr.querySelector('.ra-pm25').hidden!==a3&&!sr.querySelector('button,.filter'));
+  sr.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok(model+' no service actions',h.calls.length===0);
+  feed('off',{percentage:0,preset_mode:'Auto'});ok(model+' off marker static, preset suppressed',sr.querySelector('ha-card').classList.contains('ra-status-off')&&sr.querySelector('.ra-preset').hidden&&getComputedStyle(sr.querySelector('.ra-ring')).animationName==='none');
+  feed('unknown',{percentage:40,preset_mode:'Auto'});ok(model+' unknown hides stale speed/quality/PM',sr.querySelector('.ra-speed').hidden&&sr.querySelector('.ra-quality').hidden&&sr.querySelector('.ra-pm25').hidden);
+  feed('on',{percentage:200,preset_mode:'Pollen'},'bogus','NaN','sensor');ok(model+' invalid speed/quality/PM and mode capability',sr.querySelector('.ra-speed').hidden&&sr.querySelector('.ra-quality').hidden&&sr.querySelector('.ra-pm25').hidden&&sr.querySelector('.ra-preset').hidden===a3);
+  feed('unavailable',{percentage:40,preset_mode:'Auto'});ok(model+' unavailable state',sr.querySelector('ha-card').classList.contains('ra-status-unavailable')&&sr.querySelector('.ra-speed').hidden);
+  el.setConfig({model,entity:'switch.x',rabbit_quality:'sensor.q',illustration_only:true});feed('on',{percentage:40,preset_mode:'Auto'});ok(model+' rejects wrong domain and illustration-only hides metadata',el.shadowRoot.querySelector('ha-card').classList.contains('ra-status-unavailable')&&el.shadowRoot.querySelector('.ra-head').hidden&&el.shadowRoot.querySelector('.ra-tiles').hidden);
+  el.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

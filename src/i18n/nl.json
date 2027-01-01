@@ -725,7 +725,11 @@
     "dv_rest_n": "Niet op deze apparaten ({n})",
     "dv_optional": "Deze velden zijn optioneel. Laat ze leeg of kies een entiteit van ergens anders.",
     "dv_yours": "Door jou gekozen. Maak het veld leeg om het apparaat weer te gebruiken.",
-    "dv_off": "Bewust leeg gelaten"
+    "dv_off": "Bewust leeg gelaten",
+    "rabbit_speed": "Gemelde ventilatorsnelheid",
+    "rabbit_preset": "Gemelde modus",
+    "rabbit_quality": "Gemelde luchtkwaliteit",
+    "f_rabbit_quality": "Rabbit Air luchtkwaliteitssensor"
   },
   "aquarium": {
     "power": "Vermogen",

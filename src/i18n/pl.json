@@ -725,7 +725,11 @@
     "dv_rest_n": "Brak na tych urządzeniach ({n})",
     "dv_optional": "Te pola są opcjonalne. Zostaw je puste albo wybierz encję z innego miejsca.",
     "dv_yours": "Wybrane przez Ciebie. Wyczyść pole, aby znów używać urządzenia.",
-    "dv_off": "Celowo puste"
+    "dv_off": "Celowo puste",
+    "rabbit_speed": "Zgłoszona prędkość wentylatora",
+    "rabbit_preset": "Zgłoszony tryb",
+    "rabbit_quality": "Zgłoszona jakość powietrza",
+    "f_rabbit_quality": "Czujnik jakości powietrza Rabbit Air"
   },
   "aquarium": {
     "power": "Moc",

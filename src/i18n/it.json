@@ -725,7 +725,11 @@
     "dv_rest_n": "Non presenti su questi dispositivi ({n})",
     "dv_optional": "Sono facoltativi. Lasciali vuoti o scegli un'entità da un'altra parte.",
     "dv_yours": "Scelto da te. Svuota il campo per usare di nuovo il dispositivo.",
-    "dv_off": "Lasciato vuoto di proposito"
+    "dv_off": "Lasciato vuoto di proposito",
+    "rabbit_speed": "Velocità ventola riportata",
+    "rabbit_preset": "Modalità riportata",
+    "rabbit_quality": "Qualità dell’aria riportata",
+    "f_rabbit_quality": "Sensore qualità dell’aria Rabbit Air"
   },
   "aquarium": {
     "power": "Potenza",

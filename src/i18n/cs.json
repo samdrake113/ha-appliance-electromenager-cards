@@ -725,7 +725,11 @@
     "dv_rest_n": "Na těchto zařízeních není ({n})",
     "dv_optional": "Tato pole jsou nepovinná. Nechte je prázdná, nebo vyberte entitu odjinud.",
     "dv_yours": "Vybráno vámi. Chcete-li znovu použít zařízení, pole vymažte.",
-    "dv_off": "Záměrně prázdné"
+    "dv_off": "Záměrně prázdné",
+    "rabbit_speed": "Hlášená rychlost ventilátoru",
+    "rabbit_preset": "Hlášený režim",
+    "rabbit_quality": "Hlášená kvalita vzduchu",
+    "f_rabbit_quality": "Snímač kvality vzduchu Rabbit Air"
   },
   "aquarium": {
     "power": "Výkon",

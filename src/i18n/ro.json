@@ -725,7 +725,11 @@
     "dv_rest_n": "Nu este pe aceste dispozitive ({n})",
     "dv_optional": "Aceste câmpuri sunt opționale. Lăsați-le goale sau alegeți o entitate din altă parte.",
     "dv_yours": "Ales de dvs. Goliți câmpul pentru a folosi din nou dispozitivul.",
-    "dv_off": "Lăsat gol intenționat"
+    "dv_off": "Lăsat gol intenționat",
+    "rabbit_speed": "Viteza ventilatorului raportată",
+    "rabbit_preset": "Mod raportat",
+    "rabbit_quality": "Calitatea aerului raportată",
+    "f_rabbit_quality": "Senzor calitate aer Rabbit Air"
   },
   "aquarium": {
     "power": "Putere",

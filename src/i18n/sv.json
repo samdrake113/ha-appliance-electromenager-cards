@@ -725,7 +725,11 @@
     "dv_rest_n": "Finns inte på de här enheterna ({n})",
     "dv_optional": "De här är valfria. Lämna dem tomma eller välj en entitet från något annat ställe.",
     "dv_yours": "Valt av dig. Töm fältet för att använda enheten igen.",
-    "dv_off": "Tomt med avsikt"
+    "dv_off": "Tomt med avsikt",
+    "rabbit_speed": "Rapporterad fläkthastighet",
+    "rabbit_preset": "Rapporterat läge",
+    "rabbit_quality": "Rapporterad luftkvalitet",
+    "f_rabbit_quality": "Rabbit Air luftkvalitetssensor"
   },
   "aquarium": {
     "power": "Effekt",

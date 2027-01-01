@@ -725,7 +725,11 @@
     "dv_rest_n": "Nije na ovim uređajima ({n})",
     "dv_optional": "Ova polja su opciona. Ostavite ih prazna ili izaberite entitet sa drugog mesta.",
     "dv_yours": "Vi ste izabrali. Ispraznite polje da biste ponovo koristili uređaj.",
-    "dv_off": "Namerno ostavljeno prazno"
+    "dv_off": "Namerno ostavljeno prazno",
+    "rabbit_speed": "Prijavljena brzina ventilatora",
+    "rabbit_preset": "Prijavljeni režim",
+    "rabbit_quality": "Prijavljeni kvalitet vazduha",
+    "f_rabbit_quality": "Senzor kvaliteta vazduha Rabbit Air"
   },
   "aquarium": {
     "power": "Snaga",
