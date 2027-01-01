@@ -1130,6 +1130,69 @@ c=card('coffee-maker',{entity:'switch.cf',power:'sensor.p'},[mk('switch.cf','on'
 c=card('coffee-maker',{entity:'switch.cf',power:'sensor.p',style:'dosette'},[mk('switch.cf','on'),mk('sensor.p',70,W)]); ok('coffee pod ready',has(c,'st-ready')&&c.sr.querySelector('.s-dosette'),c.wrap.className);
 c=card('coffee-maker',{power:'sensor.p',style:'espresso'},[mk('sensor.p',1,W)]); ok('coffee espresso idle + svg',has(c,'st-idle')&&c.sr.querySelector('.s-expresso'),c.wrap.className);
 c=card('coffee-maker',{entity:'switch.cf',power:'sensor.p'},[mk('switch.cf','off'),mk('sensor.p',0,W)]); ok('coffee off',has(c,'st-off')&&c.lcd()==='OFF',c.wrap.className+' '+c.lcd());
+// Jura Connect Wi-Fi, exact hardware-tested profiles: read-only reported status and connectivity.
+{
+ const models=['jura_s8_eb_piano_black','jura_giga6_ea_aluminium','jura_giga10_ea_diamond_black'];
+ const finishes=['piano-black','aluminium','diamond-black'];
+ const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]), fields=flatten(customElements.get('appliance-coffee-maker-card').getConfigForm().schema);
+ const opts=fields.find(f=>f.name==='style').selector.select.options;
+ const cfg={entity:'sensor.jura_status',online:'binary_sensor.jura_connectivity',power:'sensor.jura_power',switch:'switch.jura',tap_action:{action:'perform-action',perform_action:'button.press'},hold_action:{action:'toggle'}};
+ for (const [i,style] of models.entries()) {
+   const mkCard=(status,online='on',attrs={},extra={})=>card('coffee-maker',{...cfg,style,...extra},[mk('sensor.jura_status',status,attrs),...(online===null?[]:[mk('binary_sensor.jura_connectivity',online)]),mk('sensor.jura_power',1200,W),mk('switch.jura','on')],'en');
+   ok('Jura selector '+style,opts.some(x=>x.value===style));
+   for (const [status,cls] of [['idle','idle'],['coffee_ready','ready'],['enjoy_product','finished'],['energy_safe','standby'],['heating_up','running'],['coffee_rinsing','running'],['system_filling','running'],['system_emptying','running'],['fill_water','attention'],['empty_grounds','attention'],['descale_alert','attention'],['error_status','error'],['please_wait','idle'],['brew','unavailable'],['unknown','unavailable']]) {
+     const e=mkCard(status,'on',{brewing:true,last_poll_success:true});
+     const art=e.sr.querySelector('.jura-machine'),ring=e.sr.querySelector('.jura-cycle'), anim=getComputedStyle(ring);
+     ok('Jura '+style+' '+status,has(e,'st-'+cls)&&art?.dataset.view==='front'&&art.dataset.model===style&&art.dataset.finish===finishes[i],e.wrap.className);
+     ok('Jura '+style+' status label '+status,cls==='unavailable'?/unavailable/i.test(e.txt()):e.txt().includes(status.replaceAll('_',' ')),e.txt());
+     ok('Jura '+style+' no inferred brew '+status,!has(e,'st-brewing')&&!e.sr.querySelector('.cf-stream,.cf-level')&&(cls==='running'?anim.animationName==='jura-cycle':anim.animationName==='none'),anim.animationName);
+     e.el.remove();
+   }
+   for(const [conn,attrs] of [['off',{}],['unavailable',{}],['unknown',{}],[null,{}],['on',{last_poll_success:false}]]) {
+     const e=mkCard('heating_up',conn,attrs);
+     ok('Jura '+style+' no stale motion '+conn+JSON.stringify(attrs),has(e,'st-unavailable')&&getComputedStyle(e.sr.querySelector('.jura-cycle')).animationName==='none'&&!/heating up/.test(e.txt()),e.txt());
+     e.el.remove();
+   }
+   const e=mkCard('coffee_ready','on',{}, {animations:false});
+   let action=0; e.el.addEventListener('hass-action',()=>action++);e.sr.querySelector('.illus').click();
+   ok('Jura '+style+' read only',!e.el._sw&&e.h.calls.length===0&&action===0&&e.el._config.hold_action===false);
+   e.el.remove();
+   const f=mkCard('heating_up','on',{}, {animations:false});
+   ok('Jura '+style+' motion disabled',getComputedStyle(f.sr.querySelector('.jura-cycle')).animationName==='none');
+   f.el.remove();
+ }
+}
+
+// Jura live connectivity-only changes: same mounted card, same 30-second render-key interval.
+{
+ const statusId='sensor.jura_status',onlineId='binary_sensor.jura_connectivity';
+ const tick=Date.now, frozen=tick();Date.now=()=>frozen;
+ try{
+ for(const style of ['jura_s8_eb_piano_black','jura_giga6_ea_aluminium','jura_giga10_ea_diamond_black']){
+   for(const layout of ['default','compact']){
+     const status=mk(statusId,'heating_up',{last_poll_success:true});
+     const e=card('coffee-maker',{entity:statusId,online:onlineId,style,layout},[status,mk(onlineId,'on')],'en');
+     const svg=e.sr.querySelector('.jura-machine'),ring=e.sr.querySelector('.jura-cycle');
+     const update=(connection,report=status)=>{
+       const states={[statusId]:report};if(connection!==null)states[onlineId]=mk(onlineId,connection);
+       e.el.hass={...e.h,states};
+     };
+     const live=()=>has(e,'st-running')&&getComputedStyle(ring).animationName==='jura-cycle'&&/heating up/.test(e.txt());
+     const offline=()=>has(e,'st-unavailable')&&getComputedStyle(ring).animationName==='none'&&!/heating up/.test(e.txt());
+     ok('Jura live '+style+' '+layout+' initial motion',live(),e.txt());
+     for(const conn of ['off','unavailable','unknown',null]){
+       update(conn);ok('Jura live '+style+' '+layout+' connectivity '+conn+' immediately stops motion',offline(),e.wrap.className+' '+e.txt());
+       update('on');ok('Jura live '+style+' '+layout+' reconnect immediately restores reported state',live(),e.wrap.className+' '+e.txt());
+     }
+     const failed={...status,attributes:{...status.attributes,last_poll_success:false}};
+     update('on',failed);ok('Jura live '+style+' '+layout+' poll failure without timestamp immediately stops motion',offline(),e.wrap.className+' '+e.txt());
+     update('on',status);ok('Jura live '+style+' '+layout+' poll recovery restores reported state on same SVG',live()&&svg===e.sr.querySelector('.jura-machine'),e.wrap.className+' '+e.txt());
+     e.el.remove();
+   }
+ }
+ }finally{Date.now=tick;}
+}
+
 // Thermomix : états depuis la prise, modèle TM6 / TM7, chauffe / cuisson, bouton marche/arrêt, cases énergie / coût
 // Cookeo : statut lu depuis la prise ; photo par défaut, dessin avec style: drawing
 {const ck=(w,cfg={},sw='on')=>card('cookeo',{power:'sensor.p',switch:'switch.k',...cfg},[mk('sensor.p',w,W),mk('switch.k',sw),mk('sensor.t',98,T),mk('sensor.r',12,{unit_of_measurement:'min'}),mk('sensor.pg','Risotto')]);
@@ -6452,6 +6515,90 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c=el(0,{},'off'); ok('eletta off: dark screen, empty glass',has(c,'st-off')&&op(c,'.cf-dark')>.8&&/ 43\)$/.test(y(c)),[c.wrap.className,op(c,'.cf-dark'),y(c)].join(' '));
  ok('eletta aliases',['Eletta Explore','eletta','ECAM450'].every(style=>el(0,{style}).sr.querySelector('.s-eletta'))&&!!el(0,{style:'latte'}).sr.querySelector('.s-latte')&&!!el(0,{style:'e61'}).sr.querySelector('.s-e61'));
 }
+// Native De'Longhi: each exact front, distinct finishes, no guessed operation or controls.
+{
+ const bleStyles=['370_85_sb','370_95_s','370_95_t','510_55_m','550_55_sb','550_55_w','650_55_ms_ex1','650_85_ms','960_75_glm'];
+ const wifiStyles=['610_74_mb','610_75_mb','450_86_t'];
+ const make=(style,st,conn,attrs={},opts={},extra=[])=>{
+  const ble=!wifiStyles.includes(style);
+  const styleId='delonghi_'+(style==='960_75_glm'?'epam':'ecam')+style;
+  const connection=ble?'device_tracker.coffee':'sensor.connection';
+  return card('coffee-maker',{style:styleId,entity:'sensor.st',dl_connection:connection,dl_dispensing:'binary_sensor.disp',dl_descale:'binary_sensor.desc',dl_filter:'binary_sensor.filter',dl_counter:'sensor.count',switch:'switch.m',power:'sensor.p',...opts},[mk('sensor.st',st,attrs),mk(connection,conn),mk('switch.m','on'),mk('sensor.p',1500,W),...extra]);
+ };
+ const drawing=(c)=>c.sr.querySelector('.s-delonghi');
+ const arc=(c)=>getComputedStyle(c.sr.querySelector('.dl-arc'));
+ const activeDl=(c)=>has(c,'dl-busy')&&arc(c).opacity==='1';
+ for (const style of [...bleStyles,...wifiStyles]){
+  const ble=bleStyles.includes(style), conn=ble?'home':'online';
+  c=make(style,'ready',conn);
+  ok('DeLonghi native '+style+' front/no inferred motion',!!drawing(c)&&has(c,'st-ready')&&has(c,'dl-ready')&&arc(c).opacity==='0'&&!c.el._sw&&!c.sr.querySelector('.cf-stream'),c.wrap.className);
+  c.el.remove();c=make(style,ble?'heating':'rinsing',conn);
+  ok('DeLonghi native '+style+' reported activity',activeDl(c)&&arc(c).animationName.includes('dl-report'),c.wrap.className);
+  c.el.remove();
+ }
+ c=make('370_85_sb','ready','home',{}, {},[mk('binary_sensor.disp','on',{percentage:45}),mk('sensor.count',32)]);
+ ok('DeLonghi native explicit BLE dispensing and percentage/counter',activeDl(c)&&c.el._compute().progress===45&&c.sr.getElementById('stats').textContent.includes('32'),c.wrap.className);
+ const live=c.el, h={...live._hass,states:{...live._hass.states,'binary_sensor.disp':mk('binary_sensor.disp','on',{percentage:66})}};live.hass=h;
+ ok('DeLonghi native live dispensing percentage refreshes',live._compute().progress===66&&live._ids().includes('binary_sensor.disp')&&live._lastKey.includes('66'),live._lastKey);
+ live.hass={...h,states:{...h.states,'device_tracker.coffee':mk('device_tracker.coffee','not_home')}};
+ ok('DeLonghi native live connectivity clears activity',has(c,'st-unavailable')&&arc(c).opacity==='0',c.wrap.className);
+ c.el.remove();c=make('370_85_sb','ready','not_home',{}, {},[mk('binary_sensor.disp','on',{percentage:45}),mk('binary_sensor.desc','on')]);
+ ok('DeLonghi native BLE disconnected cannot claim cached activity/attention',has(c,'st-unavailable')&&!has(c,'dl-busy')&&!has(c,'alert')&&c.el._compute().progress===null,c.wrap.className);
+ c.el.remove();c=make('370_85_sb','descale_alarm','home',{}, {},[mk('binary_sensor.disp','on',{percentage:45}),mk('binary_sensor.filter','on')]);
+ ok('DeLonghi native alarm blocks dispensing and shows warning',has(c,'dl-attention')&&has(c,'alert')&&c.el._compute().progress===null,c.wrap.className);
+ c.el.remove();c=make('370_85_sb','ready','home',{}, {},[mk('binary_sensor.disp','on',{percentage:120})]);
+ ok('DeLonghi native invalid percentage ignored',activeDl(c)&&c.el._compute().progress===null,c.wrap.className);
+ c.el.remove();c=make('450_86_t','ready','online',{progress:80},{},[mk('binary_sensor.disp','on',{percentage:80})]);
+ ok('DeLonghi native Wi-Fi ready/raw progress do not imply dispensing',has(c,'dl-ready')&&c.el._compute().progress===null,c.wrap.className);
+ for(const [st,conn,attrs] of [['rinsing','offline',{}],['rinsing','online',{stale:true}],['ready','online',{error:'parse'}],['unknown','online',{}],['unexpected','online',{}]]){
+  c.el.remove();c=make('450_86_t',st,conn,attrs);
+  ok('DeLonghi native Wi-Fi rejects '+st+' '+conn+' '+JSON.stringify(attrs),has(c,'st-unavailable')&&arc(c).opacity==='0',c.wrap.className);
+ }
+ c.el.remove();c=make('450_86_t','cleaning_milk','online',{}, {animations:false});
+ ok('DeLonghi native static cue when animations disabled',activeDl(c)&&arc(c).animationName==='none',arc(c).animationName);
+ c.el._toggleSw();
+ ok('DeLonghi native no implicit switch service',c.el._hass.calls.length===0,c.el._hass.calls);
+ c.el.remove();
+ const f=customElements.get('appliance-coffee-maker-card').getConfigForm();
+ const flatten=(l)=>l.flatMap(x=>x.schema?flatten(x.schema):[x]);
+ const fs=flatten(f.schema),opts=fs.find(x=>x.name==='style').selector.select.options;
+ ok('DeLonghi native all styles and explicit fields in editor',opts.filter(x=>x.value.startsWith('delonghi_')).length===12&&['dl_connection','dl_dispensing','dl_descale','dl_filter','dl_counter'].every(n=>fs.some(x=>x.name===n)));
+}
+// Sage Oracle Dual Boiler: exact UK finishes, read-only native telemetry
+{
+ const styles=['sage_oracle_dual_boiler_bss','sage_oracle_dual_boiler_btr'];
+ const fields=['sage_brew_temperature','sage_brew_target','sage_steam_temperature','sage_steam_target','sage_grind_size','sage_water_fault'];
+ const cfg=Object.fromEntries(fields.map((f,i)=>[f,(i===5?'binary_sensor.':'sensor.')+f]));
+ const data=(state,fault='off')=>[mk('sensor.st',state),mk('sensor.sage_brew_temperature',91.3,T),mk('sensor.sage_brew_target',93,T),mk('sensor.sage_steam_temperature',260,{unit_of_measurement:'°F'}),mk('sensor.sage_steam_target','unknown',T),mk('sensor.sage_grind_size',15),mk('binary_sensor.sage_water_fault',fault),mk('switch.heat','on'),mk('sensor.p',1800,W)];
+ for(const style of styles){
+  const k=card('coffee-maker',{style,entity:'sensor.st',...cfg,switch:'switch.heat',power:'sensor.p',tap_action:{action:'toggle',entity:'switch.heat'},extra_controls:['switch.heat'],extra_tiles:[{entity:'switch.heat',tap_action:{action:'toggle'}}]},data('warming'),'en');
+  const val=f=>k.sr.querySelector('.tile[data-k="'+f+'"] .val')?.textContent;
+  ok('Sage Oracle Dual Boiler '+style+' exact front',k.sr.querySelector('.sage-front[data-sage-finish="'+style.slice(-3)+'"]')&&!k.sr.querySelector('.cf-stream,.cf-steam,.cf-level,.lcd'));
+  ok('Sage Oracle Dual Boiler '+style+' actual warming, no inferred brew',has(k,'st-preheating')&&!has(k,'st-brewing')&&/Warming up/.test(k.txt()),k.txt());
+  ok('Sage Oracle Dual Boiler '+style+' exact readouts',val(fields[0])==='91.3 °C'&&val(fields[1])==='93 °C'&&val(fields[2])==='260 °F'&&val(fields[3])==='--'&&val(fields[4])==='15'&&val(fields[5])==='Clear',fields.map(val).join(' | '));
+  let external=false;k.el.addEventListener('hass-action',()=>external=true);k.sr.querySelector('.illus').click();
+  ok('Sage Oracle Dual Boiler '+style+' read-only ignores switch/actions',!external&&!k.h.calls.length&&!k.sr.querySelector('button,input,.toggle'),k.h.calls);
+  for(const [raw,st] of [['ready','st-ready'],['asleep','st-standby'],['offline','st-unavailable'],['unknown','st-unavailable'],['unavailable','st-unavailable'],['brewing','st-unavailable'],['constructor','st-unavailable']]){
+   k.h=hassOf(data(raw,'on'),'en');k.el.hass=k.h;
+   ok('Sage Oracle Dual Boiler '+style+' state '+raw,has(k,st)&&!has(k,'st-brewing')&&!k.sr.querySelector('.cf-stream')&&getComputedStyle(k.sr.querySelector('.sage-phase')).animationName==='none'&&val(fields[5])==='Reported',k.txt());
+   if(st==='st-unavailable')ok('Sage Oracle Dual Boiler '+style+' unavailable suppresses boiler telemetry',val(fields[0])==='--'&&val(fields[4])==='--');
+  }
+  k.el.setConfig({style,entity:'switch.heat',power:'sensor.p',sage_brew_temperature:'number.t',sage_water_fault:'sensor.fake'});
+  k.el.hass=hassOf([mk('switch.heat','warming'),mk('sensor.p',2200,W),mk('number.t',100,T),mk('sensor.fake','on')],'en');
+  ok('Sage Oracle Dual Boiler '+style+' rejects actuator domains',k.sr.getElementById('wrap').classList.contains('st-unavailable')&&!k.sr.querySelector('button,input,.toggle,.tile[data-k="sage_water_fault"]'));
+  k.el.setConfig({style,entity:'sensor.st',...cfg,animations:false});
+  k.el.hass=hassOf(data('warming'),'en');
+  ok('Sage Oracle Dual Boiler '+style+' disabled animation',getComputedStyle(k.sr.querySelector('.sage-phase')).animationName==='none');
+  k.el.setConfig({style:'e61',entity:'switch.m',power:'sensor.p'});k.el.hass=hassOf([mk('switch.m','on'),mk('sensor.p',1200,W)],'en');
+  ok('Sage Oracle Dual Boiler '+style+' legacy E61 preserved',k.sr.getElementById('wrap').classList.contains('st-brewing')&&k.sr.querySelector('.s-e61')&&!k.sr.querySelector('.sage-front'));k.el.remove();
+ }
+ const f=customElements.get('appliance-coffee-maker-card').getConfigForm();
+ const flatten=list=>list.flatMap(x=>x.schema?flatten(x.schema):[x]);
+ const flat=flatten(f.schema), style=flat.find(x=>x.name==='style');
+ ok('Sage Oracle Dual Boiler editor offers both exact finishes',styles.every(s=>style.selector.select.options.some(o=>o.value===s)));
+ ok('Sage Oracle Dual Boiler editor has six native sensor mappings',fields.every((field,i)=>flat.some(x=>x.name===field&&x.selector.entity.domain===(i===5?'binary_sensor':'sensor'))));
+}
+
 // mode extérieur de la carte climat (#1145)
 { const TT=(v,u='°C')=>mk('sensor.t',v,{unit_of_measurement:u,device_class:'temperature'}),HH=(v)=>mk('sensor.h',v,{unit_of_measurement:'%',device_class:'humidity'});
  const o=(t,h=85,x={},more=[])=>card('room-climate',{entity_temperature:'sensor.t',entity_humidity:'sensor.h',outdoor_mode:true,...x},[TT(t),HH(h),...more]);
@@ -6892,6 +7039,230 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// La Marzocco: explicit HA telemetry, exact front styles and read-only operation.
+{
+ const profiles={mini:["steel","black","white","red","light_blue","yellow"],mini_r:["steel","black","white","red","light_blue","yellow","creme","blue","brushed"],micra:["steel","black","white","red","light_blue","yellow","grey","creme","blue","brushed"],gs3_av:["steel"],gs3_mp:["steel"]};
+ const cfg={entity:"switch.lm_main",lm_brew:"binary_sensor.lm_brew",lm_tank:"binary_sensor.lm_empty",lm_steam:"switch.lm_steam",lm_backflush:"binary_sensor.lm_flush",power:"sensor.lm_power",switch:"switch.lm_main",tap_action:{action:"toggle"}};
+ const lmStates=(main,brew,tank="off",steam="off",flush="off",w=1500)=>[mk(cfg.entity,main),mk(cfg.lm_brew,brew),mk(cfg.lm_tank,tank),mk(cfg.lm_steam,steam),mk(cfg.lm_backflush,flush),mk(cfg.power,w,W)];
+ const form=JSON.stringify(customElements.get("appliance-coffee-maker-card").getConfigForm().schema);
+ for(const [model,finishes] of Object.entries(profiles)) for(const finish of finishes) {
+  const style="lm_"+model+"_"+finish;
+  ok("La Marzocco editor "+style,form.includes('"value":"'+style+'"'));
+  for(const layout of ["stack","split"]){
+   const c=card("coffee-maker",{...cfg,style,layout},lmStates("on","on","off","on","on"),"en"),g=c.sr.querySelector(".lm-front");
+   ok("La Marzocco exact front "+style+" "+layout,g?.dataset.profile===model&&g?.dataset.finish===finish);
+   ok("La Marzocco reported brew "+style+" "+layout,has(c,"st-brewing")&&getComputedStyle(c.sr.querySelector(".lm-brew")).animationName!=="none");
+   ok("La Marzocco steam/backflush explicitly enabled "+style+" "+layout,c.txt().includes("Steam boiler enabled")&&c.txt().includes("Backflush enabled")&&c.sr.querySelector(".lm-backflush.reported"));
+   let called=0;c.el.addEventListener("hass-action",()=>called++);c.el._action1({action:"toggle"});c.el._action1({action:"perform-action",perform_action:"switch.turn_on"});
+   ok("La Marzocco no control "+style+" "+layout,c.h.calls.length===0&&called===0&&!c.el._sw);
+   c.el.hass=hassOf(lmStates("on","off","off","off","off"),"en");
+   ok("La Marzocco high watts not brew "+style+" "+layout,has(c,"st-powered")&&!has(c,"st-brewing")&&!c.sr.querySelector(".lm-steam.reported"));
+   c.el.hass=hassOf(lmStates("on","on","on"),"en");
+   ok("La Marzocco tank empty overrides brew "+style+" "+layout,has(c,"st-attention")&&c.txt().includes("Water tank empty")&&!has(c,"st-brewing"));
+   c.el.hass=hassOf(lmStates("off","on","on","on","on"),"en");
+   ok("La Marzocco off stale reports ignored "+style+" "+layout,has(c,"st-off")&&!c.sr.querySelector(".lm-overlay .reported"));
+   c.el.hass=hassOf(lmStates("unavailable","on"),"en");
+   ok("La Marzocco unavailable "+style+" "+layout,has(c,"st-unavailable")&&!has(c,"st-brewing"));
+   c.el.hass=hassOf(lmStates("on","unknown"),"en");
+   ok("La Marzocco unknown brew not inferred "+style+" "+layout,has(c,"st-powered")&&!has(c,"st-brewing"));
+   c.el.remove();
+  }
+ }
+ const wrong=card("coffee-maker",{...cfg,style:"lm_micra_blue",lm_brew:"sensor.false_brew",animations:false},[...lmStates("on","off"),mk("sensor.false_brew","on")],"en");
+ ok("La Marzocco wrong-domain sensor rejected",has(wrong,"st-powered"));wrong.el.remove();
+ const reduced=card("coffee-maker",{...cfg,style:"lm_micra_blue",animations:false},lmStates("on","on"),"en");
+ ok("La Marzocco animations=false retains static brew cue",has(reduced,"st-brewing")&&getComputedStyle(reduced.sr.querySelector(".lm-brew")).animationName==="none");reduced.el.remove();
+}
+
+// Exact Bosch built-in coffee machines: truthful operation reports, true front, no inferred dispensing.
+{const models=['bosch_ctl7181b0','bosch_ctl636es6'],form=JSON.stringify(customElements.get('appliance-coffee-maker-card').getConfigForm().schema);
+ for(const style of models){ok(style+' selector',form.includes(`"value":"${style}"`));for(const layout of [undefined,'split']){
+  const name=style+(layout?' split':' normal'),cfg={style,layout,entity:'sensor.operation',power:'sensor.w',progress:'sensor.progress',remaining:'sensor.finish',program:'select.program'};
+  const H=(st,p='50',u='%')=>[mk('sensor.operation',st),mk('sensor.w',1400,W),mk('sensor.progress',p,{unit_of_measurement:u}),mk('sensor.finish',new Date(Date.now()+20*60000).toISOString(),{device_class:'timestamp'}),mk('select.program','selected_beverage')];
+  const c=card('coffee-maker',cfg,H('run'),'en');ok(name+' physical straight-on front',c.sr.querySelector('.bosch-coffee')?.dataset.model===style&&!c.sr.querySelector('.cf-steam,.cf-beverage,.cf-water'));
+  for(const [raw,st,anim,lcd] of [['inactive','off',false,'OFF'],['ready','ready',false,'RDY'],['delayedstart','idle',false,'WAIT'],['run','running',true,'RUN'],['pause','paused',false,'PAUS'],['finished','finished',false,'DONE'],['error','error',false,'ERR'],['actionrequired','attention',false,'!'],['aborting','idle',false,'STOP'],['unknown','unavailable',false,'- - -'],['unavailable','unavailable',false,'- - -'],['on','powered',false,'ON']]){
+   const h=hassOf(H(raw),'en');c.el.hass=h;ok(name+' state '+raw,c.wrap.classList.contains('st-'+st)&&c.lcd()===lcd&&!h.calls.length&&(((getComputedStyle(c.sr.querySelector('.bcf-run')).animationName!=='none')===(anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches))));
+  }
+  for(const [p,u,valid] of [['50','%',true],['0','%',true],['101','%',false],['50','mL',false],['0x32','%',false],['50watts','%',false],['unknown','%',false]]){c.el.hass=hassOf(H('run',p,u),'en');ok(name+' valid progress only '+p+u,(c.sr.getElementById('bar').style.display!=='none')===valid);}
+  c.el.hass=hassOf([],'en');ok(name+' no source remains still',c.wrap.classList.contains('st-unavailable')&&getComputedStyle(c.sr.querySelector('.bcf-run')).animationName==='none');c.el.remove();
+  const d=card('coffee-maker',{...cfg,animations:false},H('run'),'en');ok(name+' opt out',getComputedStyle(d.sr.querySelector('.bcf-run')).animationName==='none');d.el.remove();
+ }}
+}
+
+// NEFF exact built-in coffee range plus actual four Flex side trims on both compatible units.
+{
+ const M=[['c17ks61g0','legacy','graphite','deep_black','graphite'],['cl4tt11g0','modern','graphite','brushed_bronze','graphite'],...['cl9tx11x0','cl9tx11y0'].flatMap(sku=>['deep_black','anthracite_grey','metallic_silver','brushed_bronze'].map(trim=>[sku,'modern','flex',trim,trim]))];
+ const colors={graphite:'#737779',deep_black:'#27272a',anthracite_grey:'#727476',metallic_silver:'#c5c8cb',brushed_bronze:'#99705d'};
+ const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]),fields=flatten(customElements.get('appliance-coffee-maker-card').getConfigForm().schema),opts=fields.find(f=>f.name==='style').selector.select.options,fin=fields.find(f=>f.name==='finish').selector.select.options;
+ const cfg0={entity:'sensor.cf_operation_state',online:'binary_sensor.cf_connected',program:'select.cf_active_program',progress:'sensor.cf_program_progress',remaining:'sensor.cf_finish_time',power:'sensor.cf_power'};
+ const H=(raw='run',conn='on',p='42',unit='%',remaining=new Date(Date.now()+8*60000).toISOString(),remAttr={device_class:'timestamp'})=>[mk('sensor.cf_operation_state',raw),mk('binary_sensor.cf_connected',conn,{device_class:'connectivity'}),mk('select.cf_active_program','Coffee'),mk('select.cf_selected_program','Cappuccino'),mk('sensor.cf_program_progress',p,{unit_of_measurement:unit}),mk('sensor.cf_finish_time',remaining,remAttr),mk('sensor.cf_power',1100,W)];
+ for(const [sku,shape,finish,requested,trim] of M){
+  const style='neff_'+sku;ok(style+' exact selector once '+requested,opts.filter(o=>o.value===style).length===1&&fin.filter(o=>o.value===requested).length===1);
+  for(const layout of [undefined,'split']){
+   const name=style+' '+requested+' '+(layout||'normal'),cfg={...cfg0,style,finish:requested,layout},c=card('coffee-maker',cfg,H(),'en'),a=c.sr.querySelector('.neff-coffee'),cue=c.sr.querySelector('.ncf-cycle');
+   ok(name+' exact front, original housing and allowed side trim',a?.dataset.model===sku.toUpperCase()&&a.dataset.view==='front'&&a.dataset.shape===shape&&a.dataset.finish===finish&&a.dataset.trim===trim,JSON.stringify(a?.dataset));
+   ok(name+' trim only on two side bars',a?.querySelectorAll(`rect[fill="${colors[trim]}"]`).length===2,colors[trim]);
+   const bb=a.getBBox();ok(name+' native portrait inside SVG bounds',bb.x>=0&&bb.y>=0&&bb.x+bb.width<=120&&bb.y+bb.height<=140,JSON.stringify(bb));
+   ok(name+' no invented pouring, cup, liquid, steam, grinder, LCD, bean/water/milk level',!!cue&&!a.querySelector('.cf-level,.cf-stream,.cf-steam,.lcd,.cup,.beans,.tank,.milk'));
+   for(const [raw,conn,want,run] of [['inactive','on','idle',false],['ready','on','ready',false],['delayedstart','on','idle',false],['run','on','running',true],['brewing','on','running',true],['pause','on','paused',false],['actionrequired','on','attention',false],['error','on','error',false],['finished','on','finished',false],['aborting','on','idle',false],['on','on','powered',false],['run','off','unavailable',false],['unknown','on','unavailable',false],['unavailable','on','unavailable',false]]){
+    const h=hassOf(H(raw,conn),'en');c.el.hass=h;const m=c.el._compute(),motion=getComputedStyle(cue).animationName;
+    ok(name+' operation '+raw+'/'+conn,has(c,'st-'+want)&&has(c,'ncf-running')===run&&!h.calls.length,c.wrap.className);
+    ok(name+' symbolic cycle only '+raw+'/'+conn,motion===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'ncf-cycle':'none'),motion);
+    ok(name+' truthful current telemetry '+raw+'/'+conn,run?m.progress===42&&m.remaining>0&&!!m.program:m.progress===null&&m.remaining===null&&m.program===null);
+   }
+   for(const [v,u,out] of [['0','%',0],['42.5','%',42.5],['100','%',100],['-1','%',null],['101','%',null],['42oops','%',null],['4e1','%',null],['','%',null],['unknown','%',null],['42','s',null],['42','',null]]){c.el.hass=hassOf(H('run','on',v,u),'en');ok(name+' strict percent '+v+' '+u,c.el._compute().progress===out);}
+   c.el.hass=hassOf(H('run','on','42','%','8bad',{unit_of_measurement:'min'}),'en');ok(name+' malformed time hidden',c.el._compute().remaining===null);
+   c.el.hass=hassOf(H('run','on','42','%','8',{unit_of_measurement:'min'}),'en');ok(name+' exact explicit duration',c.el._compute().remaining===8);c.el.remove();
+   const still=card('coffee-maker',{...cfg,animations:false},H(),'en');ok(name+' CSS explicit disable',getComputedStyle(still.sr.querySelector('.ncf-cycle')).animationName==='none');still.el.remove();
+  }
+ }
+ const style='neff_cl9tx11y0';
+ let c=card('coffee-maker',{style,power:cfg0.power,online:cfg0.online},H(),'en');ok('NEFF connection and watts cannot imply brew or pour',has(c,'st-online')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{style,online:cfg0.online},H(),'en');ok('NEFF connectivity-only mapping valid with no inferred activity',has(c,'st-online')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{style,power:cfg0.power},H(),'en');ok('NEFF high power only stays operation unknown',has(c,'st-unavailable')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,program:'select.cf_selected_program'},H(),'en');ok('NEFF selected drink never shown as active',c.el._compute().program===null);c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,switch:'switch.manual'},[...H(),mk('switch.manual','off')],'en');ok('NEFF explicit switch state overrides with no automatic action',has(c,'st-off')&&!has(c,'ncf-running')&&!c.h.calls.length);c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,finish:'not_a_colour'},H(),'en');ok('NEFF unverified trim defaults to deep black',c.sr.querySelector('.neff-coffee').dataset.trim==='deep_black');c.el.remove();
+}
+
+
+// Siemens current UK built-in connected coffee machines (fixed model finishes).
+{
+ const M=[['ct918l1d0','black','dark-metal','#626365'],['ct918l1m0','matte_black','black','#101113'],['ct718l1b0','black','silver','#c7c9cb']];
+ const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]),fields=flatten(customElements.get('appliance-coffee-maker-card').getConfigForm().schema),opts=fields.find(f=>f.name==='style').selector.select.options;
+ const cfg0={entity:'sensor.cf_operation_state',online:'binary_sensor.cf_connected',program:'select.cf_active_program',progress:'sensor.cf_program_progress',remaining:'sensor.cf_finish_time',power:'sensor.cf_power'};
+ const H=(raw='run',conn='on',p='42',unit='%',remaining=new Date(Date.now()+8*60000).toISOString(),remAttr={device_class:'timestamp'})=>[mk('sensor.cf_operation_state',raw),mk('binary_sensor.cf_connected',conn,{device_class:'connectivity'}),mk('select.cf_active_program','Coffee'),mk('select.cf_selected_program','Cappuccino'),mk('sensor.cf_program_progress',p,{unit_of_measurement:unit}),mk('sensor.cf_finish_time',remaining,remAttr),mk('sensor.cf_power',1100,W)];
+ for(const [sku,finish,separator,color] of M){
+  const style='siemens_'+sku;ok(style+' exact selector once',opts.filter(o=>o.value===style).length===1);
+  for(const layout of [undefined,'split']){
+   const name=style+' '+(layout||'normal'),cfg={...cfg0,style,finish:'brushed_bronze',layout},c=card('coffee-maker',cfg,H(),'en'),a=c.sr.querySelector('.siemens-coffee'),cue=c.sr.querySelector('.ncf-cycle');
+   ok(name+' exact physical front and fixed OEM finish',a?.dataset.model===sku.toUpperCase()&&a.dataset.view==='front'&&a.dataset.finish===finish&&a.dataset.separator===separator,JSON.stringify(a?.dataset));
+   ok(name+' actual separator material and housing',a?.querySelector('.scf-separator')?.getAttribute('fill')===color);
+   const bb=a.getBBox();ok(name+' native portrait inside SVG bounds',bb.x>=0&&bb.y>=0&&bb.x+bb.width<=120&&bb.y+bb.height<=140,JSON.stringify(bb));
+   ok(name+' no invented pouring, cup, liquid, steam, grinder, LCD, bean/water/milk level',!!cue&&!a.querySelector('.cf-level,.cf-stream,.cf-steam,.lcd,.cup,.beans,.tank,.milk'));
+   for(const [raw,conn,want,run] of [['inactive','on','idle',false],['ready','on','ready',false],['delayedstart','on','idle',false],['run','on','running',true],['brewing','on','running',true],['pause','on','paused',false],['actionrequired','on','attention',false],['error','on','error',false],['finished','on','finished',false],['aborting','on','idle',false],['on','on','powered',false],['run','off','unavailable',false],['unknown','on','unavailable',false],['unavailable','on','unavailable',false]]){
+    const h=hassOf(H(raw,conn),'en');c.el.hass=h;const m=c.el._compute(),motion=getComputedStyle(cue).animationName;
+    ok(name+' operation '+raw+'/'+conn,has(c,'st-'+want)&&has(c,'ncf-running')===run&&!h.calls.length,c.wrap.className);
+    ok(name+' symbolic cycle only '+raw+'/'+conn,motion===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'ncf-cycle':'none'),motion);
+    ok(name+' truthful current telemetry '+raw+'/'+conn,run?m.progress===42&&m.remaining>0&&!!m.program:m.progress===null&&m.remaining===null&&m.program===null);
+   }
+   for(const [v,u,out] of [['0','%',0],['42.5','%',42.5],['100','%',100],['-1','%',null],['101','%',null],['42oops','%',null],['4e1','%',null],['','%',null],['unknown','%',null],['42','s',null],['42','',null]]){c.el.hass=hassOf(H('run','on',v,u),'en');ok(name+' strict percent '+v+' '+u,c.el._compute().progress===out);}
+   c.el.hass=hassOf(H('run','on','42','%','8bad',{unit_of_measurement:'min'}),'en');ok(name+' malformed time hidden',c.el._compute().remaining===null);
+   c.el.hass=hassOf(H('run','on','42','%','8',{unit_of_measurement:'min'}),'en');ok(name+' exact explicit duration',c.el._compute().remaining===8);c.el.remove();
+   const still=card('coffee-maker',{...cfg,animations:false},H(),'en');ok(name+' CSS explicit disable',getComputedStyle(still.sr.querySelector('.ncf-cycle')).animationName==='none');still.el.remove();
+  }
+ }
+ const style='siemens_ct918l1d0';
+ let c=card('coffee-maker',{style,power:cfg0.power,online:cfg0.online},H(),'en');ok('Siemens connection and watts cannot imply brew or pour',has(c,'st-online')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{style,online:cfg0.online},H(),'en');ok('Siemens connectivity-only mapping valid with no inferred activity',has(c,'st-online')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{style,power:cfg0.power},H(),'en');ok('Siemens high power only stays operation unknown',has(c,'st-unavailable')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,program:'select.cf_selected_program'},H(),'en');ok('Siemens selected drink never shown as active',c.el._compute().program===null);c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,switch:'switch.manual'},[...H(),mk('switch.manual','off')],'en');ok('Siemens explicit switch state overrides with no automatic action',has(c,'st-off')&&!has(c,'ncf-running')&&!c.h.calls.length);c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,finish:'not_a_colour'},H(),'en');ok('Siemens ignores unverified user finish',c.sr.querySelector('.siemens-coffee').dataset.finish==='black');c.el.remove();
+}
+
+
+// Miele UK connected coffee: manufacturer-specific statuses and exact model/finish front profiles.
+{
+ const M=[["miele_cm6360_obsidian_black_cm","CM 6360","cm6","obsidian_black_cm","champagne",251,359],["miele_cm7550_obsidian_black","CM 7550","cm7","obsidian_black","graphite",311,397],["miele_cm6560_graphite_grey_pf","CM 6560","cm6","graphite_grey_pf","graphite",251,359],["miele_cm6560_obsidian_black_pf","CM 6560","cm6","obsidian_black_pf","black",251,359],["miele_cm6160_lotus_white","CM 6160","cm6","lotus_white","white",251,359],["miele_cm6160_obsidian_black","CM 6160","cm6","obsidian_black","black",251,359],["miele_cva7845_graphite_grey","CVA 7845","cva_touch","graphite_grey","graphite",595,455],["miele_cva7845_obsidian_black","CVA 7845","cva_touch","obsidian_black","black",595,455],["miele_cva7845_obsidian_black_matt","CVA 7845","cva_touch","obsidian_black_matt","matte",595,455],["miele_cva7845_pearl_beige","CVA 7845","cva_touch","pearl_beige","beige",595,455],["miele_cva7845_cleansteel","CVA 7845","cva_touch","cleansteel","steel",595,455],["miele_cva7445_cleansteel","CVA 7445","cva_direct","cleansteel","steel",595,455],["miele_cva7440_graphite_grey","CVA 7440","cva_direct","graphite_grey","graphite",595,455],["miele_cva7440_obsidian_black","CVA 7440","cva_direct","obsidian_black","black",595,455],["miele_cva7440_pearl_beige","CVA 7440","cva_direct","pearl_beige","beige",595,455],["miele_cva7440_cleansteel","CVA 7440","cva_direct","cleansteel","steel",595,455],["miele_cva7840_cleansteel","CVA 7840","cva_touch","cleansteel","steel",595,455],["miele_cm7750_obsidian_black_matt","CM 7750","cm7","obsidian_black_matt","matte",311,420],["miele_cm7750_obsidian_black","CM 7750","cm7","obsidian_black","black",311,420]];
+ const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]),fields=flatten(customElements.get('appliance-coffee-maker-card').getConfigForm().schema),opts=fields.find(f=>f.name==='style').selector.select.options;
+ const cfg0={entity:'sensor.miele_status',online:'binary_sensor.miele_connected',program:'sensor.miele_program',progress:'sensor.miele_percent',remaining:'sensor.miele_remaining',power:'sensor.miele_power'};
+ const H=(raw='in_use',conn='on',p='42',unit='%',rem='8',remAttr={unit_of_measurement:'min'},profile='Profile one')=>[mk('sensor.miele_status',raw,{device_class:'enum'}),mk('binary_sensor.miele_connected',conn,{device_class:'connectivity'}),mk('sensor.miele_program','Coffee',{profile}),mk('sensor.miele_selected_program','Cappuccino',{profile}),mk('sensor.miele_percent',p,{unit_of_measurement:unit}),mk('sensor.miele_remaining',rem,remAttr),mk('sensor.miele_power',1100,W)];
+ const states=[['off','on','off',false,false],['on','on','powered',false,false],['idle','on','idle',false,false],['in_use','on','running',true,true],['autocleaning','on','running',true,false],['pause','on','paused',false,false],['program_ended','on','finished',false,false],['program_interrupted','on','attention',false,false],['failure','on','error',false,false],['waiting_to_start','on','idle',false,false],['programmed','on','idle',false,false],['reserved','on','idle',false,false],['locked','on','attention',false,false],['service','on','attention',false,false],['not_connected','on','unavailable',false,false],['in_use','off','unavailable',false,false],['unknown','on','unavailable',false,false],['unavailable','on','unavailable',false,false],['on','unknown','unavailable',false,false],['brewing','on','unavailable',false,false]];
+ for(const [style,sku,shape,finish,palette,w,h] of M){
+  ok(style+' exact selector once',opts.filter(o=>o.value===style).length===1);
+  for(const layout of [undefined,'split']){
+   const name=style+' '+(layout||'normal'),cfg={...cfg0,style,finish:'brushed_bronze',layout},c=card('coffee-maker',cfg,H(),'en'),g=c.sr.querySelector('.miele-coffee'),cue=g.querySelector('.ncf-cycle');
+   ok(name+' exact model finish geometry',g.dataset.style===style&&g.dataset.model===sku&&g.dataset.view==='front'&&g.dataset.finish===finish&&g.dataset.shape===shape&&+g.dataset.width===w&&+g.dataset.height===h);
+   const bb=g.getBBox();ok(name+' true front inside SVG',bb.x>=0&&bb.y>=0&&bb.x+bb.width<=120&&bb.y+bb.height<=140,JSON.stringify(bb));
+   ok(name+' no invented dispensing or fill state',!g.querySelector('.cf-level,.cf-stream,.cf-steam,.lcd,.cup,.beans,.tank,.milk'));
+   for(const [raw,conn,want,cycle,run] of states){
+    const hass=hassOf(H(raw,conn),'en');c.el.hass=hass;let m=c.el._compute(),motion=getComputedStyle(cue).animationName;
+    ok(name+' actual state '+raw+'/'+conn,m.status===want&&has(c,'ncf-running')===cycle&&!hass.calls.length,c.wrap.className);
+    ok(name+' explicit symbolic animation '+raw+'/'+conn,motion===(cycle&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'ncf-cycle':'none'),motion);
+    ok(name+' current data only '+raw+'/'+conn,run?m.progress===42&&m.remaining===8&&m.program?.state==='Coffee'&&m.mieleProfile==='Profile one':m.progress===null&&m.remaining===null&&m.program===null&&m.mieleProfile==='');
+   }
+   c.el.hass=hassOf(H('in_use','on','4e1','%','bad',{unit_of_measurement:'min'},'unknown'),'en');ok(name+' invalid reports stay absent',c.el._compute().progress===null&&c.el._compute().remaining===null&&c.el._compute().mieleProfile==='');
+   c.el.remove();
+   const still=card('coffee-maker',{...cfg,animations:false},H(),'en');ok(name+' explicitly disabled',getComputedStyle(still.sr.querySelector('.ncf-cycle')).animationName==='none');still.el.remove();
+  }
+ }
+ const style=M[0][0];
+ let c=card('coffee-maker',{style,power:cfg0.power,online:cfg0.online},H(),'en');ok('Miele online/power do not imply brew',has(c,'st-online')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{style,power:cfg0.power},H(),'en');ok('Miele power-only remains unavailable',has(c,'st-unavailable')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,program:'sensor.miele_selected_program'},H(),'en');ok('Miele selected program and profile hidden',c.el._compute().program===null&&c.el._compute().mieleProfile==='');c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,entity:'binary_sensor.false'},[...H(),mk('binary_sensor.false','in_use')],'en');ok('Miele wrong domain status not running',has(c,'st-unavailable')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,switch:'switch.manual'},[...H(),mk('switch.manual','off')],'en');ok('Miele explicitly mapped switch report with no auto control call',has(c,'st-off')&&!has(c,'ncf-running')&&!c.h.calls.length);c.el.remove();
+}
+
+
+// Gaggenau Home Connect: exact UK specification ledger, all front models, truthful native states
+{
+ const matrix={"coffee_maker":[["CM450102","anthracite","","compact"],["CM450112","steel","","compact"],["CMP250102","anthracite","","compact"],["CMP250112","metallic","","compact"],["CMP250132","silver","","compact"]]};
+ const mapped={gaggenau_connectivity:'binary_sensor.conn',gaggenau_local_control:'binary_sensor.local',gaggenau_door:'sensor.door',gaggenau_progress:'sensor.progress',gaggenau_finish_time:'sensor.finish',gaggenau_temperature:'sensor.temp',gaggenau_target:'number.target'};
+ const data=(op='run',conn='on',local='on',door='closed')=>[mk('sensor.op',op),mk('binary_sensor.conn',conn),mk('binary_sensor.local',local),mk('sensor.door',door),mk('sensor.progress',54,{unit_of_measurement:'%'}),mk('sensor.finish','2027-01-01T17:00:00+00:00'),mk('sensor.temp',121.3,T),mk('number.target',180,T),mk('sensor.power',2200,W),mk('switch.heat','on')];
+ const root=({sr})=>sr.getElementById('wrap'),value=(k,f)=>k.sr.querySelector('.tile[data-k="'+f+'"] .val')?.textContent;
+ for(const [kind,models] of Object.entries(matrix)){
+  const cardKind=kind.replaceAll('_','-'),opt=kind==='coffee_maker'?'style':'model',f=customElements.get('appliance-'+cardKind+'-card').getConfigForm(),schema=JSON.stringify(f.schema);
+  for(const [sku,finish,hinge,size] of models){
+   const id='gaggenau_'+sku.toLowerCase(),c=card(cardKind,{[opt]:id,entity:'sensor.op',...mapped,power:'sensor.power',switch:'switch.heat',zone_1:'sensor.power',tap_action:{action:'toggle',entity:'switch.heat'},extra_controls:['switch.heat'],extra_tiles:[{entity:'switch.heat',tap_action:{action:'toggle'}}]},data(),'en');
+   const shape=c.sr.querySelector('.gaggenau-front'),state=()=>root(c).className,phase=()=>getComputedStyle(c.sr.querySelector('.gg-phase')).animationName;
+   ok('Gaggenau '+sku+' editor exact option',schema.includes('"'+id+'"'));
+   ok('Gaggenau '+sku+' exact front finish and geometry',shape?.dataset.ggSku===sku&&shape.dataset.ggFinish===finish&&shape.dataset.ggSize===size&&(!hinge||shape.dataset.ggHinge===hinge));
+   ok('Gaggenau '+sku+' native run, no invented mechanical movement',state().includes(kind==='hob'?'st-in_use':'st-running')&&!c.sr.querySelector('.cf-stream,.zone.on,.cf-steam,.lcd,.dw-spray'));
+   let action=false;c.el.addEventListener('hass-action',()=>action=true);c.sr.querySelector('.illus').click();
+   ok('Gaggenau '+sku+' no actuator actions or controls',!action&&!c.h.calls.length&&!c.sr.querySelector('button,input,.toggle'));
+   ok('Gaggenau '+sku+' actual connectivity',value(c,'gaggenau_connectivity')==='Connected');
+   ok('Gaggenau '+sku+' translated connection and telemetry labels',c.sr.querySelector('.tile[data-k="gaggenau_connectivity"] .lbl')?.textContent==='Connection'&&c.sr.querySelector('.tile[data-k="gaggenau_progress"] .lbl')?.textContent==='Program progress');
+   if(kind==='hob'){
+    ok('Gaggenau '+sku+' local control only',value(c,'gaggenau_local_control')==='Local control'&&!c.sr.querySelector('.tile[data-k="gaggenau_progress"]'));
+    c.el.hass=hassOf(data('run','on','off'),'en');
+    ok('Gaggenau '+sku+' local control off, no heat inference',state().includes('st-idle')&&phase()==='none'&&/Not locally controlled/.test(c.txt()));
+   }else{
+    ok('Gaggenau '+sku+' actual progress and finish time',value(c,'gaggenau_progress')==='54 %'&&value(c,'gaggenau_finish_time')!=='--');
+    for(const [op,cls] of [['inactive','idle'],['ready','ready'],['delayedstart','delayed'],['pause','paused'],['actionrequired','paused'],['finished','finished'],['error','error'],['aborting','paused'],['unknown','unavailable'],['brewing','unavailable'],['constructor','unavailable']]){
+     c.el.hass=hassOf(data(op),'en');
+     ok('Gaggenau '+sku+' reported state '+op,state().includes('st-'+cls)&&phase()==='none'&&value(c,'gaggenau_progress')==='--'&&value(c,'gaggenau_finish_time')==='--',state());
+    }
+    if(kind==='oven'){
+     c.el.hass=hassOf(data('run'),'en');
+     ok('Gaggenau '+sku+' actual measured and target temperature',value(c,'gaggenau_temperature')==='121.3 °C'&&value(c,'gaggenau_target')==='180 °C'&&!c.sr.querySelector('[data-k="gaggenau_target"]').hasAttribute('data-entity'));
+    }
+    if(kind==='dishwasher'){
+     c.el.hass=hassOf(data('ready','on','off','open'),'en');
+     ok('Gaggenau '+sku+' actual open dishwasher door only',getComputedStyle(c.sr.querySelector('.gg-dw-open')).display!=='none'&&getComputedStyle(c.sr.querySelector('.gg-dw-shut')).display==='none');
+     c.el.hass=hassOf(data('ready','on','off','unknown'),'en');
+     ok('Gaggenau '+sku+' unknown door neutral',getComputedStyle(c.sr.querySelector('.gg-dw-open')).display==='none'&&value(c,'gaggenau_door')==='--');
+    }
+   }
+   c.el.hass=hassOf(data('run','off','on','open'),'en');
+   ok('Gaggenau '+sku+' disconnected overrides stale activity',state().includes('st-unavailable')&&phase()==='none'&&value(c,'gaggenau_connectivity')==='Disconnected');
+   c.el.setConfig({[opt]:id,entity:'switch.heat',gaggenau_connectivity:'switch.heat',gaggenau_local_control:'switch.heat',power:'sensor.power',switch:'switch.heat'});
+   c.el.hass=hassOf(data(),'en');
+   ok('Gaggenau '+sku+' rejects wrong domains, no fallback',state().includes('st-unavailable')&&!c.sr.querySelector('button,input,.toggle'));
+   c.el.remove();
+  }
+ }
+}
+
+
+// Consolidated coffee: connectivity-only invalidation across native Home Connect and Miele; no fallback from watts or wrong domain.
+{
+ const cfg={entity:"sensor.native_op",online:"binary_sensor.native_connect",power:"sensor.native_power"};
+ for(const [style,active] of [["neff_c17ks61g0","run"],["siemens_ct918l1d0","run"],["miele_cm6160_lotus_white","in_use"]]){
+  const data=(conn,op=active)=>[mk(cfg.entity,op),mk(cfg.online,conn),mk(cfg.power,1300,W)];
+  const c=card("coffee-maker",{...cfg,style},data("on"),"en");
+  ok("consolidated coffee "+style+" active",has(c,"ncf-running"));
+  c.el.hass=hassOf(data("off"),"en");
+  ok("consolidated coffee "+style+" immediate connectivity-only invalidation",has(c,"st-unavailable")&&!has(c,"ncf-running"));
+  c.el.hass=hassOf(data("on"),"en");
+  ok("consolidated coffee "+style+" immediate connectivity-only recovery",has(c,"ncf-running"));
+  c.el.remove();
+  const wrong=card("coffee-maker",{...cfg,style,entity:"switch.false_operation"},[...data("on"),mk("switch.false_operation",active)],"en");
+  ok("consolidated coffee "+style+" wrong domain cannot animate",has(wrong,"st-unavailable")&&!has(wrong,"ncf-running"),wrong.wrap.className);wrong.el.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

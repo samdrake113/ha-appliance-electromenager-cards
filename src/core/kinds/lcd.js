@@ -100,6 +100,7 @@ ApplianceCardBase.prototype._lcdText = function (m) {
   }
   if (kind === "air_purifier") return m.pm != null ? `PM ${Math.round(m.pm)}` : m.status === "off" ? "OFF" : "PM --";
   if (kind === "coffee_maker") {
+    if(m.boschCf){if(m.status==="running")return "RUN";if(m.status==="error")return "ERR";if(m.status==="attention")return "!";if(m.status==="paused")return "PAUS";if(m.status==="finished")return "DONE";if(m.status==="off")return "OFF";if(m.status==="ready")return "RDY";if(m.status==="idle")return m.boschCfRaw==="delayedstart"?"WAIT":m.boschCfRaw==="aborting"?"STOP":"IDLE";return "ON";}
     if (m.status === "brewing") return tr(hass, "lcd_brewing");
     if (m.status === "ready") return tr(hass, "lcd_ready");
     if (m.status === "off") return "OFF";

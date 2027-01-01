@@ -81,6 +81,63 @@ const drumInside = (cx, cy, r) => `
 
 const feet = (xs, y) => xs.map((x) => `<rect x="${x}" y="${y}" width="10" height="7" rx="1.5" fill="#3a3f45"/>`).join("");
 
-const cfStyle = (c) => ({ filtre: "filtre", filter: "filtre", drip: "filtre", dosette: "dosette", dosettes: "dosette", pod: "dosette", capsule: "dosette", capsules: "dosette", senseo: "dosette", nespresso: "dosette", expresso: "expresso", espresso: "expresso", grains: "expresso", bean: "expresso", beans: "expresso", e61: "e61", e_61: "e61", "e-61": "e61", isomac: "e61", portafilter: "e61", porte_filtre: "e61", latte: "latte", lattego: "latte", ep544x: "latte", philips: "latte", philips5400: "latte", photo: "latte",
-  eletta_explore: "eletta_explore", "eletta-explore": "eletta_explore", "eletta explore": "eletta_explore", eletta: "eletta_explore", delonghi_eletta_explore: "eletta_explore", ecam450: "eletta_explore" }[String(c?.style || "filtre").toLowerCase()] || "filtre");
+const cfStyle = (c) => ({ bosch_ctl7181b0:"bosch_ctl7181b0", bosch_ctl636es6:"bosch_ctl636es6", filtre: "filtre", filter: "filtre", drip: "filtre", dosette: "dosette", dosettes: "dosette", pod: "dosette", capsule: "dosette", capsules: "dosette", senseo: "dosette", nespresso: "dosette", expresso: "expresso", espresso: "expresso", grains: "expresso", bean: "expresso", beans: "expresso", e61: "e61", e_61: "e61", "e-61": "e61", isomac: "e61", portafilter: "e61", porte_filtre: "e61", latte: "latte", lattego: "latte", ep544x: "latte", philips: "latte", philips5400: "latte", photo: "latte",
+  eletta_explore: "eletta_explore", "eletta-explore": "eletta_explore", "eletta explore": "eletta_explore", eletta: "eletta_explore", delonghi_eletta_explore: "eletta_explore", ecam450: "eletta_explore", sage_oracle_dual_boiler_bss: "sage_oracle_dual_boiler_bss", sage_oracle_dual_boiler_btr: "sage_oracle_dual_boiler_btr" }[String(c?.style || "filtre").toLowerCase()] || "filtre");
+// Oracle Dual Boiler is a native read-only mode, never the plug-power brewing heuristic.
+const sageCoffeeStyle = (c) => ["sage_oracle_dual_boiler_bss", "sage_oracle_dual_boiler_btr"].includes(cfStyle(c));
+const SAGE_FIELDS = ["sage_brew_temperature", "sage_brew_target", "sage_steam_temperature", "sage_steam_target", "sage_grind_size", "sage_water_fault"];
+const sageCoffeeConfig = (c) => {
+  const keep = ["type", "style", "name", "labels", "state_labels", "icons", "language", "entity", ...SAGE_FIELDS,
+    "layout", "transparent", "illustration_size", "illustration_width", "illustration_only", "illustration_background", "illustration_transparent", "illustration_position", "tiles_position", "tile_background", "tile_color", "tile_transparent", "tile_order", "tile_sort", "tile_size", "title_size", "title_bold", "title_layout", "text_color", "label_color", "show_tiles", "show_state", "animations", "show_sparklines", "color", "hide_when_inactive", "hide_delay", "vertical_align", "grid_options"];
+  const cfg = Object.fromEntries(keep.filter(k => k in c).map(k => [k, c[k]]));
+  for (const k of ["entity", ...SAGE_FIELDS]) {
+    const domain = k === "sage_water_fault" ? "binary_sensor" : "sensor";
+    if (typeof cfg[k] !== "string" || !new RegExp("^" + domain + "\\.[a-z0-9_]+$").test(cfg[k])) delete cfg[k];
+  }
+  return cfg;
+};
+const juraCoffee = (c) => ["jura_s8_eb_piano_black", "jura_giga6_ea_aluminium", "jura_giga10_ea_diamond_black"].includes(c?.style);
+// Exact Gaggenau UK Home Connect SKUs, each verified against its model-specific en-GB OEM specification.
+// The finish is attached to the SKU, not a free colour that might never exist. Shared fronts are deliberate
+// only where the specification photos have the same visible geometry.
+const GAG_MODELS = Object.fromEntries([
+  ["CM450102", "coffee_maker", 400, "compact", "anthracite", "", "coffee"],
+  ["CM450112", "coffee_maker", 400, "compact", "steel", "", "coffee"],
+  ["CMP250102", "coffee_maker", 200, "compact", "anthracite", "", "coffee"],
+  ["CMP250112", "coffee_maker", 200, "compact", "metallic", "", "coffee"],
+  ["CMP250132", "coffee_maker", 200, "compact", "silver", "", "coffee"],
+ ].map(([sku, kind, series, size, finish, hinge, layout]) =>
+  ["gaggenau_" + sku.toLowerCase(), { sku, kind, series, size, finish, hinge, layout }]));
+const gagModel = (kind, c) => {
+  const key = String(kind === "coffee_maker" ? c?.style : c?.model).toLowerCase();
+  return Object.hasOwn(GAG_MODELS, key) && GAG_MODELS[key].kind === kind ? GAG_MODELS[key] : null;
+};
+const GAG_FIELDS = ["gaggenau_connectivity", "gaggenau_local_control", "gaggenau_door", "gaggenau_progress", "gaggenau_finish_time", "gaggenau_temperature", "gaggenau_target"];
+const gagFields = kind => GAG_FIELDS.filter(k => k === "gaggenau_connectivity" ||
+  (kind === "hob" ? k === "gaggenau_local_control" : ["gaggenau_progress", "gaggenau_finish_time"].includes(k) ||
+  (["oven","dishwasher"].includes(kind) && k === "gaggenau_door") ||
+  (kind === "oven" && ["gaggenau_temperature","gaggenau_target"].includes(k))));
+const gagDomains = k => ["gaggenau_connectivity","gaggenau_local_control"].includes(k) ? ["binary_sensor"] :
+  k === "gaggenau_target" ? ["number","sensor"] : ["sensor"];
+const gagOptions = kind => Object.entries(GAG_MODELS).filter(([, m]) => m.kind === kind).map(([value, m]) => ({
+  value, label: "Gaggenau " + m.sku + " · " + m.series + " · " +
+    ({anthracite:"Anthracite",metallic:"Metallic",silver:"Silver",steel:"Stainless steel-backed glass",steel_frame:"Stainless frame",black_glass:"Black glass",panel:"Integrated (cabinet panel)"})[m.finish] +
+    (m.hinge ? " · " + m.hinge + " hinge" : kind === "hob" ? " · " + m.size + " cm" : "")
+}));
+const gagConfig = (kind, c) => {
+  const fields = gagFields(kind);
+  const keep = ["type","model","style","name","labels","state_labels","icons","language","entity",...fields,
+    "layout","transparent","illustration_size","illustration_only","illustration_background","illustration_transparent","illustration_position","tiles_position",
+    "tile_background","tile_color","tile_transparent","tile_order","tile_sort","tile_size","title_size","title_bold","title_layout",
+    "text_color","label_color","show_tiles","show_state","animations","color","vertical_align","grid_options"];
+  const cfg = Object.fromEntries(keep.filter(k => k in c).map(k => [k,c[k]]));
+  if (kind === "hob") delete cfg.entity;
+  for (const k of ["entity",...fields]) {
+    const id = cfg[k];
+    if (typeof id !== "string" || !gagDomains(k).some(d=>new RegExp("^"+d+"\\.[a-z0-9_]+$").test(id))) delete cfg[k];
+  }
+  return cfg;
+};
+
+
 const SVG = {};

@@ -47,6 +47,50 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+// Native connected coffee operation report means a cycle (may grind, rinse or heat); never infer dispensing, milk, beans or water level.
+const nativeCoffeeReport=(c,m,hass)=>{
+ const S=id=>id?hass.states[id]:null, word=st=>String(st?.state??"unknown").trim().toLowerCase(),raw=word(m.main),online=S(c.online),connection=word(online);
+ const state={inactive:"idle",off:"off",ready:"ready",idle:"idle",delayedstart:"idle",run:"running",running:"running",brewing:"running",pause:"paused",paused:"paused",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle",on:"powered"};
+ m.ncf=true;m.ncfRaw=raw;m.status=c.entity?(domainOf(c.entity)==="sensor"&&Object.hasOwn(state,raw)?state[raw]:"unavailable"):online&&connection==="on"?"online":"unavailable";
+ const lost=c.online&&(!online||!["on","connected","online"].includes(connection));
+ if(lost)m.status="unavailable";
+ if(c.switch){const sw=word(m.sw);if(!m.sw||BAD.includes(sw))m.status="unavailable";else if(sw==="off"&&m.status!=="unavailable")m.status="off";}
+ if(m.status==="attention")m.alerts.push("attention");
+ if(m.status==="error")m.alerts.push("error");
+ const run=m.status==="running";m.ncfCycle=run;
+ const decimal=s=>/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(String(s??"").trim())?Number(s):null;
+ const p=S(c.progress),pct=decimal(p?.state);m.progress=run&&p?.attributes?.unit_of_measurement==="%"&&Number.isFinite(pct)&&pct>=0&&pct<=100?pct:null;
+ const r=S(c.remaining),rs=String(r?.state??"").trim(),u=String(r?.attributes?.unit_of_measurement??"").toLowerCase(),ts=r?.attributes?.device_class==="timestamp"||/^\d{4}-\d{2}-\d{2}T/.test(rs),duration=decimal(rs),clock=/^\d+:[0-5]\d(?::[0-5]\d)?$/.test(rs);
+ if(!run||!r||!(ts?Number.isFinite(Date.parse(rs)):clock||Number.isFinite(duration)&&duration>=0&&["s","min","h","d"].includes(u))||!Number.isFinite(m.remaining)||m.remaining<=0)m.remaining=null;
+ if(!run||!m.program||BAD.includes(word(m.program))||/selected_program/i.test(String(c.program||"")+" "+String(hass.entities?.[c.program]?.translation_key||"")))m.program=null;
+ return m;
+};
+
+
+// Native Miele 2026.12 status enum, separate from Home Connect. Explicit operation reports only, no brew or heat inference.
+const mieleCoffeeReport=(c,m,hass)=>{
+ const S=id=>id?hass.states[id]:null,word=st=>String(st?.state??"unknown").trim().toLowerCase(),raw=word(m.main),online=S(c.online),connection=word(online);
+ const status={off:"off",on:"powered",idle:"idle",in_use:"running",autocleaning:"running",pause:"paused",program_ended:"finished",program_interrupted:"attention",failure:"error",waiting_to_start:"idle",programmed:"idle",reserved:"idle",locked:"attention",service:"attention",not_connected:"unavailable"};
+ const valid=domainOf(c.entity)==="sensor"&&Object.hasOwn(status,raw);
+ m.ncf=true;m.mieleCoffee=true;m.mieleRaw=valid?raw:null;
+ m.status=c.entity?(valid?status[raw]:"unavailable"):online&&connection==="on"?"online":"unavailable";
+ if(c.online&&(!online||!["on","connected","online"].includes(connection))){m.status="unavailable";m.mieleRaw=null;}
+ if(c.switch){const sw=word(m.sw);if(!m.sw||BAD.includes(sw)){m.status="unavailable";m.mieleRaw=null;}else if(sw==="off"&&m.status!=="unavailable"){m.status="off";m.mieleRaw=null;}}
+ if(m.status==="attention")m.alerts.push("attention");if(m.status==="error")m.alerts.push("error");
+ const run=m.status==="running"&&raw==="in_use";m.ncfCycle=m.status==="running"&&["in_use","autocleaning"].includes(raw);
+ const decimal=s=>/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(String(s??"").trim())?Number(s):null;
+ const p=S(c.progress),pct=decimal(p?.state);m.progress=run&&p?.attributes?.unit_of_measurement==="%"&&Number.isFinite(pct)&&pct>=0&&pct<=100?pct:null;
+ const r=S(c.remaining),rs=String(r?.state??"").trim(),u=String(r?.attributes?.unit_of_measurement??"").toLowerCase(),ts=r?.attributes?.device_class==="timestamp"||/^\d{4}-\d{2}-\d{2}T/.test(rs),duration=decimal(rs),clock=/^\d+:[0-5]\d(?::[0-5]\d)?$/.test(rs);
+ if(!run||!r||!(ts?Number.isFinite(Date.parse(rs)):clock||Number.isFinite(duration)&&duration>=0&&["s","min","h","d"].includes(u))||!Number.isFinite(m.remaining)||m.remaining<=0)m.remaining=null;
+ if(!run||domainOf(c.program)!=="sensor"||!m.program||BAD.includes(word(m.program))||/selected_program/i.test(String(c.program||"")+" "+String(hass.entities?.[c.program]?.translation_key||"")))m.program=null;
+ const profile=m.program?.attributes?.profile;
+ m.mieleProfile=(typeof profile==="string"||typeof profile==="number")&&!BAD.includes(String(profile).trim().toLowerCase())?String(profile).trim().slice(0,60):"";
+ return m;
+};
+
+
+// Bosch reports must be actual decimal quantities; Number() alone accepts hexadecimal and generic num() accepts trailing junk.
+const boschDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -68,6 +112,38 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (gagModel(kind,c)) {
+    const conn = S(c.gaggenau_connectivity), local = S(c.gaggenau_local_control);
+    const connected = !c.gaggenau_connectivity || conn?.state === "on";
+    if (kind === "hob") {
+      // Home Connect exposes local interaction, not element/zone power or surface heat.
+      m.status = !connected ? "unavailable" : local?.state === "on" ? "in_use" :
+        local?.state === "off" ? "idle" : conn?.state === "on" && !c.gaggenau_local_control ? "idle" : "unavailable";
+      if (connected && local?.state === "on") m.stageText = tr(hass,"gg_local_control");
+      if (connected && local?.state === "off") m.stageText = tr(hass,"gg_no_local_control");
+      if (connected && conn?.state === "on" && !c.gaggenau_local_control) m.stageText = tr(hass,"gg_connected");
+    } else {
+      const state = String(main?.state ?? "").toLowerCase().trim();
+      const status = { inactive:"idle", ready:"ready", delayedstart:"delayed", run:"running", pause:"paused", actionrequired:"paused", finished:"finished", error:"error", aborting:"paused" };
+      m.status = connected && Object.hasOwn(status,state) ? status[state] : "unavailable";
+      if (connected && Object.hasOwn(status,state)) m.stageText = state === "actionrequired" ? tr(hass,"gg_action_required") : state === "aborting" ? tr(hass,"gg_aborting") : state === "delayedstart" ? tr(hass,"gg_delayed_start") : tr(hass,m.status);
+      const ds = connected && m.status !== "unavailable" ? String(S(c.gaggenau_door)?.state ?? "") : "";
+      m.wmCls = ds === "open" ? "gg-door-open" : "";
+    }
+    return m; // never fall through to generic power-based heat/brew/wash/zone estimations
+  }
+  if(kind==="coffee_maker"&&(neffCoffeeModel(c)||siemensCoffeeModel(c)))return nativeCoffeeReport(c,m,hass);
+  if(kind==="coffee_maker"&&mieleCoffeeModel(c))return mieleCoffeeReport(c,m,hass);
+  if (kind === "coffee_maker" && dlCoffeeModel(c)) return dlCoffeeReport(this._cfgIn, m, hass);
+  if (kind === "coffee_maker" && lmModel(c)) return lmRead(hass, this._cfgIn, m);
+  if (kind === "coffee_maker" && sageCoffeeStyle(c)) {
+    const raw = String(main?.state ?? "").trim().toLowerCase();
+    m.status = raw === "asleep" ? "standby" : raw === "warming" ? "preheating" : raw === "ready" ? "ready" : "unavailable";
+    if (raw === "asleep") m.stageText = tr(hass, "sage_asleep");
+    if (raw === "warming") m.stageText = tr(hass, "sage_warming");
+    if (raw === "offline") m.stageText = tr(hass, "sage_offline");
+    return m;
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -666,11 +742,37 @@ ApplianceCardBase.prototype._compute = function () {
       m.atHome = ps === "home" || ps === "on" || ps === "présent" || ps === "present";
     }
   } else if (kind === "coffee_maker") {
-    const warmT = c.warm_threshold ?? 5;
-    if (["off", "unavailable"].includes(base)) m.status = base;
-    else if (base === "finished") m.status = "ready";
-    else if (watts !== null) m.status = watts > threshold ? "brewing" : watts > warmT ? (cfStyle(c) === "filtre" ? "keep_warm" : "ready") : "idle";
-    else m.status = base === "running" ? "brewing" : "idle";
+    if (juraCoffee(c)) {
+      const s = String(main?.state || ""), link = S(c.online);
+      const linked = domainOf(c.online) === "binary_sensor" && link?.state === "on" && domainOf(c.entity) === "sensor" && main?.attributes?.last_poll_success !== false;
+      const cycles = ["heating_up", "coffee_rinsing", "system_filling", "system_emptying"];
+      const alerts = ["fill_water","fill_system","fill_powder","insert_tray","insert_coffee_bin","empty_grounds","empty_tray","close_powder_cover","outlet_missing","rear_cover_missing","remove_water_tank","filter_alert","descale_alert","cleaning_alert","cappu_rinse_alert","ventilation_closed","press_rinse","milk_alert","milk_sensor_error","milk_sensor_no_signal","no_milk_sensor","no_beans","not_enough_powder","periphery_alert"];
+      const states = { idle: "idle", coffee_ready: "ready", enjoy_product: "finished", energy_safe: "standby", welcome: "idle", goodbye: "idle", please_wait: "idle", program_mode_status: "idle", switch_off_delay_active: "idle", error_status: "error" };
+      m.status = linked ? cycles.includes(s) ? "running" : alerts.includes(s) ? "attention" : Object.hasOwn(states, s) ? states[s] : "unavailable" : "unavailable";
+      if (linked && m.status !== "unavailable") m.phaseText = stateText(hass, main).replace(/_/g, " ");
+      // Never use a command in progress, last brew frame, power draw or smart plug to infer dispensing.
+      m.remaining = null; m.progress = null; m.program = null; m.sw = null;
+      return m;
+    }
+    if(BOSCH_COFFEE_STYLES.has(cfStyle(c))){
+      // Power or chosen beverage is not dispensing; a generic run may be
+      // grinding, preheating or rinsing. Show symbolic operation only.
+      const raw=String(main?.state??"unknown").toLowerCase();
+      const states={inactive:"off",off:"off",ready:"ready",idle:"idle",delayedstart:"idle",run:"running",running:"running",brewing:"running",pause:"paused",paused:"paused",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle",on:"powered"};
+      m.boschCf=true;m.boschCfRaw=raw;m.status=c.entity?(Object.hasOwn(states,raw)?states[raw]:"unavailable"):watts!==null?(watts>threshold?"powered":"off"):sw&&isOn(sw)?"powered":"unavailable";
+      if(sw&&String(sw.state).toLowerCase()==="off"&&m.status!=="unavailable")m.status="off";
+      if(c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase())))m.status="unavailable";
+      if(m.status==="error")m.alerts.push("error");if(m.status==="attention")m.alerts.push("attention");
+      const p=S(c.progress),u=String(p?.attributes?.unit_of_measurement||"").trim(),val=boschDecimal(p?.state);
+      m.progress=m.status==="running"&&p&&!BAD.includes(String(p.state).toLowerCase())&&String(p.state).trim()&&u==="%"&&val!==null&&val>=0&&val<=100?val:null;
+      if(m.status!=="running"){m.remaining=null;m.program=null;}
+    }else{
+      const warmT = c.warm_threshold ?? 5;
+      if (["off", "unavailable"].includes(base)) m.status = base;
+      else if (base === "finished") m.status = "ready";
+      else if (watts !== null) m.status = watts > threshold ? "brewing" : watts > warmT ? (cfStyle(c) === "filtre" ? "keep_warm" : "ready") : "idle";
+      else m.status = base === "running" ? "brewing" : "idle";
+    }
   } else if (kind === "air_fryer") {
     m.status = base === "running" ? "cooking" : base === "standby" ? "idle" : base;
     // bacs gérés séparément : l'état de la carte est celui du bac le plus « actif » ; la prise coupée l'emporte
