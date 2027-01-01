@@ -3,6 +3,13 @@
     "retry": "Det gick inte att ladda. Försök igen"
   },
   "common": {
+    "dl_dispensing": "Dispenserar",
+    "dl_descale": "Avkalkning krävs",
+    "f_dl_connection": "Anslutning (BLE-spårning / Wi-Fi-status)",
+    "f_dl_dispensing": "Dispenseringssensor (BLE)",
+    "f_dl_descale": "Avkalkningsvarning (BLE)",
+    "f_dl_filter": "Filtervarning (BLE)",
+    "f_dl_counter": "Dryckesräknare",
     "wm_weighing": "Väger tvätten",
     "wm_detergent": "Mäter upp tvättmedel",
     "wm_draining": "Tömmer ut vatten",

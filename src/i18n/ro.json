@@ -3,6 +3,13 @@
     "retry": "Încărcarea a eșuat. Reîncearcă"
   },
   "common": {
+    "dl_dispensing": "Distribuire",
+    "dl_descale": "Decalcifiere necesară",
+    "f_dl_connection": "Conexiune (tracker BLE / stare Wi-Fi)",
+    "f_dl_dispensing": "Senzor de distribuire (BLE)",
+    "f_dl_descale": "Alertă decalcifiere (BLE)",
+    "f_dl_filter": "Alertă filtru (BLE)",
+    "f_dl_counter": "Contor băuturi",
     "wm_weighing": "Cântărirea rufelor",
     "wm_detergent": "Măsurarea detergentului",
     "wm_draining": "Evacuarea apei",

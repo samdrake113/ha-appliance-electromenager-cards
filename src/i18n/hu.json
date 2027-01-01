@@ -3,6 +3,13 @@
     "retry": "A betöltés sikertelen. Újra"
   },
   "common": {
+    "dl_dispensing": "Adagolás",
+    "dl_descale": "Vízkőmentesítés szükséges",
+    "f_dl_connection": "Kapcsolat (BLE-követő / Wi-Fi-állapot)",
+    "f_dl_dispensing": "Adagolásérzékelő (BLE)",
+    "f_dl_descale": "Vízkőmentesítési figyelmeztetés (BLE)",
+    "f_dl_filter": "Szűrőfigyelmeztetés (BLE)",
+    "f_dl_counter": "Italszámláló",
     "wm_weighing": "Ruhák mérése",
     "wm_detergent": "Mosószer adagolása",
     "wm_draining": "Vízleeresztés",

@@ -3,6 +3,13 @@
     "retry": "Načtení selhalo. Zkusit znovu"
   },
   "common": {
+    "dl_dispensing": "Výdej",
+    "dl_descale": "Nutné odvápnění",
+    "f_dl_connection": "Připojení (BLE sledovač / stav Wi-Fi)",
+    "f_dl_dispensing": "Snímač výdeje (BLE)",
+    "f_dl_descale": "Upozornění na odvápnění (BLE)",
+    "f_dl_filter": "Upozornění na filtr (BLE)",
+    "f_dl_counter": "Počítadlo nápojů",
     "wm_weighing": "Vážení prádla",
     "wm_detergent": "Odměřování pracího prostředku",
     "wm_draining": "Vypouštění vody",

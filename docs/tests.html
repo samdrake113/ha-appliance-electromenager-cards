@@ -6427,6 +6427,55 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c=el(0,{},'off'); ok('eletta off: dark screen, empty glass',has(c,'st-off')&&op(c,'.cf-dark')>.8&&/ 43\)$/.test(y(c)),[c.wrap.className,op(c,'.cf-dark'),y(c)].join(' '));
  ok('eletta aliases',['Eletta Explore','eletta','ECAM450'].every(style=>el(0,{style}).sr.querySelector('.s-eletta'))&&!!el(0,{style:'latte'}).sr.querySelector('.s-latte')&&!!el(0,{style:'e61'}).sr.querySelector('.s-e61'));
 }
+// Native De'Longhi: each exact front, distinct finishes, no guessed operation or controls.
+{
+ const bleStyles=['370_85_sb','370_95_s','370_95_t','510_55_m','550_55_sb','550_55_w','650_55_ms_ex1','650_85_ms','960_75_glm'];
+ const wifiStyles=['610_74_mb','610_75_mb','450_86_t'];
+ const make=(style,st,conn,attrs={},opts={},extra=[])=>{
+  const ble=!wifiStyles.includes(style);
+  const styleId='delonghi_'+(style==='960_75_glm'?'epam':'ecam')+style;
+  const connection=ble?'device_tracker.coffee':'sensor.connection';
+  return card('coffee-maker',{style:styleId,entity:'sensor.st',dl_connection:connection,dl_dispensing:'binary_sensor.disp',dl_descale:'binary_sensor.desc',dl_filter:'binary_sensor.filter',dl_counter:'sensor.count',switch:'switch.m',power:'sensor.p',...opts},[mk('sensor.st',st,attrs),mk(connection,conn),mk('switch.m','on'),mk('sensor.p',1500,W),...extra]);
+ };
+ const drawing=(c)=>c.sr.querySelector('.s-delonghi');
+ const arc=(c)=>getComputedStyle(c.sr.querySelector('.dl-arc'));
+ const activeDl=(c)=>has(c,'dl-busy')&&arc(c).opacity==='1';
+ for (const style of [...bleStyles,...wifiStyles]){
+  const ble=bleStyles.includes(style), conn=ble?'home':'online';
+  c=make(style,'ready',conn);
+  ok('DeLonghi native '+style+' front/no inferred motion',!!drawing(c)&&has(c,'st-ready')&&has(c,'dl-ready')&&arc(c).opacity==='0'&&!c.el._sw&&!c.sr.querySelector('.cf-stream'),c.wrap.className);
+  c.el.remove();c=make(style,ble?'heating':'rinsing',conn);
+  ok('DeLonghi native '+style+' reported activity',activeDl(c)&&arc(c).animationName.includes('dl-report'),c.wrap.className);
+  c.el.remove();
+ }
+ c=make('370_85_sb','ready','home',{}, {},[mk('binary_sensor.disp','on',{percentage:45}),mk('sensor.count',32)]);
+ ok('DeLonghi native explicit BLE dispensing and percentage/counter',activeDl(c)&&c.el._compute().progress===45&&c.sr.getElementById('stats').textContent.includes('32'),c.wrap.className);
+ const live=c.el, h={...live._hass,states:{...live._hass.states,'binary_sensor.disp':mk('binary_sensor.disp','on',{percentage:66})}};live.hass=h;
+ ok('DeLonghi native live dispensing percentage refreshes',live._compute().progress===66&&live._ids().includes('binary_sensor.disp')&&live._lastKey.includes('66'),live._lastKey);
+ live.hass={...h,states:{...h.states,'device_tracker.coffee':mk('device_tracker.coffee','not_home')}};
+ ok('DeLonghi native live connectivity clears activity',has(c,'st-unavailable')&&arc(c).opacity==='0',c.wrap.className);
+ c.el.remove();c=make('370_85_sb','ready','not_home',{}, {},[mk('binary_sensor.disp','on',{percentage:45}),mk('binary_sensor.desc','on')]);
+ ok('DeLonghi native BLE disconnected cannot claim cached activity/attention',has(c,'st-unavailable')&&!has(c,'dl-busy')&&!has(c,'alert')&&c.el._compute().progress===null,c.wrap.className);
+ c.el.remove();c=make('370_85_sb','descale_alarm','home',{}, {},[mk('binary_sensor.disp','on',{percentage:45}),mk('binary_sensor.filter','on')]);
+ ok('DeLonghi native alarm blocks dispensing and shows warning',has(c,'dl-attention')&&has(c,'alert')&&c.el._compute().progress===null,c.wrap.className);
+ c.el.remove();c=make('370_85_sb','ready','home',{}, {},[mk('binary_sensor.disp','on',{percentage:120})]);
+ ok('DeLonghi native invalid percentage ignored',activeDl(c)&&c.el._compute().progress===null,c.wrap.className);
+ c.el.remove();c=make('450_86_t','ready','online',{progress:80},{},[mk('binary_sensor.disp','on',{percentage:80})]);
+ ok('DeLonghi native Wi-Fi ready/raw progress do not imply dispensing',has(c,'dl-ready')&&c.el._compute().progress===null,c.wrap.className);
+ for(const [st,conn,attrs] of [['rinsing','offline',{}],['rinsing','online',{stale:true}],['ready','online',{error:'parse'}],['unknown','online',{}],['unexpected','online',{}]]){
+  c.el.remove();c=make('450_86_t',st,conn,attrs);
+  ok('DeLonghi native Wi-Fi rejects '+st+' '+conn+' '+JSON.stringify(attrs),has(c,'st-unavailable')&&arc(c).opacity==='0',c.wrap.className);
+ }
+ c.el.remove();c=make('450_86_t','cleaning_milk','online',{}, {animations:false});
+ ok('DeLonghi native static cue when animations disabled',activeDl(c)&&arc(c).animationName==='none',arc(c).animationName);
+ c.el._toggleSw();
+ ok('DeLonghi native no implicit switch service',c.el._hass.calls.length===0,c.el._hass.calls);
+ c.el.remove();
+ const f=customElements.get('appliance-coffee-maker-card').getConfigForm();
+ const flatten=(l)=>l.flatMap(x=>x.schema?flatten(x.schema):[x]);
+ const fs=flatten(f.schema),opts=fs.find(x=>x.name==='style').selector.select.options;
+ ok('DeLonghi native all styles and explicit fields in editor',opts.filter(x=>x.value.startsWith('delonghi_')).length===12&&['dl_connection','dl_dispensing','dl_descale','dl_filter','dl_counter'].every(n=>fs.some(x=>x.name===n)));
+}
 // mode extérieur de la carte climat (#1145)
 { const TT=(v,u='°C')=>mk('sensor.t',v,{unit_of_measurement:u,device_class:'temperature'}),HH=(v)=>mk('sensor.h',v,{unit_of_measurement:'%',device_class:'humidity'});
  const o=(t,h=85,x={},more=[])=>card('room-climate',{entity_temperature:'sensor.t',entity_humidity:'sensor.h',outdoor_mode:true,...x},[TT(t),HH(h),...more]);

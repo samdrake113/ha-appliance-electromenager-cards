@@ -3,6 +3,13 @@
     "retry": "Učitavanje nije uspelo. Pokušaj ponovo"
   },
   "common": {
+    "dl_dispensing": "Točenje",
+    "dl_descale": "Potrebno uklanjanje kamenca",
+    "f_dl_connection": "Veza (BLE pratilac / Wi-Fi status)",
+    "f_dl_dispensing": "Senzor točenja (BLE)",
+    "f_dl_descale": "Upozorenje o kamencu (BLE)",
+    "f_dl_filter": "Upozorenje o filteru (BLE)",
+    "f_dl_counter": "Brojač napitaka",
     "wm_weighing": "Merenje veša",
     "wm_detergent": "Odmeravanje deterdženta",
     "wm_draining": "Ispuštanje vode",

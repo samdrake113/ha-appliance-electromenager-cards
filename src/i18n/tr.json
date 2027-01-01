@@ -3,6 +3,13 @@
     "retry": "Yükleme başarısız. Tekrar dene"
   },
   "common": {
+    "dl_dispensing": "Dağıtım",
+    "dl_descale": "Kireç çözme gerekli",
+    "f_dl_connection": "Bağlantı (BLE takipçisi / Wi-Fi durumu)",
+    "f_dl_dispensing": "Dağıtım sensörü (BLE)",
+    "f_dl_descale": "Kireç çözme uyarısı (BLE)",
+    "f_dl_filter": "Filtre uyarısı (BLE)",
+    "f_dl_counter": "İçecek sayacı",
     "wm_weighing": "Çamaşır tartılıyor",
     "wm_detergent": "Deterjan ölçülüyor",
     "wm_draining": "Su boşaltılıyor",

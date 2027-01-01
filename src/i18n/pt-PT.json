@@ -3,6 +3,13 @@
     "retry": "Falha ao carregar. Tentar novamente"
   },
   "common": {
+    "dl_dispensing": "A distribuir",
+    "dl_descale": "Descalcificação necessária",
+    "f_dl_connection": "Ligação (localizador BLE / estado Wi-Fi)",
+    "f_dl_dispensing": "Sensor de distribuição (BLE)",
+    "f_dl_descale": "Aviso de descalcificação (BLE)",
+    "f_dl_filter": "Aviso do filtro (BLE)",
+    "f_dl_counter": "Contador de bebidas",
     "wm_weighing": "A pesar a carga",
     "wm_detergent": "A medir o detergente",
     "wm_draining": "A escoar a água",

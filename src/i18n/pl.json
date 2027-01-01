@@ -3,6 +3,13 @@
     "retry": "Ładowanie nie powiodło się. Spróbuj ponownie"
   },
   "common": {
+    "dl_dispensing": "Dozowanie",
+    "dl_descale": "Wymagane odkamienianie",
+    "f_dl_connection": "Połączenie (lokalizator BLE / stan Wi-Fi)",
+    "f_dl_dispensing": "Czujnik dozowania (BLE)",
+    "f_dl_descale": "Alert odkamieniania (BLE)",
+    "f_dl_filter": "Alert filtra (BLE)",
+    "f_dl_counter": "Licznik napojów",
     "wm_weighing": "Ważenie prania",
     "wm_detergent": "Odmierzanie detergentu",
     "wm_draining": "Odpompowywanie wody",

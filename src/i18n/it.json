@@ -3,6 +3,13 @@
     "retry": "Caricamento non riuscito. Riprova"
   },
   "common": {
+    "dl_dispensing": "Erogazione",
+    "dl_descale": "Decalcificazione necessaria",
+    "f_dl_connection": "Connessione (tracker BLE / stato Wi-Fi)",
+    "f_dl_dispensing": "Sensore di erogazione (BLE)",
+    "f_dl_descale": "Avviso decalcificazione (BLE)",
+    "f_dl_filter": "Avviso filtro (BLE)",
+    "f_dl_counter": "Contatore bevande",
     "wm_weighing": "Pesatura del carico",
     "wm_detergent": "Dosaggio del detersivo",
     "wm_draining": "Scarico dell'acqua",

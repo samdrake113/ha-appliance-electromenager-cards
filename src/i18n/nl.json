@@ -3,6 +3,13 @@
     "retry": "Laden mislukt. Opnieuw proberen"
   },
   "common": {
+    "dl_dispensing": "Uitgifte",
+    "dl_descale": "Ontkalken vereist",
+    "f_dl_connection": "Verbinding (BLE-tracker / wifi-status)",
+    "f_dl_dispensing": "Uitgiftesensor (BLE)",
+    "f_dl_descale": "Ontkalkingswaarschuwing (BLE)",
+    "f_dl_filter": "Filterwaarschuwing (BLE)",
+    "f_dl_counter": "Drankenteller",
     "wm_weighing": "Lading wegen",
     "wm_detergent": "Wasmiddel afmeten",
     "wm_draining": "Afpompen",

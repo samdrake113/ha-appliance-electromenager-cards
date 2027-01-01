@@ -3,6 +3,13 @@
     "retry": "Indlæsning mislykkedes. Prøv igen"
   },
   "common": {
+    "dl_dispensing": "Dispenserer",
+    "dl_descale": "Afkalkning påkrævet",
+    "f_dl_connection": "Forbindelse (BLE-sporing / Wi-Fi-status)",
+    "f_dl_dispensing": "Dispenseringssensor (BLE)",
+    "f_dl_descale": "Afkalkningsadvarsel (BLE)",
+    "f_dl_filter": "Filteradvarsel (BLE)",
+    "f_dl_counter": "Drikkevaretæller",
     "wm_weighing": "Vejer vasketøjet",
     "wm_detergent": "Doserer vaskemiddel",
     "wm_draining": "Tømmer vand ud",

@@ -3,6 +3,13 @@
     "retry": "Loading failed. Retry"
   },
   "common": {
+    "dl_dispensing": "Dispensing",
+    "dl_descale": "Descaling required",
+    "f_dl_connection": "Connection (BLE tracker / Wi-Fi status)",
+    "f_dl_dispensing": "Dispensing sensor (BLE)",
+    "f_dl_descale": "Descale warning (BLE)",
+    "f_dl_filter": "Filter warning (BLE)",
+    "f_dl_counter": "Beverage counter",
     "wm_weighing": "Weighing the load",
     "wm_detergent": "Measuring detergent",
     "wm_draining": "Draining",

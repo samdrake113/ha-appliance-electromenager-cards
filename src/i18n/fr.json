@@ -3,6 +3,13 @@
     "retry": "Échec du chargement. Réessayer"
   },
   "common": {
+    "dl_dispensing": "Distribution",
+    "dl_descale": "Détartrage nécessaire",
+    "f_dl_connection": "Connexion (suivi BLE / état Wi-Fi)",
+    "f_dl_dispensing": "Capteur de distribution (BLE)",
+    "f_dl_descale": "Alerte de détartrage (BLE)",
+    "f_dl_filter": "Alerte de filtre (BLE)",
+    "f_dl_counter": "Compteur de boissons",
     "wm_weighing": "Pesée du linge",
     "wm_detergent": "Dosage de la lessive",
     "wm_draining": "Vidange",

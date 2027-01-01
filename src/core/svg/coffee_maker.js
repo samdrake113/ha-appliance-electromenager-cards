@@ -1,4 +1,5 @@
 SVG.coffee_maker = (c) => {
+    if (dlCoffeeModel(c)) return dlCoffeeSvg(c);
     const st = cfStyle(c);
     const defs = `<defs>${DEFS}
 <linearGradient id="ID-glassv" x1="0" x2="1"><stop offset="0" stop-color="#e8f1f7" stop-opacity=".35"/><stop offset=".3" stop-color="#ffffff" stop-opacity=".12"/><stop offset="1" stop-color="#c9d6e0" stop-opacity=".3"/></linearGradient>

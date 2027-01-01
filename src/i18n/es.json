@@ -3,6 +3,13 @@
     "retry": "Error de carga. Reintentar"
   },
   "common": {
+    "dl_dispensing": "Dispensando",
+    "dl_descale": "Descalcificación necesaria",
+    "f_dl_connection": "Conexión (rastreador BLE / estado Wi-Fi)",
+    "f_dl_dispensing": "Sensor de dispensación (BLE)",
+    "f_dl_descale": "Aviso de descalcificación (BLE)",
+    "f_dl_filter": "Aviso de filtro (BLE)",
+    "f_dl_counter": "Contador de bebidas",
     "wm_weighing": "Pesando la carga",
     "wm_detergent": "Midiendo el detergente",
     "wm_draining": "Desaguando",

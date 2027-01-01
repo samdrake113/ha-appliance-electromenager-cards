@@ -3,6 +3,13 @@
     "retry": "Laden fehlgeschlagen. Erneut versuchen"
   },
   "common": {
+    "dl_dispensing": "Ausgabe",
+    "dl_descale": "Entkalkung erforderlich",
+    "f_dl_connection": "Verbindung (BLE-Tracker / WLAN-Status)",
+    "f_dl_dispensing": "Ausgabesensor (BLE)",
+    "f_dl_descale": "Entkalkungswarnung (BLE)",
+    "f_dl_filter": "Filterwarnung (BLE)",
+    "f_dl_counter": "Getränkezähler",
     "wm_weighing": "Beladung wird gewogen",
     "wm_detergent": "Waschmittel wird abgemessen",
     "wm_draining": "Abpumpen",

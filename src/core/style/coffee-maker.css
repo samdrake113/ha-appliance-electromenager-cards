@@ -36,3 +36,18 @@
 .s-e61 .cf-needle { transform-box: view-box; transform-origin: 86px 40px; transform: rotate(0deg); transition: transform .8s ease; }
 .k-coffee_maker.st-ready .s-e61 .cf-needle { transform: rotate(40deg); }
 .k-coffee_maker.st-brewing .s-e61 .cf-needle { transform: rotate(95deg); }
+
+/* Native De'Longhi telemetry indicator is outside the appliance: it is not a
+ * representation of the display, coffee flow or an accessory's real state. */
+.s-delonghi .dl-point { transition: fill .2s ease; }
+.s-delonghi .dl-arc { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.dl-ready .s-delonghi .dl-point { fill: #65d6a0; }
+.dl-attention .s-delonghi .dl-point { fill: #ffad49; }
+.dl-busy .s-delonghi .dl-point { fill: #65d6cb; }
+.dl-busy .s-delonghi .dl-arc { opacity: 1; animation: dl-report-cycle 1.3s linear infinite; }
+@keyframes dl-report-cycle { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+.no-anim .s-delonghi .dl-arc { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .s-delonghi .dl-point { transition: none; }
+  .s-delonghi .dl-arc { animation: none !important; }
+}
