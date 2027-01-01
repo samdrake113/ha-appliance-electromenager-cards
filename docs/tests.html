@@ -6853,6 +6853,42 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Samsung UK SmartThings laundry: exact native fronts, strict reported stage and no controls.
+{
+ const models={washer:["ww90dg6u85lbu1","ww90dg6u85leu1","ww90dg6u25lbu1","ww90dg6u25leu1","ww90db8u95gbu1","ww90db8u95ghu1","ww90t534dan_s1","ww90t534daw_s1","ww90t554dan_s1","ww90t554daw_s1","ww90t684dlh_s1"],"washer-dryer":["wd18db8995bzt1"],dryer:["dv90bb9445gbs1","dv90bb9445ghs1","dv90bb9545gbs1"]};
+ const cfg={entity:"sensor.sam_machine",phase:"sensor.sam_job",remaining:"sensor.sam_end",progress:"sensor.sam_progress",power:"sensor.sam_power",switch:"switch.sam_switch",unload_entity:"switch.sam_switch",extra_controls:["switch.sam_switch"],extra_tiles:[{entity:"switch.sam_switch",dropdown:true}],tap_action:{action:"toggle"}};
+ const end=new Date(Date.now()+60*60000).toISOString();
+ const st=(main,job,watts=2000)=>[mk(cfg.entity,main),mk(cfg.phase,job),mk(cfg.remaining,end,{device_class:"timestamp"}),mk(cfg.progress,"37",{unit_of_measurement:"%"}),mk(cfg.power,watts,W),mk(cfg.switch,"on")];
+ for(const [kind,ids] of Object.entries(models))for(const id of ids)for(const layout of ["stack","split"]){
+  const model="samsung_"+id, form=JSON.stringify(customElements.get("appliance-"+kind+"-card").getConfigForm().schema);
+  ok("Samsung laundry picker "+id,form.includes('"value":"'+model+'"'));
+  const job=kind==="dryer"?"drying":"wash",phase=kind==="dryer"?"dry":"wash",c=card(kind,{...cfg,model,layout},st("run",job),"en");
+  ok("Samsung laundry exact front "+id+" "+layout,c.sr.querySelector(".sam-front")?.dataset.model===model);
+  ok("Samsung laundry native phase "+id+" "+layout,has(c,"st-running")&&has(c,"ph-"+phase)&&getComputedStyle(c.sr.querySelector(".sam-drum")).animationName!=="none");
+  ok("Samsung laundry actual progress "+id+" "+layout,c.el._compute().progress===37&&c.el._compute().remaining>59);
+  let dispatched=0;c.el.addEventListener("hass-action",()=>dispatched++);c.el._action1({action:"toggle"});c.el._action1({action:"perform-action",perform_action:"switch.turn_on"});
+  ok("Samsung laundry no command "+id+" "+layout,!c.el._sw&&!c.el._unload&&!c.sr.querySelector(".ac-xc")&&!dispatched&&c.h.calls.length===0);
+  c.el.hass=hassOf(st("pause",job),"en");
+  ok("Samsung laundry paused stale phase stops "+id+" "+layout,has(c,"st-paused")&&!has(c,"ph-"+phase)&&getComputedStyle(c.sr.querySelector(".sam-drum")).animationName==="none");
+  c.el.hass=hassOf(st("stop",job),"en");
+  ok("Samsung laundry stopped/high power no motion "+id+" "+layout,has(c,"st-idle")&&!has(c,"ph-"+phase)&&!c.el._compute().remaining);
+  c.el.hass=hassOf(st("stop",kind==="dryer"?"finished":"finish"),"en");
+  ok("Samsung laundry reported complete "+id+" "+layout,has(c,"st-finished"));
+  c.el.hass=hassOf(st("unavailable",job),"en");
+  ok("Samsung laundry unavailable "+id+" "+layout,has(c,"st-unavailable")&&!has(c,"ph-"+phase));
+  c.el.hass=hassOf(st("run","unknown"),"en");
+  ok("Samsung laundry unknown phase no motion "+id+" "+layout,has(c,"st-running")&&!has(c,"ph-"+phase)&&getComputedStyle(c.sr.querySelector(".sam-drum")).animationName==="none");
+  c.el.hass=hassOf(st("run","delay_wash"),"en");
+  ok("Samsung laundry delay no motion "+id+" "+layout,has(c,"st-delayed")&&!has(c,"ph-"+phase));
+  c.el.hass=hassOf(st("run",kind==="dryer"?"cooling":"ai_spin"),"en");
+  ok("Samsung laundry reported distinct stage "+id+" "+layout,has(c,kind==="dryer"?"ph-cool":"ph-spin"));
+  c.el.remove();
+ }
+ const combo=card("washer-dryer",{...cfg,model:"samsung_wd18db8995bzt1",animations:false},st("run","drying"),"en");
+ ok("Samsung laundry combo drying and reduced configured",has(combo,"ph-dry")&&getComputedStyle(combo.sr.querySelector(".sam-drum")).animationName==="none");combo.el.remove();
+ const wrong=card("washer",{...cfg,model:"samsung_ww90dg6u85leu1",entity:"switch.sam_switch"},st("run","wash"),"en");
+ ok("Samsung laundry wrong domain rejected",has(wrong,"st-unavailable"));wrong.el.remove();
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

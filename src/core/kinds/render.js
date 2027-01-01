@@ -6,7 +6,7 @@ ApplianceCardBase.prototype._render = function (m) {
   this._fetchCycle(active);
   // unload_entity (#967) : interrupteur « linge à étendre / vaisselle à ranger » allumé en fin de cycle → badge rouge et contour rouge,
   // un appui sur la carte l'éteint (voir base.js) ; unload_label remplace le texte. Compte comme une alerte pour hide_when_inactive.
-  const unload = ["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) && !!c.unload_entity && isOn(hass.states[c.unload_entity]);
+  const unload = !samLaundry(kind,c) && ["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) && !!c.unload_entity && isOn(hass.states[c.unload_entity]);
   const hideWouldApply = this._applyHide(active || !!(m.oven2 && m.oven2.on), m.alerts.length > 0 || unload || (!!m.bk && ["paused", "bk_out", "bk_wait", "ready"].includes(m.status)));
   this._fit(active);
   // imprimantes 3D dessinées avec le repère « ? » : « unknown » (état annoncé par l'intégration) se distingue de « unavailable »
@@ -464,7 +464,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = samLaundry(kind,c) ? null : c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
@@ -1155,9 +1155,9 @@ ApplianceCardBase.prototype._render = function (m) {
     for (const [k, on] of [["humidity", hum || (dry && c.humidity)], ["target", hum || (dry && c.target_humidity)], ["tank", c.tank_full], ["pm25", c.pm25], ["fan_speed", c.fan_speed], ["filter", c.filter], ["battery", c.battery_level], ["mode", c.mode || (hum && this._lgaMode)]]) if (on && c[`show_${k}`] !== false && !tiles.some((t) => t.includes(`data-k="${k}"`))) tiles.push('<div class="tile keep" aria-hidden="true"><span class="val">&nbsp;</span><span class="lbl">&nbsp;</span></div>');
   }
   $("stats").innerHTML = tiles.join("");
-  if (window.applianceExtraTiles) window.applianceExtraTiles(this, $("stats"), c.extra_tiles, hass, c);
+  if (window.applianceExtraTiles) window.applianceExtraTiles(this, $("stats"), samLaundry(kind,c) && Array.isArray(c.extra_tiles) ? c.extra_tiles.map(it => typeof it === "object" && it ? { ...it, dropdown:false } : it) : c.extra_tiles, hass, c);
   // extra_controls (#1027) : commandes sous les tuiles (card-helpers)
-  if (window.applianceExtraControls) window.applianceExtraControls(this, c, hass);
+  if (window.applianceExtraControls) window.applianceExtraControls(this, samLaundry(kind,c) ? { ...c, extra_controls: [] } : c, hass);
   if (window.applianceTileSort) window.applianceTileSort(this, Array.isArray(c.tile_sort) ? c.tile_sort : []);
   $("stats").style.display = (tiles.length || $("stats").children.length) ? "" : "none";
 };
