@@ -2170,7 +2170,12 @@
     "same_height": "Stessa altezza del disegno di una scheda con porta",
     "power_toggle": "Un solo pulsante acceso / spento",
     "show_power_buttons": "Mostra i pulsanti acceso / spento",
-    "show_door_alert": "Mostra l'avviso rosso «Sportello aperto»"
+    "show_door_alert": "Mostra l'avviso rosso «Sportello aperto»",
+    "entity_top_rail": "Barra superiore",
+    "entity_bottom_rail": "Barra inferiore",
+    "shade_width_cm": "Larghezza",
+    "shade_height_cm": "Altezza",
+    "shade_rails_absolute": "Posizioni assolute delle barre (0 in basso, 100 in alto)"
   },
   "light": {
     "white_warm": "Bianco caldo",
@@ -2260,7 +2265,13 @@
     "wm_window": "Finestra a un’anta",
     "wm_double_window": "Finestra a due ante",
     "wm_service_door": "Portafinestra",
-    "wm_sliding_door": "Porta scorrevole"
+    "wm_sliding_door": "Porta scorrevole",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
+    "shade_top_rail": "Barra superiore",
+    "shade_bottom_rail": "Barra inferiore"
   },
   "water_meter": {
     "name": "Contatore dell'acqua",

@@ -2170,7 +2170,12 @@
     "same_height": "Stejná výška kresby jako u karty s dveřmi",
     "power_toggle": "Jedno tlačítko zapnout / vypnout",
     "show_power_buttons": "Zobrazit tlačítka zapnout / vypnout",
-    "show_door_alert": "Zobrazit červené upozornění „Otevřená dvířka“"
+    "show_door_alert": "Zobrazit červené upozornění „Otevřená dvířka“",
+    "entity_top_rail": "Horní lišta",
+    "entity_bottom_rail": "Dolní lišta",
+    "shade_width_cm": "Šířka",
+    "shade_height_cm": "Výška",
+    "shade_rails_absolute": "Absolutní polohy lišt (0 dole, 100 nahoře)"
   },
   "light": {
     "white_warm": "Teplá bílá",
@@ -2260,7 +2265,13 @@
     "wm_window": "Jednokřídlé okno",
     "wm_double_window": "Dvoukřídlé okno",
     "wm_service_door": "Prosklené balkonové dveře",
-    "wm_sliding_door": "Posuvné dveře"
+    "wm_sliding_door": "Posuvné dveře",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "unknown": "Neznámé",
+    "shade_top_rail": "Horní lišta",
+    "shade_bottom_rail": "Dolní lišta"
   },
   "water_meter": {
     "name": "Vodoměr",

@@ -2170,7 +2170,12 @@
     "same_height": "Même hauteur de dessin qu'une carte avec porte",
     "power_toggle": "Un seul bouton marche / arrêt",
     "show_power_buttons": "Afficher les boutons marche / arrêt",
-    "show_door_alert": "Afficher l'alerte rouge « Porte ouverte »"
+    "show_door_alert": "Afficher l'alerte rouge « Porte ouverte »",
+    "entity_top_rail": "Barre supérieure",
+    "entity_bottom_rail": "Barre inférieure",
+    "shade_width_cm": "Largeur",
+    "shade_height_cm": "Hauteur",
+    "shade_rails_absolute": "Positions absolues des barres (0 en bas, 100 en haut)"
   },
   "light": {
     "white_warm": "Blanc chaud",
@@ -2260,7 +2265,13 @@
     "wm_window": "Fenêtre à un vantail",
     "wm_double_window": "Fenêtre à deux vantaux",
     "wm_service_door": "Porte-fenêtre",
-    "wm_sliding_door": "Baie coulissante"
+    "wm_sliding_door": "Baie coulissante",
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
+    "shade_top_rail": "Barre supérieure",
+    "shade_bottom_rail": "Barre inférieure"
   },
   "water_meter": {
     "name": "Compteur d'eau",

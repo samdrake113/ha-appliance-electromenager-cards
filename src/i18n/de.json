@@ -2170,7 +2170,12 @@
     "same_height": "Gleiche Zeichnungshöhe wie eine Karte mit Tür",
     "power_toggle": "Eine einzige Ein/Aus-Taste",
     "show_power_buttons": "Ein/Aus-Tasten anzeigen",
-    "show_door_alert": "Rote Warnung „Tür offen“ anzeigen"
+    "show_door_alert": "Rote Warnung „Tür offen“ anzeigen",
+    "entity_top_rail": "Oberschiene",
+    "entity_bottom_rail": "Unterschiene",
+    "shade_width_cm": "Breite",
+    "shade_height_cm": "Höhe",
+    "shade_rails_absolute": "Absolute Schienenpositionen (0 unten, 100 oben)"
   },
   "light": {
     "white_warm": "Warmweiß",
@@ -2260,7 +2265,13 @@
     "wm_window": "Fenster, einflügelig",
     "wm_double_window": "Fenster, zweiflügelig",
     "wm_service_door": "Balkontür mit Glas",
-    "wm_sliding_door": "Schiebetür"
+    "wm_sliding_door": "Schiebetür",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
+    "shade_top_rail": "Oberschiene",
+    "shade_bottom_rail": "Unterschiene"
   },
   "water_meter": {
     "name": "Wasserzähler",

@@ -2170,7 +2170,12 @@
     "same_height": "Иста висина цртежа као на картици са вратима",
     "power_toggle": "Једно дугме за укључивање / искључивање",
     "show_power_buttons": "Прикажи дугмад за укључивање / искључивање",
-    "show_door_alert": "Прикажи црвено упозорење „Врата отворена“"
+    "show_door_alert": "Прикажи црвено упозорење „Врата отворена“",
+    "entity_top_rail": "Горња шина",
+    "entity_bottom_rail": "Доња шина",
+    "shade_width_cm": "Ширина",
+    "shade_height_cm": "Висина",
+    "shade_rails_absolute": "Апсолутни положаји шина (0 доле, 100 горе)"
   },
   "light": {
     "white_warm": "Топла бела",
@@ -2260,7 +2265,13 @@
     "wm_window": "Једнокрилни прозор",
     "wm_double_window": "Двокрилни прозор",
     "wm_service_door": "Застакљена балконска врата",
-    "wm_sliding_door": "Клизна врата"
+    "wm_sliding_door": "Клизна врата",
+    "view": "Поглед",
+    "v_front": "Спреда",
+    "v_side": "Са стране",
+    "unknown": "Непознато",
+    "shade_top_rail": "Горња шина",
+    "shade_bottom_rail": "Доња шина"
   },
   "water_meter": {
     "name": "Водомер",

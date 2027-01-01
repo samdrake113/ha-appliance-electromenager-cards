@@ -6892,6 +6892,154 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Pro Dual Cover: visual controller is static, only reported cover position animates.
+{
+ for(const model of ['shelly_pro_dual_cover_pm','shelly_shutter_gen3','shelly_plus_2pm_cover','shelly_2pm_gen3_cover','shelly_2pm_gen4_cover','shelly_pro_2pm_cover','shelly_25_gen1_cover']){
+ const cfg={model,entity:'cover.manual',entity_power:'sensor.w',entity_open:'switch.decoy',entity_position:'sensor.decoy'};
+ for(const view of ['front','side'])for(const compact of [true,false]){
+   const states=(st,p,sf=15)=>[mk('cover.manual',st,{current_position:p,supported_features:sf}),mk('switch.decoy','on'),mk('sensor.decoy','99'),mk('sensor.w','48',{unit_of_measurement:'W',device_class:'power'})];
+   const c=card('roller-shutter',{...cfg,view,compact},states('closed',0),'en'),q=s=>c.sr.querySelector(s);
+   const check=(name,b)=>ok(model+view+compact+name,b);
+   check('exact view',q('.shelly-cover').dataset.view===view&&q('ha-card').classList.contains('shelly-compact')===compact);
+   const tall=card('roller-shutter',{...cfg,view,compact,same_height:true},states('open',100),'en');
+   check('merge regression: same_height with exact Shelly control',tall.sr.querySelector('.scene>svg').getAttribute('viewBox')==='0 0 276 194'&&tall.sr.querySelector('.shelly-cover').dataset.view===view&&tall.el._compute().pos===100);tall.el.remove();
+   const h=hassOf(states('closed',0),'en');c.el.hass=h;q('[data-a="open"]').click();
+   check('manual target only',JSON.stringify(h.calls)===JSON.stringify([['cover','open_cover',{entity_id:'cover.manual'}]]));
+   for(const [state,pos] of [['opening',25],['open',100],['closing',65],['closed',0]]){
+      c.el.hass=hassOf(states(state,pos),'en');check('real '+state,c.el._compute().pos===pos&&c.el._compute().known&&c.el._compute().st===state);
+   }
+   for(const state of ['unknown','unavailable']){
+     const h=hassOf(states(state,null),'en');c.el.hass=h;q('[data-a="open"]').click();
+     check('no stale state '+state,!c.el._compute().known&&q('ha-card').classList.contains('shelly-no-position')&&!h.calls.length);
+   }
+   const wrong=hassOf(states('closed',0,0),'en');c.el.hass=wrong;q('[data-a="open"]').click();
+   check('supported feature guard',!wrong.calls.length);
+   const missing=hassOf(states('opening',null),'en');c.el.hass=missing;
+   check('no guessed position',!c.el._compute().known&&c.el._compute().st==='opening');
+   c.el.setConfig({...cfg,entity:'switch.decoy'});c.el.hass=hassOf(states('closed',0),'en');
+   check('switch not accepted',c.el._compute().st==='unavailable');
+   c.el.remove();
+ }
+}
+
+}
+
+// Shelly legacy SHSW21 cover profile exact front and real manual services.
+{
+ for(const view of ['front','side'])for(const compact of [true,false]){
+   const cc={model:'shelly_2_gen1_cover',view,compact,entity:'cover.actual',entity_open:'switch.decoy'},cover=(v,pos,sf=15)=>[mk('cover.actual',v,{current_position:pos,supported_features:sf}),mk('switch.decoy','off')],cv=card('roller-shutter',cc,cover('closed',0),'en'),f=s=>cv.sr.querySelector(s);
+   ok('SHSW21 cover profile true view '+view+compact,f('.shelly-cover').dataset.view===view&&cv.el._compute().pos===0);
+   const open=hassOf(cover('closed',0),'en');cv.el.hass=open;f('[data-a="open"]').click();ok('SHSW21 true selected cover service',open.calls.length===1&&open.calls[0][2].entity_id==='cover.actual');
+   cv.el.hass=hassOf(cover('opening',38),'en');ok('SHSW21 actual position',cv.el._compute().pos===38&&cv.el._compute().st==='opening');
+   const bad=hassOf(cover('unavailable',null),'en');cv.el.hass=bad;f('[data-a="open"]').click();ok('SHSW21 unavailable no false position or action',!cv.el._compute().known&&!bad.calls.length);cv.el.remove();
+ }
+}
+// Shelly Wave exact cover front position, tilt and feature guards.
+{
+ for(const model of ["shelly_wave_pro_shutter_lr", "shelly_wave_shutter_eu_au", "shelly_wave_shutter_eu_lr", "shelly_wave_shutter_us"])for(const kind of ['roller-shutter','venetian-blind'])for(const compact of [false,true]){
+   const id='cover.wave_c',p='sensor.wave_w',a={current_position:28,current_tilt_position:40,supported_features:15|128},label=model+' '+kind+' '+(compact?'compact':'normal');
+   const c=card(kind,{model,entity:id,entity_power:p,compact,half_position:55},[mk(id,'open',a),mk(p,'44',{device_class:'power',unit_of_measurement:'W'})],'en'),q=k=>c.sr.querySelector(k),cr=q('ha-card'),feed=(state,attrs=a)=>{const h=hassOf([mk(id,state,attrs),mk(p,'44',{device_class:'power',unit_of_measurement:'W'})],'en');c.el.hass=h;return h;};
+   if(compact)c.el.style.width='240px';
+   ok(label+' exact module front',!!q('.wave-cover-front[data-view="front"]'));
+   ok(label+' actual current position/tilt',cr.classList.contains('partial')&&Number(cr.style.getPropertyValue('--wave-pos'))===.28&&Number(cr.style.getPropertyValue('--wave-tilt'))===.4);
+   const h=feed('open',a);q('[data-a=half]').click();ok(label+' real feature-bit half position',h.calls.length===1&&h.calls[0][1]==='set_cover_position'&&h.calls[0][2].position===55);
+   feed('opening',{...a,current_position:34});ok(label+' actual movement',cr.classList.contains('opening')&&Number(cr.style.getPropertyValue('--wave-pos'))===.34);
+   for(const state of ['unknown','unavailable']){const hu=feed(state,a);q('[data-a=half]').click();q('#shpos input').dispatchEvent(new Event('change',{bubbles:true}));ok(label+' '+state+' no inferred position or service',cr.classList.contains('wave-no-pos')&&!hu.calls.length&&q('#shpos').classList.contains('hide'));}
+   const hu=feed('open',{supported_features:1,current_position:null});q('[data-a=half]').click();ok(label+' unreported position no slats/no fake action',cr.classList.contains('wave-no-pos')&&!hu.calls.length);
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.wave-cover-pos')).transitionDuration==='0s');
+   c.el.remove();
+ }
+}
+// Every exact supported Wave cover order code resolves through the actual card, not only static lookup.
+{
+ const aliases=[["QLSH-001P10EU", "shelly_wave_shutter_eu_lr", "cover"], ["QNSH-001P07US", "shelly_wave_shutter_us", "cover"], ["QLSH-001P07US", "shelly_wave_shutter_us", "cover"], ["QUSH-0A1P10US", "shelly_wave_pro_shutter_lr", "cover"], ["QUSH-0A1P10EU", "shelly_wave_pro_shutter_lr", "cover"], ["QNSH-001P10EU", "shelly_wave_shutter_eu_au", "cover"], ["QNSH-001P10AU", "shelly_wave_shutter_eu_au", "cover"]];
+ const ctype={plug:['simple-switch','.wave-plug'],relay:['simple-switch','.wave-relay'],input:['simple-switch','.wave-input'],meter:['electric-meter','.wave-meter'],cover:['roller-shutter','.wave-cover-front'],door:['door-sensor','.wave-door'],motion:['motion-sensor','.wave-motion'],ht:['room-climate','.wave-ht'],dimmer:['light-bulb','.wave-dimmer']};
+ function cfgFor(t,key,compact){
+   const cfg={model:key,compact};let states,alternate;
+   if(['relay','plug'].includes(t)){cfg.entity='switch.wave';states=[mk(cfg.entity,'on')];alternate=[mk(cfg.entity,'off')];}
+   if(t==='input'){cfg.entity_input_1='binary_sensor.wave';states=[mk(cfg.entity_input_1,'on')];alternate=[mk(cfg.entity_input_1,'off')];}
+   if(t==='meter'){cfg.entity_power='sensor.wave';const a={device_class:'power',unit_of_measurement:'W'};states=[mk(cfg.entity_power,'24',a)];alternate=[mk(cfg.entity_power,'0',a)];}
+   if(t==='cover'){cfg.entity='cover.wave';states=[mk(cfg.entity,'open',{current_position:40,supported_features:15})];alternate=[mk(cfg.entity,'closed',{current_position:0,supported_features:15})];}
+   if(t==='door'||t==='motion'){cfg.entity='binary_sensor.wave';const a={device_class:t==='door'?'door':'motion'};states=[mk(cfg.entity,'on',a)];alternate=[mk(cfg.entity,'off',a)];}
+   if(t==='ht'){cfg.variant=key;cfg.entity_temperature='sensor.wave';cfg.show_graph=false;const a={device_class:'temperature',unit_of_measurement:'°C'};states=[mk(cfg.entity_temperature,'22',a)];alternate=[mk(cfg.entity_temperature,'18',a)];}
+   if(t==='dimmer'){cfg.entity='light.wave';const a={brightness:128,color_mode:'brightness',supported_color_modes:['brightness']};states=[mk(cfg.entity,'on',a)];alternate=[mk(cfg.entity,'off',a)];}
+   return {cfg,states,alternate};
+ }
+ for(const [code,key,t] of aliases)for(const compact of [false,true]){
+  const [kind,selector]=ctype[t],a=cfgFor(t,code,compact),b=cfgFor(t,key,compact),x=card(kind,a.cfg,a.states,'en'),y=card(kind,b.cfg,b.states,'en'),xr=x.sr.querySelector(selector),yr=y.sr.querySelector(selector),hasCode=z=>z&&((z.dataset.orderCodes||z.dataset.variant||'').split(' ').includes(code));
+  ok(code+' actual alias '+compact,!!xr&&!!yr&&xr.dataset.view==='front'&&yr.dataset.view==='front'&&hasCode(xr)&&hasCode(yr)&&(xr.dataset.model||xr.dataset.variant)===(yr.dataset.model||yr.dataset.variant));
+  ok(code+' equivalent report '+compact,x.sr.querySelector('ha-card').className===y.sr.querySelector('ha-card').className);
+  x.el.hass=hassOf(a.alternate,'en');y.el.hass=hassOf(b.alternate,'en');
+  ok(code+' equivalent changed report '+compact,x.sr.querySelector('ha-card').className===y.sr.querySelector('ha-card').className);
+  x.el.remove();y.el.remove();
+ }
+}
+// SONOFF exact Orb and MINI shutter controllers.
+{
+ const covers=["sonoff_6920075743449", "sonoff_6920075743432", "sonoff_6920075743333", "sonoff_6920075743180"];
+ for(const model of covers){
+  const cfg={model,entity:'cover.manual'};
+  const ed=document.createElement('appliance-roller-shutter-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const f=ed.querySelector('ha-form');ok(model+' view',f.data.view==='front'&&f.schema.find(x=>x.name==='model').selector.select.options.filter(o=>o.value===model).length===1);
+  for(const view of [undefined,'side'])for(const compact of [true,false]){
+   const readings=(st,p,features=11,assumed_state=false)=>[mk(cfg.entity,st,{current_position:p,supported_features:features,assumed_state})];
+   const c=card('roller-shutter',{...cfg,view,compact},readings('closed',0),'en'),q=s=>c.sr.querySelector(s);
+   const check=(what,b)=>ok(model+' '+view+' '+compact+' '+what,b);
+   check('orientation',q('svg').dataset.view===(view||'front'));
+   for(const [st,p,features,assumed] of [['open',100],['opening',48],['closing',0],['unknown',42],['unavailable',21],['open','7junk'],['open',null],['open',101],['open',54,1,true],['open',65,2],['closed',0,0]]){
+    const h=hassOf(readings(st,p,features,assumed),'en');c.el.hass=h;
+    const valid=!['unknown','unavailable'].includes(st),show=valid&&!assumed&&Number.isFinite(p)&&p<=100;
+    check('reported '+st,q('span').dataset.state===st&&q('.rail').hidden===!show&&(!show||q('.fill').style.width===p+'%'));
+    const buttons=[...c.sr.querySelectorAll('button')];
+    buttons.forEach(b=>b.click());
+    check('calls '+st,JSON.stringify(h.calls)===JSON.stringify(['open','stop','close'].flatMap((a,i)=>valid&&((features??11)&[1,8,2][i])?[['cover',a+'_cover',{entity_id:cfg.entity}]]:[])));
+   }
+   c.el.setConfig({...cfg,invert:true,invert_buttons:true});
+   const rev=hassOf(readings('opening',30,2),'en');c.el.hass=rev;q('button').click();
+   check('manual reversal',q('.fill').style.width==='70%'&&q('span').dataset.state==='closing'&&rev.calls.length===1&&rev.calls[0][1]==='close_cover');
+   const prev=q('button');c.el.setConfig({...cfg,show_controls:false});const h=hassOf(readings('open',30),'en');c.el.hass=h;prev.click();q('button').click();check('read only',!h.calls.length);
+   c.el.setConfig({model,entity:'switch.lamp'});c.el.hass=hassOf([mk('switch.lamp','open',{supported_features:11})],'en');
+   check('wrong domain',q('button').disabled&&q('span').dataset.state==='unavailable');c.el.remove();
+  }
+ }
+}
+// Native shutters: certified Eve Motionblinds motor styles and exact IKEA SKU dimensions, read-only.
+{const models=[];
+ for(const kind of ['roller-shutter','venetian-blind']){const ed=document.createElement('appliance-'+kind+'-card-editor');ed.setConfig({});ed.hass=hassOf([],'en');let f=ed.querySelector('ha-form');const opts=f.schema.find(x=>x.name==='model').selector.select.options.filter(x=>/^(eve_|ikea_)/.test(x.value));for(const o of opts)models.push({...o,kind});}
+ ok('native shutters: verified 55 manual options',models.length===55&&new Set(models.map(m=>m.value)).size===55,models.length);
+ {const bad=card('roller-shutter',{model:'eve_cm_06_e_v',entity:'cover.sh',show_controls:true},[mk('cover.sh','open',{current_position:50,current_tilt_position:40})],'en');ok('native shutters: misplaced model stays read-only',!!bad.sr.querySelector('.native-shade-art')&&!bad.sr.querySelector('button,input'));bad.el.remove();}
+ const cover=(p,tilt=30,st='open')=>[mk('cover.sh',st,{current_position:p,current_tilt_position:tilt,supported_features:255}),mk('switch.bad','on')];
+ for(const m of models){const tdbu=m.value.endsWith('_tdbu'),ven=m.kind==='venetian-blind',cfg={model:m.value,entity:'cover.sh',entity_top_rail:'cover.top',entity_bottom_rail:'cover.bottom',shade_rails_absolute:true,extra_controls:[{entity:'switch.bad'}],entity_open:'switch.bad',show_controls:true,show_slider:true,language:'en',animations:false};
+  const S=(a,b,st='open')=>tdbu?[mk('cover.top',st,{current_position:a}),mk('cover.bottom','open',{current_position:b}),mk('switch.bad','on')]:cover(a,b,st);
+  const e=document.createElement('appliance-'+m.kind+'-card');e.setConfig(cfg);document.getElementById('g').append(e);e.hass=hassOf(S(80,20),'en');let r=e.shadowRoot,card=r.querySelector('.native-shade-card'),art=r.querySelector('.native-shade-art');
+  ok('native shutters '+m.value+' exact front and no controls',!!art&&art.getAttribute('aria-label')===m.label&&card.dataset.known==='true'&&!r.querySelector('button,input,.extra-controls,.ctl')&&!e._c.extra_controls.length);
+  ok('native shutters '+m.value+' actual known fabric',!r.querySelector('.ns-known').hasAttribute('hidden')&&r.querySelector('.ns-unknown').hasAttribute('hidden'));
+  const trans=r.querySelector('.ns-covering').style.transform;
+  e.hass=hassOf(tdbu?S(95,5):S(0,0),'en');ok('native shutters '+m.value+' real position changes geometry',r.querySelector('.ns-covering').style.transform!==trans);
+  e.hass=hassOf(tdbu?S(95,95):S(100,100),'en');ok('native shutters '+m.value+' actual open rail positions',r.querySelector('.ns-covering').style.transform.includes('scaleY(0)'));
+  e.hass=hassOf(tdbu?S(0,100):S('bad',50),'en');ok('native shutters '+m.value+' invalid positions show unknown',card.dataset.known==='false'&&r.querySelector('.ns-known').hasAttribute('hidden')&&!r.querySelector('.ns-unknown').hasAttribute('hidden'));
+  e.hass=hassOf(tdbu?S(80,20,'unavailable'):S(30,30,'unavailable'),'en');ok('native shutters '+m.value+' unavailable never assumed',card.dataset.known==='false'&&r.getElementById('shbadge').textContent==='Unavailable');
+  if(tdbu){e.setConfig({...cfg,shade_rails_absolute:false});e.hass=hassOf(S(80,20),'en');ok('native shutters TDBU relative coordinates refused',r.querySelector('.native-shade-card').dataset.known==='false');e.setConfig({...cfg,entity_bottom_rail:'cover.top'});e.hass=hassOf(S(80,20),'en');ok('native shutters TDBU same entity refused',r.querySelector('.native-shade-card').dataset.known==='false');}
+  if(ven){e.setConfig(cfg);e.hass=hassOf([mk('cover.sh','open',{current_position:30})],'en');ok('native shutters '+m.value+' missing tilt not inferred',r.querySelector('.native-shade-card').dataset.known==='false'&&r.querySelector('[data-k=tilt] .v').textContent==='—');}
+  e.setConfig({model:'somfy_smoove_origin_io',entity:'cover.sh'});e.hass=hassOf(cover(40,40),'en');ok('native shutters '+m.value+' Somfy and generic restored',!r.querySelector('.native-shade-art')&&!!r.querySelector('.somfy')&&!e._hass.calls.length);e.remove();
+ }
+}
+// Consolidated cover boundaries: exact native fronts and real measured positions only.
+{const state=(p,rt,sf=15,assumed=false)=>[mk('cover.real','open',{current_position:p,current_tilt_position:rt,supported_features:sf,assumed_state:assumed}),mk('switch.bad','on')];
+for(const model of ['shelly_pro_dual_cover_pm','shelly_wave_shutter_eu_au']){
+ const c=card('venetian-blind',{model,entity:'cover.real',tap_action:{action:'toggle'},extra_controls:[{entity:'switch.bad'}]},state(40,30,255),'en'),q=k=>c.sr.querySelector(k),main=q('.scene svg');
+ const physical=()=>main.querySelector('.shelly-cover,.wave-cover-front');
+ ok(model+' actual selected position and tilt',c.el._compute().known&&c.el._compute().pos===40&&c.el._compute().tilt===30);
+ c.el.hass=hassOf(state(false,null,255),'en');ok(model+' malformed/boolean position does not render inferred scene',!c.el._compute().known&&[...main.children].filter(e=>e.tagName.toLowerCase()!=='defs'&&e!==physical()).every(e=>e.style.visibility==='hidden'));
+ c.el.hass=hassOf(state(50,null,255),'en');ok(model+' venetian missing tilt does not render guessed slats',c.el._compute().known&&Number.isNaN(c.el._compute().tilt)&&[...main.children].filter(e=>e.tagName.toLowerCase()!=='defs'&&e!==physical()).every(e=>e.style.visibility==='hidden'));
+ c.el.hass=hassOf(state(50,30,'255'),'en');q('[data-a=close]').click();ok(model+' string feature mask cannot send service',!c.el._hass.calls.length);
+ c.el.hass=hassOf(state(50,30,255,true),'en');ok(model+' assumed state not measured',!c.el._compute().known);c.el.remove();
+}
+const ed=document.createElement('appliance-roller-shutter-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model:'eve_cm_03_e'});ok('Native Eve shade editor has no unimplemented actions or sliders',!ed.querySelector('ha-form').schema.some(f=>/^(entity_(open|close|stop|half)|show_controls|show_slider|extra_controls|tap_action|hold_action)$/.test(f.name)));
+const c=card('roller-shutter',{model:'eve_cm_03_e',entity:'cover.real'},state(50,30,255,true),'en');ok('Native Eve assumed position is not real fabric geometry',c.sr.querySelector('.native-shade-card').dataset.known==='false'&&c.sr.querySelector('.ns-known').hasAttribute('hidden'));c.el.remove();}
+// Exact shutters at 160px compact auto-height: actual visible SVG and controller geometry.
+{for(const kind of ['roller-shutter','venetian-blind']){const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});const models=ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.filter(x=>/^(shelly_|sonoff_|eve_|ikea_)/.test(x.value));
+for(const m of models){const c=card(kind,{model:m.value,compact:true,entity:'cover.real',entity_top_rail:'cover.top',entity_bottom_rail:'cover.bottom',shade_rails_absolute:true,show_controls:false},[mk('cover.real','opening',{current_position:42,current_tilt_position:37,supported_features:255}),mk('cover.top','open',{current_position:80}),mk('cover.bottom','open',{current_position:20})],'en');c.el.style.width='160px';const svg=c.sr.querySelector('svg'),r=svg.getBoundingClientRect(),art=svg.querySelector('.shelly-cover,.wave-cover-front')||svg,a=art.getBoundingClientRect();ok(kind+' '+m.value+' 160px real SVG and controller dimensions',r.width>=110&&r.height>=75&&a.width>=23&&a.height>=38&&a.left>=r.left-1&&a.right<=r.right+1&&a.top>=r.top-1&&a.bottom<=r.bottom+1&&c.el.scrollWidth-c.el.clientWidth<=1,r.width+'/'+r.height+' physical '+a.width+'/'+a.height);c.el.remove();}}}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

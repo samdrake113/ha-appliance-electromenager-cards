@@ -2170,7 +2170,12 @@
     "same_height": "Samme tegningshøyde som et kort med dør",
     "power_toggle": "Én av/på-knapp",
     "show_power_buttons": "Vis av/på-knappene",
-    "show_door_alert": "Vis det røde varselet «Døren er åpen»"
+    "show_door_alert": "Vis det røde varselet «Døren er åpen»",
+    "entity_top_rail": "Øvre skinne",
+    "entity_bottom_rail": "Nedre skinne",
+    "shade_width_cm": "Bredde",
+    "shade_height_cm": "Høyde",
+    "shade_rails_absolute": "Absolutte skinneposisjoner (0 nederst, 100 øverst)"
   },
   "light": {
     "white_warm": "Varmhvit",
@@ -2260,7 +2265,13 @@
     "wm_window": "Vindu, én ramme",
     "wm_double_window": "Vindu, to rammer",
     "wm_service_door": "Balkongdør med glass",
-    "wm_sliding_door": "Skyvedør"
+    "wm_sliding_door": "Skyvedør",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent",
+    "shade_top_rail": "Øvre skinne",
+    "shade_bottom_rail": "Nedre skinne"
   },
   "water_meter": {
     "name": "Vannmåler",
