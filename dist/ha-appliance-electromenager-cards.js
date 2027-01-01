@@ -380,6 +380,89 @@ SVG.air_purifier = () => `
 ${lcd(45, 102, 30, 11)}
 <rect x="34" y="124" width="52" height="5" rx="2" fill="#3a3f45"/>`;
 
+const CC_PURIFIERS = {
+  switchbot_air_purifier: ['SwitchBot Air Purifier', ''],
+  switchbot_air_purifier_table_white: ['SwitchBot Air Purifier Table White', '#f5f6f7'],
+  switchbot_air_purifier_table_walnut: ['SwitchBot Air Purifier Table Walnut', '#594139'],
+  switchbot_air_purifier_table_wood: ['SwitchBot Air Purifier Table Natural Wood', '#cba778'],
+};
+const ccPurifierOriginal = SVG.air_purifier;
+SVG.air_purifier = c => {
+  const model = c && CC_PURIFIERS[c.model]; if (!model || !Object.hasOwn(CC_PURIFIERS,c.model)) return ccPurifierOriginal(c);
+  const [label, table] = model, wood = !!table, walnut = table === '#594139', timber = walnut || table === '#cba778';
+  // Project the inlet ribs around a cylinder. Their spacing contracts at each edge.
+  const ribs = Array.from({length: 35}, (_, i) => {
+    const a = (i - 17) * Math.PI / 36;
+    const z = Math.cos(a), x = 60 + 29 * Math.sin(a);
+    return `<path d="M${x} ${49+z*6}v73" stroke-width="${.35+z*1.42}" stroke="${walnut?'url(#ID-ap-case)':timber?'#bd946b':'url(#ID-ap-rib)'}"/>`;
+  }).join('');
+  const vanes = Array.from({length: 22}, (_, i) => `<path d="M-8 0Q-14-4-23 0" transform="rotate(${i*360/22})"/>`).join('');
+  const grain = wood ? Array.from({length: 16}, (_,i) => {
+    const y = 4+i*1.3;
+    return `<path d="M2 ${y}q30-3 48-1t68-2" stroke="${walnut?(i%3?'#24140d':'#c0a48d'):i%3?'#915327':'#fff4cf'}" stroke-width="${.24+.12*(i%4)}"/>`;
+  }).join('') : '';
+  return `<defs>${DEFS}
+    <pattern id="ID-oak" width="3.8" height="32" patternUnits="userSpaceOnUse">
+      <path d="M.5 0Q1 18 .5 32M2 0L2.3 22M3 11V32" stroke="#693814" opacity=".22" stroke-width=".3" fill="none"/>
+    </pattern>
+    <linearGradient id="ID-ap-case" gradientUnits="userSpaceOnUse" x1="31" x2="89">
+      ${walnut?`<stop stop-color="#392720"/><stop offset=".22" stop-color="#856d60"/><stop offset=".39" stop-color="#59463e"/><stop offset=".88" stop-color="#241916"/><stop offset="1" stop-color="#50382e"/>`:timber?`<stop stop-color="#8b6442"/><stop offset=".12" stop-color="#c3966b"/><stop offset=".27" stop-color="#e5c298"/><stop offset=".55" stop-color="#b68b62"/><stop offset=".87" stop-color="#876044"/><stop offset="1" stop-color="#ac8561"/>`: `
+      <stop stop-color="#c0c6cb"/><stop offset=".08" stop-color="#e6eaee"/><stop offset=".25" stop-color="#fff"/>
+      <stop offset=".5" stop-color="#f7f8fa"/><stop offset=".89" stop-color="#b8bdc2"/><stop offset="1" stop-color="#dadfe3"/>`}
+    </linearGradient>
+    <linearGradient id="ID-ap-intake"><stop stop-color="#b0b6bd"/><stop offset=".2" stop-color="#9ea4a9"/><stop offset=".7" stop-color="#49494a"/><stop offset="1" stop-color="#a9afb3"/></linearGradient>
+    <linearGradient id="ID-ap-rib" gradientUnits="userSpaceOnUse" x1="0" y1="47" x2="0" y2="127"><stop stop-color="#fafafa"/><stop offset=".65" stop-color="#eef0f2"/><stop offset="1" stop-color="#cbd0d5"/></linearGradient>
+    <linearGradient id="ID-ap-lid" x2=".92" y2=".38">
+      <stop stop-color="${walnut?'#50392f':wood?'#fbd198':'#eeeef1'}"/><stop offset=".42" stop-color="${walnut?'#8b7162':wood?'#f9dcaf':'#fff'}"/><stop offset="1" stop-color="${walnut?'#38241b':wood?'#c08e60':'#d3d8dc'}"/>
+    </linearGradient>
+    <clipPath id="ID-ap-board"><ellipse cx="60" cy="13" rx="52" ry="10.8"/></clipPath>
+    <clipPath id="ID-ap-screen"><path d="M31 49Q60 61 89 49V121Q60 134 31 121Z"/></clipPath>
+    <filter id="ID-ap-diffuse" x="-40%" y="-65%" width="180%" height="230%"><feGaussianBlur stdDeviation="2.3"/></filter>
+  </defs>
+  <g class="sb-purifier sb-detail" role="img" data-model="${c.model}" data-view="angled" aria-label="${label}">
+    <ellipse cx="61" cy="132" rx="42" ry="6" fill="url(#ID-shadow)"/>
+    <path d="M31 28H89V124C89 135 31 135 31 124Z" fill="url(#ID-ap-case)" stroke="#aeb7bf" stroke-width=".45"/>
+    <path d="M31 124C31 134 89 134 89 124" stroke="#9fa5aa" stroke-width=".6" fill="none"/>
+    <g clip-path="url(#ID-ap-screen)">
+      <path d="M30 48h60v83H30z" fill="${walnut?'#100d0e':timber?'#362219':'url(#ID-ap-intake)'}"/>
+      <path d="M30 48h60v11Q60 71 30 59ZM30 129h60v-14Q60 127 30 115Z" fill="url(#ID-ap-case)"/>
+      <g stroke="#d2d6da" stroke-width=".6" fill="none"><path d="M30 73Q60 84 90 73M30 87Q60 98 90 87M30 101Q60 112 90 101"/></g>
+      ${ribs}
+      <path d="M30 48h60v83H30z" fill="url(#ID-ap-case)" opacity=".11"/>
+    </g>
+    ${timber?'<path d="M31 28H89V124C89 135 31 135 31 124Z" fill="url(#ID-oak)"/>':''}
+    <path d="M32 127Q60 137 88 127" stroke="#fff" fill="none" stroke-width=".6"/>
+    <path d="M34 32V120" stroke="white" stroke-width="2" opacity=".18"/>
+    <text x="60" y="43" fill="#b3b5b6" font-size="3.4" font-family="sans-serif" text-anchor="middle">SwitchBot</text>
+    <ellipse cx="60" cy="28" rx="29" ry="7" fill="#e9edf0" stroke="#c7cccf" stroke-width=".45"/>
+    <g transform="translate(60 28) scale(1 .26)">
+      <circle r="25" fill="#8d979c"/><g fill="none" stroke="${walnut?'#b8824e':'#edf0f2'}" stroke-width="2.1">${vanes}</g>
+    </g>
+    <path d="M31 13Q43 31 60 26T89 13Z" fill="url(#ID-ap-case)"/>
+    <ellipse class="cc-ap-light" cx="60" cy="24" rx="27" ry="7" filter="url(#ID-ap-diffuse)"/>
+    <path class="cc-ap-light" d="M34 18Q60 25 86 18Q60 40 34 18Z"/>
+    ${table ? `<path d="M8 13A52 10.8 0 0 0 112 13v3A52 10.8 0 0 1 8 16Z" fill="${walnut?'#33211b':wood?'#b28256':'#bfc4ca'}"/>
+    <ellipse cx="60" cy="13" rx="52" ry="10.8" fill="url(#ID-ap-lid)" stroke="#b2906c" stroke-width=".6"/>
+    <g clip-path="url(#ID-ap-board)" fill="none" opacity=".48" transform="rotate(-2 60 13)">${grain}</g>
+    <ellipse cx="85" cy="11" rx="11" ry="2.6" fill="none" stroke="#67543e" stroke-opacity=".35" stroke-width=".38"/>`
+    : '<ellipse cx="60" cy="13" rx="29" ry="5" fill="url(#ID-ap-case)"/><ellipse cx="60" cy="11" rx="29" ry="5" fill="url(#ID-ap-lid)" stroke="#c5cacf" stroke-width=".45"/><ellipse cx="60" cy="10" rx="27" ry="4.2" fill="#fbfbfc" opacity=".55"/>'}
+    <g class="ap-dust" opacity=".35">${[61,72,84,95,109].map((y,i)=>`<circle cx="${7+i%3*5}" cy="${y}" r="1.2"/>`).join('')}</g>
+    <g class="ap-flow" fill="none"><path d="M14 70q7-7 20-5"/><path d="M10 101q11-10 24-11"/><path d="M111 80q-14-8-25-8"/><path d="M106 112q-7-10-20-12"/></g>
+    <g class="ap-out" fill="none"><path d="M36 27Q20 23 9 33"/><path d="M43 31Q22 30 15 46"/><path d="M77 31Q98 30 105 46"/><path d="M84 27Q100 23 111 33"/></g>
+  </g>`;
+};
+
+// True front projection, with no view of the top charging pad or top grille.
+const ccPurifierAngled=SVG.air_purifier;
+SVG.air_purifier=c=>{
+ if(!c||!Object.hasOwn(CC_PURIFIERS,c.model)||c.view==='angled')return ccPurifierAngled(c);
+ const [label,table]=CC_PURIFIERS[c.model],walnut=table==='#594139',timber=walnut||table==='#cba778';
+ const colors=walnut?['#35241e','#7a6155','#503a31','#34221e']:timber?['#876044','#ddbb8d','#b58b61','#8b6442']:['#b7bec4','#f9fafb','#e6e8ea','#bbc1c7'];
+ const caseFill=`<linearGradient id="ID-frontcase">${colors.map((x,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${x}"/>`).join('')}</linearGradient>`;
+ const ribs=Array.from({length:35},(_,i)=>{const a=(i-17)*Math.PI/36,z=Math.cos(a),x=60+29*Math.sin(a);return `<path d="M${x} 55V125" stroke="${timber?(walnut?'#806858':'#ba936b'):'#f0f2f3'}" stroke-width="${.35+1.42*z}"/>`;}).join('');
+ return `<defs>${DEFS}${caseFill}<clipPath id="ID-frontscreen"><rect x="31" y="53" width="58" height="74" rx="1.5"/></clipPath><filter id="ID-frontglow" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="2.3"/></filter></defs><g class="sb-purifier sb-detail" role="img" data-model="${c.model}" data-view="front" aria-label="${label}"><ellipse cx="60" cy="133" rx="40" ry="4" fill="url(#ID-shadow)"/><rect x="31" y="30" width="58" height="99" rx="3" fill="url(#ID-frontcase)" stroke="#aeb7bf" stroke-width=".4"/><rect x="31" y="53" width="58" height="74" rx="1.5" fill="${timber?(walnut?'#251a16':'#64452d'):'#7c8085'}"/><g clip-path="url(#ID-frontscreen)">${[72,88,104,120].map(y=>`<path d="M31 ${y}H89" stroke="#ccc" opacity=".35" stroke-width=".5"/>`).join('')}${ribs}</g><text x="60" y="44" fill="#a7a7a7" font-size="3.4" text-anchor="middle" font-family="sans-serif">SwitchBot</text><path d="M31 23Q34 28 37 29H83Q86 28 89 23" fill="url(#ID-frontcase)" stroke="#aeb7bf" stroke-width=".45"/><path class="cc-ap-light" d="M34 25H86V29H34Z" filter="url(#ID-frontglow)"/><rect class="cc-ap-light" x="35" y="25" width="50" height="3" rx="1"/><rect x="${table?8:31}" y="16" width="${table?104:58}" height="${table?7:5}" rx="${table?2:1.5}" fill="${table?(walnut?'#594139':'#cba778'):'#e8eaed'}" stroke="${table?'#ad8962':'#bdc4c7'}" stroke-width=".5"/><path d="M${table?10:33} 17H${table?110:87}" stroke="#fff" opacity=".45" stroke-width=".7"/><g class="ap-dust" opacity=".35">${[61,72,84,95,109].map((y,i)=>`<circle cx="${7+i%3*5}" cy="${y}" r="1.2"/>`).join('')}</g><g class="ap-flow" fill="none"><path d="M14 70q7-7 20-5"/><path d="M10 101q11-10 24-11"/><path d="M111 80q-14-8-25-8"/><path d="M106 112q-7-10-20-12"/></g><g class="ap-out" fill="none"><path d="M36 27Q20 23 9 33"/><path d="M43 31Q22 30 15 46"/><path d="M77 31Q98 30 105 46"/><path d="M84 27Q100 23 111 33"/></g></g>`;
+};
+
 /* assainisseur d'air Airbowl (proWIN) : dôme métal + cuve d'eau ; on/off seul. Les parties actives (vagues, bulles, LEDs) sont pilotées par la classe .st-running en CSS */
 SVG.airbowl = () => `
   <defs>${DEFS}
@@ -5055,6 +5138,72 @@ SVG.ps5 = (c = {}) => {
 </g></g>`;
 };
 
+/* Rabbit Air: original manual exact front profiles with only actually reported HA telemetry. */
+(() => {
+  const M = {
+    rabbitair_spa780n_white: ['Rabbit Air MinusA2 SPA-780N (2nd gen) · White', 'a2', false],
+    rabbitair_spa780n_black: ['Rabbit Air MinusA2 SPA-780N (2nd gen) · Black', 'a2', true],
+    rabbitair_spa1000n_white: ['Rabbit Air A3 SPA-1000N · White', 'a3', false],
+    rabbitair_spa1000n_black: ['Rabbit Air A3 SPA-1000N · Black', 'a3', true],
+  };
+  const profile=c=>Object.hasOwn(M,c?.model)?M[c.model]:null;
+  const options=()=>Object.entries(M).map(([value,m])=>({value,label:m[0]}));
+  const esc=v=>String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  const css=`
+:host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:10px 12px;overflow:hidden;font-family:var(--paper-font-body1_-_font-family,Roboto,Arial,sans-serif)}
+.ra-head{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}.ra-title{flex:1;min-width:0;font-size:var(--ac-title-size,14px);font-weight:var(--ac-title-weight,500);line-height:1.35;overflow-wrap:anywhere;color:var(--primary-text-color)}.ra-badge{font-size:11px;font-weight:500;padding:3px 8px;border-radius:10px;background:var(--secondary-background-color,#eceff3);color:var(--secondary-text-color,#65717b)}.ra-status-on .ra-badge{color:#157c97}
+.ra-art{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));max-height:var(--appliance-illustration-height,210px);margin:5px auto;height:auto;flex:1 1 auto;min-height:40px;cursor:pointer}.ra-status-unavailable .ra-art{opacity:.6}.ra-ring{stroke:#61b8d0;opacity:0;transform-box:fill-box;transform-origin:center}.ra-dot{fill:#8e99a2}.ra-status-on .ra-dot{fill:#61b8d0}.ra-status-on .ra-ring{animation:ra-pulse 1.8s ease-out infinite}.ra-status-on.ra-speed-valid .ra-ring{animation-duration:var(--ra-speed-period,1.8s)}@keyframes ra-pulse{from{transform:scale(.5);opacity:.88}to{transform:scale(1.7);opacity:0}}
+.ra-noanim .ra-ring,:host([offscreen]) .ra-ring{animation:none!important;opacity:0}@media(prefers-reduced-motion:reduce){.ra-ring{animation:none!important;opacity:0!important}}
+.ra-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:5px}.ra-tile{display:flex;flex-direction:column;align-items:center;text-align:center;padding:5px 4px;border-radius:9px;background:var(--ac-tile-bg,rgba(127,127,127,.09));font-size:var(--ac-tile-size,13px);min-width:0;overflow-wrap:anywhere;color:var(--primary-text-color)}.ra-tile small{color:var(--secondary-text-color);font-size:10px}.ra-tile b{font-weight:600}.ra-tile[hidden],.ra-head[hidden],.ra-tiles[hidden],.ra-badge[hidden]{display:none}:host([tile-order="value"]) .ra-tile{flex-direction:column-reverse}
+.ra-compact{padding:6px}.ra-compact .ra-title{font-size:12px}.ra-compact .ra-badge{font-size:10px}.ra-compact .ra-tile{font-size:11px;padding:3px}
+`;
+  function art(m) {
+    const [label,kind,dark]=m, a3=kind==='a3';
+    // A2 cabinet 21.4 W × 20.25 H including stand; front plate ~18.25 square.
+    // A3 18.9 W × 19.7 H, with an upper strip and vertical front slot.
+    const W=a3?145:158,H=a3?151:149,x=(230-W)/2,y=12;
+    const shell=dark?'#24292e':'#e1e5e8',edge=dark?'#657077':'#aeb6be',panel=dark?'#24292d':'#f4f5f6', panelEdge=dark?'#41484f':'#d2d8dc';
+    const defs=`<defs><linearGradient id="ra-shell" x1="0" x2="1"><stop stop-color="${dark?'#181c20':'#bdc4ca'}"/><stop offset=".08" stop-color="${shell}"/><stop offset=".92" stop-color="${shell}"/><stop offset="1" stop-color="${dark?'#111416':'#b7c0c8'}"/></linearGradient><radialGradient id="ra-panel" cx=".42" cy=".35" r=".8"><stop stop-color="${dark?'#3a4146':'#fcfcfd'}"/><stop offset="1" stop-color="${panel}"/></radialGradient><linearGradient id="ra-strip" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#586570"/><stop offset=".48" stop-color="#aab4bc"/><stop offset="1" stop-color="#6e7b84"/></linearGradient></defs>`;
+    const title=`<title>${esc(label)}</title>`;
+    let front;
+    if(a3){
+      front=`<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8" fill="url(#ra-shell)" stroke="${edge}" stroke-width="1"/><rect x="${x+4}" y="${y+2}" width="${W-8}" height="7" rx="3" fill="#111619" stroke="#515b63" stroke-width=".4"/>${Array.from({length:7},(_,i)=>`<circle cx="${x+W*.33+i*7}" cy="${y+6}" r=".65" fill="#727c84"/>`).join('')}<rect x="${x+5}" y="${y+14}" width="${W-10}" height="2.5" rx="1.2" fill="url(#ra-strip)"/><rect x="${x+5}" y="${y+20}" width="${W-10}" height="${H-25}" rx="4" fill="url(#ra-panel)" stroke="${panelEdge}" stroke-width=".7"/><rect x="112.6" y="${y+39}" width="4.8" height="${H*.62}" rx="2.4" fill="#6e7b83" stroke="${edge}" stroke-width=".6"/><path d="M114.2 ${y+42}v${H*.62-6}" stroke="${dark?'#2c3338':'#dce1e5'}" stroke-width="1.3"/><text text-anchor="middle" x="115" y="${y+H-13}" font-size="5.6" font-weight="600" fill="${dark?'#aeb6bc':'#a0aab1'}">Rabbit Air</text>`;
+    }else{
+      const bodyH=H-7,left=x+5, panelW=W-21, cy=y+bodyH*.5;
+      front=`<rect x="${x}" y="${y}" width="${W}" height="${bodyH}" rx="2" fill="#181c20" stroke="#545d64" stroke-width=".8"/><rect x="${left}" y="${y+4}" width="${panelW}" height="${bodyH-8}" rx="1" fill="url(#ra-panel)" stroke="${panelEdge}" stroke-width=".6"/><rect x="${x+W-14}" y="${y+4}" width="11" height="${bodyH-8}" rx="1" fill="#1e252a" stroke="#485158" stroke-width=".4"/><rect x="${left+1}" y="${cy-2}" width="9" height="4" rx="2" fill="#272f34" stroke="#75818b" stroke-width=".4"/><text x="${left+14}" y="${cy+1.6}" font-size="5.1" font-weight="600" fill="${dark?'#aeb8c0':'#8e969d'}">Rabbit Air</text><circle cx="${left+34}" cy="${cy}" r="2" fill="none" stroke="${dark?'#aeb8c0':'#8e969d'}" stroke-width=".5"/><rect x="${left+40}" y="${cy-2.6}" width="${panelW-45}" height="5.2" rx=".9" fill="url(#ra-strip)" stroke="#78838c" stroke-width=".4"/>${Array.from({length:10},(_,i)=>`<path d="M${x+W-11} ${y+18+i*9}h5" stroke="#68727b" stroke-width=".8" stroke-linecap="round"/>`).join('')}<circle cx="${x+W-8}" cy="${y+104}" r="1.8" fill="#818b92"/><rect x="${x-2}" y="${y+bodyH+1}" width="${W+4}" height="6" rx="2" fill="${dark?'#474e54':'#d1d8dc'}" stroke="${edge}" stroke-width=".5"/>`;
+    }
+    return `<svg class="ra-art" viewBox="0 0 230 184" role="img" aria-label="${esc(label)}">${title}${defs}<ellipse cx="115" cy="166" rx="${W*.48}" ry="4" fill="#000" opacity=".15"/><g class="ra-front">${front}</g><g aria-hidden="true"><circle class="ra-ring" cx="210" cy="156" r="7" fill="none" stroke-width="1.6"/><circle class="ra-dot" cx="210" cy="156" r="3.1"/></g></svg>`;
+  }
+  function build(card,c) {
+    const root=card.shadowRoot||card.attachShadow({mode:'open'}),m=profile(c);
+    if(root.adoptedStyleSheets) root.adoptedStyleSheets=[];
+    root.innerHTML=`<style>${css}</style><ha-card class="ra"><div class="ra-head"><div class="ra-title"></div><div class="ra-badge"></div></div>${art(m)}<div class="ra-tiles tiles">${['speed','preset','quality','pm25'].map(k=>`<div class="ra-tile ra-${k}" hidden><small></small><b></b></div>`).join('')}</div></ha-card>`;
+    root.querySelector('svg').addEventListener('click',()=>{if(typeof c.entity==='string'&&c.entity.startsWith('fan.')&&window.applianceMore)window.applianceMore(card,c.entity);});
+  }
+  function render(card,c,hass){
+    const m=profile(c),r=card.shadowRoot,host=r.querySelector('ha-card'),s=typeof c.entity==='string'&&c.entity.startsWith('fan.')?hass.states[c.entity]:null, a=s?.attributes||{};
+    const on=s?.state==='on',off=s?.state==='off',available=on||off, numeric=typeof a.percentage==='number'&&Number.isFinite(a.percentage)&&a.percentage>=0&&a.percentage<=100, speed=available&&numeric?a.percentage:null;
+    const presets=m[1]==='a2'?['Auto','Manual','Pollen']:['Auto','Manual'],preset=on&&presets.includes(a.preset_mode)?a.preset_mode:null;
+    const q=typeof c.rabbit_quality==='string'&&c.rabbit_quality.startsWith('sensor.')?hass.states[c.rabbit_quality]:null, quality=q&&q.attributes?.device_class==='enum'&&['lowest','low','medium','high','highest'].includes(q.state)?q.state:null;
+    const pm=typeof c.pm25==='string'&&c.pm25.startsWith('sensor.')&&m[1]==='a3'?hass.states[c.pm25]:null, pmValue=pm&&pm.attributes?.device_class==='pm25'&&['µg/m³','μg/m³'].includes(pm.attributes?.unit_of_measurement)&&/^\d+(?:\.\d+)?$/.test(pm.state)?Number(pm.state):null;
+    const language = window.applianceLang ? window.applianceLang(STRINGS,c,hass) : lang(hass), t=k=>STRINGS[language]?.[k]??STRINGS.en[k]??k;
+    const compact=c.compact===true||c.layout==='compact';
+    host.className=`ra ra-status-${on?'on':off?'off':'unavailable'}${speed!==null&&on?' ra-speed-valid':''}${compact?' ra-compact':''}${c.animations===false?' ra-noanim':''}`;
+    host.style.setProperty('--ra-speed-period',`${speed!==null&&on?2.4-speed/100*1.4:1.8}s`);
+    r.querySelector('.ra-head').hidden=c.illustration_only===true;
+    r.querySelector('.ra-title').textContent=c.name||m[0];
+    const badge=r.querySelector('.ra-badge');badge.hidden=c.show_status===false;badge.textContent=t(on?'powered':off?'off':'unavailable');
+    const tile=(key,label,value,visible)=>{const el=r.querySelector('.ra-'+key);el.hidden=!visible;el.querySelector('small').textContent=label;el.querySelector('b').textContent=value;};
+    const fmt=n=>n.toLocaleString(window.applianceLocale?window.applianceLocale(c,hass):undefined,{maximumFractionDigits:1});
+    tile('speed',t('rabbit_speed'),speed!==null?`${fmt(speed)} %`:'',speed!==null&&c.show_fan_speed!==false);
+    tile('preset',t('rabbit_preset'),preset||'',!!preset&&c.show_mode!==false);
+    tile('quality',t('rabbit_quality'),quality||'',available&&!!quality);
+    tile('pm25',t('pm25'),pmValue!==null?`${fmt(pmValue)} µg/m³`:'',available&&pmValue!==null&&Number.isFinite(pmValue)&&c.show_pm25!==false);
+    r.querySelector('.ra-tiles').hidden=c.show_tiles===false||c.illustration_only===true||[...r.querySelectorAll('.ra-tile')].every(e=>e.hidden);
+  }
+  window.applianceRabbitAir={profile,options,build,render};
+})();
+
 const RADIATOR_INERTIA = () => `
 <defs>${DEFS}
 <clipPath id="ID-fins"><path d="M12.0 27H23.4V100Q23.4 104 20.4 104H15.0Q12.0 104 12.0 100Z"/><path d="M24.8 27H36.2V100Q36.2 104 33.2 104H27.8Q24.8 104 24.8 100Z"/><path d="M37.6 27H49.0V100Q49.0 104 46.0 104H40.6Q37.6 104 37.6 100Z"/><path d="M50.4 27H61.8V100Q61.8 104 58.8 104H53.4Q50.4 104 50.4 100Z"/><path d="M63.2 27H74.6V100Q74.6 104 71.6 104H66.2Q63.2 104 63.2 100Z"/><path d="M76.0 27H87.4V100Q87.4 104 84.4 104H79.0Q76.0 104 76.0 100Z"/></clipPath>
@@ -7790,11 +7939,20 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!(this.constructor.kind === "air_purifier" && window.applianceRabbitAir.profile(config)) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
+    if (this.constructor.kind === "air_purifier" && window.applianceRabbitAir.profile(config)) {
+      // Exact Rabbit Air profiles are monitor-only and never discover or operate actuators.
+      this._dv = null; this._config = { ...config }; this._kind = this.constructor.kind;
+      this._def = DEF[this._kind]; this._lastKey = null;
+      this._cycResume = null; clearTimeout(this._cycTimer); this._fetchTok = {};
+      window.applianceRabbitAir.build(this, this._config);
+      if (this._hass) this._update(true);
+      return;
+    }
     this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
@@ -7823,6 +7981,10 @@ class ApplianceCardBase extends HTMLElement {
     this._hass = hass;
     // registre des entités changé : entités AutoNotify apparues ou retirées → nouvelle config effective, carte reconstruite
     // (ou, avec l'option device, entités de l'appareil trouvées, retirées ou enfin disponibles)
+    if (this._kind === "air_purifier" && window.applianceRabbitAir.profile(this._config)) {
+      if (hass) this._update(false);
+      return;
+    }
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
@@ -8339,6 +8501,10 @@ class ApplianceCardBase extends HTMLElement {
 
   _update(force) {
     const hass = this._hass;
+    if (this._kind === "air_purifier" && window.applianceRabbitAir.profile(this._config)) {
+      if (hass) window.applianceRabbitAir.render(this, this._config, hass);
+      return;
+    }
     if (window.applianceMenuOpen && window.applianceMenuOpen(this)) return; // menu d'une tuile ouvert (#1067)
     this._fetchPeriod();
     this._fetchUsage();
@@ -8346,7 +8512,7 @@ class ApplianceCardBase extends HTMLElement {
     // clé de rendu : last_updated change à chaque changement d'état OU d'attribut de l'entité (Home Assistant) ;
     // sans horodatage (état simulé), repli sur l'état et les attributs affichés. La tranche de 30 s garde à jour les textes horaires.
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
-      "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
+      "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "color_mode", "effect", "status", "device_class", "unit_of_measurement"];
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";
@@ -8752,6 +8918,38 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+// SwitchBot portraits are independent of the generic wattage-to-speed illustration.
+// A reported percentage or an explicitly configured current-speed entity may animate;
+// power alone, auto/sleep preset and stale or missing reports cannot.
+function switchBotAirReport(c,m,isPurifier) {
+  const primary=m.main, raw=String(primary?.state || '').toLowerCase();
+  const invalid=!!c.entity&&(!primary||BAD.includes(raw))||!!c.switch&&(!m.sw||BAD.includes(String(m.sw.state).toLowerCase()));
+  const powered=!invalid&&!['off','standby','unavailable'].includes(m.status);
+  const validNumber=v=> (typeof v==='number'||typeof v==='string'&&v.trim())&&Number.isFinite(Number(v));
+  const percentage=v=>validNumber(v)&&Number(v)>=0&&Number(v)<=100?Number(v):null;
+  let pct=null,band=null,reported=false,moving=false;
+  const signal=c.fan_speed?m.fanSpeed:null;
+  if(c.fan_speed) {
+    if(signal&&!BAD.includes(String(signal.state).toLowerCase())) {
+      const t=String(signal.state).toLowerCase().trim(), domain=domainOf(c.fan_speed), unit=String(signal.attributes?.unit_of_measurement||'').trim();
+      if(domain==='fan') pct=signal.state==='off'?0:percentage(signal.attributes?.percentage);
+      else if(unit==='%') pct=percentage(signal.state);
+      else if(t==='off'||t==='0') { reported=true; moving=false; }
+      else if(isPurifier&&!unit&&validNumber(t)&&[1,2,3].includes(Number(t))) {band=Number(t);reported=true;moving=true;}
+      else if(!unit&&['low','medium','high'].includes(t)) {band=['low','medium','high'].indexOf(t)+1;reported=true;moving=true;}
+      else if(!unit&&validNumber(t)&&Number(t)>0&&Number(t)<=100) {reported=true;moving=true;band=2;} // unscaled explicit speed, not a guessed percent
+    }
+  } else if(primary&&domainOf(c.entity)==='fan') pct=percentage(primary.attributes?.percentage);
+  if(pct!==null){reported=true;moving=pct>0;band=pct<=34?1:pct<=67?2:3;}
+  m.sbSpeedReported=reported;
+  m.sbMoving=powered&&moving&&reported;
+  m.pct=powered&&pct!==null?pct:null;
+  if(invalid) m.status='unavailable';
+  else if(powered) m.status=`fan_${m.sbMoving?(band||2):2}`; // visual bands only
+  const light=m.light;
+  m.lights=isOn(light)&&light?.attributes?.brightness!==0;
+}
+
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -9155,6 +9353,18 @@ ApplianceCardBase.prototype._compute = function () {
     m.status = st || (lvl ? `fan_${lvl}` : "off");
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
     // qualité de l'air (PM2.5, µg/m³) et filtre (% de vie restante, ou binary_sensor « à remplacer »)
+    if (Object.hasOwn(CC_PURIFIERS,c.model)) {
+      switchBotAirReport(c,m,true);
+      // Manufacturer diagnostic sensor reports hours used, never percent remaining.
+      // Also reject other numeric units and unknown numeric semantics.
+      const v=m.filterE, u=String(v?.attributes?.unit_of_measurement||'').trim(), n=num(v);
+      if(v&&n!==null&&(u!=="%"||n<0||n>100)) m.filterE=null;
+      // Reject an explicitly mis-mapped VOC or differently dimensioned sensor;
+      // an unspecified device class/unit remains a deliberate manual mapping.
+      const pm=m.pm25, dc=String(pm?.attributes?.device_class||'').toLowerCase(), pu=String(pm?.attributes?.unit_of_measurement||'').trim().replace(/μ/g,'µ'), pn=(typeof pm?.state==="number"||typeof pm?.state==="string"&&pm.state.trim())?Number(pm.state):NaN;
+      if(pm&&((dc&&dc!=="pm25")||(pu&&pu!=="µg/m³"&&pu!=="ug/m3"&&pu!=="µg/m3")||!Number.isFinite(pn)||pn<0||/volatile_organic_compounds|(?:^|[._])voc(?:_|$)/i.test(pm.entity_id||''))) m.pm25=null;
+
+    }
     m.pm = num(m.pm25);
     if (m.pm != null && m.pm > (c.pm25_max ?? 35)) m.alerts.push("air_poor");
     const fv = m.filterE && !BAD.includes(String(m.filterE.state).toLowerCase()) ? m.filterE : null;
@@ -10356,6 +10566,14 @@ ApplianceCardBase.prototype._render = function (m) {
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
+  const switchBotAir = kind === "air_purifier" && Object.hasOwn(CC_PURIFIERS,c.model);
+  if (switchBotAir) {
+    $("wrap").classList.toggle("sb-still",!m.sbMoving);
+    const la=m.light?.attributes;
+    const rgb=kind==="air_purifier"&&m.lights&&["rgb","rgbw","rgbww","hs","xy"].includes(la?.color_mode)?la?.rgb_color:null;
+    if(Array.isArray(rgb)&&rgb.length===3&&rgb.every(v=>Number.isFinite(v)&&v>=0&&v<=255)) $("wrap").style.setProperty("--cc-light",`rgb(${rgb.join(',')})`);
+    else $("wrap").style.removeProperty("--cc-light");
+  }
   // illustration dynamic parts
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.
@@ -10717,6 +10935,9 @@ ApplianceCardBase.prototype._render = function (m) {
   $("wrap").classList.toggle("unload", unload);
   const hc = this.shadowRoot.querySelector("ha-card"); if (hc) hc.classList.toggle("ac-unload", unload);
   if ((kind === "radiator" || kind === "towel_dryer") && m.radMode && m.radMode !== "off" && m.status !== "off" && m.status !== "unavailable") statusTxt += ` · ${tr(hass, m.radMode === "none" ? "mode_none" : m.radMode)}`;
+  // Bands drive illustration only, not a device speed label.
+  if(switchBotAir&&/^fan_/.test(m.status)) statusTxt=m.main?.state==="on"?stateText(hass,m.main):tr(hass,"powered");
+  if(switchBotAir&&m.main?.state==="unknown") statusTxt=stateText(hass,m.main);
   if ((kind === "fan" || kind === "ceiling_fan" || kind === "air_purifier") && m.pct != null && /^fan_/.test(m.status)) statusTxt += ` · ${Math.round(m.pct)} %`;
   if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
   if (kind === "av_receiver" && m.source && ["playing", "paused", "muted"].includes(m.status)) statusTxt += ` · ${m.source}`;
@@ -11259,7 +11480,7 @@ ApplianceCardBase.prototype._render = function (m) {
     if (m.dhMode) tile("mdi:tune-variant", m.dhMode, lb("mode"), c.mode || c.entity);
   } else if (kind === "air_purifier") {
     if (m.pm != null) tile("mdi:blur", `${fmtNum(hass, m.pm, 0, 0, c.pm25)} µg/m³`, lb("pm25"), c.pm25, m.alerts.includes("air_poor") ? "warn" : "");
-    if (m.fanSpeed && !BAD.includes(String(m.fanSpeed.state).toLowerCase())) tile("mdi:fan", domainOf(c.fan_speed) === "fan" ? `${fmtNum(hass, Number(m.fanSpeed.attributes.percentage) || 0, 0, 0, c.fan_speed)} %` : stateText(hass, m.fanSpeed), lb("fan_speed"), c.fan_speed);
+    if (m.fanSpeed && !BAD.includes(String(m.fanSpeed.state).toLowerCase()) && (!switchBotAir || m.sbSpeedReported && (domainOf(c.fan_speed)!=="fan" || m.pct!==null))) tile("mdi:fan", domainOf(c.fan_speed) === "fan" ? `${fmtNum(hass, switchBotAir ? m.pct : Number(m.fanSpeed.attributes.percentage) || 0, 0, 0, c.fan_speed)} %` : stateText(hass, m.fanSpeed), lb("fan_speed"), c.fan_speed);
     if (m.filterE && !BAD.includes(String(m.filterE.state).toLowerCase())) tile("mdi:air-filter", m.filterPct != null ? `${fmtNum(hass, m.filterPct, 0, 0, c.filter)} %` : tr(hass, m.filterBad ? "replace_short" : "tank_ok"), lb("filter"), c.filter, m.filterBad ? "warn" : "");
     if (m.care && m.mode && !BAD.includes(String(m.mode.state).toLowerCase())) tile("mdi:tune-variant", stateText(hass, m.mode), lb("mode"), c.mode);
   } else if (kind === "wet_vacuum") {
@@ -11657,7 +11878,8 @@ const lgCareForm = (kind) => {
   if (!LG_C_MODELS[kind]) return [];
   const used = Object.values(LG_CARE[kind]).flat(), home = /^(thermo|air_water|water_f|ceiling|plant|heat_r)/.test(kind); // no notifications
   return [
-    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } },
+    { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...LG_C_MODELS[kind].map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...(kind === "air_purifier" ? [...Object.entries(CC_PURIFIERS).map(([value,[label]]) => ({ value,label })), ...window.applianceRabbitAir.options()] : [])] } } },
+    ...(kind === "air_purifier" ? [{ name: "rabbit_quality", selector: { entity: { domain: "sensor", device_class: "enum" } } }] : []),
     ...(new Set(used).size > 1 ? [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_C_FINISH.filter((o) => used.includes(o.value)) } } }] : []),
     ...(["air_purifier", "robot_vacuum"].includes(kind) ? [{ name: "mode", selector: { entity: { domain: ["select", "sensor", "input_select"] } } }] : []), ...(kind === "ceiling_fan" ? [] : [{ name: "lamps", selector: { entity: { multiple: true } } }]), ...(home ? [] : [{ name: "notification", selector: { entity: { domain: "event" } } }]),
     ...(kind === "robot_vacuum" ? [{ name: "error", selector: { entity: { domain: "event" } } }] : []),
@@ -11846,6 +12068,8 @@ function buildForm(kind) {
             { name: "mid_threshold", selector: { number: { min: 5, max: 200, step: 1, mode: "box", unit_of_measurement: "W" } } },
             { name: "high_threshold", selector: { number: { min: 5, max: 300, step: 1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
+          ...(kind === "air_purifier" ? [{ name: "view", selector: { select: { mode: "dropdown", options: [{value:"front",label:"Vue de face / Front view"},{value:"angled",label:"Vue en perspective / Angled view"}] } } }] : []),
+            { name: "light", selector: { entity: { domain: "light" } } },
           ...(kind === "fan" ? [
             { name: "oscillating", selector: { boolean: {} }, default: true },
             { name: "mid_threshold", selector: { number: { min: 5, max: 200, step: 1, mode: "box", unit_of_measurement: "W" } } },
@@ -13920,6 +14144,23 @@ fill: var(--ac-alert, #ff3b30) !important;
 @keyframes ap-dust { 0% { opacity: 0; transform: translateX(0); } 20% { opacity: .9; } 80% { opacity: .6; } 100% { opacity: 0; transform: translateX(26px); } }
 @keyframes ap-up { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -20; } }
 .wrap.k-air_purifier svg text.lcd, .wrap.k-air_purifier .lcd { font-size: 7.5px !important; letter-spacing: 0 !important; }
+.cc-ap-light { opacity:.25; }
+.k-air_purifier.lights-on .cc-ap-light { fill:var(--cc-light,#f4f4f4);opacity:.85; }
+:host(:not([tiles-pos]):not([illus-pos]):not([progress-top]):not([title-layout])) .wrap.k-air_purifier:not(.layout-split) .top:has(.sb-purifier):has(.stats:empty) {
+grid-template-columns: minmax(0, 1fr);
+grid-template-areas: "head" "illus" "stats";
+}
+.k-air_purifier .illus:has(.sb-purifier) { justify-self:center;max-width:calc(100% - 8px) }
+.k-air_purifier .sb-purifier .ap-flow path { stroke:#609dc7 }
+.k-air_purifier .sb-purifier .ap-out path { stroke:#77b7de }
+.k-air_purifier:not(.lights-on) .sb-purifier .cc-ap-light { opacity:0 }
+:host(:not([tiles-pos]):not([illus-pos]):not([progress-top]):not([title-layout])) .wrap.k-air_purifier:not(.layout-split) .top:has(.stats:empty) .illus:has(.sb-purifier) {
+width:calc(var(--appliance-illustration-size, 150px) * var(--illus-scale, 1));
+}
+.k-air_purifier.active .sb-purifier .ap-flow path { opacity:.65;stroke-width:1.55; }
+@media (prefers-reduced-motion: reduce) { .sb-detail * { animation:none!important; transition:none!important; } }
+.k-air_purifier.sb-still .sb-purifier :is(.ap-flow path,.ap-dust circle,.ap-out path) {animation:none!important;opacity:0!important}
+.wrap.layout-split.k-air_purifier .illus svg:has(.sb-purifier) { transform: none; }
 .k-airbowl svg { overflow: visible; }
 .ab-pw { stroke: #64748b; transition: stroke .3s; }
 .k-airbowl.st-running .ab-pw { stroke: #e2e8f0; }
