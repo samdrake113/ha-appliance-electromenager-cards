@@ -6698,6 +6698,22 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  e.hass=hassOf(S('disconnected',0,0,0),'en');ok('EV charger Easee: '+id+' true zero preserved',[...r.querySelectorAll('.stat .v')].map(n=>n.textContent).join('|')==='0 kW|0 kWh|0 A'&&!e._hass.calls.length);
  e.setConfig({charger_model:'zappi',entity_power:'sensor.ep'});e.hass=hassOf(S('charging'),'en');ok('EV charger Easee: '+id+' legacy scene restored',!r.querySelector('.easee-body')&&!!r.querySelector('#svg'));e.remove();}
 }
+
+// EV charger: go-e standalone native telemetry, all twelve verified white fronts.
+{const C=customElements.get('appliance-ev-charger-card'),opts=C.getConfigForm().schema.find(x=>x.name==='charger_model').selector.select.options,
+ ids=opts.filter(x=>x.value.startsWith('goe_')).map(x=>x.value),
+ S=(v,w=6800,a=12,b=13,c=14,k=5200)=>[mk('sensor.gs',v),mk('sensor.gp',w,{unit_of_measurement:'W'}),mk('sensor.ga1',a,{unit_of_measurement:'A'}),mk('sensor.ga2',b,{unit_of_measurement:'A'}),mk('sensor.ga3',c,{unit_of_measurement:'A'}),mk('sensor.ge',k,{unit_of_measurement:'Wh'}),mk('switch.bad','on'),mk('binary_sensor.pl','on')];
+ ok('EV charger go-e: twelve exact 11 and 22 kW options',ids.length===12&&new Set(ids).size===12);
+ for(const id of ids){const e=document.createElement('appliance-ev-charger-card');e.setConfig({charger_model:id,entity_status:'sensor.gs',entity_power:'sensor.gp',entity_current_l1:'sensor.ga1',entity_current_l2:'sensor.ga2',entity_current_l3:'sensor.ga3',entity_session_energy:'sensor.ge',entity_plugged:'binary_sensor.pl',extra_controls:[{entity:'switch.bad'}],language:'en',animations:false});document.getElementById('g').append(e);e.hass=hassOf(S('Charging'),'en');const r=e.shadowRoot,card=r.querySelector('.easee-card');
+ ok('EV charger go-e: '+id+' genuine front without vehicle cable/control',!!r.querySelector('.goe-body')&&card.dataset.state==='charging'&&!r.querySelector('.plugged-cable,.flow,.extra-controls,.carimg')&&!e._config.extra_controls.length);
+ ok('EV charger go-e: '+id+' independent phase readings / power / energy',[...r.querySelectorAll('.stat .v')].map(n=>n.textContent).join('|')==='6,800 W|5,200 Wh|12 A|13 A|14 A');
+ for(const [st,mode] of [['Idle','idle'],['WaitCar','waiting'],['Complete','done'],['Error','error'],['0','unavailable'],['1','idle'],['2','charging'],['3','waiting'],['4','done'],['5','error'],['Initializing','waiting'],['wait_for_car','waiting'],['unknown_error','unavailable'],['unavailable','unavailable'],['unknown','unavailable'],['all_wrong','unavailable']]){e.hass=hassOf(S(st),'en');ok('EV charger go-e: '+id+' native '+st,card.dataset.state===mode);}
+ e.hass=hassOf(S('0'),'en');ok('EV charger go-e: '+id+' internal unknown / error suppresses stale telemetry',[...r.querySelectorAll('.stat .v')].every(n=>n.textContent==='—'));
+ e.hass=hassOf([mk('sensor.gs','Charging'),mk('sensor.gp',99,{unit_of_measurement:'W/s'}),mk('sensor.ga1','garbage',{unit_of_measurement:'A'}),mk('sensor.ga2','0',{unit_of_measurement:'A'}),mk('sensor.ga3',1,{unit_of_measurement:'kWh'}),mk('sensor.ge',-2,{unit_of_measurement:'Wh'})],'en');ok('EV charger go-e: '+id+' invalid and missing values remain unknown',[...r.querySelectorAll('.stat .v')].map(n=>n.textContent).join('|')==='—|—|—|0 A|—'&&card.dataset.state==='charging');
+ e.hass=hassOf(S('idle',0,0,0,0,0),'en');ok('EV charger go-e: '+id+' true zero preserved',[...r.querySelectorAll('.stat .v')].map(n=>n.textContent).join('|')==='0 W|0 Wh|0 A|0 A|0 A'&&!e._hass.calls.length);
+ e.setConfig({charger_model:'easee_one_blue',entity_status:'sensor.es'});e.hass=hassOf([mk('sensor.es','charging')],'en');ok('EV charger go-e: '+id+' Easee prerequisite still works',!r.querySelector('.goe-body')&&!!r.querySelector('.easee-body')&&r.querySelector('.easee-card').dataset.state==='charging');
+ e.setConfig({charger_model:'zappi',entity_power:'sensor.gp'});e.hass=hassOf(S('Charging'),'en');ok('EV charger go-e: '+id+' legacy scene restored',!r.querySelector('.goe-body')&&!r.querySelector('.easee-body')&&!!r.querySelector('#svg'));e.remove();}
+}
 // vehicle card (Volvo first): every state changes the drawing, the car keeps its size and place, no button unless asked for
 {const C=customElements.get('appliance-vehicle-card'), KM={unit_of_measurement:'km'}, PC={unit_of_measurement:'%'};
  const ed=document.createElement('appliance-vehicle-card-editor'); ed.setConfig({}); ed.hass=hassOf([],'en');

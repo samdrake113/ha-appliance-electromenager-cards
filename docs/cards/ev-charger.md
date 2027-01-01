@@ -243,3 +243,6 @@ car_socs:
 
 ### Easee native standalone fronts
 Eight individual Easee charger models with 34 OEM cover choices for the existing EV charger card. This deliberately read-only mode maps charger status, power, current and session energy directly, without inferring vehicle/cable or physical LED state. See [model choices, source evidence and configuration](../easee-chargers-scope.md).
+
+### go-e native standalone fronts
+Twelve white front choices for the HOME series V3, Gemini/Gemini flex, Gemini 2.0/Gemini flex 2.0 in 11 and 22 kW ratings. The existing read-only native mode reports charging status, power, independent measured currents and the charger-reported session energy, without simulating vehicle cable or LED state. See [go-e model list, source evidence and mapping](../goe-chargers-scope.md).
