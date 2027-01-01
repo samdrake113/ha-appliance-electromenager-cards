@@ -2572,7 +2572,11 @@
     "temperature": "Temperatura",
     "humidity": "Umidade",
     "low": "Baixo",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconhecido"
   },
   "humidifier": {
     "name": "Umidificador",

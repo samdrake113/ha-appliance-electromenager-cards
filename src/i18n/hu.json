@@ -1598,7 +1598,11 @@
     "temperature": "Hőmérséklet",
     "humidity": "Páratartalom",
     "low": "Alacsony",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen"
   },
   "rain_gauge": {
     "name": "Esőmérő",

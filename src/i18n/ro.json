@@ -2572,7 +2572,11 @@
     "temperature": "Temperatură",
     "humidity": "Umiditate",
     "low": "Slabă",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut"
   },
   "smart_lock": {
     "name": "Încuietoare inteligentă",

@@ -2572,7 +2572,11 @@
     "temperature": "Temperatuur",
     "humidity": "Luchtvochtigheid",
     "low": "Laag",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "unknown": "Onbekend"
   },
   "humidifier": {
     "name": "Luchtbevochtiger",

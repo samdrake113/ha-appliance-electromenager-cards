@@ -2572,7 +2572,11 @@
     "temperature": "Temperatur",
     "humidity": "Luftfuktighet",
     "low": "Lavt",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent"
   },
   "smart_lock": {
     "name": "Smartlås",

@@ -2572,7 +2572,11 @@
     "temperature": "Temperatur",
     "humidity": "Luftfeuchtigkeit",
     "low": "Schwach",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt"
   },
   "humidifier": {
     "name": "Luftbefeuchter",

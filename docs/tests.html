@@ -6892,6 +6892,86 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Shelly Flood variants: confirmed binary moisture only; no water-control operation.
+{
+ for(const model of ['shelly_flood','shelly_flood_gen4','shelly_flood_s_gen4'])
+  for(const view of ['front','side'])for(const compact of [false,true]){
+   const cfg={model,view,compact,entity_leak:['binary_sensor.probe'],entity_valve:'switch.valve',entity_siren:'switch.siren',tap_action:{action:'toggle'}};
+   const states=(v,dc='moisture')=>[mk('binary_sensor.probe',v,{device_class:dc}),mk('switch.valve','on'),mk('switch.siren','on')];
+   const c=card('leak-detector',cfg,states('off'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('view',q('svg.shelly-art').dataset.view===view&&q('ha-card').classList.contains('shelly-compact')===compact);
+   for(const [v,k] of [['on','leak'],['off','dry'],['unknown','unknown'],['unavailable','unavailable'],['on','leak']]){
+    const h=hassOf(states(v),'en');c.el.hass=h;
+    q('#lkvalve').click();q('#lksiren').click();q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    ck('reported '+v,q('ha-card').classList.contains(k)&&q('#lkctl').classList.contains('hide')&&!h.calls.length);
+   }
+   c.el.hass=hassOf(states('on','power'),'en');ck('invalid class',q('ha-card').classList.contains('unavailable'));
+   c.el.remove();
+  }
+}
+// Fibaro exact read-only hazard sensor fronts
+{
+ const variants = [['leak-detector','fibaro_fgfs_101','entity_leak','moisture','leak','dry','lk']];
+ for(const [kind,model,field,dc,on,off,prefix] of variants){
+  const cfg={model,[field]:'binary_sensor.a',entity_battery:'sensor.b',entity_temperature:'sensor.t',entity_siren:'siren.s',entity_valve:'valve.v',entity_test_button:'button.test',entity_silence:'script.mute'};
+  const B={device_class:'battery',unit_of_measurement:'%'},A={device_class:dc};
+  const create=(state,a=A,b=84,bb=B,opts={})=>card(kind,{...cfg,...opts},[mk('binary_sensor.a',state,a),mk('sensor.b',b,bb),mk('sensor.t',-3,T),mk('siren.s','on'),mk('valve.v','open'),mk('button.test','unknown'),mk('script.mute','off')],'en');
+  const p=(c)=>c.sr.querySelector('ha-card').classList, badge=(c)=>c.sr.getElementById(prefix+'badge').textContent, ring=(c)=>c.sr.querySelector('.fb-status');
+  const tile=(c)=>c.sr.querySelector('[data-k=battery] .v').textContent.trim();
+  let c=create('off');ok(model+' exact face title',c.sr.querySelector('svg.fb-front')?.getAttribute('aria-label')?.includes(model.split('_').slice(1).join('-').toUpperCase())&&c.sr.querySelector('.title').textContent.includes('FIBARO'));
+  ok(model+' confirmed clear',p(c).contains(off)&&!p(c).contains('freeze')&&getComputedStyle(ring(c)).animationName==='none',badge(c));
+  ok(model+' actual percent and temperature',tile(c)==='84%'&&c.sr.querySelector('[data-k=temperature] .v').textContent.includes('-3'));
+  ok(model+' clear not inferred from wrong sensor',p(create('off',{device_class:'motion'})).contains('unavailable'));
+  ok(model+' unsupported text not interpreted',p(create('safe')).contains('unavailable')&&p(create('unavailable')).contains('unavailable')&&p(create('unknown')).contains('unavailable'));
+  c=create('on',A,5);ok(model+' hazard outranks low battery',p(c).contains(on)&&!p(c).contains('low_battery'),badge(c));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;ok(model+' reported alarm has accessible animated cue',getComputedStyle(ring(c)).animationName===(reduced?'none':'fb-pulse'));
+  c.sr.querySelectorAll('.ctl button').forEach(e=>e.click());ok(model+' no remote siren/test/valve actions',c.sr.querySelector('.ctl').classList.contains('hide')&&c.h.calls.length===0);
+  ok(model+' low battery measured',p(create('off',A,9)).contains('low_battery'));
+  ok(model+' absent or wrong unit does not become low',tile(create('off',A,'unavailable'))==='--'&&tile(create('off',A,5,{device_class:'battery',unit_of_measurement:'V'}))==='--'&&tile(create('off',A,101))==='--');
+  ok(model+' user disabled motion',getComputedStyle(ring(create('on',A,84,B,{animations:false}))).animationName==='none');
+  const editor=c.el.constructor.getConfigElement();editor.setConfig(cfg);editor.hass=c.h;ok(model+' model picker',editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===model));
+  document.querySelectorAll('appliance-'+kind+'-card').forEach(e=>e.remove());
+ }
+ const leak=card('leak-detector',{model:'fibaro_fgfs_101',entity_leak:['binary_sensor.a','binary_sensor.b']},[mk('binary_sensor.a','off',{device_class:'moisture'}),mk('binary_sensor.b','unknown',{device_class:'moisture'})],'en');
+ ok('fibaro leak partial communication never dry',leak.sr.querySelector('ha-card').classList.contains('unavailable'));
+ leak.el.hass=hassOf([mk('binary_sensor.a','on',{device_class:'moisture'}),mk('binary_sensor.b','unknown',{device_class:'moisture'})],'en');ok('fibaro leak known alarm wins partial outage',leak.sr.querySelector('ha-card').classList.contains('leak'));leak.el.remove();
+}
+// SimpliSafe exact native leak-detector predecessor.
+{
+ const fmt={device_class:'battery'},TEMP={device_class:'temperature',unit_of_measurement:'°F'};
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const checkFront=(c,m)=>{const g=c.sr.querySelector('svg.ss-front');ok(m+' exact front and finish',g?.dataset.model===m&&g.dataset.view==='front'&&g.dataset.finish===(/obsidian|sskf3/.test(m)?'black':'white')&&c.sr.querySelector('.title').textContent.includes('SimpliSafe'))};
+ const cls=c=>c.sr.querySelector('ha-card').classList, cue=c=>getComputedStyle(c.sr.querySelector('.ss-cue')).animationName, badge=c=>c.sr.querySelector('.badge').textContent;
+ const editor=(c,m)=>{const e=c.el.constructor.getConfigElement();e.setConfig({model:m});e.hass=c.h;ok(m+' editor presents named model',e.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===m))};
+ const variants=[['leak-detector','simplisafe_sswt3','entity_leak','moisture','leak','dry','lk']];
+ for(const [kind,m,field,dc,on,off,prefix] of variants){
+  const cfg={model:m,[field]:'binary_sensor.a',entity_battery:'binary_sensor.b',entity_illuminance:'sensor.l',entity_temperature:'sensor.t',entity_siren:'siren.s',entity_test_button:'button.test',entity_silence:'script.mute',entity_valve:'valve.v'};
+  const A={device_class:dc};const create=(state,a=A,b='off',bat=fmt,opts={})=>card(kind,{...cfg,...opts},[mk('binary_sensor.a',state,a),mk('binary_sensor.b',b,bat),mk('sensor.l',25,{device_class:'illuminance',unit_of_measurement:'lx'}),mk('sensor.t',-3,{device_class:'temperature',unit_of_measurement:'°C'}),mk('siren.s','on'),mk('button.test','unknown'),mk('script.mute','off'),mk('valve.v','open')],'en');
+  let c=create('off');checkFront(c,m);ok(m+' reported clear not inferred',cls(c).contains(off)&&cue(c)==='none');
+  ok(m+' native battery status',c.sr.querySelector('[data-k=battery] .v').textContent==='OK');
+  ok(m+' invalid input does not clear',cls(create('off',{device_class:'problem'})).contains('unavailable')||cls(create('off',{device_class:'problem'})).contains('unknown'));
+  ok(m+' unavailable and unsupported not clear',cls(create('unavailable')).contains('unavailable')&&cls(create('not-a-valid-state')).contains('unavailable'));
+  c=create('on');
+  ok(m+' actual report',cls(c).contains(on)&&cue(c)===(reduced?'none':'ss-pulse'),badge(c));
+  ok(m+' no motion with animation disabled',cue(create('on',A,'off',fmt,{animations:false}))==='none');
+  ok(m+' low battery',cls(create('off',A,'on')).contains(kind==='motion-sensor'||kind==='door-sensor'?'lowbat':'low_battery'));
+  ok(m+' unknown battery not healthy',create('off',A,'unavailable').sr.querySelector('[data-k=battery] .v').textContent==='--');
+  if(m==='simplisafe_ca002')ok(m+' generic alarm not attributed smoke or CO',badge(c)==='Alarm'&&c.sr.querySelector('.alert').textContent==='Alarm');
+  if(m==='simplisafe_ssgb3')ok(m+' glass break not motion text',badge(c)==='Glass break!');
+  if(kind==='smoke-detector'||kind==='leak-detector'){c.sr.querySelectorAll('.ctl button').forEach(e=>e.click());ok(m+' no silence/test/valve services',c.sr.querySelector('.ctl').classList.contains('hide')&&c.h.calls.length===0)}
+  if(kind==='motion-sensor')ok(m+' no inferred PIR light/temperature',c.sr.querySelector('[data-k=lux]').classList.contains('hide')&&c.sr.querySelector('[data-k=temp]').classList.contains('hide'));
+  if(kind==='leak-detector')ok(m+' no inferred freeze from temp',!cls(create('off')).contains('freeze'));
+  editor(c,m);document.querySelectorAll('appliance-'+kind+'-card').forEach(e=>e.remove());
+ }
+}
+
+// Leak-detector category exact union, reported moisture, actual temperature and battery only.
+{const models=['shelly_flood','shelly_flood_gen4','shelly_flood_s_gen4','fibaro_fgfs_101','simplisafe_sswt3'],ed=document.createElement('appliance-leak-detector-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model:'puck'});const opts=ed.querySelector('ha-form').schema.find(f=>f.name==='model').selector.select.options.map(o=>o.value);ok('Leak-detector five precise native options plus all earlier models',models.every(m=>opts.filter(x=>x===m).length===1)&&new Set(opts).size===opts.length&&opts.includes('puck')&&opts.includes('sonoff')&&opts.includes('ikea'));
+for(const model of models){const cfg={model,entity_leak:['binary_sensor.a'],entity_battery:'binary_sensor.b',entity_temperature:'sensor.t',entity_valve:'valve.v',entity_siren:'siren.s',tap_action:{action:'toggle'},extra_controls:[{entity:'siren.s'}],animations:false},data=[mk('binary_sensor.a','off',{device_class:'moisture'}),mk('binary_sensor.b','off',{device_class:'battery'}),mk('sensor.t',-5,{device_class:'temperature',unit_of_measurement:'°C'}),mk('valve.v','open'),mk('siren.s','on')],c=card('leak-detector',cfg,data,'en'),q=s=>c.sr.querySelector(s);
+ok(model+' actual dry and battery flag only, no inferred freezing/controls',q('ha-card').classList.contains('dry')&&!q('ha-card').classList.contains('freeze')&&q('.tile[data-k=battery] .v').textContent==='OK'&&!c.el._c.entity_valve&&!c.el._c.entity_siren&&!c.el._c.extra_controls&&!c.el._c.tap_action);
+q('#lkvalve').click();q('#lksiren').click();q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok(model+' no direct valve or siren commands',!c.h.calls.length&&q('#lkctl').classList.contains('hide'));ed.setConfig(cfg);const names=ed.querySelector('ha-form').schema.map(x=>x.name);ok(model+' native editor excludes command and inference controls',!names.some(k=>['entity_valve','entity_siren','tap_action','extra_controls','freeze_temp'].includes(k)));c.el.remove();}
+const z=card('leak-detector',{model:'fibaro_fgfs_101',device:'A',entity_leak:['binary_sensor.a'],entity_battery:false},[],'en'),h=hassOf([mk('binary_sensor.a','off',{device_class:'moisture'}),mk('sensor.b',85,{device_class:'battery',unit_of_measurement:'%'})],'en');h.entities={'binary_sensor.a':{entity_id:'binary_sensor.a',device_id:'B',platform:'zwave_js'},'sensor.b':{entity_id:'sensor.b',device_id:'A',platform:'zwave_js'}};h.devices={A:{},B:{}};z.el.hass=h;ok('Native leak wrong device not dry and false battery not filled',z.sr.querySelector('ha-card').classList.contains('unavailable')&&!z.el._c.entity_battery&&z.el._dvIn.entity_battery===false);z.el.remove();}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

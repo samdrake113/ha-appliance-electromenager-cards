@@ -2572,7 +2572,11 @@
     "temperature": "Temperatur",
     "humidity": "Luftfuktighet",
     "low": "Låg",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "unknown": "Okänd"
   },
   "humidifier": {
     "name": "Luftfuktare",

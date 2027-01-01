@@ -2572,7 +2572,11 @@
     "temperature": "Temperatura",
     "humidity": "Wilgotność",
     "low": "Niski",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany"
   },
   "smart_lock": {
     "name": "Inteligentny zamek",

@@ -2572,7 +2572,11 @@
     "temperature": "Temperatura",
     "humidity": "Vlažnost",
     "low": "Slabo",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato"
   },
   "humidifier": {
     "name": "Ovlaživač vazduha",

@@ -2572,7 +2572,11 @@
     "temperature": "Sıcaklık",
     "humidity": "Nem",
     "low": "Düşük",
-    "ok": "Tamam"
+    "ok": "Tamam",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor"
   },
   "humidifier": {
     "name": "Nemlendirici",

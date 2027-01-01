@@ -2572,7 +2572,11 @@
     "temperature": "Teplota",
     "humidity": "Vlhkost",
     "low": "Slabá",
-    "ok": "OK"
+    "ok": "OK",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "unknown": "Neznámé"
   },
   "smart_lock": {
     "name": "Chytrý zámek",
