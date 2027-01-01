@@ -21,6 +21,14 @@ ApplianceCardBase.prototype._render = function (m) {
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
+  const switchBotAir = kind === "fan" && Object.hasOwn(CC_FANS,c.model);
+  if (switchBotAir) {
+    $("wrap").classList.toggle("sb-still",!m.sbMoving);
+    const la=m.light?.attributes;
+    const rgb=kind==="air_purifier"&&m.lights&&["rgb","rgbw","rgbww","hs","xy"].includes(la?.color_mode)?la?.rgb_color:null;
+    if(Array.isArray(rgb)&&rgb.length===3&&rgb.every(v=>Number.isFinite(v)&&v>=0&&v<=255)) $("wrap").style.setProperty("--cc-light",`rgb(${rgb.join(',')})`);
+    else $("wrap").style.removeProperty("--cc-light");
+  }
   // illustration dynamic parts
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.
@@ -382,6 +390,9 @@ ApplianceCardBase.prototype._render = function (m) {
   $("wrap").classList.toggle("unload", unload);
   const hc = this.shadowRoot.querySelector("ha-card"); if (hc) hc.classList.toggle("ac-unload", unload);
   if ((kind === "radiator" || kind === "towel_dryer") && m.radMode && m.radMode !== "off" && m.status !== "off" && m.status !== "unavailable") statusTxt += ` · ${tr(hass, m.radMode === "none" ? "mode_none" : m.radMode)}`;
+  // Bands drive illustration only, not a device speed label.
+  if(switchBotAir&&/^fan_/.test(m.status)) statusTxt=m.main?.state==="on"?stateText(hass,m.main):tr(hass,"powered");
+  if(switchBotAir&&m.main?.state==="unknown") statusTxt=stateText(hass,m.main);
   if ((kind === "fan" || kind === "ceiling_fan" || kind === "air_purifier") && m.pct != null && /^fan_/.test(m.status)) statusTxt += ` · ${Math.round(m.pct)} %`;
   if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
   if (kind === "av_receiver" && m.source && ["playing", "paused", "muted"].includes(m.status)) statusTxt += ` · ${m.source}`;

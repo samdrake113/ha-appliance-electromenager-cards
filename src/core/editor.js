@@ -347,7 +347,11 @@ function buildForm(kind) {
             { name: "mid_threshold", selector: { number: { min: 5, max: 200, step: 1, mode: "box", unit_of_measurement: "W" } } },
             { name: "high_threshold", selector: { number: { min: 5, max: 300, step: 1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
+          ...(kind === "fan" ? [{ name: "view", selector: { select: { mode: "dropdown", options: [{value:"front",label:"Vue de face / Front view"},{value:"angled",label:"Vue en perspective / Angled view"}] } } }] : []),
           ...(kind === "fan" ? [
+            { name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...Object.entries(CC_FANS).map(([value,[label]]) => ({ value,label }))] } } },
+            { name: "light", selector: { entity: { domain: "light" } } },
+            { name: "fan_speed", selector: { entity: { domain: ["select","input_select","sensor","number","input_number","fan"] } } },
             { name: "oscillating", selector: { boolean: {} }, default: true },
             { name: "mid_threshold", selector: { number: { min: 5, max: 200, step: 1, mode: "box", unit_of_measurement: "W" } } },
             { name: "high_threshold", selector: { number: { min: 5, max: 300, step: 1, mode: "box", unit_of_measurement: "W" } } },
