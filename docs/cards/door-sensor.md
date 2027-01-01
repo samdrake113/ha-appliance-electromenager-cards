@@ -181,3 +181,11 @@ compact: true
 ```
 
 The same front layout option is available for `sonoff_snzt_04p` (SenseGuard DW Gen3) and `sonoff_dw2_wi_fi`. Use the [SNZT-04P Zigbee contact](https://www.zigbee2mqtt.io/devices/SNZT-04P.html) through HA discovery or a verified Matter contact binary sensor. For DW2-Wi-Fi, the community [SonoffLAN binary sensor](https://github.com/AlexxIT/SonoffLAN/blob/master/custom_components/sonoff/binary_sensor.py) uses the last door report and cloud availability. An available entity cannot prove the battery device is online. Neither profile controls an actuator. Multipacks use one card per physical sensor.
+
+### SONOFF runtime examples
+
+These recordings use the rendered card with simulated Home Assistant reports.
+
+SNZT-04P compact front view. The contact opens, closes, becomes unavailable and reports open again.
+
+![SNZT-04P compact front view. The contact opens, closes, becomes unavailable and reports open again.](../sonoff-snzt-04p.gif)

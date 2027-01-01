@@ -146,3 +146,15 @@ compact: true
 ```
 
 For SenseGuard Motion Gen3 use `sonoff_snzt_03p` and a [Zigbee occupancy binary sensor](https://www.zigbee2mqtt.io/devices/SNZT-03P.html) or its verified Matter equivalent. For the Wi-Fi presence model use `sonoff_snwf_06p24` and an actual [Matter](https://www.home-assistant.io/integrations/matter/) occupancy binary sensor. Check the commissioned device exposes occupancy before mapping. A presence report does not imply movement. No measured distance, detection zone, battery level or illuminance is inferred from presence.
+
+### SONOFF runtime examples
+
+These recordings use the rendered card with simulated Home Assistant reports.
+
+SNZT-03P front view. The motion report clears, becomes unavailable and recovers.
+
+![SNZT-03P front view. The motion report clears, becomes unavailable and recovers.](../sonoff-snzt-03p.gif)
+
+SNWF-06P24 compact front view. Occupancy reflects the binary report alone.
+
+![SNWF-06P24 compact front view. Occupancy reflects the binary report alone.](../sonoff-snwf-06p24.gif)
