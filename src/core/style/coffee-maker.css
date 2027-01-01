@@ -40,5 +40,5 @@
 .ncf-cycle { opacity:0; }
 .ncf-running .ncf-cycle { opacity:1; animation:ncf-cycle 1.8s linear infinite; }
 @keyframes ncf-cycle { from {stroke-dashoffset:0;} to {stroke-dashoffset:-10;} }
-.no-anim .neff-coffee * { animation:none!important; transition:none!important; }
-@media (prefers-reduced-motion:reduce) { .neff-coffee * { animation:none!important; transition:none!important; } }
+.no-anim .neff-coffee *, .no-anim .siemens-coffee * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .neff-coffee *, .siemens-coffee * { animation:none!important; transition:none!important; } }

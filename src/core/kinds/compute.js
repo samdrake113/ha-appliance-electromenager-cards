@@ -163,8 +163,8 @@ const siemensDwReport=(c,m,hass)=>{
  return m;
 };
 
-// NEFF operation report means a cycle (may grind, rinse or heat); never infer dispensing, milk, beans or water level.
-const neffCoffeeReport=(c,m,hass)=>{
+// Native connected coffee operation report means a cycle (may grind, rinse or heat); never infer dispensing, milk, beans or water level.
+const nativeCoffeeReport=(c,m,hass)=>{
  const S=id=>id?hass.states[id]:null, word=st=>String(st?.state??"unknown").trim().toLowerCase(),raw=word(m.main),online=S(c.online),connection=word(online);
  const state={inactive:"idle",off:"off",ready:"ready",idle:"idle",delayedstart:"idle",run:"running",running:"running",brewing:"running",pause:"paused",paused:"paused",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle",on:"powered"};
  m.ncf=true;m.ncfRaw=raw;m.status=c.entity?(Object.hasOwn(state,raw)?state[raw]:"unavailable"):online&&connection==="on"?"online":"unavailable";
@@ -228,7 +228,7 @@ ApplianceCardBase.prototype._compute = function () {
   if (kind === "oven" && siemensOvenModel(c)) return siemensOvenReport(c,m,hass);
   if (["fridge","drawer_freezer"].includes(kind)&&siemensCoolingModel(c,kind))return siemensCoolingReport(c,m,hass,kind);
   if(kind==="dishwasher"&&siemensDwModel(c))return siemensDwReport(c,m,hass);
-  if(kind==="coffee_maker"&&neffCoffeeModel(c))return neffCoffeeReport(c,m,hass);
+  if(kind==="coffee_maker"&&nativeCoffeeModel(c))return nativeCoffeeReport(c,m,hass);
   // four à deux cavités (cavities: 2) : température, consigne, temps restant et état de la cavité 2 ; en cuisson d'après l'état (en cours,
   // chauffe…) ou, sans entité d'état, d'après la température ≥ 50 °C
   if (kind === "oven" && Number(c.cavities) === 2) {

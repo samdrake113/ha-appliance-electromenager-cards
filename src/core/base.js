@@ -107,7 +107,7 @@ class ApplianceCardBase extends HTMLElement {
       ? ["online","door","freezer_door","target_temperature","freezer_temperature","freezer_target_temperature"].some(f=>config[f])
       : (kind==="oven"&&siemensOvenModel(config)||kind==="dishwasher"&&siemensDwModel(config))
         ? ["online","door"].some(f=>config[f])
-        : kind==="coffee_maker"&&neffCoffeeModel(config)?!!config.online:false;
+        : kind==="coffee_maker"&&nativeCoffeeModel(config)?!!config.online:false;
     if (!nativeKitchenRead && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }

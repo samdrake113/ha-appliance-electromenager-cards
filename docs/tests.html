@@ -7035,6 +7035,41 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c=card('coffee-maker',{...cfg0,style,finish:'not_a_colour'},H(),'en');ok('NEFF unverified trim defaults to deep black',c.sr.querySelector('.neff-coffee').dataset.trim==='deep_black');c.el.remove();
 }
 
+// Siemens current UK built-in connected coffee machines (fixed model finishes).
+{
+ const M=[['ct918l1d0','black','dark-metal','#626365'],['ct918l1m0','matte_black','black','#101113'],['ct718l1b0','black','silver','#c7c9cb']];
+ const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]),fields=flatten(customElements.get('appliance-coffee-maker-card').getConfigForm().schema),opts=fields.find(f=>f.name==='style').selector.select.options;
+ const cfg0={entity:'sensor.cf_operation_state',online:'binary_sensor.cf_connected',program:'select.cf_active_program',progress:'sensor.cf_program_progress',remaining:'sensor.cf_finish_time',power:'sensor.cf_power'};
+ const H=(raw='run',conn='on',p='42',unit='%',remaining=new Date(Date.now()+8*60000).toISOString(),remAttr={device_class:'timestamp'})=>[mk('sensor.cf_operation_state',raw),mk('binary_sensor.cf_connected',conn,{device_class:'connectivity'}),mk('select.cf_active_program','Coffee'),mk('select.cf_selected_program','Cappuccino'),mk('sensor.cf_program_progress',p,{unit_of_measurement:unit}),mk('sensor.cf_finish_time',remaining,remAttr),mk('sensor.cf_power',1100,W)];
+ for(const [sku,finish,separator,color] of M){
+  const style='siemens_'+sku;ok(style+' exact selector once',opts.filter(o=>o.value===style).length===1);
+  for(const layout of [undefined,'split']){
+   const name=style+' '+(layout||'normal'),cfg={...cfg0,style,finish:'brushed_bronze',layout},c=card('coffee-maker',cfg,H(),'en'),a=c.sr.querySelector('.siemens-coffee'),cue=c.sr.querySelector('.ncf-cycle');
+   ok(name+' exact physical front and fixed OEM finish',a?.dataset.model===sku.toUpperCase()&&a.dataset.view==='front'&&a.dataset.finish===finish&&a.dataset.separator===separator,JSON.stringify(a?.dataset));
+   ok(name+' actual separator material and housing',a?.querySelector('.scf-separator')?.getAttribute('fill')===color);
+   const bb=a.getBBox();ok(name+' native portrait inside SVG bounds',bb.x>=0&&bb.y>=0&&bb.x+bb.width<=120&&bb.y+bb.height<=140,JSON.stringify(bb));
+   ok(name+' no invented pouring, cup, liquid, steam, grinder, LCD, bean/water/milk level',!!cue&&!a.querySelector('.cf-level,.cf-stream,.cf-steam,.lcd,.cup,.beans,.tank,.milk'));
+   for(const [raw,conn,want,run] of [['inactive','on','idle',false],['ready','on','ready',false],['delayedstart','on','idle',false],['run','on','running',true],['brewing','on','running',true],['pause','on','paused',false],['actionrequired','on','attention',false],['error','on','error',false],['finished','on','finished',false],['aborting','on','idle',false],['on','on','powered',false],['run','off','unavailable',false],['unknown','on','unavailable',false],['unavailable','on','unavailable',false]]){
+    const h=hassOf(H(raw,conn),'en');c.el.hass=h;const m=c.el._compute(),motion=getComputedStyle(cue).animationName;
+    ok(name+' operation '+raw+'/'+conn,has(c,'st-'+want)&&has(c,'ncf-running')===run&&!h.calls.length,c.wrap.className);
+    ok(name+' symbolic cycle only '+raw+'/'+conn,motion===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'ncf-cycle':'none'),motion);
+    ok(name+' truthful current telemetry '+raw+'/'+conn,run?m.progress===42&&m.remaining>0&&!!m.program:m.progress===null&&m.remaining===null&&m.program===null);
+   }
+   for(const [v,u,out] of [['0','%',0],['42.5','%',42.5],['100','%',100],['-1','%',null],['101','%',null],['42oops','%',null],['4e1','%',null],['','%',null],['unknown','%',null],['42','s',null],['42','',null]]){c.el.hass=hassOf(H('run','on',v,u),'en');ok(name+' strict percent '+v+' '+u,c.el._compute().progress===out);}
+   c.el.hass=hassOf(H('run','on','42','%','8bad',{unit_of_measurement:'min'}),'en');ok(name+' malformed time hidden',c.el._compute().remaining===null);
+   c.el.hass=hassOf(H('run','on','42','%','8',{unit_of_measurement:'min'}),'en');ok(name+' exact explicit duration',c.el._compute().remaining===8);c.el.remove();
+   const still=card('coffee-maker',{...cfg,animations:false},H(),'en');ok(name+' CSS explicit disable',getComputedStyle(still.sr.querySelector('.ncf-cycle')).animationName==='none');still.el.remove();
+  }
+ }
+ const style='siemens_ct918l1d0';
+ let c=card('coffee-maker',{style,power:cfg0.power,online:cfg0.online},H(),'en');ok('Siemens connection and watts cannot imply brew or pour',has(c,'st-online')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{style,online:cfg0.online},H(),'en');ok('Siemens connectivity-only mapping valid with no inferred activity',has(c,'st-online')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{style,power:cfg0.power},H(),'en');ok('Siemens high power only stays operation unknown',has(c,'st-unavailable')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,program:'select.cf_selected_program'},H(),'en');ok('Siemens selected drink never shown as active',c.el._compute().program===null);c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,switch:'switch.manual'},[...H(),mk('switch.manual','off')],'en');ok('Siemens explicit switch state overrides with no automatic action',has(c,'st-off')&&!has(c,'ncf-running')&&!c.h.calls.length);c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,finish:'not_a_colour'},H(),'en');ok('Siemens ignores unverified user finish',c.sr.querySelector('.siemens-coffee').dataset.finish==='black');c.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

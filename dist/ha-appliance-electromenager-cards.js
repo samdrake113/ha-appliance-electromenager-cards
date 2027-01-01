@@ -989,6 +989,48 @@ const neffCoffeeFront=c=>{
 const NCF_BASE=SVG.coffee_maker;
 SVG.coffee_maker=c=>neffCoffeeModel(c)?neffCoffeeFront(c):NCF_BASE(c);
 
+// Siemens current UK built-in range, independently verified front references.
+// CT918L1D0 is plumbed; M0 and B0 have a tank, never represented as a live level.
+const SIEMENS_COFFEE=Object.freeze({
+ siemens_ct918l1d0:["CT918L1D0","black","dark-metal",true],
+ siemens_ct918l1m0:["CT918L1M0","matte_black","black",true],
+ siemens_ct718l1b0:["CT718L1B0","black","silver",false],
+});
+const siemensCoffeeModel=c=>Object.hasOwn(SIEMENS_COFFEE,c?.style)?SIEMENS_COFFEE[c.style]:null;
+const nativeCoffeeModel=c=>neffCoffeeModel(c)||siemensCoffeeModel(c);
+const siemensCoffeeFront=c=>{
+ const [sku,finish,separator,studio]=siemensCoffeeModel(c),matte=finish==="matte_black";
+ const x=7,y=29,w=106,h=106*455/594,bot=y+h;
+ const bar={black:"#101113","dark-metal":"#626365",silver:"#c7c9cb"}[separator];
+ return `<defs>${DEFS}
+ <linearGradient id="ID-scf-casing" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="${matte?"#252525":"#151719"}"/><stop offset=".52" stop-color="${matte?"#303030":"#303337"}"/><stop offset="1" stop-color="${matte?"#202020":"#151719"}"/></linearGradient>
+ <linearGradient id="ID-scf-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${matte?"#2d2d2d":"#17191b"}"/><stop offset=".6" stop-color="#101214"/><stop offset="1" stop-color="${matte?"#303030":"#242629"}"/></linearGradient>
+ <linearGradient id="ID-scf-well" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#101112"/><stop offset=".47" stop-color="${matte?"#282828":"#494c50"}"/><stop offset="1" stop-color="#151617"/></linearGradient>
+ <linearGradient id="ID-scf-nozzle" x1="0" y1="0" x2="1" y2=".3"><stop stop-color="${matte?"#292929":"#727478"}"/><stop offset="1" stop-color="${matte?"#181818":"#3d4043"}"/></linearGradient>
+ </defs><g class="siemens-coffee" data-model="${sku}" data-view="front" data-finish="${finish}" data-separator="${separator}" role="img" aria-label="Siemens ${sku}">
+ <ellipse cx="60" cy="${bot+3}" rx="53" ry="3" fill="url(#ID-shadow)"/>
+ <rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".25" fill="url(#ID-scf-casing)" stroke="#353638" stroke-width=".5"/>
+ <rect x="${x+.2}" y="${y+.2}" width="${w-.4}" height="15.2" fill="url(#ID-scf-glass)"/>
+ <rect x="45.6" y="${y+2.35}" width="28.8" height="12.3" rx=".25" fill="#101416" stroke="#31363b" stroke-width=".3"/>
+ <path d="M46.5 ${y+3.25}h27" stroke="#62666a" stroke-opacity=".23" stroke-width=".45"/>
+ <circle cx="33.5" cy="${y+13.6}" r=".55" fill="none" stroke="#6f7376" stroke-width=".36"/>
+ <path d="M33.5 ${y+12.6}v.65m52.1-4.9q1.2-1.05 2.4 0m-2 .58q.8-.65 1.6 0m-.9.7h.2" fill="none" stroke="#6f7376" stroke-width=".35" stroke-linecap="round"/>
+ <rect class="scf-separator" x="${x+.2}" y="${y+15.45}" width="${w-.4}" height="1.8" fill="${bar}"/>
+ <path d="M${x+.5} ${y+17.9}h${w-1}" stroke="#08090a" stroke-width=".55"/>
+ <rect x="32.6" y="${y+26.7}" width="54.8" height="40" rx="1.25" fill="url(#ID-scf-well)" stroke="${matte?"#181818":"#515356"}" stroke-width=".5"/>
+ <path d="M36.5 ${y+27}v35.1h12.3V${y+27}zm34.7 0v35.1h12.3V${y+27}z" fill="${matte?"#222222":"#44474a"}" stroke="#161719" stroke-width=".6"/>
+ <rect x="53" y="${y+27}" width="14" height="18.6" rx=".25" fill="url(#ID-scf-nozzle)" stroke="#252729" stroke-width=".45"/>
+ <path d="M53.2 ${y+45.4}h13.6m-6.8 0v.75" stroke="${matte?"#343434":"#9c9fa1"}" stroke-width=".55"/>
+ <path d="M36.5 ${y+62.7}h47l3.4 3.3H33.1Z" fill="${matte?"#252525":"#6c7074"}" stroke="#232527" stroke-width=".35"/>
+ <path d="M45 ${y+63.7}h30m-31 .55h32" stroke="#202224" stroke-width=".38"/>
+ <text x="60" y="${bot-7.2}" text-anchor="middle" font-size="2.3" font-weight="700" fill="${matte?"#111111":"#dadcdd"}" letter-spacing=".25">SIEMENS</text>
+ ${studio?`<text x="60" y="${bot-4.1}" text-anchor="middle" font-size="1.65" fill="${matte?"#1b1b1b":"#a9adb0"}">studioLine</text>`:""}
+ <g transform="translate(60 ${bot+10})"><g class="ncf-cycle" aria-hidden="true"><circle r="3.2" fill="none" stroke="var(--ac-hi,#5b9ad9)" stroke-width="1.1" stroke-dasharray="3 2"/></g></g>
+ </g>`;
+};
+const SCF_BASE=SVG.coffee_maker;
+SVG.coffee_maker=c=>siemensCoffeeModel(c)?siemensCoffeeFront(c):SCF_BASE(c);
+
 /* Gril de contact / presse à panini en photo (ex. Tefal Inicio Grill 2000 W) sur prise connectée :
    voyant rouge quand il chauffe, voyant vert quand il est prêt, lueur à la jointure des plaques et vapeur. */
 const CG_IMG = window.__acImg("core-contact_grill",0);
@@ -8029,7 +8071,7 @@ class ApplianceCardBase extends HTMLElement {
       ? ["online","door","freezer_door","target_temperature","freezer_temperature","freezer_target_temperature"].some(f=>config[f])
       : (kind==="oven"&&siemensOvenModel(config)||kind==="dishwasher"&&siemensDwModel(config))
         ? ["online","door"].some(f=>config[f])
-        : kind==="coffee_maker"&&neffCoffeeModel(config)?!!config.online:false;
+        : kind==="coffee_maker"&&nativeCoffeeModel(config)?!!config.online:false;
     if (!nativeKitchenRead && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
@@ -9108,8 +9150,8 @@ const siemensDwReport=(c,m,hass)=>{
  return m;
 };
 
-// NEFF operation report means a cycle (may grind, rinse or heat); never infer dispensing, milk, beans or water level.
-const neffCoffeeReport=(c,m,hass)=>{
+// Native connected coffee operation report means a cycle (may grind, rinse or heat); never infer dispensing, milk, beans or water level.
+const nativeCoffeeReport=(c,m,hass)=>{
  const S=id=>id?hass.states[id]:null, word=st=>String(st?.state??"unknown").trim().toLowerCase(),raw=word(m.main),online=S(c.online),connection=word(online);
  const state={inactive:"idle",off:"off",ready:"ready",idle:"idle",delayedstart:"idle",run:"running",running:"running",brewing:"running",pause:"paused",paused:"paused",actionrequired:"attention",finished:"finished",error:"error",aborting:"idle",on:"powered"};
  m.ncf=true;m.ncfRaw=raw;m.status=c.entity?(Object.hasOwn(state,raw)?state[raw]:"unavailable"):online&&connection==="on"?"online":"unavailable";
@@ -9173,7 +9215,7 @@ ApplianceCardBase.prototype._compute = function () {
   if (kind === "oven" && siemensOvenModel(c)) return siemensOvenReport(c,m,hass);
   if (["fridge","drawer_freezer"].includes(kind)&&siemensCoolingModel(c,kind))return siemensCoolingReport(c,m,hass,kind);
   if(kind==="dishwasher"&&siemensDwModel(c))return siemensDwReport(c,m,hass);
-  if(kind==="coffee_maker"&&neffCoffeeModel(c))return neffCoffeeReport(c,m,hass);
+  if(kind==="coffee_maker"&&nativeCoffeeModel(c))return nativeCoffeeReport(c,m,hass);
   // four à deux cavités (cavities: 2) : température, consigne, temps restant et état de la cavité 2 ; en cuisson d'après l'état (en cours,
   // chauffe…) ou, sans entité d'état, d'après la température ≥ 50 °C
   if (kind === "oven" && Number(c.cavities) === 2) {
@@ -12402,7 +12444,7 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "coffee_maker" ? [
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" },...Object.entries(NEFF_COFFEE).map(([value,m])=>({value,label:"NEFF "+m[0]}))] } } },
+              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" },...Object.entries(NEFF_COFFEE).map(([value,m])=>({value,label:"NEFF "+m[0]})),...Object.entries(SIEMENS_COFFEE).map(([value,m])=>({value,label:"Siemens "+m[0]}))] } } },
             {name:"finish",selector:{select:{mode:"dropdown",options:[{value:"deep_black",label:"NEFF Flex: Deep Black"},{value:"anthracite_grey",label:"NEFF Flex: Anthracite Grey"},{value:"metallic_silver",label:"NEFF Flex: Metallic Silver"},{value:"brushed_bronze",label:"NEFF Flex: Brushed Bronze"}]}}},
             { name: "warm_threshold", selector: { number: { min: 0, max: 300, step: 1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
@@ -13698,8 +13740,8 @@ margin-top: 1.5px !important;
 .ncf-cycle { opacity:0; }
 .ncf-running .ncf-cycle { opacity:1; animation:ncf-cycle 1.8s linear infinite; }
 @keyframes ncf-cycle { from {stroke-dashoffset:0;} to {stroke-dashoffset:-10;} }
-.no-anim .neff-coffee * { animation:none!important; transition:none!important; }
-@media (prefers-reduced-motion:reduce) { .neff-coffee * { animation:none!important; transition:none!important; } }
+.no-anim .neff-coffee *, .no-anim .siemens-coffee * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .neff-coffee *, .siemens-coffee * { animation:none!important; transition:none!important; } }
 .k-tv svg { overflow: visible; }
 .tv-content { opacity: 0; transition: opacity .5s; }
 .k-tv.st-screen_on .tv-content { opacity: 1; }

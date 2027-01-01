@@ -58,3 +58,45 @@ const neffCoffeeFront=c=>{
 };
 const NCF_BASE=SVG.coffee_maker;
 SVG.coffee_maker=c=>neffCoffeeModel(c)?neffCoffeeFront(c):NCF_BASE(c);
+
+// Siemens current UK built-in range, independently verified front references.
+// CT918L1D0 is plumbed; M0 and B0 have a tank, never represented as a live level.
+const SIEMENS_COFFEE=Object.freeze({
+ siemens_ct918l1d0:["CT918L1D0","black","dark-metal",true],
+ siemens_ct918l1m0:["CT918L1M0","matte_black","black",true],
+ siemens_ct718l1b0:["CT718L1B0","black","silver",false],
+});
+const siemensCoffeeModel=c=>Object.hasOwn(SIEMENS_COFFEE,c?.style)?SIEMENS_COFFEE[c.style]:null;
+const nativeCoffeeModel=c=>neffCoffeeModel(c)||siemensCoffeeModel(c);
+const siemensCoffeeFront=c=>{
+ const [sku,finish,separator,studio]=siemensCoffeeModel(c),matte=finish==="matte_black";
+ const x=7,y=29,w=106,h=106*455/594,bot=y+h;
+ const bar={black:"#101113","dark-metal":"#626365",silver:"#c7c9cb"}[separator];
+ return `<defs>${DEFS}
+ <linearGradient id="ID-scf-casing" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="${matte?"#252525":"#151719"}"/><stop offset=".52" stop-color="${matte?"#303030":"#303337"}"/><stop offset="1" stop-color="${matte?"#202020":"#151719"}"/></linearGradient>
+ <linearGradient id="ID-scf-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${matte?"#2d2d2d":"#17191b"}"/><stop offset=".6" stop-color="#101214"/><stop offset="1" stop-color="${matte?"#303030":"#242629"}"/></linearGradient>
+ <linearGradient id="ID-scf-well" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#101112"/><stop offset=".47" stop-color="${matte?"#282828":"#494c50"}"/><stop offset="1" stop-color="#151617"/></linearGradient>
+ <linearGradient id="ID-scf-nozzle" x1="0" y1="0" x2="1" y2=".3"><stop stop-color="${matte?"#292929":"#727478"}"/><stop offset="1" stop-color="${matte?"#181818":"#3d4043"}"/></linearGradient>
+ </defs><g class="siemens-coffee" data-model="${sku}" data-view="front" data-finish="${finish}" data-separator="${separator}" role="img" aria-label="Siemens ${sku}">
+ <ellipse cx="60" cy="${bot+3}" rx="53" ry="3" fill="url(#ID-shadow)"/>
+ <rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".25" fill="url(#ID-scf-casing)" stroke="#353638" stroke-width=".5"/>
+ <rect x="${x+.2}" y="${y+.2}" width="${w-.4}" height="15.2" fill="url(#ID-scf-glass)"/>
+ <rect x="45.6" y="${y+2.35}" width="28.8" height="12.3" rx=".25" fill="#101416" stroke="#31363b" stroke-width=".3"/>
+ <path d="M46.5 ${y+3.25}h27" stroke="#62666a" stroke-opacity=".23" stroke-width=".45"/>
+ <circle cx="33.5" cy="${y+13.6}" r=".55" fill="none" stroke="#6f7376" stroke-width=".36"/>
+ <path d="M33.5 ${y+12.6}v.65m52.1-4.9q1.2-1.05 2.4 0m-2 .58q.8-.65 1.6 0m-.9.7h.2" fill="none" stroke="#6f7376" stroke-width=".35" stroke-linecap="round"/>
+ <rect class="scf-separator" x="${x+.2}" y="${y+15.45}" width="${w-.4}" height="1.8" fill="${bar}"/>
+ <path d="M${x+.5} ${y+17.9}h${w-1}" stroke="#08090a" stroke-width=".55"/>
+ <rect x="32.6" y="${y+26.7}" width="54.8" height="40" rx="1.25" fill="url(#ID-scf-well)" stroke="${matte?"#181818":"#515356"}" stroke-width=".5"/>
+ <path d="M36.5 ${y+27}v35.1h12.3V${y+27}zm34.7 0v35.1h12.3V${y+27}z" fill="${matte?"#222222":"#44474a"}" stroke="#161719" stroke-width=".6"/>
+ <rect x="53" y="${y+27}" width="14" height="18.6" rx=".25" fill="url(#ID-scf-nozzle)" stroke="#252729" stroke-width=".45"/>
+ <path d="M53.2 ${y+45.4}h13.6m-6.8 0v.75" stroke="${matte?"#343434":"#9c9fa1"}" stroke-width=".55"/>
+ <path d="M36.5 ${y+62.7}h47l3.4 3.3H33.1Z" fill="${matte?"#252525":"#6c7074"}" stroke="#232527" stroke-width=".35"/>
+ <path d="M45 ${y+63.7}h30m-31 .55h32" stroke="#202224" stroke-width=".38"/>
+ <text x="60" y="${bot-7.2}" text-anchor="middle" font-size="2.3" font-weight="700" fill="${matte?"#111111":"#dadcdd"}" letter-spacing=".25">SIEMENS</text>
+ ${studio?`<text x="60" y="${bot-4.1}" text-anchor="middle" font-size="1.65" fill="${matte?"#1b1b1b":"#a9adb0"}">studioLine</text>`:""}
+ <g transform="translate(60 ${bot+10})"><g class="ncf-cycle" aria-hidden="true"><circle r="3.2" fill="none" stroke="var(--ac-hi,#5b9ad9)" stroke-width="1.1" stroke-dasharray="3 2"/></g></g>
+ </g>`;
+};
+const SCF_BASE=SVG.coffee_maker;
+SVG.coffee_maker=c=>siemensCoffeeModel(c)?siemensCoffeeFront(c):SCF_BASE(c);

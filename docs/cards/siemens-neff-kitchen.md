@@ -18,3 +18,5 @@ All telemetry is read from explicit actual entity mappings/device-scoped support
 ## Real distribution evidence
 
 All 65 new exact model/finish configurations were exercised in the actual browser-rendered normal/split cards and reduced-motion settings. The 11 focused suites report 8,705/8,705 assertions; 13 animated galleries linked from the four model ledgers contain actual captured simulated state changes, not reconstructed motion. Full baseline checks run against the combined final distribution as part of release verification. No physical-device validation claimed.
+
+A separately developed dependent increment adds the [three verified current Siemens UK built-in coffee machines](siemens-coffee.md) after the original grouped release. It does not claim the larger connected countertop catalogue.
