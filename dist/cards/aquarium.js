@@ -9,7 +9,123 @@ window.customCards = window.customCards || [];
 /* appliance-aquarium-card — carte Lovelace aquarium animé (puissance, kWh, température, coût)
  * type: custom:appliance-aquarium-card
  */
-const I18N_AQUARIUM = {"en":{"power":"Power","energy":"Energy","temp":"Water","cost":"Cost","name":"Aquarium","alert":"Temperature out of range","unavailable":"Unavailable"},"cs":{"power":"Výkon","energy":"Energie","temp":"Voda","cost":"Cena","name":"Akvárium","alert":"Teplota mimo rozsah","unavailable":"Nedostupné"},"da":{"power":"Effekt","energy":"Energi","temp":"Vand","cost":"Pris","name":"Akvarium","alert":"Temperatur uden for området","unavailable":"Utilgængelig"},"de":{"power":"Leistung","energy":"Energie","temp":"Wasser","cost":"Kosten","name":"Aquarium","alert":"Temperatur außerhalb des Bereichs","unavailable":"Nicht verfügbar"},"es":{"power":"Potencia","energy":"Energía","temp":"Agua","cost":"Coste","name":"Acuario","alert":"Temperatura fuera de rango","unavailable":"No disponible"},"fr":{"power":"Puissance","energy":"Énergie","temp":"Eau","cost":"Coût","name":"Aquarium","alert":"Température hors plage","unavailable":"Indisponible"},"hu":{"power":"Teljesítmény","energy":"Energia","temp":"Víz","cost":"Költség","name":"Akvárium","alert":"Hőmérséklet a tartományon kívül","unavailable":"Nem elérhető"},"it":{"power":"Potenza","energy":"Energia","temp":"Acqua","cost":"Costo","name":"Acquario","alert":"Temperatura fuori intervallo","unavailable":"Non disponibile"},"nb":{"power":"Effekt","energy":"Energi","temp":"Vann","cost":"Kostnad","name":"Akvarium","alert":"Temperatur utenfor område","unavailable":"Utilgjengelig"},"nl":{"power":"Vermogen","energy":"Energie","temp":"Water","cost":"Kost","name":"Aquarium","alert":"Temperatuur buiten bereik","unavailable":"Niet beschikbaar"},"pl":{"power":"Moc","energy":"Energia","temp":"Woda","cost":"Koszt","name":"Akwarium","alert":"Temperatura poza zakresem","unavailable":"Niedostępny"},"pt-BR":{"power":"Potência","energy":"Energia","temp":"Água","cost":"Custo","name":"Aquário","alert":"Temperatura fora do intervalo","unavailable":"Indisponível"},"pt-PT":{"power":"Potência","energy":"Energia","temp":"Água","cost":"Custo","name":"Aquário","alert":"Temperatura fora do intervalo","unavailable":"Indisponível"},"ro":{"power":"Putere","energy":"Energie","temp":"Apă","cost":"Cost","name":"Acvariu","alert":"Temperatură în afara intervalului","unavailable":"Indisponibil"},"ru":{"power":"Мощность","energy":"Энергия","temp":"Вода","cost":"Стоимость","name":"Аквариум","alert":"Температура вне диапазона","unavailable":"Недоступно"},"sr":{"power":"Снага","energy":"Енергија","temp":"Вода","cost":"Трошак","name":"Акваријум","alert":"Температура ван опсега","unavailable":"Недоступно"},"sr-Latn":{"power":"Snaga","energy":"Energija","temp":"Voda","cost":"Trošak","name":"Akvarijum","alert":"Temperatura van opsega","unavailable":"Nedostupno"},"sv":{"power":"Effekt","energy":"Energi","temp":"Vatten","cost":"Kostnad","name":"Akvarium","alert":"Temperatur utanför intervallet","unavailable":"Otillgänglig"},"tr":{"power":"Güç","energy":"Enerji","temp":"Su","cost":"Maliyet","name":"Akvaryum","alert":"Sıcaklık aralık dışında","unavailable":"Kullanılamıyor"},"uk":{"power":"Потужність","energy":"Енергія","temp":"Вода","cost":"Вартість","name":"Акваріум","alert":"Температура поза межами норми","unavailable":"Недоступно"}};
+// Standalone aquarium-equipment fronts, manual exact model. No commands.
+// Physical LED, impeller, actual water flow, heating element and food level
+// are not animated/inferred. An external UI pulse reflects only reported activity.
+const EHEIM_MODELS={
+ eheim_prof_5e_350:{label:'EHEIM professionel 5e 350 · 2274',type:'filter',w:238,h:398,small:true},
+ eheim_prof_5e_450_550:{label:'EHEIM professionel 5e 450 / 550 · 2076',type:'filter',w:264,h:474},
+ eheim_prof_5e_600t:{label:'EHEIM professionel 5e 600T · 2178',type:'filter',w:264,h:534,thermo:true},
+ eheim_prof_5e_700_800:{label:'EHEIM professionel 5e 700 / 800 · 2078',type:'filter',w:264,h:534},
+ eheim_thermocontrol_150:{label:'EHEIM thermocontrol+ e 150 W · 3666',type:'heater',w:32,h:327,watts:150},
+ eheim_thermocontrol_200:{label:'EHEIM thermocontrol+ e 200 W · 3667',type:'heater',w:32,h:386,watts:200},
+ eheim_thermocontrol_250:{label:'EHEIM thermocontrol+ e 250 W · 3668',type:'heater',w:32,h:431,watts:250},
+ eheim_thermocontrol_300:{label:'EHEIM thermocontrol+ e 300 W · 3669',type:'heater',w:32,h:486,watts:300},
+ eheim_autofeeder_3583:{label:'EHEIM autofeeder+ · 3583 (external sensors)',type:'feeder',w:146.2,h:77.2},
+};
+const eheimModel=c=>c&&Object.hasOwn(EHEIM_MODELS,c.model)?EHEIM_MODELS[c.model]:null;
+const eheimEntity=(h,id,domain)=>id?.startsWith(domain+'.')&&h?.states?.[id]&&!['unknown','unavailable',''].includes(h.states[id].state)?h.states[id]:null;
+const eheimNum=(v,{negative=false}={})=>{
+ if(typeof v!=='number'&&typeof v!=='string'||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(v)))return null;
+ const n=Number(v);return isFinite(n)&&(negative||n>=0)?n:null;
+};
+const eheimMeasure=(h,id,units)=>{
+ const e=eheimEntity(h,id,'sensor');if(!e||!units.includes(e.attributes?.unit_of_measurement))return null;const n=eheimNum(e.state);
+ return n===null?null:{n,u:e.attributes.unit_of_measurement};
+};
+const eheimRead=(m,c,h)=>{
+ if(m.type==='filter'){
+   const e=eheimEntity(h,c.entity_eheim_pump,'switch'),state=e?.state==='on'?'running':e?.state==='off'?'off':'unavailable';
+   return {state,speed:eheimMeasure(h,c.entity_eheim_speed,['Hz']),service:eheimMeasure(h,c.entity_eheim_service,['h','d'])};
+ }
+ if(m.type==='heater'){
+   const e=eheimEntity(h,c.entity_eheim_climate,'climate'),a=e?.attributes||{},u=h?.config?.unit_system?.temperature||a.temperature_unit,
+   temp=['°C','°F'].includes(u)?eheimNum(a.current_temperature,{negative:true}):null,action=['heating','idle','off'].includes(a.hvac_action)?a.hvac_action:'unavailable';
+   return {state:action,temp:temp===null?null:{n:temp,u}};
+ }
+ const e=eheimEntity(h,c.entity_eheim_spinning,'binary_sensor'),state=e?.state==='on'?'spinning':e?.state==='off'?'idle':'unavailable';
+ return {state,weight:eheimMeasure(h,c.entity_eheim_weight,['g'])};
+};
+const eheimOverlay=`<g class="eheim-signal" transform="translate(225 31)" fill="none" stroke="var(--eh-state,#9da3a9)" stroke-width="2.4"><circle r="11" opacity=".25"/><circle class="eheim-pulse" r="7"/><circle r="3.5" fill="var(--eh-state,#9da3a9)" stroke="none"/></g>`;
+const eheimFront=m=>{
+ const s=Math.min(184/m.w,249/m.h),W=m.w*s,H=m.h*s,X=(250-W)/2,Y=(290-H)/2,fw=W.toFixed(2),fh=H.toFixed(2);
+ const frame=`<svg id="svg" class="eheim-art" viewBox="0 0 250 290" data-width="${m.w}" data-height="${m.h}" data-type="${m.type}" role="img" aria-label="${esc(m.label)}">`;
+ if(m.type==='filter'){
+  const head=H*.32,post=W*.145,bodyH=H-head,latW=W*.54,latX=(W-latW)/2;
+  return frame+`<defs>
+  <linearGradient id="eh-frame" x2="1" y2="0"><stop stop-color="#22282c"/><stop offset=".22" stop-color="#697277"/><stop offset=".47" stop-color="#434c52"/><stop offset="1" stop-color="#24292d"/></linearGradient>
+  <linearGradient id="eh-head" x2=".7" y2="1"><stop stop-color="#697378"/><stop offset=".55" stop-color="#434c50"/><stop offset="1" stop-color="#252d31"/></linearGradient>
+  <linearGradient id="eh-body" x2=".9" y2="1"><stop stop-color="${m.small||m.thermo?'#42484a':'#131719'}"/><stop offset=".4" stop-color="${m.small||m.thermo?'#343b3e':'#090b0c'}"/><stop offset="1" stop-color="#1b2022"/></linearGradient>
+  <linearGradient id="eh-latch" x2="0" y2="1"><stop stop-color="#d2d9d8"/><stop offset=".55" stop-color="#a0a8ab"/><stop offset="1" stop-color="#697277"/></linearGradient></defs>
+  <g class="eheim-body" transform="translate(${X} ${Y})">
+  <rect x="0" y="0" width="${fw}" height="${fh}" rx="${W*.10}" fill="url(#eh-frame)" stroke="#1a2022" stroke-width="1.2"/>
+  <rect x="${post}" y="${head*.77}" width="${W-2*post}" height="${H-head*.77-post*.55}" rx="${post*.27}" fill="url(#eh-body)" stroke="#15191b" stroke-width="1"/>
+  ${m.small?`<path d="M${W*.31} ${head*1.07}V${H-post*.7}M${W*.62} ${head*1.07}V${H-post*.7}M${post} ${head+bodyH*.27}H${W-post}M${post} ${head+bodyH*.54}H${W-post}" stroke="#60666a" stroke-opacity=".36" stroke-width=".9"/>`:`<path d="M${post+4} ${head*1.08}L${W*.57} ${head*1.08}L${W*.31} ${H-post*.7}H${post+4}Z" fill="#fff" opacity=".045"/>`}
+  <path d="M${W*.12} ${head*.93}V${H-post*.55}M${W*.88} ${head*.93}V${H-post*.55}" stroke="#929b9f" stroke-opacity=".32" stroke-width="1.2"/>
+  <path d="M${W*.1} 0H${W*.9}Q${W} 0 ${W} ${head*.42}V${head*.84}H0V${head*.42}Q0 0 ${W*.1} 0Z" fill="url(#eh-head)" stroke="#293236" stroke-width="1.2"/>
+  <path d="M${W*.06} ${head*.43}V${head*.19}Q${W*.08} ${head*.07} ${W*.24} ${head*.07}H${W*.76}Q${W*.94} ${head*.07} ${W*.94} ${head*.3}" stroke="#a1acb1" stroke-opacity=".36" stroke-width="1.1" fill="none"/>
+  <rect x="${W*.39}" y="${head*.12}" width="${W*.22}" height="${head*.12}" rx="2" fill="#30373b" stroke="#192225"/>
+  <rect x="${W*.42}" y="${head*.36}" width="${W*.16}" height="${head*.12}" rx="1.3" fill="#b94331" stroke="#a13a2c" stroke-width=".6"/>
+  <path d="M${W*.44} ${head*.39}h${W*.12}m-${W*.12} 2h${W*.12}" stroke="#eb7665" stroke-width=".6"/>
+  ${m.small?`<circle cx="${W*.77}" cy="${head*.30}" r="${W*.055}" fill="#22292c" stroke="#a6afb0" stroke-width="1"/><path d="M${W*.74} ${head*.30}h${W*.06}" stroke="#d0d5d3" stroke-width=".9"/>`:''}
+  <path d="M${latX-2} ${head*.54}H${latX+latW+2}V${head*.98}H${latX-2}Z" fill="#13181b"/>
+  <path d="M${latX} ${head*.55}H${latX+latW}V${head*.9}Q${latX+latW} ${head*.98} ${W/2} ${head*.99}Q${latX} ${head*.98} ${latX} ${head*.9}Z" fill="url(#eh-latch)" stroke="#858d91" stroke-width=".7"/>
+  <path d="M${W*.39} ${head*.9}Q${W*.5} ${head*.865} ${W*.61} ${head*.9}" fill="none" stroke="#5b6264" stroke-width="1.5"/>
+  <path d="M${post+2} ${H-post*.58}H${W-post-2}" stroke="#8e9699" stroke-opacity=".34"/>
+  <rect x="${W*.09}" y="${H*.55}" width="2.8" height="7" rx=".45" fill="#22292d"/><rect x="${W*.89}" y="${H*.55}" width="2.8" height="7" rx=".45" fill="#22292d"/>
+  ${m.thermo?`<rect x="${W*.31}" y="${H-post*.58}" width="${W*.39}" height="${post*.36}" rx=".8" fill="#52656c" stroke="#20292e"/><rect x="${W*.38}" y="${H-post*.48}" width="${W*.12}" height="${post*.17}" rx=".7" fill="#22292d"/><rect x="${W*.56}" y="${H-post*.48}" width="${W*.07}" height="${post*.17}" rx=".6" fill="#9b392f"/>`:''}
+  <text x="${W/2}" y="${head*.31}" font-family="system-ui" font-weight="700" font-size="${W*.072}" text-anchor="middle" fill="#df5b4d">EHEIM</text>
+  </g>${eheimOverlay}</svg>`;
+ }
+ if(m.type==='heater'){
+  const w=W,h=H,x=X,y=Y,cap=h*.15,bodyH=h-cap,cup=w*.48,bodyR=w*.35;
+  return frame+`<defs><linearGradient id="eh-glass" x2="1" y2="0"><stop stop-color="#50565a"/><stop offset=".18" stop-color="#c0c6ca"/><stop offset=".42" stop-color="#e5e9e8"/><stop offset=".66" stop-color="#939c9e"/><stop offset="1" stop-color="#50585c"/></linearGradient><linearGradient id="eh-rubber" x2="1" y2="0"><stop stop-color="#101417"/><stop offset=".4" stop-color="#4a5156"/><stop offset="1" stop-color="#15191b"/></linearGradient><linearGradient id="eh-cap" x2="1" y2="0"><stop stop-color="#202426"/><stop offset=".43" stop-color="#555d60"/><stop offset="1" stop-color="#15191b"/></linearGradient></defs>
+  <g class="eheim-body" transform="translate(${x} ${y})">
+  <path d="M${w/2} -16V0" stroke="#22272a" stroke-width="${w*.19}" stroke-linecap="round"/><rect x="0" y="${cap*.8}" width="${w}" height="${bodyH+cap*.2}" rx="${bodyR}" fill="url(#eh-glass)" stroke="#5c6567" stroke-width=".8"/>
+  <rect x="${w*.19}" y="${cap}" width="${w*.63}" height="${bodyH*.57}" rx="${w*.12}" fill="#171c1e" opacity=".88"/>
+  <rect x="${w*.17}" y="${h-w*.5}" width="${w*.66}" height="${w*.32}" rx="${w*.15}" fill="#262d30" opacity=".84"/>
+  <rect x="0" y="0" width="${w}" height="${cap}" rx="${w*.23}" fill="url(#eh-cap)" stroke="#161c1f" stroke-width=".65"/>
+  <path d="M${w*.17} ${cap*.23}H${w*.83}M${w*.17} ${cap*.28}H${w*.83}" stroke="#aab0b2" stroke-width=".7" opacity=".7"/>
+  <rect x="${w*.25}" y="${cap*.4}" width="${w*.5}" height="${cap*.17}" rx=".65" fill="#a8aeaf" opacity=".72"/>
+  <path d="M${w*.18} ${cap+bodyH*.08}V${h-w*.65}" stroke="#fff" stroke-opacity=".42" stroke-width=".75"/>
+  ${[.26,.49].map(v=>`<g><ellipse cx="${w+cup*.46}" cy="${h*v}" rx="${cup}" ry="${cup*.9}" fill="url(#eh-rubber)" stroke="#262b2d" stroke-width=".55"/><rect x="${w*.09}" y="${h*v-w*.16}" width="${w*.98}" height="${w*.32}" rx=".8" fill="url(#eh-rubber)"/></g>`).join('')}
+  </g>
+  <g transform="translate(145 91)"><rect x="0" y="0" width="59" height="91" rx="7" fill="#dee4e5" stroke="#aeb8bc" stroke-width=".65"/><path d="M0 62L-22 27" stroke="#929d9f" stroke-width=".6" stroke-dasharray="3 3"/><path d="M29 6V18" stroke="#252b2e" stroke-width="4" stroke-linecap="round"/><rect x="16" y="18" width="26" height="53" rx="5" fill="url(#eh-cap)" stroke="#171e20"/><path d="M21 31H37M21 35H37" stroke="#8b969a" stroke-width="1"/><text x="29" y="45" font-size="5.2" font-weight="650" font-family="system-ui" text-anchor="middle" fill="#d8dddd">EHEIM</text><rect x="21" y="50" width="16" height="8" rx="1" fill="#bfc4c5" opacity=".68"/><text x="29" y="83" font-size="8" font-family="system-ui" text-anchor="middle" fill="#46555b">${m.watts} W</text></g>
+  ${eheimOverlay}</svg>`;
+ }
+ // 3583 straight long-face elevation. Smoky drum is retained, never depicts
+ // calculated fill or food transfer; mains lead and bracket position are fixed.
+ return frame+`<defs><linearGradient id="eh-feedcase" x2="0" y2="1"><stop stop-color="#596367"/><stop offset=".5" stop-color="#424c50"/><stop offset="1" stop-color="#262d31"/></linearGradient><linearGradient id="eh-drum" x2="0" y2="1"><stop stop-color="#434544"/><stop offset=".36" stop-color="#6c6b62"/><stop offset="1" stop-color="#252827"/></linearGradient><linearGradient id="eh-base" x2="0" y2="1"><stop stop-color="#333b3e"/><stop offset="1" stop-color="#171d20"/></linearGradient></defs>
+ <g class="eheim-body" transform="translate(${X} ${Y})">
+ <path d="M${W*.64} ${H*.65}H${W+8}Q${W+18} ${H*.65} ${W+20} ${H*.76}" stroke="#22292c" stroke-width="3" fill="none"/>
+ <path d="M${W*.37} ${H*.76}H${W*.96}V${H*.9}H${W*.37}Z" fill="url(#eh-base)" stroke="#25292b"/><rect x="${W*.43}" y="${H*.89}" width="${W*.35}" height="${H*.1}" rx="1.5" fill="#242b2e"/>
+ ${Array.from({length:13},(_,i)=>`<path d="M${(W*.4+i*W*.043).toFixed(2)} ${H*.79}V${H*.88}" stroke="#697074" opacity=".32" stroke-width=".8"/>`).join('')}
+ <rect x="${W*.49}" y="${H*.04}" width="${W*.49}" height="${H*.72}" rx="5.5" fill="url(#eh-feedcase)" stroke="#253034" stroke-width="1"/>
+ <path d="M${W*.51} ${H*.1}H${W*.96}" stroke="#98a1a1" opacity=".42" stroke-width="1.1"/>
+ <path d="M${W*.49} ${H*.66}H${W*.98}" stroke="#242a2c" stroke-width="1.4"/>
+ <path d="M${W*.13} ${H*.07}H${W*.47}Q${W*.5} ${H*.09} ${W*.5} ${H*.18}V${H*.69}Q${W*.5} ${H*.78} ${W*.42} ${H*.78}H${W*.12}Q0 ${H*.76} 0 ${H*.62}V${H*.23}Q0 ${H*.12} ${W*.13} ${H*.07}Z" fill="url(#eh-drum)" stroke="#242a2c" stroke-width="1.2"/>
+ <path d="M${W*.1} ${H*.14}H${W*.45}V${H*.63}H${W*.1}Q${W*.045} ${H*.59} ${W*.045} ${H*.53}V${H*.25}Q${W*.05} ${H*.17} ${W*.1} ${H*.14}Z" fill="#303332" opacity=".65" stroke="#989b96" stroke-opacity=".38" stroke-width=".8"/>
+ <path d="M${W*.12} ${H*.15}H${W*.46}" stroke="#c2c3b5" opacity=".32" stroke-width="1.4"/>
+ <rect x="${W*.46}" y="${H*.09}" width="${W*.035}" height="${H*.67}" rx="1.3" fill="#a1a7a7" stroke="#656c6f" stroke-width=".45"/>
+ </g>${eheimOverlay}</svg>`;
+};
+const eheimCSS=`
+:host{display:block}:host{height:100%}.eheim-card{height:100%;box-sizing:border-box;padding:12px;overflow:hidden;--eh-state:#9da3a9}
+.eheim-card .title{font-weight:600;overflow-wrap:anywhere;margin:0 4px 5px}
+.eheim-card .eheim-art{display:block;width:100%;max-width:calc(235px * var(--illus-scale,1));height:auto;margin:auto;overflow:visible}
+.eheim-card .eheim-label{text-align:center;font-weight:600;overflow-wrap:anywhere;margin:3px 0 6px}
+.eheim-card .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
+.eheim-card .stat{min-width:0;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:7px 4px;text-align:center}
+.eheim-card .stat .v{font-weight:650;overflow-wrap:anywhere}.eheim-card .stat .l{font-size:.72em;opacity:.7;overflow-wrap:anywhere}
+.eheim-card[data-state="running"],.eheim-card[data-state="spinning"]{--eh-state:#3ca9e7}
+.eheim-card[data-state="heating"]{--eh-state:#e99550}
+.eheim-card .eheim-pulse{transform-box:fill-box;transform-origin:center;opacity:0}
+.eheim-card[data-state="running"] .eheim-pulse,.eheim-card[data-state="heating"] .eheim-pulse,.eheim-card[data-state="spinning"] .eheim-pulse{animation:eheim-pulse 1.8s ease-out infinite}
+@keyframes eheim-pulse{from{transform:scale(.55);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.eheim-card[data-motion="off"] .eheim-pulse{animation:none!important;opacity:0}
+@media(prefers-reduced-motion:reduce){.eheim-card .eheim-pulse{animation:none!important;opacity:0}}
+`;
+const I18N_AQUARIUM = {"en":{"running":"Running","off":"Off","idle":"Idle","heating":"Heating","spinning":"Spinning","eheim_speed":"Actual pump speed","eheim_service":"Time until service","eheim_temperature":"Measured water temperature","eheim_weight":"Food weight","power":"Power","energy":"Energy","temp":"Water","cost":"Cost","name":"Aquarium","alert":"Temperature out of range","unavailable":"Unavailable"},"cs":{"running":"Běží","off":"Vypnuto","idle":"Nečinný","heating":"Ohřívá","spinning":"Otáčení","eheim_speed":"Skutečná rychlost čerpadla","eheim_service":"Čas do údržby","eheim_temperature":"Naměřená teplota vody","eheim_weight":"Hmotnost krmiva","power":"Výkon","energy":"Energie","temp":"Voda","cost":"Cena","name":"Akvárium","alert":"Teplota mimo rozsah","unavailable":"Nedostupné"},"da":{"running":"Kører","off":"Slukket","idle":"Inaktiv","heating":"Varmer","spinning":"Roterer","eheim_speed":"Faktisk pumpehastighed","eheim_service":"Tid til service","eheim_temperature":"Målt vandtemperatur","eheim_weight":"Fodervægt","power":"Effekt","energy":"Energi","temp":"Vand","cost":"Pris","name":"Akvarium","alert":"Temperatur uden for området","unavailable":"Utilgængelig"},"de":{"running":"Läuft","off":"Aus","idle":"Inaktiv","heating":"Heizt","spinning":"Dreht","eheim_speed":"Tatsächliche Pumpendrehzahl","eheim_service":"Zeit bis zur Wartung","eheim_temperature":"Gemessene Wassertemperatur","eheim_weight":"Futtergewicht","power":"Leistung","energy":"Energie","temp":"Wasser","cost":"Kosten","name":"Aquarium","alert":"Temperatur außerhalb des Bereichs","unavailable":"Nicht verfügbar"},"es":{"running":"En marcha","off":"Apagado","idle":"Inactivo","heating":"Calentando","spinning":"Girando","eheim_speed":"Velocidad real de la bomba","eheim_service":"Tiempo hasta mantenimiento","eheim_temperature":"Temperatura del agua medida","eheim_weight":"Peso de alimento","power":"Potencia","energy":"Energía","temp":"Agua","cost":"Coste","name":"Acuario","alert":"Temperatura fuera de rango","unavailable":"No disponible"},"fr":{"running":"En cours","off":"Éteint","idle":"Inactif","heating":"En chauffe","spinning":"En rotation","eheim_speed":"Vitesse réelle de la pompe","eheim_service":"Temps avant entretien","eheim_temperature":"Température de l’eau mesurée","eheim_weight":"Poids de nourriture","power":"Puissance","energy":"Énergie","temp":"Eau","cost":"Coût","name":"Aquarium","alert":"Température hors plage","unavailable":"Indisponible"},"hu":{"running":"Fut","off":"Ki","idle":"Tétlen","heating":"Fűtés","spinning":"Forgás","eheim_speed":"Tényleges szivattyúsebesség","eheim_service":"Karbantartásig hátralévő idő","eheim_temperature":"Mért vízhőmérséklet","eheim_weight":"Eleségtömeg","power":"Teljesítmény","energy":"Energia","temp":"Víz","cost":"Költség","name":"Akvárium","alert":"Hőmérséklet a tartományon kívül","unavailable":"Nem elérhető"},"it":{"running":"In funzione","off":"Spento","idle":"Inattivo","heating":"Riscaldamento","spinning":"In rotazione","eheim_speed":"Velocità effettiva pompa","eheim_service":"Tempo alla manutenzione","eheim_temperature":"Temperatura acqua misurata","eheim_weight":"Peso mangime","power":"Potenza","energy":"Energia","temp":"Acqua","cost":"Costo","name":"Acquario","alert":"Temperatura fuori intervallo","unavailable":"Non disponibile"},"nb":{"running":"I gang","off":"Av","idle":"Inaktiv","heating":"Varmer","spinning":"Roterer","eheim_speed":"Faktisk pumpehastighet","eheim_service":"Tid til service","eheim_temperature":"Målt vanntemperatur","eheim_weight":"Fôrvekt","power":"Effekt","energy":"Energi","temp":"Vann","cost":"Kostnad","name":"Akvarium","alert":"Temperatur utenfor område","unavailable":"Utilgjengelig"},"nl":{"running":"Bezig","off":"Uit","idle":"Inactief","heating":"Verwarmen","spinning":"Draait","eheim_speed":"Werkelijke pompsnelheid","eheim_service":"Tijd tot onderhoud","eheim_temperature":"Gemeten watertemperatuur","eheim_weight":"Voedergewicht","power":"Vermogen","energy":"Energie","temp":"Water","cost":"Kost","name":"Aquarium","alert":"Temperatuur buiten bereik","unavailable":"Niet beschikbaar"},"pl":{"running":"Pracuje","off":"Wył.","idle":"Bezczynny","heating":"Grzanie","spinning":"Obrót","eheim_speed":"Rzeczywista prędkość pompy","eheim_service":"Czas do serwisu","eheim_temperature":"Zmierzona temperatura wody","eheim_weight":"Masa karmy","power":"Moc","energy":"Energia","temp":"Woda","cost":"Koszt","name":"Akwarium","alert":"Temperatura poza zakresem","unavailable":"Niedostępny"},"pt-BR":{"running":"Em funcionamento","off":"Desligado","idle":"Inativo","heating":"Aquecendo","spinning":"Girando","eheim_speed":"Velocidade real da bomba","eheim_service":"Tempo até manutenção","eheim_temperature":"Temperatura medida da água","eheim_weight":"Peso da ração","power":"Potência","energy":"Energia","temp":"Água","cost":"Custo","name":"Aquário","alert":"Temperatura fora do intervalo","unavailable":"Indisponível"},"pt-PT":{"running":"Em funcionamento","off":"Desligado","idle":"Inativo","heating":"A aquecer","spinning":"Em rotação","eheim_speed":"Velocidade real da bomba","eheim_service":"Tempo até manutenção","eheim_temperature":"Temperatura medida da água","eheim_weight":"Peso do alimento","power":"Potência","energy":"Energia","temp":"Água","cost":"Custo","name":"Aquário","alert":"Temperatura fora do intervalo","unavailable":"Indisponível"},"ro":{"running":"Funcționează","off":"Oprit","idle":"Inactiv","heating":"Se încălzește","spinning":"În rotație","eheim_speed":"Viteză reală pompă","eheim_service":"Timp până la service","eheim_temperature":"Temperatura apei măsurată","eheim_weight":"Greutate hrană","power":"Putere","energy":"Energie","temp":"Apă","cost":"Cost","name":"Acvariu","alert":"Temperatură în afara intervalului","unavailable":"Indisponibil"},"ru":{"running":"Работает","off":"Выкл.","idle":"Простой","heating":"Нагрев","spinning":"Вращение","eheim_speed":"Фактическая скорость насоса","eheim_service":"Время до обслуживания","eheim_temperature":"Измеренная температура воды","eheim_weight":"Вес корма","power":"Мощность","energy":"Энергия","temp":"Вода","cost":"Стоимость","name":"Аквариум","alert":"Температура вне диапазона","unavailable":"Недоступно"},"sr":{"running":"У раду","off":"Искључено","idle":"Мировање","heating":"Грејање","spinning":"Окретање","eheim_speed":"Стварна брзина пумпе","eheim_service":"Време до сервиса","eheim_temperature":"Измерена температура воде","eheim_weight":"Тежина хране","power":"Снага","energy":"Енергија","temp":"Вода","cost":"Трошак","name":"Акваријум","alert":"Температура ван опсега","unavailable":"Недоступно"},"sr-Latn":{"running":"U radu","off":"Isključeno","idle":"Mirovanje","heating":"Grejanje","spinning":"Okretanje","eheim_speed":"Stvarna brzina pumpe","eheim_service":"Vreme do servisa","eheim_temperature":"Izmerena temperatura vode","eheim_weight":"Težina hrane","power":"Snaga","energy":"Energija","temp":"Voda","cost":"Trošak","name":"Akvarijum","alert":"Temperatura van opsega","unavailable":"Nedostupno"},"sv":{"running":"Pågår","off":"Av","idle":"Inaktiv","heating":"Värmer","spinning":"Roterar","eheim_speed":"Faktisk pumphastighet","eheim_service":"Tid till service","eheim_temperature":"Uppmätt vattentemperatur","eheim_weight":"Fodervikt","power":"Effekt","energy":"Energi","temp":"Vatten","cost":"Kostnad","name":"Akvarium","alert":"Temperatur utanför intervallet","unavailable":"Otillgänglig"},"tr":{"running":"Çalışıyor","off":"Kapalı","idle":"Boşta","heating":"Isıtıyor","spinning":"Dönüyor","eheim_speed":"Gerçek pompa hızı","eheim_service":"Bakıma kalan süre","eheim_temperature":"Ölçülen su sıcaklığı","eheim_weight":"Yem ağırlığı","power":"Güç","energy":"Enerji","temp":"Su","cost":"Maliyet","name":"Akvaryum","alert":"Sıcaklık aralık dışında","unavailable":"Kullanılamıyor"},"uk":{"running":"Працює","off":"Вимк.","idle":"Очікування","heating":"Нагрівання","spinning":"Обертання","eheim_speed":"Фактична швидкість насоса","eheim_service":"Час до обслуговування","eheim_temperature":"Виміряна температура води","eheim_weight":"Вага корму","power":"Потужність","energy":"Енергія","temp":"Вода","cost":"Вартість","name":"Акваріум","alert":"Температура поза межами норми","unavailable":"Недоступно"}};
 // Home Assistant language, used when `language` option is not explicitly set
 const lang = (h, cfg) => window.applianceLang(I18N_AQUARIUM, cfg, h);
 
@@ -42,6 +158,13 @@ class ApplianceAquariumCard extends HTMLElement {
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(),
         { name: 'extra_tiles', selector: { object: {} } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{value:'',label:window.applianceEditorLabel('bulb_model_drawing')},...Object.entries(EHEIM_MODELS).map(([value,m])=>({value,label:m.label}))] } } },
+        { name: 'entity_eheim_pump', selector: { entity: {domain:'switch'} } },
+        { name: 'entity_eheim_speed', selector: { entity: {domain:'sensor',device_class:'frequency'} } },
+        { name: 'entity_eheim_service', selector: { entity: {domain:'sensor',device_class:'duration'} } },
+        { name: 'entity_eheim_climate', selector: { entity: {domain:'climate'} } },
+        { name: 'entity_eheim_spinning', selector: { entity: {domain:'binary_sensor'} } },
+        { name: 'entity_eheim_weight', selector: { entity: {domain:'sensor'} } },
         { name: 'entity_power', selector: { entity: { domain: 'sensor', device_class: 'power' } } },
         { name: 'entity_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },
         { name: 'entity_temperature', selector: { entity: { domain: 'sensor', device_class: 'temperature' } } },
@@ -58,6 +181,7 @@ class ApplianceAquariumCard extends HTMLElement {
           { name: 'show_energy', selector: { boolean: {} }, default: true },
           { name: 'show_temperature', selector: { boolean: {} }, default: true },
           { name: 'show_cost', selector: { boolean: {} }, default: true },
+          { name: 'animations', selector: { boolean: {} }, default: true },
         ] },
         ...window.applianceActionFields,
         ...(window.applianceControlFields || []), // extra_controls (#1027)
@@ -75,6 +199,7 @@ class ApplianceAquariumCard extends HTMLElement {
       price_per_kwh: 0.2, max_power: 200,
       ...config,
     };
+    if(eheimModel(this._config))this._config={...this._config,extra_controls:[],extra_tiles:[]};
     this._built = false;
     this._build();
   }
@@ -96,6 +221,7 @@ class ApplianceAquariumCard extends HTMLElement {
   _l(k) { const L = this._config && this._config.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
 
   _build() {
+    if(eheimModel(this._config))return this._buildEheim();
     const c = this._config;
     // Poisson tourné vers la droite (tête à x=34), flip automatique au retour
     const fish = (top, dur, delay, body, fin, scale, stripes) => `
@@ -231,8 +357,25 @@ class ApplianceAquariumCard extends HTMLElement {
 
   _cur() { return window.applianceCurrency(this._config, this._hass); }
 
+  _buildEheim(){
+    const c=this._config,m=eheimModel(c);
+    if(!this.shadowRoot)this.attachShadow({mode:'open'});
+    this.shadowRoot.innerHTML=`<style>${eheimCSS}</style><ha-card class="eheim-card" data-state="unavailable" data-motion="${c.animations===false?'off':'on'}"><div class="title">${esc(c.name||m.label)}</div>${eheimFront(m)}<div class="eheim-label" id="eheim-state"></div><div class="stats" id="stats"></div></ha-card>`;
+    this._built=true;this._updateEheim();
+  }
+  _updateEheim(){
+    const c=this._config,h=this._hass,m=eheimModel(c),root=this.shadowRoot,r=eheimRead(m,c,h),card=root.querySelector('.eheim-card');
+    card.dataset.state=r.state;
+    root.getElementById('eheim-state').textContent=this._l(r.state);
+    const data=[],add=(k,v)=>data.push([this._l(k),v?`${v.n.toLocaleString(window.applianceLocale(c,h),{maximumFractionDigits:2})} ${v.u}`:'—']);
+    if(m.type==='filter'){if(c.entity_eheim_speed)add('eheim_speed',r.speed);if(c.entity_eheim_service)add('eheim_service',r.service);}
+    else if(m.type==='heater'){if(c.show_temperature!==false)add('eheim_temperature',r.temp);}
+    else if(c.entity_eheim_weight)add('eheim_weight',r.weight);
+    root.getElementById('stats').innerHTML=data.map(([l,v])=>`<div class="stat"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('');
+  }
   _update() {
     if (!this._built || !this._hass) return;
+    if(eheimModel(this._config))return this._updateEheim();
     const c = this._config, root = this.shadowRoot;
     const power = this._w(c.entity_power), energy = this._kwh(c.entity_energy);
     // température dans l'unité d'affichage (°C / °F) ; seuils par défaut 24-27 °C convertis

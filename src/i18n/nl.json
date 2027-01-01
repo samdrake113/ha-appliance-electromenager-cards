@@ -728,6 +728,15 @@
     "dv_off": "Bewust leeg gelaten"
   },
   "aquarium": {
+    "running": "Bezig",
+    "off": "Uit",
+    "idle": "Inactief",
+    "heating": "Verwarmen",
+    "spinning": "Draait",
+    "eheim_speed": "Werkelijke pompsnelheid",
+    "eheim_service": "Tijd tot onderhoud",
+    "eheim_temperature": "Gemeten watertemperatuur",
+    "eheim_weight": "Voedergewicht",
     "power": "Vermogen",
     "energy": "Energie",
     "temp": "Water",
@@ -1144,6 +1153,12 @@
     "water_hot": "Water te heet"
   },
   "editor": {
+    "entity_eheim_pump": "Pompstatus",
+    "entity_eheim_speed": "Werkelijke pompsnelheid",
+    "entity_eheim_service": "Tijd tot onderhoud",
+    "entity_eheim_climate": "Thermostaat verwarming",
+    "entity_eheim_spinning": "Voedertrommel draait",
+    "entity_eheim_weight": "Gerapporteerd voedergewicht",
     "show_tiles": "Tegels tonen",
     "unload_entity": "Schakelaar \"leeghalen\" (aan aan het einde van de cyclus)",
     "unload_label": "Tekst van de badge \"leeghalen\" (standaard: Was ophangen…)",

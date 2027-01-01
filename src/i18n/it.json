@@ -728,6 +728,15 @@
     "dv_off": "Lasciato vuoto di proposito"
   },
   "aquarium": {
+    "running": "In funzione",
+    "off": "Spento",
+    "idle": "Inattivo",
+    "heating": "Riscaldamento",
+    "spinning": "In rotazione",
+    "eheim_speed": "Velocità effettiva pompa",
+    "eheim_service": "Tempo alla manutenzione",
+    "eheim_temperature": "Temperatura acqua misurata",
+    "eheim_weight": "Peso mangime",
     "power": "Potenza",
     "energy": "Energia",
     "temp": "Acqua",
@@ -1144,6 +1153,12 @@
     "water_hot": "Acqua troppo calda"
   },
   "editor": {
+    "entity_eheim_pump": "Stato pompa",
+    "entity_eheim_speed": "Velocità effettiva pompa",
+    "entity_eheim_service": "Tempo alla manutenzione",
+    "entity_eheim_climate": "Termostato riscaldatore",
+    "entity_eheim_spinning": "Tamburo mangiatoia in rotazione",
+    "entity_eheim_weight": "Peso mangime rilevato",
     "show_tiles": "Mostra i riquadri",
     "unload_entity": "Interruttore «da svuotare» (acceso a fine ciclo)",
     "unload_label": "Testo del badge «da svuotare» (predefinito: Bucato da stendere…)",

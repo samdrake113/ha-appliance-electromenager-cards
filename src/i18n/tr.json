@@ -728,6 +728,15 @@
     "dv_off": "Bilerek boş bırakıldı"
   },
   "aquarium": {
+    "running": "Çalışıyor",
+    "off": "Kapalı",
+    "idle": "Boşta",
+    "heating": "Isıtıyor",
+    "spinning": "Dönüyor",
+    "eheim_speed": "Gerçek pompa hızı",
+    "eheim_service": "Bakıma kalan süre",
+    "eheim_temperature": "Ölçülen su sıcaklığı",
+    "eheim_weight": "Yem ağırlığı",
     "power": "Güç",
     "energy": "Enerji",
     "temp": "Su",
@@ -1144,6 +1153,12 @@
     "water_hot": "Su çok sıcak"
   },
   "editor": {
+    "entity_eheim_pump": "Pompa durumu",
+    "entity_eheim_speed": "Gerçek pompa hızı",
+    "entity_eheim_service": "Bakıma kalan süre",
+    "entity_eheim_climate": "Isıtıcı termostatı",
+    "entity_eheim_spinning": "Yemleme tamburu dönüyor",
+    "entity_eheim_weight": "Bildirilen yem ağırlığı",
     "show_tiles": "Kutucukları göster",
     "unload_entity": "\"Boşaltılacak\" anahtarı (döngü sonunda açılır)",
     "unload_label": "\"Boşaltılacak\" rozet metni (varsayılan: Asılacak çamaşır var…)",

@@ -25,3 +25,6 @@ Every value tile can be hidden with its `show_…` option, and `language: fr|en|
 - `show_cost`
 
 [← All cards](../../README.md#the-cards)
+
+### EHEIM standalone native equipment
+Exact professionel 5e and thermocontrol+ e fronts with native HA telemetry, plus autofeeder+ for explicitly mapped external read-only sensors. The standalone equipment mode never infers water flow, heating, feeding or animal health and never renders remote controls. [Model inventory, native/external mapping and source evidence](../eheim-aquarium-scope.md).

@@ -728,6 +728,15 @@
     "dv_off": "Laissé vide volontairement"
   },
   "aquarium": {
+    "running": "En cours",
+    "off": "Éteint",
+    "idle": "Inactif",
+    "heating": "En chauffe",
+    "spinning": "En rotation",
+    "eheim_speed": "Vitesse réelle de la pompe",
+    "eheim_service": "Temps avant entretien",
+    "eheim_temperature": "Température de l’eau mesurée",
+    "eheim_weight": "Poids de nourriture",
     "power": "Puissance",
     "energy": "Énergie",
     "temp": "Eau",
@@ -1144,6 +1153,12 @@
     "water_hot": "Eau trop chaude"
   },
   "editor": {
+    "entity_eheim_pump": "État de la pompe",
+    "entity_eheim_speed": "Vitesse réelle de la pompe",
+    "entity_eheim_service": "Temps avant entretien",
+    "entity_eheim_climate": "Thermostat du chauffage",
+    "entity_eheim_spinning": "Rotation du tambour du distributeur",
+    "entity_eheim_weight": "Poids de nourriture rapporté",
     "show_tiles": "Afficher les tuiles",
     "unload_entity": "Interrupteur « à vider » (allumé en fin de cycle)",
     "unload_label": "Texte du badge « à vider » (par défaut : Linge à étendre…)",

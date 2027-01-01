@@ -6630,6 +6630,20 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  e=mkAq({entity_co2:'sensor.aqc',entity_illuminance:'sensor.aql',show_tiles:false,language:'en'},[mk('sensor.aqc',500,{unit_of_measurement:'ppm'}),mk('sensor.aql',28,{unit_of_measurement:'lx'})]);
  ok('air quality illuminance: show_tiles false hides .hero-extra',getComputedStyle(e.shadowRoot.querySelector('.hero-extra')).display==='none');
  e.remove();}
+
+// aquarium: EHEIM native filter/heater and explicitly external feeder telemetry only.
+{const C=customElements.get('appliance-aquarium-card'),opts=C.getConfigForm().schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value.startsWith('eheim_'));
+ ok('aquarium EHEIM: nine verified exact fronts',opts.length===9&&new Set(opts.map(x=>x.value)).size===9);
+ const make=(s,v,unit='°C')=>{const h=hassOf([mk('switch.p',s),mk('sensor.speed',v,{unit_of_measurement:'Hz'}),mk('sensor.service',10,{unit_of_measurement:'h'}),mk('climate.h',s==='unavailable'?'unavailable':'auto',{hvac_action:s,current_temperature:v}),mk('binary_sensor.spin',s),mk('sensor.grams',v,{unit_of_measurement:'g'}),mk('switch.bad','on')],'en');h.config.unit_system={temperature:unit};return h;};
+ for(const m of opts){const filter=m.value.includes('prof_'),heater=m.value.includes('thermocontrol'),e=document.createElement('appliance-aquarium-card');e.setConfig({model:m.value,entity_eheim_pump:'switch.p',entity_eheim_speed:'sensor.speed',entity_eheim_service:'sensor.service',entity_eheim_climate:'climate.h',entity_eheim_spinning:'binary_sensor.spin',entity_eheim_weight:'sensor.grams',extra_controls:[{entity:'switch.bad'}],language:'en',animations:false});document.getElementById('g').append(e);let h=make(heater?'heating':'on',heater?24.5:42);e.hass=h;const r=e.shadowRoot,card=r.querySelector('.eheim-card'),art=r.querySelector('.eheim-art'),val=()=>[...r.querySelectorAll('.stat .v')].map(x=>x.textContent).join('|');
+ ok('aquarium EHEIM '+m.value+' exact front, no controls or generic tank',!!art&&art.getAttribute('aria-label')===m.label&&card.dataset.state===(filter?'running':heater?'heating':'spinning')&&!r.querySelector('button,input,.extra-controls,#tank,.fish')&&!e._config.extra_controls.length);
+ ok('aquarium EHEIM '+m.value+' genuine telemetry',val()===(filter?'42 Hz|10 h':heater?'24.5 °C':'42 g'));
+ e.hass=make(heater?'idle':'off',0);ok('aquarium EHEIM '+m.value+' actual idle/off and zero values',card.dataset.state===(filter?'off':'idle')&&val()===(filter?'0 Hz|10 h':heater?'0 °C':'0 g'));
+ const bad=hassOf([mk('switch.p','unavailable'),mk('sensor.speed',42,{unit_of_measurement:'l/h'}),mk('sensor.service','bad',{unit_of_measurement:'h'}),mk('climate.h','auto',{current_temperature:99}),mk('binary_sensor.spin','unavailable'),mk('sensor.grams',42,{unit_of_measurement:'%'})],'en');e.hass=bad;ok('aquarium EHEIM '+m.value+' no inference from wrong units or stale action',card.dataset.state==='unavailable'&&val()===(filter?'—|—':'—'));
+ if(heater){e.hass=make('heating',76,'°F');ok('aquarium EHEIM '+m.value+' reported Fahrenheit is not guessed or converted',val()==='76 °F'&&card.dataset.state==='heating');}
+ e.hass=hassOf([mk('sensor.speed',53,{unit_of_measurement:'Hz'}),mk('sensor.grams',55,{unit_of_measurement:'g'}),mk('climate.h','auto',{hvac_action:'auto',current_temperature:26})],'en');ok('aquarium EHEIM '+m.value+' measurement alone never animates',card.dataset.state==='unavailable');
+ e.setConfig({entity_temperature:'sensor.t'});e.hass=hassOf([mk('sensor.t',24,{unit_of_measurement:'°C'})],'en');ok('aquarium EHEIM '+m.value+' legacy aquarium restored',!r.querySelector('.eheim-art')&&!!r.querySelector('#tank')&&!e._hass.calls.length);e.remove();}
+}
 // EV charger: drawn wall chargers (Ohme, zappi, Pod Point, Tesla, Wallbox, Octopus)
 {const mkEv=(cfg,st)=>{const e=document.createElement('appliance-ev-charger-card');e.setConfig({entity_status:'sensor.evs',entity_power:'sensor.evp',animations:false,language:'en',...cfg});document.getElementById('g').appendChild(e);e.hass=hassOf(st,'en');return e;};
  const evSt=(s,w=0)=>[mk('sensor.evs',s),mk('sensor.evp',w,{unit_of_measurement:'W'})];

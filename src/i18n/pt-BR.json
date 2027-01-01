@@ -728,6 +728,15 @@
     "dv_off": "Deixado vazio de propósito"
   },
   "aquarium": {
+    "running": "Em funcionamento",
+    "off": "Desligado",
+    "idle": "Inativo",
+    "heating": "Aquecendo",
+    "spinning": "Girando",
+    "eheim_speed": "Velocidade real da bomba",
+    "eheim_service": "Tempo até manutenção",
+    "eheim_temperature": "Temperatura medida da água",
+    "eheim_weight": "Peso da ração",
     "power": "Potência",
     "energy": "Energia",
     "temp": "Água",
@@ -1144,6 +1153,12 @@
     "water_hot": "Água muito quente"
   },
   "editor": {
+    "entity_eheim_pump": "Estado da bomba",
+    "entity_eheim_speed": "Velocidade real da bomba",
+    "entity_eheim_service": "Tempo até manutenção",
+    "entity_eheim_climate": "Termostato do aquecedor",
+    "entity_eheim_spinning": "Tambor do alimentador girando",
+    "entity_eheim_weight": "Peso de ração informado",
     "show_tiles": "Mostrar os blocos",
     "unload_entity": "Interruptor \"para esvaziar\" (ligado no fim do ciclo)",
     "unload_label": "Texto do selo \"para esvaziar\" (padrão: Roupa para estender…)",

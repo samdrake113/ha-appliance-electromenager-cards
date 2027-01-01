@@ -728,6 +728,15 @@
     "dv_off": "Lăsat gol intenționat"
   },
   "aquarium": {
+    "running": "Funcționează",
+    "off": "Oprit",
+    "idle": "Inactiv",
+    "heating": "Se încălzește",
+    "spinning": "În rotație",
+    "eheim_speed": "Viteză reală pompă",
+    "eheim_service": "Timp până la service",
+    "eheim_temperature": "Temperatura apei măsurată",
+    "eheim_weight": "Greutate hrană",
     "power": "Putere",
     "energy": "Energie",
     "temp": "Apă",
@@ -1144,6 +1153,12 @@
     "water_hot": "Apa prea caldă"
   },
   "editor": {
+    "entity_eheim_pump": "Stare pompă",
+    "entity_eheim_speed": "Viteză reală pompă",
+    "entity_eheim_service": "Timp până la service",
+    "entity_eheim_climate": "Termostat încălzitor",
+    "entity_eheim_spinning": "Tambur alimentator în rotație",
+    "entity_eheim_weight": "Greutate hrană raportată",
     "show_tiles": "Afișează plăcile",
     "unload_entity": "Comutator „de golit” (pornit la finalul ciclului)",
     "unload_label": "Textul insignei „de golit” (implicit: Rufe de întins…)",

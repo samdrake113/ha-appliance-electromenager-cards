@@ -728,6 +728,15 @@
     "dv_off": "Left empty on purpose"
   },
   "aquarium": {
+    "running": "Running",
+    "off": "Off",
+    "idle": "Idle",
+    "heating": "Heating",
+    "spinning": "Spinning",
+    "eheim_speed": "Actual pump speed",
+    "eheim_service": "Time until service",
+    "eheim_temperature": "Measured water temperature",
+    "eheim_weight": "Food weight",
     "power": "Power",
     "energy": "Energy",
     "temp": "Water",
@@ -1144,6 +1153,12 @@
     "water_hot": "Water too hot"
   },
   "editor": {
+    "entity_eheim_pump": "Pump state",
+    "entity_eheim_speed": "Actual pump speed",
+    "entity_eheim_service": "Time until service",
+    "entity_eheim_climate": "Heater climate",
+    "entity_eheim_spinning": "Feeder drum spinning",
+    "entity_eheim_weight": "Reported food weight",
     "show_tiles": "Show the tiles",
     "unload_entity": "\"To unload\" switch (turned on at the end of the cycle)",
     "unload_label": "\"To unload\" badge text (default: Laundry to hang out…)",
