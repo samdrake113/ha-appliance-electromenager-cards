@@ -272,7 +272,8 @@ ApplianceCardBase.prototype._render = function (m) {
     $("wrap").classList.toggle("pot-boil", m.zones[0] >= 7);
     $("wrap").classList.toggle("pan-on", m.zones[3] > 0);
   }
-  if (kind === "printer_3d") {
+  if (kind === "printer_3d" && svvModel(c.model)) svvRender(sr,m);
+  else if (kind === "printer_3d") {
     const H = 38;
     let frac = m.progress != null ? Math.max(0, Math.min(1, m.progress / 100)) : null;
     if (m.status === "finished") frac = 1;
@@ -354,7 +355,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (lg) this._lgDraw(m, sr, $("wrap"));
 
   // name + status
-  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
+  const name = c.name || (kind === "printer_3d" && svvModel(c.model)?.name) || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&

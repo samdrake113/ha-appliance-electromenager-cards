@@ -171,7 +171,8 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
+const deviceRules = (kind, cfg) => {
+  if (kind === "printer_3d" && svvModel(cfg?.model)) return dvIds(cfg).length === 1 ? svvRules : {};
   const own = DV_KINDS[kind] || {};
   return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
 };

@@ -309,6 +309,7 @@ function buildForm(kind) {
               { value: "saturn4ultra_svg", label: "Elegoo Saturn 4 Ultra (SVG)" }, { value: "saturn4ultra16k_svg", label: "Elegoo Saturn 4 Ultra 16K (SVG)" },
               { value: "mars3_svg", label: "Elegoo Mars 3 (SVG)" }, { value: "mars4ultra_svg", label: "Elegoo Mars 4 Ultra (SVG)" }, { value: "saturn2_svg", label: "Elegoo Saturn 2 (SVG)" }, { value: "saturn3ultra_svg", label: "Elegoo Saturn 3 Ultra (SVG)" },
               { value: "jupiter_svg", label: "Elegoo Jupiter (SVG)" }, { value: "jupiterse_svg", label: "Elegoo Jupiter SE (SVG)" }, { value: "jupiter2_svg", label: "Elegoo Jupiter 2 (SVG)" },
+              ...Object.entries(SVV_MODELS).map(([value,p])=>({value,label:p.name+" (SVG)"})),
               { value: "mk4", label: "Prusa MK4 / MK4S" }, { value: "mk3", label: "Prusa i3 MK3 / MK3S+" },
               { value: "mk4s_svg", label: "Prusa MK4S (SVG)" }, { value: "mk39s_svg", label: "Prusa MK3.9S (SVG)" }, { value: "mk39_svg", label: "Prusa MK3.9 (SVG)" },
               { value: "mk35s_svg", label: "Prusa MK3.5S (SVG)" }, { value: "mini_svg", label: "Prusa MINI+ (SVG)" }, { value: "coreone_svg", label: "Prusa CORE One (SVG)" },

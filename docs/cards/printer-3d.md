@@ -519,3 +519,5 @@ The card keeps its height in every state: the progress line, the end time and th
 States on the same line mean the same thing for the printer. The display of the CFS follows the state too: green while the printer works, red on an error.
 
 [← All cards](../../README.md#the-cards)
+
+- [Sovol and Voron Design Moonraker reference models](sovol-voron-moonraker-models.md)
