@@ -128,11 +128,12 @@ const LG_K_MODELS = {
   hob: [["induction", "Induction hob"], ["range_glass", "Range top, glass"], ["range_gas", "Range top, gas"]], range_hood: [["hood", "Wall hood"]], beer_tap: [["homebrew", "HomeBrew"]],
 };
 const LG_K_FINISH = [{ value: "stainless", label: "Inox / Stainless steel" }, { value: "silver", label: "Argent / Silver" }, { value: "platinum", label: "Platine / Platinum silver" }, { value: "black_steel", label: "Acier noir / Black steel" }, { value: "black", label: "Noir / Black" }, { value: "white", label: "Blanc / White" }, { value: "beige", label: "Beige" }, { value: "pink", label: "Rose / Pink" }, { value: "green", label: "Vert / Green" }, { value: "lux", label: "Lux Gray / Lux White" }];
+const honKitchenOption=model=>{const [brand,...rest]=model.split("_");return {value:model,label:`${brand[0].toUpperCase()+brand.slice(1)} ${rest.join(" ").toUpperCase().replace("PW E","PW/E")}`};};
 const lgKitchenForm = (kind) => {
   if (!LG_KITCHEN[kind]) return [];
   const used = Object.values(LG_KITCHEN[kind]).flat(), ent = (name, domain, more) => ({ name, selector: { entity: { ...(domain ? { domain } : {}), ...more } } });
   return [
-    ...(kind === "microwave" ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind), ...(kind==="hob"?Object.keys(HON_HOB).map(model=>({value:model,label:`Haier ${model.slice(6).toUpperCase()}`})):[]), ...(kind==="range_hood"?[{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"}]:[]), ...(kind==="dishwasher"?Object.keys(HON_DISH).map(model=>({value:model,label:`Haier ${model.slice(6).toUpperCase().replace(/_/g," ")}`})):[]), ...(kind==="fridge"?Object.keys(HON_FRIDGE).map(model=>({value:model,label:`Haier ${model.slice(6).toUpperCase()}`})):[])] } } }]),
+    ...(kind === "microwave" ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind), ...(kind==="hob"?Object.keys(HON_HOB).map(honKitchenOption):[]), ...(kind==="range_hood"?[{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"}]:[]), ...(kind==="dishwasher"?Object.keys(HON_DISH).map(honKitchenOption):[]), ...(kind==="fridge"?Object.keys(HON_FRIDGE).map(honKitchenOption):[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
@@ -248,7 +249,7 @@ function buildForm(kind) {
           ...(kind === "oven" ? [
             { name: "model", label: edLabel("f_thermomix_model"), selector: { select: { mode: "dropdown", options: [
               { value: "", label: tr(null, "printer_drawing") },
-              { value: "bosch_hbg7741b1b", label: "Bosch HBG7741B1B" }, { value:"haier_hwo60sm2f3xh",label:"Haier HWO60SM2F3XH" },
+              { value: "bosch_hbg7741b1b", label: "Bosch HBG7741B1B" }, { value:"haier_hwo60sm2f3xh",label:"Haier HWO60SM2F3XH" }, {value:"hoover_hsot3161wg_wifi",label:"Hoover HSOT3161WG WIFI"},
               { value: "siemens_hb776g1b1b", label: "Siemens HB776G1B1B" },
               { value: "neff_b54cr71n0b", label: "NEFF B54CR71N0B" },
             ] } } },
