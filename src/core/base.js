@@ -868,7 +868,7 @@ class ApplianceCardBase extends HTMLElement {
       if (!["off","standby","on","idle","playing","paused","buffering"].includes(state)) return;
       if (key==="power") {if(has(off?128:256))call(off?"turn_on":"turn_off");return;}
       if(off || hass.states[this._config.switch]?.state==="off") return;
-      if(key==="play_pause") {if(epsonProjectorModel(this._config))return;if(state==="paused"&&has(16384))call("media_play");else if(state==="playing"&&has(1))call("media_pause");return;}
+      if(key==="play_pause") {if(epsonProjectorModel(this._config)||!tclTvActualPlayback(this._config,hass))return;if(state==="paused"&&has(16384))call("media_play");else if(state==="playing"&&has(1))call("media_pause");return;}
       if(key==="mute"){if(has(8)&&typeof a.is_volume_muted==="boolean")call("volume_mute",{is_volume_muted:!a.is_volume_muted});return;}
       if(key==="ch_up"||key==="ch_down")return;
       if(key==="source_menu"){if(has(2048)&&Array.isArray(a.source_list)&&a.source_list.filter(x=>typeof x==="string"&&x.trim()).length>1)this._sourcePopup();return;}

@@ -62,6 +62,10 @@ const tvAmbi = (c) => {
 
 /* TCL's physical reference families; similar retail codes do not assume equivalent feet. */
 const TCL_TV = {
+ tcl_c655_55: ["TCL 55C655 (2024 AU)", "c655", "black", ["feet","wall"]],
+ tcl_c755_55: ["TCL 55C755 (2024 AU)", "c755", "black", ["stand","wall"]],
+ tcl_roku_rc650k_55: ["TCL Roku TV 55RC650K (UK)", "rc650k", "brushed_metal", ["feet","wall"]],
+ tcl_roku_rp630k_55: ["TCL Roku TV 55RP630K (UK)", "rp630k", "brushed_metal", ["feet","wall"]],
  tcl_c7k_98: ["TCL 98C7K (2025 AU)", "c7k98", "black", ["feet","wall"]],
  tcl_c8k_98: ["TCL 98C8K (2025 AU)", "c8k98", "black", ["feet","wall"]],
  tcl_c7l_75: ["TCL 75C7L (2026 AU/UK)", "c7l75", "black", ["stand","wall"]],
@@ -86,6 +90,8 @@ const TCL_TV = {
 };
 const tclTvModel = c => Object.hasOwn(TCL_TV,c?.model) ? TCL_TV[c.model] : null;
 const reportedTvBrand = c => sonyTvModel(c) ? "sony" : tclTvModel(c) ? "tcl" : epsonProjectorModel(c) ? "epson" : "";
+// Android TV Remote's media_player can report an assumed playback state, not actual playback.
+const tclTvActualPlayback = (c,hass) => !tclTvModel(c) || ((hass?.entities?.[c.entity]?.platform !== "androidtv_remote") && hass?.states?.[c.entity]?.attributes?.assumed_state !== true);
 const reportedTvMeasuredVolume = a => typeof a?.volume_level==="number" && Number.isFinite(a.volume_level) && a.volume_level>=0 && a.volume_level<=1;
 const TV_STYLE_ALIASES={wall:"wall",mural:"wall",stand:"stand",pied:"stand",base:"stand",feet:"feet",pieds:"feet",legs:"feet"};
 const tclTvView = c => {
@@ -93,14 +99,18 @@ const tclTvView = c => {
  const [label,body,finish,mounts]=data, option=String(c.style || "").toLowerCase();
  const desired=option==="feet_narrow"?option:TV_STYLE_ALIASES[option], mount=mounts.includes(desired)?desired:mounts[0];
  const brushed=finish==="brushed_metal", nearEdge=["c8k","c8l","c8k98","c8l98","c845","s535"].includes(body);
- const basePath={c7l75:"M48 102h24v6h9v2H39v-2h9z",c745:"M45 102h3v3h24v-3h3l1 5v1H44v-1z",c845:"M45 102h30v6l1 1H44l1-1z",q825:"M58 103h4v6h34v2H24v-2h34z",c7k:"M51 101h18v7l8 3v2H43v-2l8-3z",c8k:"M52 101h16l2 7 10 2v2H40v-2l10-2z",c8l:"M54 101h12v7l12 2v2H42v-2l12-2z",c855:"M55 101h10v7h13l4 3v1H38v-1l4-3h13z",r655:"M54 101h12v8h12l3 2v2H39v-2l3-2h12z"};
- const legs=["c6k","r617","r635","c7k98","c8k98","c7l98","c8l98","c645","s325","s435","s535"].includes(body), left=mount==="feet_narrow"?37:({c7k98:13,c8k98:8,c7l98:9,c8l98:8,c645:12,s325:15,s435:14,s535:6}[body]??12), y=body==="r617"||body==="s325"?104:102.8;
- const foot=({c7k98:"M-2 102h5l-1 3-6 1v-1z",c8k98:"M-1 102h4l-1 3-4 1z",c7l98:"M-2 102h6v3l-9 1v-1z",c8l98:"M-2 102h3v2l-4 3v-3z",c645:"M0 102h2v2l-8 4h-2l7-5z",s325:"M0 104h3l5 8H6l-4-5-5 5h-3z",s435:"M0 103h3l5 5.5h-3l-3-3-5 3h-3z",s535:"M0 102h2v4l6 3H5l-4-3-3 4h-2z"}[body])|| (body==="c6k"?`M0 ${y}h3l5 6.5H6l-4-3-4 3h-2z`:
+ const basePath={c755:"M46.3 102h27.4v4.8l.5 1.4H45.8l.5-1.4z",c7l75:"M48 102h24v6h9v2H39v-2h9z",c745:"M45 102h3v3h24v-3h3l1 5v1H44v-1z",c845:"M45 102h30v6l1 1H44l1-1z",q825:"M58 103h4v6h34v2H24v-2h34z",c7k:"M51 101h18v7l8 3v2H43v-2l8-3z",c8k:"M52 101h16l2 7 10 2v2H40v-2l10-2z",c8l:"M54 101h12v7l12 2v2H42v-2l12-2z",c855:"M55 101h10v7h13l4 3v1H38v-1l4-3h13z",r655:"M54 101h12v8h12l3 2v2H39v-2l3-2h12z"};
+ const legs=["c6k","r617","r635","c7k98","c8k98","c7l98","c8l98","c645","s325","s435","s535","c655","rc650k","rp630k"].includes(body), left=mount==="feet_narrow"?37:({c7k98:13,c8k98:8,c7l98:9,c8l98:8,c645:12,c655:20,rc650k:10,rp630k:12,s325:15,s435:14,s535:6}[body]??12), y=body==="r617"||body==="s325"?104:102.8;
+ const foot=({c655:"M-1 102h2l3.3 6.2H3l-3-4.5-3.2 4.5h-1.2z",rc650k:"M0 102h2.4l5.6 5.4H5.6l-4.4-3.1-7.2 3.1h-2.5z",rp630k:"M0 102h2.7l3.3 4.7H3l-2.3-2.4-3.9 2.4H-5.9z",c7k98:"M-2 102h5l-1 3-6 1v-1z",c8k98:"M-1 102h4l-1 3-4 1z",c7l98:"M-2 102h6v3l-9 1v-1z",c8l98:"M-2 102h3v2l-4 3v-3z",c645:"M0 102h2v2l-8 4h-2l7-5z",s325:"M0 104h3l5 8H6l-4-5-5 5h-3z",s435:"M0 103h3l5 5.5h-3l-3-3-5 3h-3z",s535:"M0 102h2v4l6 3H5l-4-3-3 4h-2z"}[body])|| (body==="c6k"?`M0 ${y}h3l5 6.5H6l-4-3-4 3h-2z`:
   body==="r617"?`M0 ${y}h3l5 6H5l-3-3-6 3h-2z`:`M0 ${y}h3l4 7.1H5l-4-4-4 4h-3z`);
- const support= mount==="wall"?"":legs?`<g class="tcl-tv-feet" fill="${brushed?"#444e57":"#292f35"}" stroke="#626c75" stroke-width=".4"><path d="${foot}" transform="translate(${left} 0)"/><path d="${foot}" transform="translate(${120-left} 0) scale(-1 1)"/></g>`:
-  `<g class="tcl-tv-stand"><path d="${basePath[body]}" fill="${["c8l","q825"].includes(body)?"#545e64":"#282f37"}" stroke="#717b84" stroke-width=".45"/><path d="M46 110.7h28" stroke="#68747d" stroke-opacity=".7" stroke-width=".4"/></g>`;
- const y0=nearEdge?36.85:36, h=["r617","s325"].includes(body)?68.4:nearEdge?65.8:67.3;
- const edge=(body==="s325"?'<path d="M2 101.5h116v3H2z" fill="#33383d"/><path d="M3 102h114" stroke="#4a5157" stroke-width=".35"/>':body==="s435"?'<path d="M2 101.5h116" stroke="#525a61" stroke-width=".55"/><rect x="57.5" y="102" width="5" height="1.5" fill="#b7bdc1"/>':["c7k98","c8k98","c7l98","c8l98","c645","c745"].includes(body)?'<rect x="55" y="102" width="10" height=".65" rx=".15" fill="#22282b"/>':"")+ (brushed?'<path d="M2 102h116m-116 .6h116m-116 .6h116" stroke="#85909a" stroke-width=".23" stroke-opacity=".57"/>' :
+ const support= mount==="wall"?"":legs?`<g class="tcl-tv-feet" fill="${body==="rc650k"?"#59636b":body==="rp630k"?"#292f35":brushed?"#444e57":"#292f35"}" stroke="#626c75" stroke-width=".4"><path d="${foot}" transform="translate(${left} 0)"/><path d="${foot}" transform="translate(${120-left} 0) scale(-1 1)"/></g>`:
+  `<g class="tcl-tv-stand"><path d="${basePath[body]}" fill="${["c8l","q825"].includes(body)?"#545e64":"#282f37"}" stroke="#717b84" stroke-width=".45"/><path d="${body==="c755"?"M46 107.6h28":"M46 110.7h28"}" stroke="#68747d" stroke-opacity=".7" stroke-width=".4"/></g>`;
+ // Four exact 55-inch physical dimensions scaled to the 112-unit 16:9 active panel.
+ const exact={c655:[1224,708],c755:[1224,710],rc650k:[1225,712],rp630k:[1226,715]}[body];
+ const cabinetW=exact?112*exact[0]/1217.6:(nearEdge?113.7:116), cabinetX=60-cabinetW/2;
+ const y0=exact?37.5:nearEdge?36.85:36, h=exact?112*exact[1]/1217.6:["r617","s325"].includes(body)?68.4:nearEdge?65.8:67.3;
+ const trimExact=exact? `<path d="M${cabinetX} 101.6h${cabinetW}" stroke="${body==="rc650k"?"#92969b":"#535960"}" stroke-width=".5"/><rect x="59" y="102" width="2" height=".35" rx=".1" fill="#91969a"/>${body==="rc650k"||body==="rp630k"||body==="c655"?'<path d="M54 102.7h12v.7H54z" fill="#25292f"/>':""}`:"";
+ const edge=exact?trimExact:(body==="s325"?'<path d="M2 101.5h116v3H2z" fill="#33383d"/><path d="M3 102h114" stroke="#4a5157" stroke-width=".35"/>':body==="s435"?'<path d="M2 101.5h116" stroke="#525a61" stroke-width=".55"/><rect x="57.5" y="102" width="5" height="1.5" fill="#b7bdc1"/>':["c7k98","c8k98","c7l98","c8l98","c645","c745"].includes(body)?'<rect x="55" y="102" width="10" height=".65" rx=".15" fill="#22282b"/>':"")+ (brushed?'<path d="M2 102h116m-116 .6h116m-116 .6h116" stroke="#85909a" stroke-width=".23" stroke-opacity=".57"/>' :
   body==="c8l"?'<path d="M3.3 101.9h113.4" stroke="#737d87" stroke-width=".35"/>' : '<path d="M3 102h114" stroke="#65717d" stroke-opacity=".48" stroke-width=".35"/>');
  return `<defs>
   <clipPath id="ID-tcl-pane"><rect x="4" y="38" width="112" height="63" rx=".28"/></clipPath>
@@ -110,7 +120,7 @@ const tclTvView = c => {
  </defs>
  <g class="tcl-tv m-${c.model} f-${finish} mount-${mount} view-front"><title>${label}</title>
   ${tvAmbi(c)}${support}
-  <rect x="${nearEdge?3.15:2}" y="${y0}" width="${nearEdge?113.7:116}" height="${h}" rx=".45" fill="url(#ID-tcl-case)" stroke="#65727b" stroke-width=".45"/>
+  <rect x="${cabinetX}" y="${y0}" width="${cabinetW}" height="${h}" rx=".45" fill="url(#ID-tcl-case)" stroke="#65727b" stroke-width=".45"/>
   ${edge}
   <rect x="4" y="38" width="112" height="63" rx=".28" fill="url(#ID-tcl-off)"/>
   <g class="tv-content" clip-path="url(#ID-tcl-pane)">

@@ -749,7 +749,7 @@ ApplianceCardBase.prototype._render = function (m) {
       (m.reportedTvScene ? has(actualOff ? 128 : 256) : has(128) || has(256)) ? ["power", "mdi:power", "toggle", !actualOff] : null,
       !m.reportedTvScene && has(32) ? ["ch_up", "mdi:chevron-up", "channel_up", null] : null,
       !m.reportedTvScene && has(16) ? ["ch_down", "mdi:chevron-down", "channel_down", null] : null,
-      (m.reportedTvScene ? m.reportedTvBrand!=="epson" && ["playing","paused"].includes(String(m.main?.state)) && has(pp.paused ? 16384 : 1) : Number.isFinite(sf) && ((sf & 1) || (sf & 16384))) ? ["play_pause", off ? "mdi:play-pause" : pp.paused ? "mdi:play" : "mdi:pause", pp.paused ? "play" : "pause", !off && pp.paused] : null,
+      (m.reportedTvScene ? m.reportedTvBrand!=="epson" && tclTvActualPlayback(c,hass) && ["playing","paused"].includes(String(m.main?.state)) && has(pp.paused ? 16384 : 1) : Number.isFinite(sf) && ((sf & 1) || (sf & 16384))) ? ["play_pause", off ? "mdi:play-pause" : pp.paused ? "mdi:play" : "mdi:pause", pp.paused ? "play" : "pause", !off && pp.paused] : null,
       has(8) && (!m.reportedTvScene || typeof a.is_volume_muted === "boolean") ? ["mute", muted ? "mdi:volume-off" : "mdi:volume-high", "mute", muted] : null,
       vol ? ["vol_up", "mdi:volume-plus", "volume_up", null] : null,
       vol ? ["vol_down", "mdi:volume-minus", "volume_down", null] : null,

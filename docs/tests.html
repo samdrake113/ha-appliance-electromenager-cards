@@ -906,7 +906,7 @@ const lgSome=(list,full)=>full||/[?&]all\b/.test(location.search)?list:list.filt
  // TCL C-series and Roku TV: physical fronts plus reported, capability-gated states.
  {
   const e='media_player.tcl_tv',sc='switch.tcl_screen';
-  const expected={tcl_c7k_98:["black","feet"],tcl_c8k_98:["black","feet"],tcl_c7l_75:["black","stand"],tcl_c7l_98:["black","feet"],tcl_c8l_98:["black","feet"],tcl_c645_55:["black","feet"],tcl_c745_55:["black","stand"],tcl_c845_65:["black","stand"],tcl_roku_s325_32:["black","feet"],tcl_roku_s435_55:["black","feet"],tcl_roku_s535_55:["brushed_metal","feet"],tcl_roku_q825_65:["brushed_metal","stand"],tcl_c6k:['black','feet'],tcl_c7k:['black','stand'],tcl_c8k:['black','stand'],tcl_c8l:['black','stand'],tcl_c855k:['black','stand'],tcl_roku_6_2018:['brushed_metal','feet'],tcl_roku_r635_65:['brushed_metal','feet'],tcl_roku_r655_65:['black','stand']};
+  const expected={tcl_c655_55:["black","feet"],tcl_c755_55:["black","stand"],tcl_roku_rc650k_55:["brushed_metal","feet"],tcl_roku_rp630k_55:["brushed_metal","feet"],tcl_c7k_98:["black","feet"],tcl_c8k_98:["black","feet"],tcl_c7l_75:["black","stand"],tcl_c7l_98:["black","feet"],tcl_c8l_98:["black","feet"],tcl_c645_55:["black","feet"],tcl_c745_55:["black","stand"],tcl_c845_65:["black","stand"],tcl_roku_s325_32:["black","feet"],tcl_roku_s435_55:["black","feet"],tcl_roku_s535_55:["brushed_metal","feet"],tcl_roku_q825_65:["brushed_metal","stand"],tcl_c6k:['black','feet'],tcl_c7k:['black','stand'],tcl_c8k:['black','stand'],tcl_c8l:['black','stand'],tcl_c855k:['black','stand'],tcl_roku_6_2018:['brushed_metal','feet'],tcl_roku_r635_65:['brushed_metal','feet'],tcl_roku_r655_65:['black','stand']};
   const form=JSON.stringify(customElements.get('appliance-tv-card').getConfigForm().schema);
   for(const [model,[finish,mount]] of Object.entries(expected)){
    ok('TCL editor exact '+model,form.includes(JSON.stringify(model)));
@@ -928,6 +928,29 @@ const lgSome=(list,full)=>full||/[?&]all\b/.test(location.search)?list:list.filt
   ok('TCL uses only sourced media features',!controls(r(a,'on')).length&&!controls(r(a,'on',{app_name:'Netflix',supported_features:sf})).includes('play_pause')&&controls(r(a,'playing',{supported_features:sf})).includes('play_pause'));
   ok('TCL tracks not channels',!controls(r(a,'playing',{supported_features:16|32})).some(k=>k==='ch_up'||k==='ch_down'));
   ok('TCL actual source overlay hides when screen explicitly off',!r(a,'on').querySelector('.tv-src')&&!!r(a,'playing',{source:'HDMI 1'}).querySelector('.tv-src')&&!r(a,'playing',{source:'HDMI 1'},'off').querySelector('.tv-src'));
+  // Regional TCL 55-inch exact fronts: wall mount, native stands, state and command guards.
+  for(const model of ['tcl_c655_55','tcl_c755_55','tcl_roku_rc650k_55','tcl_roku_rp630k_55']){
+   const k=makeTv(model,'wall'),v=r(k,'on').querySelector('.tcl-tv.mount-wall');
+   ok('TCL regional wall '+model,!!v&&!v.querySelector('.tcl-tv-feet,.tcl-tv-stand'));
+   k.el.remove();
+   const rem='remote.tcl', t=make('tv',{entity:e,model,entity_remote:rem,show_navigation:true,show_controls:true}), isRoku=model.includes('roku'), good=isRoku?'roku':'androidtv_remote', wrong=isRoku?'androidtv_remote':'roku';
+   const nav=(rp,remoteState)=>t.feed({[e]:'on',[rem]:remoteState},{[rem]:{platform:rp}});
+   ok('TCL regional native remote '+model,!!nav(good,'on').querySelector('button[data-nav="home"]')&&!!t.el._tvWay());
+   ok('TCL regional wrong-platform remote '+model,!nav(wrong,'on').querySelector('button[data-nav]')&&!t.el._tvWay());
+   ok('TCL regional unavailable remote '+model,!nav(good,'unavailable').querySelector('button[data-nav]')&&!t.el._tvWay());
+   t.el.remove();
+  }
+  const g=makeTv('tcl_c655_55','feet'), gp={[e]:{platform:'androidtv_remote'}}, real={[e]:{platform:'cast'}};
+  const playAttrs={supported_features:1|16384};
+  const ass=g.feed({[e]:['playing',playAttrs],[sc]:'on'},gp);
+  ok('TCL Android TV Remote assumed playback is inert',ass.querySelector('#wrap').classList.contains('tcl-scene-on')&&!moves(ass)&&!controls(ass).includes('play_pause'));
+  const calls=[];g.el._hass.callService=(...args)=>calls.push(args);g.el._spkCmd('play_pause');
+  ok('TCL direct assumed playback command rejected',calls.length===0);
+  const explicit=g.feed({[e]:['playing',{...playAttrs,assumed_state:true}],[sc]:'on'},real);
+  ok('TCL assumed_state flag is inert',explicit.querySelector('#wrap').classList.contains('tcl-scene-on')&&!moves(explicit));
+  const verified=g.feed({[e]:['playing',playAttrs],[sc]:'on'},real);
+  ok('TCL actual separately mapped playback allowed',verified.querySelector('#wrap').classList.contains('tcl-scene-playing')&&controls(verified).includes('play_pause'));
+  g.el.remove();
   for(const o of [a,b,c])o.el.remove();
  }
  // Sony BRAVIA models: orthographic fronts and exact mounting variants observe reported states only.

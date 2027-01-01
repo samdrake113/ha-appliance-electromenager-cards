@@ -511,7 +511,7 @@ ApplianceCardBase.prototype._compute = function () {
       } else if (c.entity && !main && sw?.state !== "off") m.status = "unavailable";
       const display = S(c.screen_switch);
       m.reportedTvScene = m.status !== "screen_on" ? m.status : display?.state === "off" ? "dark" :
-        tvBrand!=="epson" && dom === "media_player" && ["playing","paused","buffering","idle"].includes(ms) ? ms : "on";
+        tvBrand!=="epson" && dom === "media_player" && tclTvActualPlayback(c,hass) && ["playing","paused","buffering","idle"].includes(ms) ? ms : "on";
       m.reportedTvMuted = dom === "media_player" && m.status === "screen_on" && main?.attributes?.is_volume_muted === true;
     }
   } else if (kind === "range_hood") {
