@@ -89,6 +89,8 @@ The blue drop means the mop is attached. The outer arc shows the battery level w
 
 ### Shark Matrix Plus (UK)
 
+![Shark Matrix Plus RV2620WKUK front-view cleaning animation](../shark-matrix-rv2620wkuk.gif)
+
 Choose `shark_matrix_rv2620wkuk_black` for the black **RV2620WKUK**. This is an original front view rather than a generic top-view silhouette. The optional `shark_dock` selects robot only (`none`, default), `standard` or `autoempty` artwork. Select the physical dock you own: the drawing does not discover it, and a static station does not indicate dust emptying, mopping or charging.
 
 ```yaml
