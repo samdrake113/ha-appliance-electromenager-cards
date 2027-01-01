@@ -4056,6 +4056,16 @@
     "f_show_source": "Mostrar a lista de fontes"
   },
   "solar_house": {
+    "inverter_ac_l1": "Potência (AC) L1",
+    "inverter_ac_l2": "Potência (AC) L2",
+    "inverter_ac_l3": "Potência (AC) L3",
+    "inverter_pv1_power": "Entradas solares (potência FV) 1",
+    "inverter_pv2_power": "Entradas solares (potência FV) 2",
+    "f_entity_inverter_ac_l1": "Potência (AC) L1",
+    "f_entity_inverter_ac_l2": "Potência (AC) L2",
+    "f_entity_inverter_ac_l3": "Potência (AC) L3",
+    "f_entity_inverter_pv1_power": "Entradas solares (potência FV) 1",
+    "f_entity_inverter_pv2_power": "Entradas solares (potência FV) 2",
     "inverter_fault": "Erro",
     "inverter_off": "Desligado",
     "inverter_producing": "Produzindo",

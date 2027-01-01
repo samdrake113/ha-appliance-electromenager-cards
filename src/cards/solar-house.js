@@ -32,7 +32,47 @@
     solaredge_home_wave_se5000h:{name:'SolarEdge Home Wave SE5000H-RW000BEN4',kind:'setapp',width:370,height:280},
     solaredge_home_hub_se10k_rwb48:{name:'SolarEdge Home Hub SE10K-RWB48',kind:'hub',width:317,height:907},
   });
-  const INVERTER_MODELS=Object.freeze({...FRONIUS,...SOLAREDGE});
+  // Exact OEM rating fronts, native SolaX 3.2.4 decoder families.
+  // Only the X3 G4 exposes a native run-mode text in these profiles.
+  const SOLAX=Object.freeze({
+    solax_x1_hybrid_g3_3_0t:{name:'SolaX X1-Hybrid G3 3.0T',shape:'hybrid3',width:476,height:464},
+    solax_x1_hybrid_g4_3_7d:{name:'SolaX X1-Hybrid G4 3.7-D',shape:'hybrid4',width:482,height:417},
+    solax_x1_hybrid_g4_5_0d:{name:'SolaX X1-Hybrid G4 5.0-D',shape:'hybrid4',width:482,height:417},
+    solax_x3_hybrid_g3_8_0t:{name:'SolaX X3-Hybrid G3 8.0T',shape:'hybrid3',width:457,height:654},
+    solax_x3_hybrid_g4_10_0d:{name:'SolaX X3-Hybrid G4 10.0-D',shape:'hybrid4',width:503,height:503,phases:true,status:true},
+    solax_x1_boost_g3_3_0:{name:'SolaX X1-Boost G3 3.0T',shape:'boost3',width:341.5,height:430},
+    solax_x1_boost_g3_3_6:{name:'SolaX X1-Boost G3 3.6T',shape:'boost3',width:341.5,height:430},
+    solax_x1_boost_g3_5_0:{name:'SolaX X1-Boost G3 5.0T',shape:'boost3',width:341.5,height:430},
+    solax_x1_boost_g4_3k:{name:'SolaX X1-Boost 3K-G4',shape:'boost4',width:404,height:274},
+  });
+  const SX_MODES={waiting:'standby',checking:'unknown',normal:'running',fault:'fault','permanent fault':'fault',updating:'unknown','eps check':'unknown','eps mode':'unknown','self test':'unknown',idle:'idle',standby:'standby'};
+  const solaxPower=(states,id,pv=false)=>{
+    const sensor=String(id||'').startsWith('sensor.')?states[id]:null,u=sensor?.attributes?.unit_of_measurement,dc=sensor?.attributes?.device_class,raw=String(sensor?.state??'').trim(),units={W:1,kW:1000,MW:1000000};
+    if(!Object.hasOwn(units,u)||dc&&dc!=='power'||!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))return null;
+    const v=Number(raw)*units[u];return Number.isFinite(v)&&(!pv||v>=0)?v:null;
+  };
+  const sxFields=p=>[...(p.phases?[1,2,3].map(i=>'inverter_ac_l'+i):['inverter_ac_power']),'inverter_pv1_power','inverter_pv2_power'];
+  const sxIsPV=k=>k.startsWith('inverter_pv');
+  function solaxTelemetry(states,c){
+    const p=SOLAX[c.model],fields=sxFields(p),rows=Object.fromEntries(fields.map(k=>[k,solaxPower(states,c['entity_'+k],sxIsPV(k)||p.shape.startsWith('boost'))]));
+    const sid=p.status&&c.entity_inverter_status,native=String(String(sid||'').startsWith('sensor.')?states[sid]?.state??'':'').trim(),status=native.toLowerCase(),mapped=[...fields.map(k=>c['entity_'+k]),sid].filter(Boolean);
+    const offline=mapped.length>0&&mapped.every(id=>states[id]?.state==='unavailable'),state=offline?'unavailable':Object.hasOwn(SX_MODES,status)?SX_MODES[status]:'unknown';
+    return {rows,state,label:!offline&&Object.hasOwn(SX_MODES,status)?native:null,active:fields.some(k=>!sxIsPV(k)&&rows[k]!==null&&rows[k]!==0)&&(state==='running'||!sid&&!offline)};
+  }
+  function solaxPortrait(model){
+    const m=SOLAX[model],scale=Math.min(170/m.height,228/m.width),w=m.width*scale,h=m.height*scale,x=(280-w)/2,y=(184-h)/2,k=m.shape,g3=k==='hybrid3',boost4=k==='boost4',boost3=k==='boost3';
+    const bolt=(a,b)=>`<g><circle cx="${a}" cy="${b}" r="1.9" fill="#bfc3c1" stroke="#838b89" stroke-width=".5"/><path d="M${a-.8} ${b}h1.6m-.8-.8v1.6" stroke="#848b88" stroke-width=".35"/></g>`;
+    const brand=`<g transform="translate(${w/2} ${h*.25})"><text text-anchor="middle" fill="#252729" font-family="sans-serif" font-size="${Math.min(12,w*.085)}" font-weight="800" letter-spacing="-.5">SOLAX</text><text x="${w*.12}" y="4.7" text-anchor="end" fill="#414546" font-size="4.5" font-weight="600">POWER</text></g>`;
+    const py=h*(boost4?.64:g3?.39:boost3?.47:.53),ph=h*(boost4?.15:g3?.18:boost3?.28:.23),pw=w*(boost4?.90:g3?.31:boost3?.33:.30),px=(w-pw)/2;
+    const displayW=pw*(boost4?.20:.53),dx=w/2-displayW/2,dy=py+ph*(boost4?.26:.14),dh=ph*(boost4?.48:.24);
+    const panel=`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="${boost4?.65:1.8}" fill="url(#sx-panel)" stroke="#2f3638" stroke-width=".45"/><rect x="${dx}" y="${dy}" width="${displayW}" height="${dh}" rx=".35" fill="${boost4?'#70777a':'#53634d'}" stroke="#45534b" stroke-width=".45"/>
+    ${boost4?`<g fill="none" stroke="#a4aeb2" stroke-width=".7">${[px+pw*.29,px+pw*.35,px+pw*.65,px+pw*.71].map(a=>`<rect x="${a-1.4}" y="${py+ph*.39}" width="2.8" height="2.8" rx=".35"/>`).join('')}</g>`:`<g fill="#777f80">${[.32,.5,.68].map(t=>`<circle cx="${px+pw*t}" cy="${py+ph*.51}" r=".9"/>`).join('')}</g><g fill="none" stroke="#929c9b" stroke-width=".7">${[.28,.43,.58,.73].map(t=>`<circle cx="${px+pw*t}" cy="${py+ph*.75}" r="1.8"/>`).join('')}</g>`}`;
+    const ports=(boost4?[]:boost3?[.46,.63]:g3?[.25,.39,.55,.76]:[.20,.26,.36,.50,.75]).map((v,i)=>`<rect x="${w*v-2.4}" y="${h-.4}" width="${i===4?10:4.8}" height="${i===4?6:4}" rx=".9" fill="#33383b" stroke="#71797c" stroke-width=".45"/>`).join('');
+    return `<svg class="fronius-svg solax-svg" viewBox="0 0 280 210" aria-hidden="true"><defs><linearGradient id="sx-shell" x2=".85" y2="1"><stop stop-color="#fff"/><stop offset=".06" stop-color="#eff0eb"/><stop offset=".8" stop-color="#dedfd9"/><stop offset="1" stop-color="#c0c5c2"/></linearGradient><linearGradient id="sx-panel" x2="1" y2="1"><stop stop-color="#141719"/><stop offset=".53" stop-color="#24292c"/><stop offset=".55" stop-color="#434a4a"/><stop offset=".7" stop-color="#282c2b"/><stop offset="1" stop-color="#101414"/></linearGradient></defs>
+      <g class="solax-portrait" data-model="${model}" data-view="front" data-finish="white" transform="translate(${x.toFixed(3)} ${y.toFixed(3)})"><rect x="1.5" y="2" width="${w}" height="${h}" rx="${g3?4:10}" fill="#000" opacity=".13"/><rect width="${w}" height="${h}" rx="${g3?5:10}" fill="url(#sx-shell)" stroke="#bac1bf" stroke-width=".65"/><rect x="1.2" y="1.2" width="${w-2.4}" height="${h-2.4}" rx="${g3?4:9}" fill="none" stroke="#f5f6f0" stroke-width=".7"/>
+      ${g3?`<path d="M1 ${h*.63}H${w-1}" stroke="#aeb6b0" stroke-width=".8"/>${[4,w-4].flatMap(a=>[h*.69,h-.05*h].map(b=>bolt(a,b))).join('')}`:''}${brand}${panel}${ports}</g><g transform="translate(140 196)" class="fronius-ac-symbol"><path d="M-28 0h17m2 0q4-9 8 0t8 0m2 0h17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></g></svg>`;
+  }
+  const INVERTER_MODELS=Object.freeze({...FRONIUS,...SOLAREDGE,...SOLAX});
   const SOLAREDGE_STATUS_ALIASES=Object.freeze({i_status_off:'off',i_status_sleeping:'sleeping',i_status_starting:'starting',i_status_mppt:'producing',i_status_throttled:'throttled',i_status_shutting_down:'shutting_down',i_status_fault:'fault',i_status_standby:'standby'});
   const SOLAREDGE_STATUS=new Set(['fault','off','producing','shutting_down','sleeping','standby','starting','throttled']);
   function solarEdgeTelemetry(states,c){
@@ -116,13 +156,13 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
 .fronius-card .head{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;align-items:start}
 .fronius-card .title{min-width:0;min-height:2.6em;line-height:1.3;overflow-wrap:anywhere}
 .fronius-card .badge{justify-self:start}
-.solaredge-card .title{display:block;-webkit-line-clamp:unset;overflow:visible}
+.solax-card .title,.solaredge-card .title{display:block;-webkit-line-clamp:unset;overflow:visible}
 .fronius-svg{max-width:calc(280px * var(--illus-scale,1));overflow:visible}
 .fronius-card .fronius-ac-symbol{color:#9aa1a9;opacity:.3}
 .fronius-card.fronius-active .fronius-ac-symbol{color:#29a6da;opacity:1;animation:shpulse 1.2s ease-in-out infinite}
 .fronius-card.fronius-fault .badge,.fronius-card.fronius-error .badge{background:color-mix(in srgb,#d64242 20%,transparent);color:#d64242}
 .fronius-card.fronius-producing .badge,.fronius-card.fronius-throttled .badge,.fronius-card.fronius-running .badge{background:color-mix(in srgb,#29a6da 20%,transparent);color:#29a6da}
-.fronius-card.fronius-unavailable .solaredge-portrait,.fronius-card.fronius-unavailable .fronius-portrait{opacity:.56}
+.fronius-card.fronius-unavailable .solax-portrait,.fronius-card.fronius-unavailable .solaredge-portrait,.fronius-card.fronius-unavailable .fronius-portrait{opacity:.56}
 @media(prefers-reduced-motion:reduce){.fronius-card *,.fronius-card *::before,.fronius-card *::after{animation:none!important;transition:none!important}}
 /* ciel : clair le jour, bleu nuit la nuit */
 .sky{transition:fill 1s}.night .sky{fill:#1b2440}
@@ -158,6 +198,8 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
 .tile .l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .l ha-icon{--mdc-icon-size:13px;flex:none}
 .tile .v{font-size:14px;line-height:18px;font-weight:600;color:var(--primary-text-color);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.solax-card .tiles{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.solax-card .tile .l span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .tile .s{font-size:10px;color:var(--secondary-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.hide,.tiles.hide{display:none}
 .noanim *{animation:none!important}
@@ -370,19 +412,21 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
 
     _buildFronius() {
       const root=this.shadowRoot||this.attachShadow({mode:'open'}), model=this._c.model;
-      root.innerHTML=`<style>${CSS}</style><ha-card class="fronius-card"><div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div></div>${Object.hasOwn(SOLAREDGE,model)?solarEdgePortrait(model):froniusPortrait(model)}<div class="tiles" id="shtiles"><div class="tile" data-k="inverter_ac_power"><div class="l"><ha-icon icon="mdi:sine-wave"></ha-icon><span class="lbl"></span></div><div class="v"></div><div class="s"></div></div></div></ha-card>`;
-      window.applianceBindIllus(this,root.querySelector('svg'),()=>this._more(this._c.entity_inverter_ac_power||this._c.entity_inverter_status));
-      root.querySelector('.tile').addEventListener('click',()=>this._more(this._c.entity_inverter_ac_power));
+      const sx=SOLAX[model],keys=sx?sxFields(sx).filter(k=>!sxIsPV(k)||this._c['entity_'+k]):['inverter_ac_power'];
+      const tile=k=>`<div class="tile" data-k="${k}"><div class="l"><ha-icon icon="${sxIsPV(k)?'mdi:solar-power':'mdi:sine-wave'}"></ha-icon><span class="lbl"></span></div><div class="v"></div><div class="s"></div></div>`;
+      root.innerHTML=`<style>${CSS}</style><ha-card class="fronius-card"><div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div></div>${sx?solaxPortrait(model):Object.hasOwn(SOLAREDGE,model)?solarEdgePortrait(model):froniusPortrait(model)}<div class="tiles" id="shtiles">${keys.map(tile).join('')}</div></ha-card>`;
+      window.applianceBindIllus(this,root.querySelector('svg'),()=>this._more(keys.map(k=>this._c['entity_'+k]).find(Boolean)||this._c.entity_inverter_status));
+      root.querySelectorAll('.tile').forEach(el=>el.addEventListener('click',()=>this._more(this._c['entity_'+el.dataset.k])));
       this._root=root;this._card=root.querySelector('ha-card');this._built=true;
     }
     _renderFronius() {
-      if(!this._built)this._buildFronius();const c=this._c,r=this._root,t=Object.hasOwn(SOLAREDGE,c.model)?solarEdgeTelemetry(this._hass.states,c):froniusTelemetry(this._hass.states,c);
-      this._card.className=`fronius-card${Object.hasOwn(SOLAREDGE,c.model)?' solaredge-card':''} fronius-${t.state}${t.active?' fronius-active':''}${c.animations===false?' noanim':''}`;
+      if(!this._built)this._buildFronius();const c=this._c,r=this._root,t=Object.hasOwn(SOLAX,c.model)?solaxTelemetry(this._hass.states,c):Object.hasOwn(SOLAREDGE,c.model)?solarEdgeTelemetry(this._hass.states,c):froniusTelemetry(this._hass.states,c);
+      this._card.className=`fronius-card${Object.hasOwn(SOLAX,c.model)?' solax-card':Object.hasOwn(SOLAREDGE,c.model)?' solaredge-card':''} fronius-${t.state}${t.active?' fronius-active':''}${c.animations===false?' noanim':''}`;
       r.getElementById('shtitle').textContent=c.name||INVERTER_MODELS[c.model].name;
-      const badge=r.getElementById('shbadge');badge.textContent=this._t('inverter_'+t.state);badge.style.display=c.show_status===false?'none':'';
+      const badge=r.getElementById('shbadge');badge.textContent=t.label||this._t('inverter_'+t.state);badge.style.display=c.show_status===false?'none':'';
       const tiles=r.getElementById('shtiles');tiles.classList.toggle('hide',c.show_tiles===false);
-      r.querySelector('.tile .lbl').textContent=this._l('inverter_ac_power');
-      r.querySelector('.tile .v').textContent=t.watts===null?'—':`${(t.watts===0?0:t.watts).toLocaleString(window.applianceLocale(c,this._hass),{maximumFractionDigits:1})} W`;
+      const fmt=w=>w===null?'—':`${(w===0?0:w).toLocaleString(window.applianceLocale(c,this._hass),{maximumFractionDigits:1})} W`;
+      r.querySelectorAll('#shtiles .tile').forEach(el=>{const k=el.dataset.k;if(t.rows?!Object.hasOwn(t.rows,k):k!=='inverter_ac_power')return;el.querySelector('.lbl').textContent=this._l(k);el.querySelector('.v').textContent=fmt(t.rows?t.rows[k]:t.watts);});
     }
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
@@ -516,7 +560,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       this._form.hass = this._hass; this._form.data = { ...this._c };
       const model={name:'model',selector:{select:{mode:'dropdown',options:[{value:'default',label:tr.name},...Object.entries(INVERTER_MODELS).map(([value,m])=>({value,label:m.name}))]}}};
       if(Object.hasOwn(INVERTER_MODELS,this._c?.model)) this._form.schema=[
-        {name:'name',selector:{text:{}}},model,pw('entity_inverter_ac_power'),{name:'entity_inverter_status',selector:{entity:{domain:'sensor'}}},
+        {name:'name',selector:{text:{}}},model,...(Object.hasOwn(SOLAX,this._c?.model)?[...sxFields(SOLAX[this._c.model]).map(k=>pw('entity_'+k)),...(SOLAX[this._c.model].status?[{name:'entity_inverter_status',selector:{entity:{domain:'sensor'}}}]:[])]:[pw('entity_inverter_ac_power'),{name:'entity_inverter_status',selector:{entity:{domain:'sensor'}}}]),
         {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
         {name:'transparent',selector:{boolean:{}}},...window.applianceTileFields(this._hass),{name:'extra_tiles',selector:{object:{}}},...window.applianceActionFields,window.applianceLanguageField(T),
         {type:'grid',name:'',schema:[bool('show_status'),bool('show_tiles'),bool('animations')]},

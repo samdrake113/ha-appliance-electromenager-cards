@@ -2796,6 +2796,16 @@
     "f_show_source": "Zobrazit seznam zdrojů"
   },
   "solar_house": {
+    "inverter_ac_l1": "Výkon (AC) L1",
+    "inverter_ac_l2": "Výkon (AC) L2",
+    "inverter_ac_l3": "Výkon (AC) L3",
+    "inverter_pv1_power": "Solární vstupy (výkon FV) 1",
+    "inverter_pv2_power": "Solární vstupy (výkon FV) 2",
+    "f_entity_inverter_ac_l1": "Výkon (AC) L1",
+    "f_entity_inverter_ac_l2": "Výkon (AC) L2",
+    "f_entity_inverter_ac_l3": "Výkon (AC) L3",
+    "f_entity_inverter_pv1_power": "Solární vstupy (výkon FV) 1",
+    "f_entity_inverter_pv2_power": "Solární vstupy (výkon FV) 2",
     "inverter_fault": "Chyba",
     "inverter_off": "Vypnuto",
     "inverter_producing": "Vyrábí",

@@ -3455,6 +3455,16 @@
     "f_show_source": "die Quellenliste anzeigen"
   },
   "solar_house": {
+    "inverter_ac_l1": "Leistung (AC) L1",
+    "inverter_ac_l2": "Leistung (AC) L2",
+    "inverter_ac_l3": "Leistung (AC) L3",
+    "inverter_pv1_power": "Solareingänge (PV-Leistung) 1",
+    "inverter_pv2_power": "Solareingänge (PV-Leistung) 2",
+    "f_entity_inverter_ac_l1": "Leistung (AC) L1",
+    "f_entity_inverter_ac_l2": "Leistung (AC) L2",
+    "f_entity_inverter_ac_l3": "Leistung (AC) L3",
+    "f_entity_inverter_pv1_power": "Solareingänge (PV-Leistung) 1",
+    "f_entity_inverter_pv2_power": "Solareingänge (PV-Leistung) 2",
     "inverter_fault": "Fehler",
     "inverter_off": "Aus",
     "inverter_producing": "Erzeugt",

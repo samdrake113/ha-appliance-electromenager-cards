@@ -4056,6 +4056,16 @@
     "f_show_source": "Kaynak listesini göster"
   },
   "solar_house": {
+    "inverter_ac_l1": "Güç (AC) L1",
+    "inverter_ac_l2": "Güç (AC) L2",
+    "inverter_ac_l3": "Güç (AC) L3",
+    "inverter_pv1_power": "Güneş girişleri (PV gücü) 1",
+    "inverter_pv2_power": "Güneş girişleri (PV gücü) 2",
+    "f_entity_inverter_ac_l1": "Güç (AC) L1",
+    "f_entity_inverter_ac_l2": "Güç (AC) L2",
+    "f_entity_inverter_ac_l3": "Güç (AC) L3",
+    "f_entity_inverter_pv1_power": "Güneş girişleri (PV gücü) 1",
+    "f_entity_inverter_pv2_power": "Güneş girişleri (PV gücü) 2",
     "inverter_fault": "Hata",
     "inverter_off": "Kapalı",
     "inverter_producing": "Üretiyor",
