@@ -343,6 +343,39 @@ svg.usp{display:block;width:100%;max-width:calc(320px * var(--illus-scale,1));he
       },
     };
   })();
+  // Read-only, face-on FIBARO detector illustrations. The ring is dashboard UI,
+  // not physical LED/siren telemetry. Do not derive alarms from numeric readings.
+  const FB = (() => {
+    const names = {
+      fibaro_fgsd_002: 'FIBARO Smoke Sensor (FGSD-002)',
+      fibaro_fgcd_001: 'FIBARO CO Sensor (FGCD-001)',
+      fibaro_fgfs_101: 'FIBARO Flood Sensor (FGFS-101)',
+    };
+    const has = (m) => Object.hasOwn(names, m);
+    const options = (...keys) => keys.map(value => ({ value, label: names[value] }));
+    const binary = (s, dc) => s && s.entity_id?.startsWith('binary_sensor.') && s.attributes?.device_class === dc && /^(on|off)$/.test(s.state) ? s : null;
+    const battery = (s) => binary(s, 'battery') || (s?.entity_id?.startsWith('sensor.') && s.attributes?.device_class === 'battery' && s.attributes?.unit_of_measurement === '%' && /^\d+(?:\.\d+)?$/.test(s.state) && Number(s.state) <= 100 ? s : null);
+    const css = `
+svg.fb-front{max-width:calc(200px * var(--illus-scale,1))}
+.fb-status{fill:none;stroke:#a3acb6;stroke-width:3.2;opacity:0;transform-box:view-box;transform-origin:100px 74px}
+.alarm .fb-status{stroke:var(--sd-alert,#db4437);opacity:1;animation:fb-pulse 1.2s ease-in-out infinite}
+.co .fb-status{stroke:var(--sd-warn,#ffa000);opacity:1;animation:fb-pulse 1.2s ease-in-out infinite}
+.leak .fb-status{stroke:#2b9af9;opacity:1;animation:fb-pulse 1.2s ease-in-out infinite}
+.low_battery .fb-status,.fault .fb-status{stroke:#ffa000;opacity:.85}
+.unavailable .fb-status{stroke:#929ba4;opacity:.65;stroke-dasharray:3 5}
+@keyframes fb-pulse{0%,100%{opacity:.5;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.fb-status{animation:none!important}}
+`;
+    const svg = (m) => {
+      const leak = m === 'fibaro_fgfs_101', co = m === 'fibaro_fgcd_001';
+      const body = leak
+        ? '<ellipse cx="100" cy="80" rx="57" ry="46" fill="#111" opacity=".18"/><path d="M100 18A56 56 0 1 1 100 130A56 56 0 1 1 100 18Z" fill="url(#fb-shell)" stroke="#b6bbc1" stroke-width="1.2"/><path d="M53 63Q62 38 88 30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M51 94Q76 122 113 118" fill="none" stroke="#d4d7da" stroke-width="1.2"/><text x="100" y="78" font-size="8" text-anchor="middle" letter-spacing=".8" fill="#8b9196" font-family="sans-serif">FLOOD SENSOR</text>'
+        : `<circle cx="100" cy="76" r="54" fill="#111" opacity=".19"/><circle cx="100" cy="73" r="53" fill="url(#fb-metal)" stroke="#767d84" stroke-width=".9"/><circle cx="100" cy="73" r="51" fill="url(#fb-shell)" stroke="#c5cad0" stroke-width=".8"/><circle cx="100" cy="73" r="48" fill="none" stroke="#fff" stroke-opacity=".8"/>${co ? '<circle cx="100" cy="73" r="26" fill="url(#fb-inner)" stroke="#cdd1d5" stroke-width="1"/><circle cx="100" cy="73" r="8" fill="url(#fb-inner)" stroke="#aeb5bc" stroke-width="1"/><text x="100" y="110" text-anchor="middle" font-size="7" fill="#9a9da0" letter-spacing="1" font-family="sans-serif">CO SENSOR</text>' : '<circle cx="100" cy="73" r="26" fill="url(#fb-inner)" stroke="#d2d6da" stroke-width=".8"/><circle cx="100" cy="73" r="8.5" fill="url(#fb-inner)" stroke="#bfc5cb"/><circle cx="100" cy="73" r="6.4" fill="#f0f2f4"/><path d="M97 70Q100 67 103 70" stroke="#fff" fill="none" stroke-width=".9"/>'}`;
+      return `<svg class="fb-front" viewBox="0 0 200 150" role="img" aria-label="${names[m]}"><defs><radialGradient id="fb-shell" cx=".33" cy=".22" r=".85"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f7f8f9"/><stop offset="1" stop-color="#d5d8db"/></radialGradient><linearGradient id="fb-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c0c4c8"/><stop offset=".5" stop-color="#888e93"/><stop offset="1" stop-color="#d5d9dc"/></linearGradient><radialGradient id="fb-inner" cx=".3" cy=".2" r=".85"><stop stop-color="#fff"/><stop offset="1" stop-color="#dce0e3"/></radialGradient></defs><circle class="fb-status" cx="100" cy="74" r="64"/>${body}</svg>`;
+    };
+    return { has, names, options, binary, battery, css, svg };
+  })();
+  const isFibaro = (m) => m === "fibaro_fgfs_101";
 
   // états reconnus : on / off des binary_sensor, et textes des capteurs (toutes langues des traductions)
   const WET_RE = /^(on|true|yes|1|wet|leak|leaking|detected|water|alarm|triggered)$/i;
@@ -521,6 +554,22 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 
     _compute() {
       const c = this._c, probes = list(c.entity_leak);
+      if (isFibaro(c.model)) {
+        const usable = probes.filter(i => FB.binary(this._st(i), 'moisture'));
+        const wet = usable.filter(i => this._st(i).state === 'on');
+        const off = probes.filter(i => !usable.includes(i)), partial = usable.length > 0 && off.length > 0;
+        const bats = list(c.entity_battery).map(i => FB.battery(this._st(i))).filter(Boolean);
+        const binLow = bats.some(s => s.entity_id.startsWith('binary_sensor.') && s.state === 'on');
+        const pcts = bats.filter(s => s.entity_id.startsWith('sensor.')).map(s => Number(s.state));
+        const bat = pcts.length ? Math.min(...pcts) : NaN;
+        const low = binLow || (Number.isFinite(bat) && bat < Number(c.battery_low));
+        const tS = this._st(c.entity_temperature), tc = window.applianceTemp ? window.applianceTemp(this._hass, c) : null;
+        const t = tS?.attributes?.device_class === 'temperature' && ['°C','°F'].includes(tS.attributes.unit_of_measurement) ? this._num(tS) : NaN;
+        const temp = tc ? tc.conv(t, tS) : t;
+        const last = (wet.length ? wet : usable).map(i => this._st(i).last_changed).sort().pop();
+        const st = wet.length ? 'leak' : !usable.length || partial ? 'unavailable' : low ? 'low_battery' : 'dry';
+        return { st, freeze: false, probes, usable, wet, last, bat, low, binLow, batteryKnown: bats.length > 0, valveClosed: false, vS: null, temp, tc, off, partial };
+      }
       const usable = probes.filter((i) => this._ok(this._st(i)));
       const wet = probes.filter((i) => this._wet(this._st(i)));
       // dernier changement : la sonde mouillée la plus récente, sinon la sonde changée en dernier
@@ -543,21 +592,21 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       return { st, freeze, probes, usable, wet, last: pick, bat, low, binLow, valveClosed, vS, temp, tc, off, partial };
     }
 
-    _title() { return this._c.name || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
+    _title() { return this._c.name || (isFibaro(this._c.model) ? FB.names[this._c.model] : "") || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const ring = RINGS[this._c.model];
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${isFibaro(this._c.model) ? FB.css : ''}</style><ha-card>
         <div class="head"><div class="title" id="lktitle"></div><div class="badge" id="lkbadge"></div></div>
-        ${USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.name || this._t('name'), this._c.model)}
+        ${isFibaro(this._c.model) ? FB.svg(this._c.model) : USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.name || this._t('name'), this._c.model)}
         <div class="alert" id="lkalert"></div>
         <div class="ctl" id="lkctl"><button id="lkvalve"><ha-icon icon="mdi:valve"></ha-icon><span></span></button><button id="lksiren"><ha-icon icon="mdi:volume-off"></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => { const { wet, off, probes } = this._compute(); this._more(wet[0] || off[0] || probes[0]); });
       root.getElementById('lkvalve').addEventListener('click', () => {
-        const id = this._c.entity_valve; if (!this._hass || !id) return;
+        const id = this._c.entity_valve; if (!this._hass || !id || isFibaro(this._c.model)) return;
         const dom = id.split('.')[0];
         const run = () => this._hass && this._hass.callService(['switch', 'valve', 'input_boolean'].includes(dom) ? dom : 'homeassistant', 'toggle', { entity_id: id });
         // ouverture / fermeture de l'arrivée d'eau : confirmation (désactivable avec confirm_actions: false)
@@ -565,7 +614,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         else window.applianceConfirm(this, { action: 'toggle', confirmation: true }, run);
       });
       root.getElementById('lksiren').addEventListener('click', () => {
-        const id = this._c.entity_siren; if (!this._hass || !id) return;
+        const id = this._c.entity_siren; if (!this._hass || !id || isFibaro(this._c.model)) return;
         const dom = id.split('.')[0];
         const [d, s] = { button: ['button', 'press'], input_button: ['input_button', 'press'], script: ['script', 'turn_on'] }[dom] || [['siren', 'switch', 'input_boolean'].includes(dom) ? dom : 'homeassistant', 'turn_off'];
         this._hass.callService(d, s, { entity_id: id });
@@ -580,7 +629,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { st, freeze, probes, usable, wet, last, bat, low, binLow, valveClosed, vS, temp, tc, off, partial } = this._compute();
+      const { st, freeze, probes, usable, wet, last, bat, low, binLow, valveClosed, vS, temp, tc, off, partial, batteryKnown } = this._compute();
       const offline = st === 'unavailable' && off.length > 0;
       card.className = `${st}${offline ? ' offline' : ''}${offline && partial ? ' partial' : ''}${valveClosed ? ' valve_closed' : ''}${freeze ? ' ice' : ''}${c.animations === false ? ' noanim' : ''}`;
       if (RINGS[c.model]) window.applianceMarks(r.querySelector('.marks'), this._hass, [[usable.length ? 'drop' : 'link', off[0] || probes[0]], ['frost', c.entity_freeze], ['battery', list(c.entity_battery)[0], RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['comm', c.entity_info]]);
@@ -605,15 +654,15 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       bv.disabled = !this._ok(vS);
       bs.classList.toggle('hide', !c.entity_siren || st !== 'leak');
       bs.querySelector('span').textContent = this._t('silence');
-      r.getElementById('lkctl').classList.toggle('hide', c.show_buttons === false || (bv.classList.contains('hide') && bs.classList.contains('hide')));
+      r.getElementById('lkctl').classList.toggle('hide', isFibaro(c.model) || c.show_buttons === false || (bv.classList.contains('hide') && bs.classList.contains('hide')));
 
       const hum = this._num(this._st(c.entity_humidity));
       const V = {
         since: [probes.length, last ? this._time(last) : '--', '', ''],
         probes: [probes.length > 1, `${wet.length}/${usable.length}`, '', wet.length ? 'bad' : ''],
-        battery: [list(c.entity_battery).length, isNaN(bat) ? (binLow ? this._t('low') : list(c.entity_battery).length ? this._t('ok') : '--') : String(Math.round(bat)), isNaN(bat) ? '' : '%', low ? 'warn' : ''],
+        battery: [list(c.entity_battery).length, isNaN(bat) ? (binLow ? this._t('low') : (isFibaro(c.model) ? batteryKnown : list(c.entity_battery).length) ? this._t('ok') : '--') : String(Math.round(bat)), isNaN(bat) ? '' : '%', low ? 'warn' : ''],
         temperature: [c.entity_temperature, isNaN(temp) ? '--' : (Math.round(temp * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), tc ? tc.unit : '°C', st === 'freeze' ? 'cold' : ''],
-        humidity: [c.entity_humidity, isNaN(hum) ? '--' : String(Math.round(hum)), '%', ''],
+        humidity: [!isFibaro(c.model) && c.entity_humidity, isNaN(hum) ? '--' : String(Math.round(hum)), '%', ''],
       };
       TILES.forEach(([k, , opt]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`); const [show, val, unit, cls] = V[k];
@@ -656,7 +705,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        { name: 'model', default: 'puck', selector: { select: { mode: 'dropdown', options: [{ value: 'puck', label: 'Palet / Puck' }, { value: 'ikea', label: 'IKEA BADRING (E2202)' }, { value: 'sonoff', label: 'Sonoff SNZB-05P' }, ...USP.options('unifi_environmental', 'unifi_sense'), ...RK.models(RINGS)] } } },
+        { name: 'model', default: 'puck', selector: { select: { mode: 'dropdown', options: [{ value: 'puck', label: 'Palet / Puck' }, { value: 'ikea', label: 'IKEA BADRING (E2202)' }, { value: 'sonoff', label: 'Sonoff SNZB-05P' }, ...FB.options('fibaro_fgfs_101'), ...USP.options('unifi_environmental', 'unifi_sense'), ...RK.models(RINGS)] } } },
         ent('entity_leak', ['binary_sensor', 'sensor', 'input_boolean'], true),
         ent('entity_freeze', ['binary_sensor', 'input_boolean']),
         ...(RINGS[this._c.model] ? RK.fields('tamper info') : []),

@@ -145,3 +145,7 @@ entity_info: sensor.landing_listener_info
 | `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
 
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+### FIBARO named models
+
+Select `model: fibaro_fgsd_002` for the white FGSD-002 Smoke Sensor (map the `smoke` binary sensor to `entity_smoke`), or `model: fibaro_fgcd_001` for the white FGCD-001 CO Sensor (map the `carbon_monoxide` binary sensor to `entity_co`). These read-only front views animate a dashboard status ring, not physical LED/siren behavior. Invalid primary readings display Unavailable; CO is not inferred from a numeric threshold. See the [FIBARO compatibility notes and previews](../fibaro-sensors-scope.md).

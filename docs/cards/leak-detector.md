@@ -108,3 +108,7 @@ entity_info: sensor.boiler_room_info
 | `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
 
 The light ring is off at rest, as on the real one. An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+### FIBARO named model
+
+Select `model: fibaro_fgfs_101` for the white FGFS-101 Flood Sensor, with a real HA `moisture` binary sensor mapped to `entity_leak`. The read-only face-on illustration uses a dashboard status ring, not physical LED/siren behavior; temperature does not infer freezing, and unavailable or invalid primary readings cannot imply dry. See the [FIBARO compatibility notes and previews](../fibaro-sensors-scope.md).
