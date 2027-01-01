@@ -93,6 +93,12 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
 .spark{fill:#fff;opacity:0;animation:aqspark 2.6s ease-in-out var(--w,0s) infinite;transform-box:fill-box;transform-origin:center}
 .lv1 .spark,.lv2 .spark,.lv3 .spark{display:none}
 .lv3 .face-all{animation:aqshake 1.1s ease-in-out infinite}
+.airgradient-front .ag-cue{opacity:0}
+.airgradient-front[data-ag-report="ready"] .ag-cue{opacity:1;stroke-dasharray:10 30;animation:ag-data-sweep 1.6s linear infinite}
+.airgradient-front[data-ag-report="partial"] .ag-cue{opacity:.7;stroke:#889aa4;stroke-dasharray:7 33;animation:ag-data-sweep 1.6s linear infinite}
+@keyframes ag-data-sweep{from{stroke-dashoffset:0}to{stroke-dashoffset:-40}}
+@media(prefers-reduced-motion:reduce){.airgradient-front .ag-cue{animation:none!important}}
+ha-card.airgradient{--aq-c:#617a8b!important}
 .noanim *{animation:none!important;transition:none!important}
 .noanim .dust circle{opacity:.5}.noanim .spark{opacity:.8}
 @container (min-width:440px){
@@ -125,6 +131,56 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       <g class="dust">${dust}</g>${spk}</svg>`;
   };
 
+  // AirGradient fronts use explicitly mapped native Home Assistant measurements.
+  // The data cue is outside the hardware and is not its display, LED or alarm.
+  const AG_METRICS = ['co2','pm1','pm25','pm10','voc','nox','humidity','temperature'];
+  const AIRGRADIENT = Object.freeze({
+    airgradient_one_i9psl_de:{name:'ONE · I-9PSL-DE',code:'I-9PSL-DE',shape:'one',finish:'white',metrics:AG_METRICS},
+    airgradient_open_air_o1pst:{name:'Open Air · O-1PST',code:'O-1PST',shape:'open',finish:'white_blue',metrics:AG_METRICS},
+    airgradient_open_air_o1ppt:{name:'Open Air · O-1PPT',code:'O-1PPT',shape:'open',finish:'white_blue',metrics:AG_METRICS.filter(k=>k!=='co2')},
+    airgradient_go_p1psg:{name:'Go · P-1PSG',code:'P-1PSG',shape:'go',finish:'translucent_blue',metrics:AG_METRICS}
+  });
+  const airgradientProfile = c => Object.prototype.hasOwnProperty.call(AIRGRADIENT,String(c?.model||'')) ? AIRGRADIENT[c.model] : null;
+  const airgradientOptions = () => Object.entries(AIRGRADIENT).map(([value,p])=>({value,label:'AirGradient '+p.name}));
+  const AG_UNITS = {co2:/^ppm$/i,pm1:/^[µμu]g\/m[³3]$/i,pm25:/^[µμu]g\/m[³3]$/i,pm10:/^[µμu]g\/m[³3]$/i,voc:/^(index)?$/i,nox:/^(index)?$/i,humidity:/^%$/,temperature:/^(°[cf]|c|f)$/i};
+  const AG_CLASSES = {co2:['carbon_dioxide'],pm1:['pm1'],pm25:['pm25'],pm10:['pm10'],voc:[],nox:[],humidity:['humidity'],temperature:['temperature']};
+  const agNumber = v => /^-?\d+(?:[.,]\d+)?(?:e[+-]?\d+)?$/i.test(String(v).trim()) ? Number(String(v).replace(',','.')) : NaN;
+  const agMeasurement=(k,id,s,registry)=>{
+    if(!String(id||'').startsWith('sensor.')||!s||!AG_UNITS[k]?.test(String(s.attributes?.unit_of_measurement||'').replace(/\s/g,'')))return NaN;
+    const dc=s.attributes?.device_class; if(dc&&!AG_CLASSES[k]?.includes(dc))return NaN;
+    // Reject explicitly encoded raw PM/gas signals; unsupported count/tick units never qualify.
+    if(/(?:^|[_.])raw(?:[_.]|$)/i.test(id)||/^raw_/i.test(registry?.[id]?.translation_key||''))return NaN;
+    const n=agNumber(s.state);if(!Number.isFinite(n)||(k!=='temperature'&&n<0)||(k==='humidity'&&n>100)||(['voc','nox'].includes(k)&&n>500))return NaN;
+    return n;
+  };
+  const agFront=(p,name)=>{
+    const brand=(x,y,fill='#7b8389')=>`<g transform="translate(${x} ${y})" fill="${fill}"><circle r="5.2" fill="none" stroke="${fill}" stroke-width=".6" stroke-dasharray="20 10"/><text x="-3" y="1.8" font-size="3.6" font-family="sans-serif" font-weight="600">airgradient</text></g>`;
+    let b='';
+    if(p.shape==='one'){
+      const leds=Array.from({length:11},(_,i)=>`<ellipse cx="${-37+i*7.4}" cy="-42" rx="2.5" ry="1.5" fill="#aab3b6" stroke="#929ba0" stroke-width=".25"/>`).join('');
+      b=`<rect x="-56" y="-54" width="112" height="112" rx="10" fill="#000" opacity=".11"/><rect x="-56" y="-56" width="112" height="112" rx="10" fill="#b3bbbf"/><rect x="-54.7" y="-55.2" width="109.4" height="108.5" rx="9" fill="url(#ag-white)" stroke="#e4e8e9" stroke-width=".65"/>${leds}
+        <rect x="5" y="19" width="34" height="18" rx=".8" fill="#171c20" stroke="#a6afb4" stroke-width=".6"/><rect x="7" y="20.5" width="30" height="14.9" fill="#242c2f"/><path d="M-45 52h90" stroke="#b5bec1" stroke-width=".9"/>${brand(-37,29)}`;
+    }else if(p.shape==='open'){
+      b=`<path d="M-51 54L-44-39Q-42-53-27-56Q0-60 27-56Q42-53 44-39L51 54Z" fill="#000" opacity=".12" transform="translate(0 2)"/>
+      <path d="M-51 49L-44-39Q-42-53-27-56Q0-60 27-56Q42-53 44-39L51 49Q48 56 0 56Q-48 56-51 49Z" fill="url(#ag-blue)" stroke="#6595b3" stroke-width=".7"/>
+      <path d="M-51 47L-44-39Q-42-53-27-56Q0-60 27-56Q42-53 44-39L51 47Q33 41 14 41Q9 33 0 33Q-9 33-14 41Q-33 41-51 47Z" fill="url(#ag-white)" stroke="#c4cbce" stroke-width=".6"/>
+      <path d="M-49 48Q-30 42-13 42Q-8 34 0 34Q8 34 13 42Q30 42 49 48" fill="none" stroke="#ecf1f2" stroke-width="1.1"/><ellipse cy="52" rx="3" ry=".75" fill="#477997"/>${brand(-9,16)}`;
+    }else{
+      b=`<rect x="-38" y="-59" width="76" height="116" rx="3.5" fill="#000" opacity=".13" transform="translate(0 2)"/>
+      <rect x="-38" y="-59" width="76" height="103" rx="3.5" fill="#c7d8d9" fill-opacity=".88" stroke="#9caeb2" stroke-width=".7"/>
+      <rect x="-34.7" y="-55" width="69.4" height="90" rx="1.8" fill="#a0c3ba" opacity=".7"/><rect x="-19" y="-50" width="38" height="71" rx="1" fill="#dedacc" stroke="#929d98" stroke-width=".45"/><rect x="-15.6" y="-43" width="31.2" height="58.5" rx=".4" fill="#e3e2d9" stroke="#bfc5bd" stroke-width=".6"/>
+      <circle cx="-23" cy="-27" r="1.8" fill="#e3e8e1"/><circle cx="23" cy="-27" r="1.8" fill="#e3e8e1"/><circle cx="-23" cy="-12" r="1.8" fill="#e3e8e1"/><path d="M-29 27h12v8h-12z" fill="#d2ddda" opacity=".65"/>
+      <path d="M-38 38h10l3-5h50l3 5h10v19H15q-4 0-4-4v-2q0-3-3-3H-8q-3 0-3 3v2q0 4-4 4h-23z" fill="url(#ag-go-blue)" stroke="#7685b0" stroke-width=".6"/>
+      <circle cx="-19" cy="52" r="2.5" fill="#526ea1"/><circle cx="19" cy="52" r="2.5" fill="#526ea1"/>${brand(-5,9,'#79817f')}<rect x="-37" y="-58" width="74" height="97" rx="2.7" fill="url(#ag-glass)" opacity=".27"/>`;
+    }
+    return `<svg class="face airgradient-front" viewBox="-90 -80 180 160" role="img" aria-label="${esc(name)}" data-ag-code="${p.code}" data-ag-finish="${p.finish}" data-ag-shape="${p.shape}" data-ag-view="front" data-ag-report="missing"><defs>
+      <linearGradient id="ag-white" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".62" stop-color="#e9ecec"/><stop offset="1" stop-color="#cdd3d5"/></linearGradient>
+      <linearGradient id="ag-blue" x2="0" y2="1"><stop stop-color="#9bd5f6"/><stop offset="1" stop-color="#408fc2"/></linearGradient>
+      <linearGradient id="ag-go-blue" x2="0" y2="1"><stop stop-color="#748bd4"/><stop offset="1" stop-color="#465db8"/></linearGradient>
+      <linearGradient id="ag-glass" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      </defs><g class="ag-body">${b}</g><g transform="translate(0 68)"><path d="M-20 0h40" stroke="#8b949d" stroke-width="1.6" opacity=".4"/><path class="ag-cue" d="M-20 0h40" stroke="#37a5bf" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg>`;
+  };
+
   class ApplianceAirQualityCard extends HTMLElement {
     // option `device` (see core/device.js)
     static get deviceRules() {
@@ -151,6 +207,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       if (!(c.device && c.device.length) && !ORDER.some((k) => c[METRICS[k].opt])) throw new Error('At least one sensor is required (entity_co2, entity_pm25, entity_pm10, entity_voc, entity_nox, entity_co, ...)');
       this._c = { show_status: true, show_chart: true, show_sparklines: true, ...c };
+      const ap=airgradientProfile(c); this._agMapped=ap?ap.metrics.filter(k=>typeof c[METRICS[k].opt]==='string'&&c[METRICS[k].opt]):null;
       this._built = false; this._hist = null; this._histAt = 0; this._live = {}; this._spkCache = {};
       if (this._hass) this._render();
     }
@@ -165,6 +222,8 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
     _st(id) { return id && this._hass.states[id]; }
     _ok(s) { return !!s && !/^(unavailable|unknown)$/i.test(String(s.state)); }
     _num(s) { if (!this._ok(s)) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
+    _agKeys(){return this._agMapped||ORDER;}
+    _agValue(k,id,s){return airgradientProfile(this._c)?agMeasurement(k,id,s,this._hass?.entities):this._num(s);}
     _more(id) { if (window.applianceMore) window.applianceMore(this, id); else if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
     _fmt(v, d) {
       const loc = this._locale(), key = `${loc}|${d}`;
@@ -217,24 +276,24 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
 
     // historique 24 h du recorder (toutes les entités en un appel, rafraîchi toutes les 10 min) + valeurs vues en direct
     _loadHist() {
-      const h = this._hass, ids = ORDER.map((k) => this._c[METRICS[k].opt]).filter(Boolean);
+      const h = this._hass, ids = this._agKeys().map((k) => this._c[METRICS[k].opt]).filter(Boolean);
       if (!ids.length || this._histBusy || Date.now() - this._histAt < 10 * 60000 || !h || typeof h.callWS !== 'function') return;
       this._histBusy = true; this._histAt = Date.now();
       const end = Date.now(), start = end - 24 * 3600e3;
       h.callWS({ type: 'history/history_during_period', start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(), entity_ids: ids, minimal_response: true, no_attributes: true, significant_changes_only: false })
         .then((r) => {
           const out = {};
-          ids.forEach((id) => { out[id] = ((r && r[id]) || []).map((p) => ({ t: (p.lu ?? p.lc) * 1000, v: parseFloat(p.s) })).filter((p) => isFinite(p.v) && isFinite(p.t)); });
+          ids.forEach((id) => { out[id] = ((r && r[id]) || []).map((p) => ({ t: (p.lu ?? p.lc) * 1000, v: airgradientProfile(this._c)?agNumber(p.s):parseFloat(p.s) })).filter((p) => isFinite(p.v) && isFinite(p.t)); });
           this._hist = out;
         }).catch(() => { this._hist = null; })
         // l'historique vient d'arriver : les courbes des tuiles, dessinées vides en attendant, sont à refaire (#1051)
         .finally(() => { this._histBusy = false; this._spkCache = {}; if (this._hass) this._render(); });
     }
     _series(id) {
-      const now = Date.now(), cur = this._num(this._st(id)), L = (this._live[id] = this._live[id] || []);
+      const now = Date.now(), k=this._agKeys().find(k=>this._c[METRICS[k].opt]===id), cur = this._agValue(k,id,this._st(id)), L = (this._live[id] = this._live[id] || []);
       if (isFinite(cur) && (!L.length || now - L[L.length - 1].t > 60000)) L.push({ t: now, v: cur });
       while (L.length && L[0].t < now - 24 * 3600e3) L.shift();
-      const H = ((this._hist && this._hist[id]) || []).filter((p) => p.t >= now - 24 * 3600e3);
+      const H = (airgradientProfile(this._c)&&!Number.isFinite(cur)?[]:((this._hist && this._hist[id]) || [])).filter((p) => p.t >= now - 24 * 3600e3);
       const lastH = H.length ? H[H.length - 1].t : 0;
       const pts = [...H, ...L.filter((p) => p.t > lastH)];
       if (isFinite(cur)) pts.push({ t: now, v: cur });
@@ -269,14 +328,14 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       this._ro.observe(this._card);
     }
 
-    _title() { return this._c.name || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
+    _title() { const ap=airgradientProfile(this._c); return this._c.name || (ap?'AirGradient '+ap.name:USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const tileHtml = (k) => `<div class="tile hide" data-k="${k}" role="button" tabindex="0"><div class="l"><ha-icon icon="${METRICS[k].icon}"></ha-icon><span></span></div><div class="v"></div><svg viewBox="0 0 100 22" preserveAspectRatio="none"></svg></div>`;
       root.innerHTML = `<style>${CSS}</style><ha-card><div class="aq-wrap">
         <div class="head"><div class="title" id="aqtitle"></div><div class="badge" id="aqbadge"></div></div>
-        <div class="hero">${USP.has(this._c.model) ? USP.svg(this._title()) : face(this._title())}<div class="sub" id="aqsub"></div><div class="hero-extra">${tileHtml('illuminance')}</div></div>
+        <div class="hero">${airgradientProfile(this._c)?agFront(airgradientProfile(this._c),this._title()):USP.has(this._c.model) ? USP.svg(this._title()) : face(this._title())}<div class="sub" id="aqsub"></div><div class="hero-extra">${tileHtml('illuminance')}</div></div>
         <div class="tiles">${ORDER.filter((k) => k !== 'illuminance').map(tileHtml).join('')}</div>
         <div class="chart hide" id="aqchart"><div class="ct"><b id="aqct"></b><span class="cv" id="aqcv"></span></div><div id="aqcc"></div></div>
       </div></ha-card>`;
@@ -295,8 +354,9 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       if (c.show_chart !== false || c.show_sparklines !== false) this._loadHist();
-      const rows = ORDER.filter((k) => c[METRICS[k].opt]).map((k) => {
-        const id = c[METRICS[k].opt], s = this._st(id), v = this._num(s), lv = this._level(k, v, s);
+      const ap=airgradientProfile(c);
+      const rows = this._agKeys().filter((k) => c[METRICS[k].opt]).map((k) => {
+        const id = c[METRICS[k].opt], s = this._st(id), v = this._agValue(k,id,s), lv = this._level(k, v, s);
         const u = s && s.attributes && s.attributes.unit_of_measurement;
         return { k, id, s, v, lv, M: METRICS[k], unit: u || (k === 'voc' && s ? 'index' : METRICS[k].unit) };
       });
@@ -306,14 +366,15 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       const worst = pol.reduce((a, x) => (!a || x.lv > a.lv ? x : a), null);
       const level = !live.length ? -1 : worst ? worst.lv : Math.max(...live.map((x) => x.lv));
       const lvC = Math.max(0, level);
-      card.className = `${level < 0 ? 'unavailable' : 'lv' + lvC}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${level < 0 ? 'unavailable' : 'lv' + lvC}${c.animations === false ? ' noanim' : ''}${ap?' airgradient':''}`;
       r.getElementById('aqtitle').textContent = this._title();
-      const badge = r.getElementById('aqbadge'); badge.textContent = level < 0 ? this._t('unavailable') : this._t(LEVELS[lvC]); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('aqbadge'); badge.textContent = ap?(live.length?`${live.length}/${rows.length}`:this._t('unavailable')):level < 0 ? this._t('unavailable') : this._t(LEVELS[lvC]); badge.style.display = c.show_status === false ? 'none' : '';
       // anneau : remplissage = niveau (¼ → plein), visage et bouche
-      if (USP.has(c.model)) USP.draw(this, (Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id]), level < 0 && rows.some((x) => x.s && x.s.state === 'unknown') && !rows.some((x) => !x.s || x.s.state === 'unavailable') ? -2 : level);
+      if(ap)r.querySelector('.airgradient-front').dataset.agReport=live.length===0?'missing':live.length<rows.length?'partial':'ready';
+      else if (USP.has(c.model)) USP.draw(this, (Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id]), level < 0 && rows.some((x) => x.s && x.s.state === 'unknown') && !rows.some((x) => !x.s || x.s.state === 'unavailable') ? -2 : level);
       else r.getElementById('aqring').setAttribute('stroke-dasharray', `${(level < 0 ? 0 : (lvC + 1) / 4 * 414.7).toFixed(1)} 415`), r.getElementById('aqmouth').setAttribute('d', MOUTH[lvC]);
-      if (!USP.has(c.model)) r.getElementById('aqextra').innerHTML = lvC === 3 ? '<path d="M-26 -22 L-10 -17M26 -22 L10 -17" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>' : lvC === 2 ? '<path d="M30 -2 q4 7 0 11 q-4 -4 0 -11Z" fill="#6ab7ff"/>' : '';
-      r.getElementById('aqsub').textContent = level < 0 ? '' : lvC === 0 || !worst ? this._t('all_good') : `${this._t('main')} : ${this._l(worst.k)} ${this._fmt(worst.v, dec(worst.k, worst.v))} ${worst.unit}`;
+      if (!ap&&!USP.has(c.model)) r.getElementById('aqextra').innerHTML = lvC === 3 ? '<path d="M-26 -22 L-10 -17M26 -22 L10 -17" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>' : lvC === 2 ? '<path d="M30 -2 q4 7 0 11 q-4 -4 0 -11Z" fill="#6ab7ff"/>' : '';
+      r.getElementById('aqsub').textContent = ap?'':level < 0 ? '' : lvC === 0 || !worst ? this._t('all_good') : `${this._t('main')} : ${this._l(worst.k)} ${this._fmt(worst.v, dec(worst.k, worst.v))} ${worst.unit}`;
 
       // choix de la mesure du graphique : celle cliquée, sinon la pire, sinon la première
       if (!this._sel || !rows.find((x) => x.k === this._sel) || !this._userSel) this._sel = (worst || rows[0] || {}).k;
@@ -424,7 +485,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr.model_face }, ...USP.options('unifi_air_quality')] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr.model_face }, ...USP.options('unifi_air_quality'),...airgradientOptions()] } } },
         ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
         ...PRIMARY_ED.map((k) => ent(METRICS[k].opt)),
         { type: 'expandable', name: '', title: moreTitle, flatten: true, schema: EXTRA_ED.map((k) => ent(METRICS[k].opt)) },

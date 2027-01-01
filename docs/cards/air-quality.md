@@ -87,3 +87,33 @@ indicators:
 Options: `model`, `indicators`, `name`, `thresholds`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_sparklines`, `show_chart`, `animations`.
 
 [← All cards](../../README.md#the-cards)
+
+### AirGradient connected monitors
+
+<p align="center"><img src="../roadmap-airgradient-motion.gif" width="600" alt="AirGradient ONE, Open Air and Go with an animated Home Assistant data-availability cue"></p>
+
+The following manual model options use original front-view illustrations and the native [AirGradient integration](https://www.home-assistant.io/integrations/airgradient/). The visible hardware display and indicator lights remain neutral: the moving line below the device is a **card-only data availability cue**, not the physical LED, power, measured air safety, occupancy or charging status. The badge counts valid mapped measurements; individual tiles retain the existing configurable air-quality thresholds. The artwork and cue are compatible with reduced motion and the card's animation toggle.
+
+| Model option | Device and physical finish |
+| --- | --- |
+| `airgradient_one_i9psl_de` | ONE I-9PSL-DE, display-equipped white case |
+| `airgradient_open_air_o1pst` | Open Air O-1PST, white cover and blue base |
+| `airgradient_open_air_o1ppt` | Open Air O-1PPT, same external case, two PM modules instead of CO₂ |
+| `airgradient_go_p1psg` | Go P-1PSG, translucent upper shell and blue base as in the specification |
+
+Select the appropriate physical model manually and map only sensors actually created by your integration. Do not map raw gas ticks, raw PM25, particle counts or unrelated sensors. CO₂ is ppm; PM1/2.5/10 are µg/m³; TVOC and NOx are unitless **indexes** (not concentrations); humidity is percent; temperature is °C/°F. The O-1PPT configuration does not expose CO₂. Open Air's reported temperature/humidity can differ from ambient conditions; Go likewise has internal heat limitations. No measurements are synthesized, and no control is added. AirGradient's native particle-count entity uses particles/dL and is intentionally excluded from the generic PM0.3 thresholds; Go battery, pressure and GPS are not represented in this card. Exact physical device testing is not claimed.
+
+```yaml
+type: custom:appliance-air-quality-card
+model: airgradient_one_i9psl_de
+entity_co2: sensor.my_airgradient_carbon_dioxide
+entity_pm1: sensor.my_airgradient_pm1
+entity_pm25: sensor.my_airgradient_pm25
+entity_pm10: sensor.my_airgradient_pm10
+entity_voc: sensor.my_airgradient_voc_index
+entity_nox: sensor.my_airgradient_nox_index
+entity_temperature: sensor.my_airgradient_temperature
+entity_humidity: sensor.my_airgradient_humidity
+```
+
+Replace the example entity IDs with your actual entities. Missing, unknown, incompatible units or invalid values remain unavailable. Additional source-backed models are held until their physical finish and actual HA entity support can be verified. See the [OEM model list](https://www.airgradient.com/documentation/kb/kb-diy-airgradient-models/), [ONE specification](https://www.airgradient.com/documents/spec-sheets/Spec_Sheet_AirGradient_ONE_I-9PSL.pdf), [Open Air specification](https://www.airgradient.com/documents/spec-sheets/Spec_Sheet_AirGradient_Open_Air_O-1PST.pdf), [OEM comparison of both Open Air configurations](https://www.airgradient.com/blog/airgradient-vs-purple-air/), and [Go specification](https://www.airgradient.com/documents/manuals/Spec_Sheet_AirGradient_Go.pdf). These are references only; no OEM artwork is embedded.
