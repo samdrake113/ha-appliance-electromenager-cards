@@ -100,12 +100,12 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length && !(this.constructor.kind==="drawer_freezer"&&(siemensFreezerModel(config,"drawer_freezer")||config.model===BOSCH_FREEZER_MODEL)&&["online","door","target_temperature"].some(f=>config[f]))) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
+    this._dv = deviceFill(deviceRules(this.constructor.kind,this._cfgIn), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
@@ -136,7 +136,7 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
+      if (stale) this._dv = deviceFill(deviceRules(this._kind,this._cfgIn), this._cfgIn, hass);
       const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
@@ -215,6 +215,7 @@ class ApplianceCardBase extends HTMLElement {
       "status_message", "counter", "button_on", "button_off", "sun_entity", "unload_entity", "leak", "projector", "current_layer", "total_layers"].map((k) => c[k])
       .concat(this._kind === "solar" && !c.sun_entity ? ["sun.sun"] : []).concat(priceEntity(c.price_per_kwh) ? [priceEntity(c.price_per_kwh)] : []).concat(typeof c.tank_volume === "string" ? [c.tank_volume] : []).filter(Boolean).concat(this._nozzles()).concat(this._amsIds()).concat(this._kind === "printer_3d" ? p3Ids(c) : []).concat(Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [])
       .concat(this._kind === "air_fryer" ? basketIds(c) : [])
+      .concat(this._kind==="drawer_freezer"&&siemensFreezerModel(c,"drawer_freezer")?[c.online,c.target_temperature].filter(Boolean):[])
       .concat(this._kind === "smart_speaker" ? ["connectivity", "announcing", "in_zone", "zone_broadcast", "admin_lock", "upgrade_status", "led_brightness", "led_color", "restart_button"].map((k) => c[k]).filter(Boolean) : []) // UniFi
       .concat(typeof c.ambilight === "string" && c.ambilight ? [c.ambilight] : [])
       .concat([].concat(c.lamps || []).filter((i) => typeof i === "string" && i))

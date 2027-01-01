@@ -17,6 +17,7 @@ ApplianceCardBase.prototype._render = function (m) {
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
     active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
+    m.bfzOpen?"bfz-open":"",m.scOpenMain?"sc-open-main":"",m.scOpenFree?"sc-open-free":"",m.scAggMain?"sc-agg-main":"",m.scAggFree?"sc-agg-free":"",
     m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
@@ -861,6 +862,8 @@ ApplianceCardBase.prototype._render = function (m) {
   };
   const tEntity = c.temperature || (["water_heater", "climate"].includes(domainOf(c.entity)) ? c.entity : null);
   if (kind === "chest_freezer" || kind === "drawer_freezer") {
+    if(m.boschFreezer&&m.bfzTarget!=null)tile("mdi:target",`${fmtNum(hass,m.bfzTarget,1,0,c.temperature)} ${m.tempUnit||m.T?.unit||"°C"}`,lb("target"),c.temperature);
+    if(m.scCooling&&m.scTarget!=null)tile("mdi:target",`${fmtNum(hass,m.scTarget,1,0,m.scTargetId)} ${m.tempUnit}`,lb("target"),m.scTargetId);
     if (m.tempVal != null) tile("mdi:snowflake-thermometer", `${fmtNum(hass, m.tempVal, 1, 0, tEntity)} ${m.tempUnit}`, lb("temperature"), tEntity,
       m.alerts.includes("too_warm") ? "warn" : "");
   } else if (kind === "beer_tap") {

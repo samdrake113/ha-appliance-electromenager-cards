@@ -6892,6 +6892,71 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Exact connected upright freezer front, real target and door only.
+{const model='bosch_gsn36vwdgg',schema=JSON.stringify(customElements.get('appliance-drawer-freezer-card').getConfigForm().schema);ok('Bosch GSN36VWDGG selector',schema.includes(`"value":"${model}"`));
+ for(const layout of [undefined,'split']){const name=model+(layout?' split':' normal'),cfg={model,layout,entity:'switch.freezer',temperature:'number.freezer_setpoint',door:'sensor.freezer_door',power:'sensor.w'};
+  const H=(power='on',door='closed')=>[mk('switch.freezer',power),mk('number.freezer_setpoint','-7',T),mk('sensor.freezer_door',door),mk('sensor.w',200,W)];
+  const c=card('drawer-freezer',cfg,H(),'en'),art=c.sr.querySelector('.bosch-freezer');ok(name+' exact frontal closed door',art?.dataset.model===model&&art.dataset.view==='front');ok(name+' no target-as-measured warm alert or cooling inference',c.wrap.classList.contains('st-powered')&&!c.wrap.classList.contains('warm')&&!c.wrap.classList.contains('st-cooling')&&c.sr.getElementById('stats').textContent.includes('Target'));
+  c.el.hass=hassOf(H('on','open'),'en');ok(name+' actual sensor door',c.wrap.classList.contains('bfz-open'));c.el.hass=hassOf(H('unavailable','unknown'),'en');ok(name+' unavailable and unknown door still',c.wrap.classList.contains('st-unavailable')&&!c.wrap.classList.contains('bfz-open')&&getComputedStyle(art.querySelector('.bfz-cool')).animationName==='none');c.el.remove();
+  const m=card('drawer-freezer',{model,layout,entity:'sensor.compressor',temperature:'sensor.measure'},[mk('sensor.compressor','cooling'),mk('sensor.measure','-7',T)],'en');ok(name+' actual physical report and temperature warning',m.wrap.classList.contains('st-cooling')&&m.wrap.classList.contains('warm'));ok(name+' actual cooling motion only when allowed',(getComputedStyle(m.sr.querySelector('.bfz-cool')).animationName!=='none')===!matchMedia('(prefers-reduced-motion: reduce)').matches);m.el.hass=hassOf([mk('sensor.compressor','cooling'),mk('sensor.measure','99junk',T)],'en');ok(name+' malformed measurement no warm warning',!m.wrap.classList.contains('warm'));m.el.remove();
+  const still=card('drawer-freezer',{...cfg,animations:false},H('on','open'),'en');ok(name+' disabled motion',getComputedStyle(still.sr.querySelector('.bfz-door')).transitionProperty==='none'||getComputedStyle(still.sr.querySelector('.bfz-door')).transitionDuration==='0s');still.el.remove();
+ }
+}
+
+// Siemens native connected cooling: exact front art, measured vs target, real doors and connectivity.
+{
+ const M={gs36nvicgg:['drawer-freezer','upright','inox'],gs36naxcg:['drawer-freezer','upright','dark'],gi81nhne0g:['drawer-freezer','integrated_freezer','cabinet']};
+ const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]);
+ const config={entity:'sensor.cooling_operation',online:'binary_sensor.fridge_connected',temperature:'sensor.fridge_measured',target_temperature:'number.fridge_target',freezer_temperature:'sensor.freezer_measured',freezer_target_temperature:'number.freezer_target',door:'sensor.refrigerator_door_state',freezer_door:'binary_sensor.freezer_door',power:'sensor.w'};
+ const H=(state='cooling',connection='on',door='closed',fz='off',actual='4',aUnit='°C',target='3',tUnit='°C',fActual='-18',fTarget='-20')=>[
+  mk('sensor.cooling_operation',state),mk('binary_sensor.fridge_connected',connection,{device_class:'connectivity'}),mk('sensor.fridge_measured',actual,{unit_of_measurement:aUnit,device_class:'temperature'}),mk('number.fridge_target',target,{unit_of_measurement:tUnit,device_class:'temperature'}),mk('sensor.freezer_measured',fActual,T),mk('number.freezer_target',fTarget,T),mk('sensor.refrigerator_door_state',door),mk('binary_sensor.freezer_door',fz,{device_class:'door'}),mk('sensor.w',300,W)];
+ for (const [sku,[kind,shape,finish]] of Object.entries(M)){
+  const model='siemens_'+sku, multi=['beverage','four','dispenser'].includes(shape), dual=multi||shape==='combi',free=kind==='drawer-freezer';
+  const fields=flatten(customElements.get('appliance-'+kind+'-card').getConfigForm().schema),opts=fields.find(f=>f.name==='model')?.selector?.select?.options||[];
+  ok(model+' exact model selector once',opts.filter(o=>o.value===model).length===1);
+  ok(model+' real manual status, online, door and target mapping',fields.some(f=>f.name==='online')&&fields.some(f=>f.name==='target_temperature')&&fields.some(f=>f.name==='door'));
+  for(const layout of [undefined,'split']){
+   const name=model+' '+(layout||'normal'),cfg={...config,model,layout};
+   if(free){cfg.temperature='sensor.freezer_measured';cfg.target_temperature='number.freezer_target';}
+   const c=card(kind,cfg,H(),'en'),art=c.sr.querySelector('.sc-portrait'),cue=c.sr.querySelector('.sc-cooling-cue');
+   ok(name+' exact hardware front and finish',art?.dataset.model===sku.toUpperCase()&&art.dataset.view==='front'&&art.dataset.shape===shape&&art.dataset.finish===finish,art?.outerHTML.slice(0,220));
+   ok(name+' no fabricated hardware display, ice, food or lights',!art?.querySelector('.lcd,.ib-drop,.ib-ice,.ib-light,.flight,.mist,.led')&&!!cue);
+   const bb=art.getBBox();ok(name+' art within SVG',bb.x>=0&&bb.y>=0&&bb.x+bb.width<=120&&bb.y+bb.height<=140,JSON.stringify(bb));
+   for(const [raw,online,want,run] of [['cooling','on','cooling',true],['compressor_on','on','cooling',true],['on','on','idle',false],['idle','on','idle',false],['off','on','off',false],['error','on','error',false],['cooling','off','unavailable',false],['unknown','on','unavailable',false],['unavailable','on','unavailable',false]]){
+    const h=hassOf(H(raw,online),'en');c.el.hass=h;
+    ok(name+' exact state '+raw+'/'+online,has(c,'st-'+want)&&!h.calls.length,c.wrap.className);
+    const motion=getComputedStyle(cue).animationName;ok(name+' symbolic compressor report only '+raw+'/'+online,motion===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'ac-pulse':'none'),motion);
+    const m=c.el._compute();ok(name+' unavailable clears stale telemetry '+raw+'/'+online,want!=='unavailable'||(m.tempVal===null&&m.ftempVal===null&&m.scTarget===null&&m.scFreeTarget===null));
+   }
+   c.el.hass=hassOf(H('idle','on','open','on'),'en');let m=c.el._compute();
+   ok(name+' compartment open truthfully',has(c,multi?'sc-agg-main':'sc-open-main')&&has(c,multi?'sc-agg-free':'sc-open-free')===dual&&m.alerts.includes('door_open'),c.wrap.className);
+   ok(name+' unknown physical side never guessed',!multi||!c.sr.querySelector('.sc-door'));
+   c.el.hass=hassOf(H('idle','on','unknown','unavailable'),'en');ok(name+' unknown door clear',!has(c,'sc-open-main')&&!has(c,'sc-open-free')&&!has(c,'sc-agg-main')&&!has(c,'sc-agg-free'));
+   c.el.hass=hassOf(H('idle','on'),'en');m=c.el._compute();
+   ok(name+' measured vs target real data',m.tempVal===(free?-18:4)&&m.scTarget===(free?-20:3)&&m.ftempVal===(dual?-18:null)&&m.scFreeTarget===(dual?-20:null),JSON.stringify([m.tempVal,m.scTarget,m.ftempVal,m.scFreeTarget]));
+   if (!free){c.el.hass=hassOf(H('idle','on','closed','off','50','°F','39.2','°F'),'en');m=c.el._compute();ok(name+' precise conversions',Math.abs(m.tempVal-10)<1e-6&&Math.abs(m.scTarget-4)<1e-6&&m.alerts.includes('too_warm')&&m.tempUnit==='°C');}
+   c.el.hass=hassOf(H('idle','on','closed','off','5bad','°C','unknown','°C','unknown','-20'),'en');m=c.el._compute();ok(name+' malformed measurement not invented',m.tempVal===null&&(free?m.scTarget===-20:m.scTarget===null));
+   c.el.remove();
+   const still=card(kind,{...cfg,animations:false},H(),'en');ok(name+' disabled animation actual CSS',getComputedStyle(still.sr.querySelector('.sc-cooling-cue')).animationName==='none');still.el.remove();
+  }
+  const side=card(kind,{...config,model,view:'side'},H(),'en');ok(model+' always verified front not generic side',side.sr.querySelector('.sc-portrait')?.dataset.view==='front');side.el.remove();
+  const con=card(kind,{model,online:config.online,power:config.power},H(),'en');ok(model+' connected/power never implies compressor',has(con,'st-online')&&getComputedStyle(con.sr.querySelector('.sc-cooling-cue')).animationName==='none');con.el.remove();
+ }
+}
+
+// Standalone freezer model category: exact options, real connectivity and target-only refresh.
+{
+ const keys=["","bosch_gsn36vwdgg","siemens_gs36nvicgg","siemens_gs36naxcg","siemens_gi81nhne0g"],form=customElements.get('appliance-drawer-freezer-card').getConfigForm().schema;
+ const find=a=>{for(const f of a){if(f.name==='model')return f.selector.select.options;if(f.schema){const v=find(f.schema);if(v)return v;}}},opts=find(form).map(x=>x.value);
+ ok('Drawer freezer 4 exact native choices + original generic',opts.length===5&&new Set(opts).size===5&&keys.every(k=>opts.includes(k)),opts.length);
+ const cfg={model:'siemens_gi81nhne0g',online:'binary_sensor.online',target_temperature:'number.target',finish:'black'};
+ const H=(on,v)=>[mk('binary_sensor.online',on,{device_class:'connectivity'}),mk('number.target',v,T)];
+ const C=card('drawer-freezer',cfg,H('on','-20'),'en'),m=C.el._compute();
+ ok('Siemens freezer true cabinet option and number target separate',m.scTarget===-20&&m.tempVal===null&&C.sr.querySelector('.sc-portrait')?.dataset.panel==='dark');
+ C.el.hass=hassOf(H('on','-17'),'en');ok('Siemens freezer target-only update',C.el._compute().scTarget===-17&&C.sr.getElementById('stats').textContent.includes('-17'));
+ C.el.hass=hassOf(H('off','-17'),'en');ok('Siemens freezer connection-only failure neutral',has(C,'st-unavailable')&&!has(C,'st-cooling')&&getComputedStyle(C.sr.querySelector('.sc-cooling-cue')).animationName==='none');C.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

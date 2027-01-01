@@ -1384,7 +1384,15 @@ ${[0, 1, 2, 3, 4].map((k) => `<circle class="dp-led${k === 2 ? " dp-on" : ""}" c
 <rect x="36" y="108" width="16" height="14" rx="3" fill="#1f2328"/><rect x="68" y="108" width="16" height="14" rx="3" fill="#1f2328"/>
 <rect x="39" y="120" width="10" height="3" rx="1" fill="#14171a"/><rect x="71" y="120" width="10" height="3" rx="1" fill="#14171a"/>`;
 
-SVG.drawer_freezer = () => `
+// Bosch GSN36VWDGG exact UK connected upright white freezer, right-hinged
+// reversible door and five empty illustrated internal drawers (OEM specs).
+const BOSCH_FREEZER_MODEL="bosch_gsn36vwdgg";
+const boschFreezerFront=()=>`<defs>${DEFS}<linearGradient id="ID-bfz-white" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dadde1"/><stop offset=".52" stop-color="#fff"/><stop offset="1" stop-color="#d3d6d8"/></linearGradient></defs>
+<g class="bosch-freezer" data-model="${BOSCH_FREEZER_MODEL}" data-view="front" role="img" aria-label="Bosch GSN36VWDGG straight-on front"><ellipse cx="60" cy="131" rx="24" ry="3" fill="url(#ID-shadow)"/><rect x="41" y="10" width="38" height="119" rx=".9" fill="#a9b2b9" stroke="#959ba0" stroke-width=".7"/><rect x="43" y="12" width="34" height="115" rx="1.1" fill="#d8e5ed"/>
+<g fill="#e7eef3" stroke="#a4b1bd" stroke-width=".55">${Array.from({length:5},(_,i)=>`<rect x="44.5" y="${23+i*19.5}" width="31" height="17.5" rx="1"/><path d="M50 ${26+i*19.5}H70" stroke="#a5afb9" stroke-width="1.2"/>`).join('')}</g>
+<g class="bfz-door"><rect x="41" y="10" width="38" height="119" rx=".8" fill="url(#ID-bfz-white)" stroke="#a4a9ad" stroke-width=".55"/><rect x="42.8" y="54" width="1.65" height="25" rx=".7" fill="url(#ID-inox)"/><text x="73.6" y="17" fill="#8d9195" font-size="2.4" font-weight="bold" text-anchor="middle">BOSCH</text></g>
+<g class="bfz-cool" aria-hidden="true"><circle cx="86" cy="117" r="3.4" fill="none" stroke="#58a4dd" stroke-width=".95" stroke-dasharray="2 1.4"/></g></g>`;
+SVG.drawer_freezer = (c) => c?.model===BOSCH_FREEZER_MODEL?boschFreezerFront():`
 <defs>${DEFS}
 <linearGradient id="ID-in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfeaf3"/></linearGradient></defs>
 <ellipse cx="60" cy="134" rx="40" ry="4.5" fill="url(#ID-shadow)"/>
@@ -1416,6 +1424,49 @@ SVG.drawer_freezer = () => `
   <path d="M30 8v112" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
 </g>
 <g class="mist"><circle cx="40" cy="132" r="1.1"/><circle cx="52" cy="133" r=".9"/><circle cx="66" cy="132" r="1.2"/><circle cx="79" cy="133" r=".9"/></g>`;
+
+const SIEMENS_FREEZERS = {
+  siemens_gs36nvicgg: ["GS36NVICGG","drawer_freezer","upright","inox",1862,595],
+  siemens_gs36naxcg: ["GS36NAXCG","drawer_freezer","upright","dark",1862,595],
+  siemens_gi81nhne0g: ["GI81NHNE0G","drawer_freezer","integrated_freezer","cabinet",1772,558],
+};
+const siemensFreezerModel=(c,kind)=>Object.hasOwn(SIEMENS_FREEZERS,c?.model)&&(!kind||SIEMENS_FREEZERS[c.model][1]===kind)?SIEMENS_FREEZERS[c.model]:null;
+const siemensFreezerFront=(c,kind)=>{
+  const [sku,,shape,finish,hh,ww]=siemensFreezerModel(c,kind),h=126,w=+(h*ww/hh).toFixed(2),x=60-w/2,y=5,right=x+w,mid=60;
+  const cabin=finish==="cabinet",multi=["four","dispenser","beverage"].includes(shape),freezer=kind==="drawer_freezer",combi=shape==="combi";
+  const surface=cabin?({white:"cabinet",black:"dark",inox:"inox"}[c.finish]||"cabinet"):finish;
+  const panel=(xx,yy,pw,ph)=>`<rect x="${xx}" y="${yy}" width="${pw}" height="${ph}" rx="${cabin?.5:.8}" fill="url(#ID-sc-${surface})" stroke="#33383d" stroke-width=".32"/><path d="M${xx+.7} ${yy+1}v${ph-2}" stroke="#fff" stroke-opacity=".13" stroke-width=".45"/>`;
+  const recess=(xx,yy,pw,ph)=>`<rect x="${xx}" y="${yy}" width="${pw}" height="${ph}" rx=".7" fill="#15191d"/>`;
+  const brand=(xx,yy)=>`<text x="${xx}" y="${yy}" font-size="2.2" font-weight="700" letter-spacing=".09" fill="${surface==="inox"?"#f8fafb":"#d0d3d5"}" text-anchor="middle">SIEMENS</text>`;
+  const handle=(xx,yy,ph)=>`<rect x="${xx}" y="${yy}" width="1.9" height="${ph}" rx=".6" fill="url(#ID-sc-inox)" stroke="#7c8187" stroke-width=".25"/><path d="M${xx+.4} ${yy+.5}v${ph-1}" stroke="#fff" stroke-opacity=".55" stroke-width=".4"/>`;
+  const interior=(xx,yy,pw,ph,fz,rows)=>`<rect x="${xx}" y="${yy}" width="${pw}" height="${ph}" rx="1" fill="url(#ID-sc-internal)" stroke="#b1b7bc" stroke-width=".55"/>`+Array.from({length:rows},(_,i)=>{
+    const step=(ph-5)/rows,top=yy+3+i*step;
+    return fz||i>=rows-2?`<rect x="${xx+2}" y="${top}" width="${pw-4}" height="${step-1}" rx=".6" fill="#c9d4dd" fill-opacity=".8" stroke="#9eaeb9" stroke-width=".5"/><path d="M${xx+3} ${top+2}h${pw-6}" stroke="#e8edf0" stroke-width=".6"/>`:`<path d="M${xx+2} ${top+step-1}h${pw-4}" stroke="#9eafb9" stroke-width=".7"/>`;
+  }).join("");
+  const door=(cls,xx,yy,pw,ph,left,mark,bar)=>`<g class="sc-door ${cls}" style="transform-origin:${left?xx:xx+pw}px 0">${panel(xx,yy,pw,ph)}${mark?brand(xx+pw/2,yy+15):""}${bar?handle(left?xx+pw-3.3:xx+1.3,yy+ph*.31,ph*.35):""}</g>`;
+  let body="";
+  if(multi){
+    const half=w/2-.7,cut=shape==="beverage"?61:71;
+    body+=panel(x,y,half,cut)+panel(mid+.7,y,half,cut)+recess(mid-2,y,4,cut*.8);
+    if(shape==="beverage"){
+      body+=recess(mid+.7,y+8,2.7,38)+`<path d="M${mid+1.5} ${y+40}h1" stroke="#626b71" stroke-width=".2"/>`;
+      body+=panel(x,y+cut+1,w,18)+recess(x+6,y+cut+7,w-12,7)+`<rect x="${x+7}" y="${y+cut+7.5}" width="${w-14}" height="6" rx=".5" fill="#41474b"/><path d="M${x+7} ${y+cut+3}h${w-14}" stroke="#b5c0c6" stroke-width="1.3"/>`+panel(x,y+cut+20,w,h-cut-20)+recess(x+1,y+cut+20,w-2,1.8);
+    }else{
+      body+=panel(x,y+cut+1,half,h-cut-1)+panel(mid+.7,y+cut+1,half,h-cut-1);
+      body+=brand(right-w/4,y+9);
+      if(shape==="dispenser")body+=`<rect x="${x+6}" y="${y+24}" width="${w*.22}" height="27" rx=".6" fill="#34393c"/><rect x="${x+7}" y="${y+28}" width="${w*.22-2}" height="21" rx=".4" fill="#181b1d"/><rect x="${x+9}" y="${y+30}" width="${w*.22-6}" height="4" fill="#41464a"/>`;
+    }
+    // Aggregate compartment reports never imply which physical door opened.
+    body+=`<rect class="sc-aggregate sc-aggregate-main" x="${x-1}" y="${y-1}" width="${w+2}" height="${cut+2}" rx="1.8" fill="none"/><rect class="sc-aggregate sc-aggregate-free" x="${x-1}" y="${y+cut+(shape==="beverage"?19:0)}" width="${w+2}" height="${h-cut-(shape==="beverage"?18:0)+1}" rx="1.8" fill="none"/>`;
+  }else if(combi){
+    const cut=88;
+    body+=interior(x+1,y+1,w-2,cut-2,false,6)+interior(x+1,y+cut+2,w-2,h-cut-3,true,3)+door("sc-main",x,y,w,cut,false,false,false)+door("sc-free",x,y+cut+1,w,h-cut-1,false,false,false);
+  }else{
+    const hingeLeft=shape==="larder"||shape==="integrated_freezer";
+    body+=interior(x+1,y+1,w-2,h-2,freezer,freezer?7:6)+door("sc-main",x,y,w,h,hingeLeft,!cabin,!cabin);
+  }
+  return `<defs>${DEFS}<linearGradient id="ID-sc-inox" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#969da3"/><stop offset=".23" stop-color="#d1d4d6"/><stop offset=".66" stop-color="#b9bec1"/><stop offset="1" stop-color="#8f959a"/></linearGradient><linearGradient id="ID-sc-dark" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#34383b"/><stop offset=".45" stop-color="#535659"/><stop offset="1" stop-color="#3b3e40"/></linearGradient><linearGradient id="ID-sc-glass" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#11171d"/><stop offset=".55" stop-color="#151d22"/><stop offset=".62" stop-color="#374047"/><stop offset=".72" stop-color="#161b20"/><stop offset="1" stop-color="#090e13"/></linearGradient><linearGradient id="ID-sc-cabinet" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e1e0dc"/><stop offset=".52" stop-color="#f1f0ed"/><stop offset="1" stop-color="#dbdad5"/></linearGradient><linearGradient id="ID-sc-internal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6f8f9"/><stop offset="1" stop-color="#d9e1e7"/></linearGradient></defs><g class="sc-portrait" data-model="${sku}" data-view="front" data-shape="${shape}" data-finish="${finish}" data-panel="${surface}"><ellipse cx="60" cy="135" rx="${w*.68}" ry="3.5" fill="url(#ID-shadow)"/><rect x="${x-.5}" y="${y}" width="${w+1}" height="${h}" rx=".7" fill="#34393c"/>${body}<rect x="${x+1}" y="${y+h-.25}" width="${w-2}" height="1.5" rx=".4" fill="#23272a"/><g class="sc-cooling-cue" transform="translate(${right+7} 17)"><path d="M0 -3v6M-2.6 -1.5l5.2 3M-2.6 1.5l5.2 -3" stroke="var(--ac-cold)" stroke-width="1.1" stroke-linecap="round"/></g></g>`;
+};
 
 SVG.dryer = () => `
 <defs>${DEFS}<clipPath id="ID-win"><circle cx="60" cy="80" r="29"/></clipPath>
@@ -1829,7 +1880,7 @@ SVG.fridge = (c) => {
   return `${FRIDGE_DEFS}${body}${fridgeMist}`;
 };
 const DRAWER_FREEZER_PREV = SVG.drawer_freezer;
-SVG.drawer_freezer = (c) => (c && c.view === "side" ? (() => { const s = DRAWER_FREEZER_PREV(c), d = s.match(/<defs>[\s\S]*?<\/defs>/)[0]; return d + sideFromFront(s.replace(d, ""), [26, 4, 94, 130], { sw: .45, sideFill: "#cfd5db", sideEdge: "#bfc6ce", body: /<rect[^>]*fill="#9aa2ab"[^>]*\/>/ }); })() : DRAWER_FREEZER_PREV(c));
+SVG.drawer_freezer = (c) => (siemensFreezerModel(c,"drawer_freezer")?siemensFreezerFront(c,"drawer_freezer"):c && c.view === "side" && c.model!==BOSCH_FREEZER_MODEL ? (() => { const s = DRAWER_FREEZER_PREV(c), d = s.match(/<defs>[\s\S]*?<\/defs>/)[0]; return d + sideFromFront(s.replace(d, ""), [26, 4, 94, 130], { sw: .45, sideFill: "#cfd5db", sideEdge: "#bfc6ce", body: /<rect[^>]*fill="#9aa2ab"[^>]*\/>/ }); })() : DRAWER_FREEZER_PREV(c));
 
 SVG.garland = () => {
   // deux rangées de festons sous une poutre de terrasse, trois globes par feston
@@ -7522,8 +7573,9 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
-  const own = DV_KINDS[kind] || {};
+const deviceRules = (kind,c) => {
+  const legacy = DV_KINDS[kind] || {};
+  const own = kind==="drawer_freezer"&&c?.model===BOSCH_FREEZER_MODEL ? {...DV_FREEZER,door:DV_FREEZER.door+";sensor:door_state|freezer_door_state"} :kind==="drawer_freezer"&&siemensFreezerModel(c,kind)?{...DV_FREEZER,online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",target_temperature:"number:freezer_setpoint_temperature|freezer_target_temperature;number:target_temperature~freezer",door:DV_FREEZER.door+";sensor:freezer_door_state|door_state"}:legacy;
   return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
 };
 // registry changed, or an entity of the device that had no state has one now
@@ -7610,9 +7662,9 @@ const dvContext = (rules, cfg, hass) => {
   const ctx = { fields: [] };
   let r, key, from;
   const found = () => {
-    const ids = dvIds(cfg()), k = ids.join(), h = hass();
+    const ids = dvIds(cfg()), activeRules = rules(), k = ids.join()+"|"+JSON.stringify(activeRules), h = hass();
     if (!r || k !== key || deviceStale(r, h)) {
-      key = k; r = deviceFill(rules(), { device: ids }, h);
+      key = k; r = deviceFill(activeRules, { device: ids }, h);
       from = r.reg && new Set(Object.values(r.reg).filter((e) => e && ids.includes(e.device_id)).map((e) => e.platform));
     }
     return r.cfg;
@@ -7659,9 +7711,16 @@ const dvContext = (rules, cfg, hass) => {
 const deviceForm = (form, rules) => {
   if (!rules || !form || !Array.isArray(form.schema) || !form.schema.some((x) => x.name === "device")) return form;
   const base = form.schema, assert = form.assertConfig;
-  let cfg, el, laid;
-  const ctx = dvContext(() => rules, () => cfg, () => (el && el.hass) || dvPage());
-  const schemaFor = (c, e) => { cfg = c; if (e) el = e; return dvIds(c).length ? (laid ??= dvLayout(base, rules, ctx))() : base; };
+  let cfg, el, laid, ruleKey;
+  const current = () => typeof rules === "function" ? rules(cfg) : rules;
+  const ctx = dvContext(current, () => cfg, () => (el && el.hass) || dvPage());
+  const schemaFor = (c, e) => {
+    cfg = c; if (e) el = e;
+    if (!dvIds(c).length) return base;
+    const r = current(), key = typeof rules === "function" ? JSON.stringify(r) : null;
+    if (!laid || key !== ruleKey) { ruleKey = key; laid = dvLayout(base, r, ctx); }
+    return laid();
+  };
   return { ...form, schemaFor, computeHelper: ctx.helper(form.computeHelper),
     assertConfig(c) { if (assert) assert.call(this, c); if (this) this.schema = schemaFor(c, this); } };
 };
@@ -7790,12 +7849,12 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length && !(this.constructor.kind==="drawer_freezer"&&(siemensFreezerModel(config,"drawer_freezer")||config.model===BOSCH_FREEZER_MODEL)&&["online","door","target_temperature"].some(f=>config[f]))) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
+    this._dv = deviceFill(deviceRules(this.constructor.kind,this._cfgIn), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
@@ -7826,7 +7885,7 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
+      if (stale) this._dv = deviceFill(deviceRules(this._kind,this._cfgIn), this._cfgIn, hass);
       const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
@@ -7905,6 +7964,7 @@ class ApplianceCardBase extends HTMLElement {
       "status_message", "counter", "button_on", "button_off", "sun_entity", "unload_entity", "leak", "projector", "current_layer", "total_layers"].map((k) => c[k])
       .concat(this._kind === "solar" && !c.sun_entity ? ["sun.sun"] : []).concat(priceEntity(c.price_per_kwh) ? [priceEntity(c.price_per_kwh)] : []).concat(typeof c.tank_volume === "string" ? [c.tank_volume] : []).filter(Boolean).concat(this._nozzles()).concat(this._amsIds()).concat(this._kind === "printer_3d" ? p3Ids(c) : []).concat(Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [])
       .concat(this._kind === "air_fryer" ? basketIds(c) : [])
+      .concat(this._kind==="drawer_freezer"&&siemensFreezerModel(c,"drawer_freezer")?[c.online,c.target_temperature].filter(Boolean):[])
       .concat(this._kind === "smart_speaker" ? ["connectivity", "announcing", "in_zone", "zone_broadcast", "admin_lock", "upgrade_status", "led_brightness", "led_color", "restart_button"].map((k) => c[k]).filter(Boolean) : []) // UniFi
       .concat(typeof c.ambilight === "string" && c.ambilight ? [c.ambilight] : [])
       .concat([].concat(c.lamps || []).filter((i) => typeof i === "string" && i))
@@ -8752,6 +8812,50 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+const boschFreezerDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
+const badBoschFreezerSensor = st => !!st && !["climate","water_heater"].includes(domainOf(st.entity_id)) && boschFreezerDecimal(st.state)===null;
+const siemensFreezerReport=(c,m,hass,kind)=>{
+  const model=siemensFreezerModel(c,kind),shape=model[2],multi=["four","dispenser","beverage"].includes(shape),dual=multi||shape==="combi",isFree=kind==="drawer_freezer";
+  const S=id=>id?hass.states[id]:null,word=st=>String(st?.state??"").trim().toLowerCase();
+  const good=st=>!!st&&!BAD.includes(word(st))&&word(st)!=="";
+  const target=st=>!!st&&(["number","input_number"].includes(domainOf(st.entity_id))||/setpoint|target|set_temperature/i.test((st.entity_id||"")+" "+String(hass.entities?.[st.entity_id]?.translation_key||"")));
+  const unit=st=>String(st?.attributes?.unit_of_measurement||"").replace(/\s|°/g,"").toUpperCase();
+  const preferred=String(c.temperature_unit||hass.config?.unit_system?.temperature||"C").replace(/\s|°/g,"").toUpperCase()==="F"?"F":"C";
+  const temp=st=>{
+    if(!good(st)||!/^[-+]?\d+(?:\.\d+)?$/.test(word(st))||!["C","F"].includes(unit(st)))return null;
+    const v=Number(st.state);
+    if(!Number.isFinite(v))return null;
+    return unit(st)===preferred?v:preferred==="F"?v*9/5+32:(v-32)*5/9;
+  };
+  const door=st=>good(st)?["open","on"].includes(word(st))?true:["closed","off","locked"].includes(word(st))?false:null:null;
+  const raw=word(m.main),switchState=S(c.switch),online=S(c.online),connection=word(online);
+  const connectivity=/connectivity|connected|connection_status/i.test(m.main?.entity_id||"")||m.main?.attributes?.device_class==="connectivity";
+  const unavailable=(c.online&&(!good(online)||!["on","connected","online"].includes(connection)))||(c.entity&&(!good(m.main)||["disconnected","offline"].includes(raw)||(connectivity&&raw==="off")))||(c.switch&&!good(switchState));
+  const off=!unavailable&&((c.switch&&word(switchState)==="off")||(!connectivity&&raw==="off"));
+  const actual1=target(m.temp)?null:temp(m.temp),actual2=dual&&!target(m.ftemp)?temp(m.ftemp):null;
+  m.scTarget=c.target_temperature!==undefined?temp(S(c.target_temperature)):target(m.temp)?temp(m.temp):null;
+  m.scFreeTarget=dual?(c.freezer_target_temperature!==undefined?temp(S(c.freezer_target_temperature)):target(m.ftemp)?temp(m.ftemp):null):null;
+  m.scTargetId=c.target_temperature!==undefined?c.target_temperature:c.temperature;m.scFreeTargetId=c.freezer_target_temperature!==undefined?c.freezer_target_temperature:c.freezer_temperature;
+  m.scCooling=true;m.tempUnit="°"+preferred;m.tempVal=actual1;m.ftempVal=actual2;m.targetVal=null;m.flexVal=null;
+  const a=door(m.door),z=dual?door(m.fdoor):null;
+  m.scOpenMain=!multi&&a===true&&!unavailable;m.scOpenFree=!multi&&dual&&z===true&&!unavailable;
+  m.scAggMain=multi&&a===true&&!unavailable;m.scAggFree=multi&&z===true&&!unavailable;
+  m.door=null;m.fdoor=null;m.ftemp=actual2!=null?{...m.ftemp,state:String(actual2),attributes:{...m.ftemp.attributes,unit_of_measurement:m.tempUnit}}:null;
+  const any=[m.tempVal,m.ftempVal,m.scTarget,m.scFreeTarget,a,z].some(v=>v!==null);
+  m.status=unavailable?"unavailable":off?"off":["error","fault"].includes(raw)?"error":["cooling","compressor_on"].includes(raw)?"cooling":m.main&&good(m.main)?(connectivity?"online":"idle"):online&&good(online)?"online":any?"idle":"unavailable";
+  if(m.status==="unavailable"){m.tempVal=m.ftempVal=m.scTarget=m.scFreeTarget=null;m.ftemp=null;return m;}
+  const cv=v=>preferred==="F"?v*9/5+32:v;
+  m.maxF=c.max_temperature??cv(8);m.maxZ=c.freezer_max_temperature??(isFree?c.max_temperature:undefined)??cv(-12);
+  m.minF=c.min_temperature;m.minZ=c.freezer_min_temperature??(isFree?c.min_temperature:undefined);
+  const mx=isFree?m.maxZ:m.maxF,mn=isFree?m.minZ:m.minF;
+  if(m.tempVal!=null&&m.tempVal>mx||m.ftempVal!=null&&m.ftempVal>m.maxZ)m.alerts.push("too_warm");
+  if(m.tempVal!=null&&mn!=null&&m.tempVal<mn||m.ftempVal!=null&&m.minZ!=null&&m.ftempVal<m.minZ)m.alerts.push("too_cold");
+  if(a===true||z===true)m.alerts.unshift("door_open");
+  if(m.status==="error")m.alerts.push("error");
+  return m;
+};
+
+
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -8840,7 +8944,8 @@ ApplianceCardBase.prototype._compute = function () {
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
-  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
+  if(kind==="drawer_freezer"&&siemensFreezerModel(c,kind))return siemensFreezerReport(c,m,hass,kind);
+  if (!usable && !(kind==="drawer_freezer"&&c.model===BOSCH_FREEZER_MODEL) && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
   const lgA = lgPic && main && main.attributes ? main.attributes : {}, lgRun = typeof lgA.run_state === "string";
   const word = !main ? "" : !lgPic ? String(main.state).toLowerCase()
@@ -9096,6 +9201,14 @@ ApplianceCardBase.prototype._compute = function () {
     else m.status = powered ? "cooling" : "standby";
     m.maxZ = c.freezer_max_temperature ?? c.max_temperature ?? (m.T ? m.T.c(-12) : -12);
     m.minZ = c.freezer_min_temperature ?? c.min_temperature;
+    if(kind==="drawer_freezer"&&c.model===BOSCH_FREEZER_MODEL){
+      const raw=String(main?.state??"").toLowerCase(),door=String(m.door?.state??"").toLowerCase(),invalid=!!c.entity&&(!main||BAD.includes(raw));
+      m.boschFreezer=true;if(badBoschFreezerSensor(m.temp))m.tempVal=null;m.bfzOpen=door==="open"||door==="on";
+      if(door==="open")m.door={...m.door,state:"on"};
+      if(m.temp&&(["number","input_number"].includes(domainOf(m.temp.entity_id))||/setpoint|target|set_temperature/i.test(m.temp.entity_id||""))){m.bfzTarget=m.tempVal;m.tempVal=null;}
+      m.status=invalid||c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase()))?"unavailable":raw==="off"||raw==="inactive"||sw&&String(sw.state).toLowerCase()==="off"?"off":raw==="error"?"error":["cooling","compressor_on"].includes(raw)?"cooling":raw==="on"||watts>threshold?"powered":m.tempVal!=null||m.bfzTarget!=null||["on","off","open","closed","locked"].includes(door)||!!main?"idle":"unavailable";
+      if(m.status==="error")m.alerts.push("error");
+    }
     if (m.tempVal != null && m.tempVal > m.maxZ) m.alerts.push("too_warm");
     if (m.tempVal != null && m.minZ != null && m.tempVal < m.minZ) m.alerts.push("too_cold");
   } else if (kind === "ac_split" || kind === "heat_pump") {
@@ -10352,6 +10465,7 @@ ApplianceCardBase.prototype._render = function (m) {
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
     active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
+    m.bfzOpen?"bfz-open":"",m.scOpenMain?"sc-open-main":"",m.scOpenFree?"sc-open-free":"",m.scAggMain?"sc-agg-main":"",m.scAggFree?"sc-agg-free":"",
     m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
@@ -11196,6 +11310,8 @@ ApplianceCardBase.prototype._render = function (m) {
   };
   const tEntity = c.temperature || (["water_heater", "climate"].includes(domainOf(c.entity)) ? c.entity : null);
   if (kind === "chest_freezer" || kind === "drawer_freezer") {
+    if(m.boschFreezer&&m.bfzTarget!=null)tile("mdi:target",`${fmtNum(hass,m.bfzTarget,1,0,c.temperature)} ${m.tempUnit||m.T?.unit||"°C"}`,lb("target"),c.temperature);
+    if(m.scCooling&&m.scTarget!=null)tile("mdi:target",`${fmtNum(hass,m.scTarget,1,0,m.scTargetId)} ${m.tempUnit}`,lb("target"),m.scTargetId);
     if (m.tempVal != null) tile("mdi:snowflake-thermometer", `${fmtNum(hass, m.tempVal, 1, 0, tEntity)} ${m.tempUnit}`, lb("temperature"), tEntity,
       m.alerts.includes("too_warm") ? "warn" : "");
   } else if (kind === "beer_tap") {
@@ -11677,7 +11793,7 @@ function buildForm(kind) {
       { name: "device", selector: { device: { multiple: true } } },
       { name: "labels", selector: { object: {} } },
       // hood: the fan and the light can also be a fan and a number entity (LG ThinQ, SmartThinQ); fridge and wine cooler: LG ThinQ has only the set temperature, a number entity
-      ...d.fields.map((f) => ({ name: f, selector: kind === "range_hood" && ["speed", "light"].includes(f) ? { entity: { domain: [...SEL[f].entity.domain, f === "speed" ? "fan" : "number"] } } : ["fridge", "wine_cooler"].includes(kind) && ["temperature", "freezer_temperature", "zone2_temperature"].includes(f) ? { entity: { filter: [].concat(SEL[f].entity.filter || SEL[f].entity, { domain: "number" }) } } : SEL[f] })),
+      ...d.fields.map((f) => ({ name: f, selector: kind==="drawer_freezer"&&f==="door"?{entity:{domain:["binary_sensor","sensor"]}}:kind === "range_hood" && ["speed", "light"].includes(f) ? { entity: { domain: [...SEL[f].entity.domain, f === "speed" ? "fan" : "number"] } } : ["fridge", "wine_cooler"].includes(kind) && ["temperature", "freezer_temperature", "zone2_temperature"].includes(f) ? { entity: { filter: [].concat(SEL[f].entity.filter || SEL[f].entity, { domain: "number" }) } } : SEL[f] })),
       {
         type: "expandable", name: "", title: "Options", flatten: true, schema: [
           { name: "threshold", selector: { number: { min: 0, max: 3000, step: 1, mode: "box", unit_of_measurement: "W" } } },
@@ -11694,6 +11810,11 @@ function buildForm(kind) {
             { name: "notification", selector: { entity: { domain: "event" } } },
             { name: "remote_start", selector: { entity: { domain: "binary_sensor" } } },
           ] : []),
+          ...(kind==="drawer_freezer" ? [
+            {name:"model",selector:{select:{mode:"dropdown",options:[{value:"",label:tr(null,"printer_drawing")},{value:BOSCH_FREEZER_MODEL,label:"Bosch GSN36VWDGG · White"},...Object.entries(SIEMENS_FREEZERS).map(([value,m])=>({value,label:"Siemens "+m[0]}))]}}},
+            {name:"finish",selector:{select:{mode:"dropdown",options:[{value:"white",label:"Blanc / White"},{value:"black",label:"Noir / Black"},{value:"inox",label:"Inox / Stainless steel"}]}}},
+            {name:"online",selector:{entity:{domain:"binary_sensor"}}},{name:"target_temperature",selector:{entity:{domain:["number","sensor","input_number"]}}}
+          ]:[]),
           ...(["chest_freezer", "drawer_freezer"].includes(kind) ? [
             { name: "temperature_unit", selector: { select: { mode: "dropdown", options: [{ value: "C", label: "°C" }, { value: "F", label: "°F" }] } } },
             { name: "freezer_max_temperature", selector: { number: { min: -30, max: 32, step: 0.5, mode: "box" } } },
@@ -12121,7 +12242,7 @@ function buildForm(kind) {
     ],
     computeHelper: (s) => (s.name === "device" ? edLabel("f_device_help") : undefined),
     computeLabel: (s) => (/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
-  }, deviceRules(kind));
+  }, kind==="drawer_freezer" ? (c)=>deviceRules(kind,c) : deviceRules(kind));
 }
 
 /* ------------------------------------------------------------------ */
@@ -12828,6 +12949,21 @@ margin-top: 1.5px !important;
 .door-open .dz-door { transform: scaleX(.16) skewY(-6deg); }
 .drawer { transform-box: view-box; transform-origin: 60px 56px; transition: transform .6s ease; }
 .door-open .pull { transform: translateY(3px) scale(1.09); transition-delay: .35s; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
+.bosch-freezer .bfz-door{transform-box:view-box;transform-origin:79px 0;transition:transform .36s ease;}
+.bfz-open .bosch-freezer .bfz-door{transform:scaleX(.12);}
+.bosch-freezer .bfz-cool{opacity:0;}
+.st-cooling .bosch-freezer .bfz-cool{opacity:1;animation:bfz-report 1.4s ease-in-out infinite alternate;}
+@keyframes bfz-report{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.bosch-freezer *{animation:none!important;transition:none!important;}}
+.no-anim .bosch-freezer *{animation:none!important;transition:none!important;}
+.sc-door { transition:transform .55s cubic-bezier(.3,.7,.3,1); }
+.sc-open-main .sc-main,.sc-open-free .sc-free { transform:scaleX(.16); }
+.sc-aggregate { stroke:transparent; stroke-width:1.5; transition:stroke .2s; }
+.sc-agg-main .sc-aggregate-main,.sc-agg-free .sc-aggregate-free { stroke:#e9a84a; }
+.sc-cooling-cue { opacity:0; }
+.st-cooling .sc-cooling-cue { opacity:1; animation:ac-pulse 2.4s ease-in-out infinite; }
+.no-anim .sc-portrait * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion: reduce) { .sc-portrait * { animation:none!important; transition:none!important; } }
 .k-printer_3d { --fil: #ff8a1f; --h: 0; }
 .k-printer_3d .gantry { transform-box: view-box; transform: translateY(calc(var(--h) * -1px)); transition: transform .8s ease; }
 .k-printer_3d .head { transform-box: view-box; }

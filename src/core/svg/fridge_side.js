@@ -9,4 +9,4 @@ SVG.fridge = (c) => {
   return `${FRIDGE_DEFS}${body}${fridgeMist}`;
 };
 const DRAWER_FREEZER_PREV = SVG.drawer_freezer;
-SVG.drawer_freezer = (c) => (c && c.view === "side" ? (() => { const s = DRAWER_FREEZER_PREV(c), d = s.match(/<defs>[\s\S]*?<\/defs>/)[0]; return d + sideFromFront(s.replace(d, ""), [26, 4, 94, 130], { sw: .45, sideFill: "#cfd5db", sideEdge: "#bfc6ce", body: /<rect[^>]*fill="#9aa2ab"[^>]*\/>/ }); })() : DRAWER_FREEZER_PREV(c));
+SVG.drawer_freezer = (c) => (siemensFreezerModel(c,"drawer_freezer")?siemensFreezerFront(c,"drawer_freezer"):c && c.view === "side" && c.model!==BOSCH_FREEZER_MODEL ? (() => { const s = DRAWER_FREEZER_PREV(c), d = s.match(/<defs>[\s\S]*?<\/defs>/)[0]; return d + sideFromFront(s.replace(d, ""), [26, 4, 94, 130], { sw: .45, sideFill: "#cfd5db", sideEdge: "#bfc6ce", body: /<rect[^>]*fill="#9aa2ab"[^>]*\/>/ }); })() : DRAWER_FREEZER_PREV(c));
