@@ -354,7 +354,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (lg) this._lgDraw(m, sr, $("wrap"));
 
   // name + status
-  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
+  const name = c.name || (gagModel(kind,c) ? "Gaggenau " + gagModel(kind,c).sku : null) || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
@@ -859,6 +859,25 @@ ApplianceCardBase.prototype._render = function (m) {
     tiles.push(`<div class="tile ${cls}" ${k ? `data-k="${esc(k)}"` : ""} ${entity ? `data-entity="${esc(entity)}"` : ""}>
       <span class="val">${esc(value)}</span><span class="lbl"><ha-icon icon="${esc(ic)}"></ha-icon>${esc(label)}</span>${spk}</div>`);
   };
+  if (gagModel(kind,c)) for (const k of gagFields(kind)) {
+    if (!c[k]) continue;
+    const st = hass.states[c[k]], raw = String(st?.state ?? "").trim(), unit = st?.attributes?.unit_of_measurement;
+    const n = /^-?\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : NaN;
+    let v = "--";
+    if (k === "gaggenau_connectivity") {
+      if (raw === "on") v = tr(hass,"gg_connected");
+      else if (raw === "off") v = tr(hass,"gg_disconnected");
+    } else if (m.status !== "unavailable") {
+      if (k === "gaggenau_local_control" && ["on","off"].includes(raw)) v = tr(hass,raw === "on" ? "gg_local_control" : "gg_no_local_control");
+      if (k === "gaggenau_door" && ["open","closed","locked"].includes(raw)) v = stateText(hass,st);
+      if (k === "gaggenau_progress" && m.status === "running" && unit === "%" && n >= 0 && n <= 100) v = `${fmtNum(hass,n,1)} %`;
+      if (k === "gaggenau_finish_time" && m.status === "running" && /^\d{4}-\d{2}-\d{2}T/.test(raw) && Number.isFinite(Date.parse(raw))) v = fmtClock(hass,new Date(raw));
+      if (["gaggenau_temperature","gaggenau_target"].includes(k) && Number.isFinite(n) && ["°C","°F"].includes(unit)) v = `${fmtNum(hass,n,1)} ${unit}`;
+    }
+    const icon = ({gaggenau_connectivity:"mdi:wifi",gaggenau_local_control:"mdi:gesture-tap",gaggenau_door:"mdi:door",gaggenau_progress:"mdi:chart-donut",gaggenau_finish_time:"mdi:clock-outline"})[k] || "mdi:thermometer";
+    // No click-through to writable number target; no tile is a control.
+    tile(icon,v,lb(k),k === "gaggenau_target" ? null : c[k],k === "gaggenau_connectivity" && raw === "off" ? "warn" : "");
+  }
   const tEntity = c.temperature || (["water_heater", "climate"].includes(domainOf(c.entity)) ? c.entity : null);
   if (kind === "chest_freezer" || kind === "drawer_freezer") {
     if (m.tempVal != null) tile("mdi:snowflake-thermometer", `${fmtNum(hass, m.tempVal, 1, 0, tEntity)} ${m.tempUnit}`, lb("temperature"), tEntity,

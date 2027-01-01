@@ -57,3 +57,8 @@ On the microwave card, `model: samsung_ms23f301tak` shows the Samsung MS23F301TA
 
 
 [← All cards](../../README.md#the-cards)
+
+
+## Gaggenau 200/400 series Home Connect
+
+See [64 verified exact UK Gaggenau models and their native read-only option mapping](gaggenau-home-connect.md). These model-specific portraits intentionally do not use the generic power-based state/zone heuristics or remote start/heat/door commands. Map the actual Home Connect status and optional compatible sensor entities; animations indicate only reported program activity or cooktop local interaction.

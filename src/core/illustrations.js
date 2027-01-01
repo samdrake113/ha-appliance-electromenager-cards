@@ -83,4 +83,105 @@ const feet = (xs, y) => xs.map((x) => `<rect x="${x}" y="${y}" width="10" height
 
 const cfStyle = (c) => ({ filtre: "filtre", filter: "filtre", drip: "filtre", dosette: "dosette", dosettes: "dosette", pod: "dosette", capsule: "dosette", capsules: "dosette", senseo: "dosette", nespresso: "dosette", expresso: "expresso", espresso: "expresso", grains: "expresso", bean: "expresso", beans: "expresso", e61: "e61", e_61: "e61", "e-61": "e61", isomac: "e61", portafilter: "e61", porte_filtre: "e61", latte: "latte", lattego: "latte", ep544x: "latte", philips: "latte", philips5400: "latte", photo: "latte",
   eletta_explore: "eletta_explore", "eletta-explore": "eletta_explore", "eletta explore": "eletta_explore", eletta: "eletta_explore", delonghi_eletta_explore: "eletta_explore", ecam450: "eletta_explore" }[String(c?.style || "filtre").toLowerCase()] || "filtre");
+// Exact Gaggenau UK Home Connect SKUs, each verified against its model-specific en-GB OEM specification.
+// The finish is attached to the SKU, not a free colour that might never exist. Shared fronts are deliberate
+// only where the specification photos have the same visible geometry.
+const GAG_MODELS = Object.fromEntries([
+  ["BO420102", "oven", 400, "square", "anthracite", "right", "oven"],
+  ["BO420112", "oven", 400, "square", "steel", "right", "oven"],
+  ["BO421102", "oven", 400, "square", "anthracite", "left", "oven"],
+  ["BO421112", "oven", 400, "square", "steel", "left", "oven"],
+  ["BO450112", "oven", 400, "square", "steel", "right", "oven"],
+  ["BO451112", "oven", 400, "square", "steel", "left", "oven"],
+  ["BO470102", "oven", 400, "square", "anthracite", "right", "oven"],
+  ["BO470112", "oven", 400, "square", "steel", "right", "oven"],
+  ["BO471102", "oven", 400, "square", "anthracite", "left", "oven"],
+  ["BO471112", "oven", 400, "square", "steel", "left", "oven"],
+  ["BO480112", "oven", 400, "wide", "steel", "right", "oven"],
+  ["BO481112", "oven", 400, "wide", "steel", "left", "oven"],
+  ["BOP210102", "oven", 200, "square", "anthracite", "right", "oven"],
+  ["BOP210112", "oven", 200, "square", "metallic", "right", "oven"],
+  ["BOP210132", "oven", 200, "square", "silver", "right", "oven"],
+  ["BOP211102", "oven", 200, "square", "anthracite", "left", "oven"],
+  ["BOP211112", "oven", 200, "square", "metallic", "left", "oven"],
+  ["BOP211132", "oven", 200, "square", "silver", "left", "oven"],
+  ["BOP220102", "oven", 200, "square", "anthracite", "right", "oven"],
+  ["BOP220112", "oven", 200, "square", "metallic", "right", "oven"],
+  ["BOP220132", "oven", 200, "square", "silver", "right", "oven"],
+  ["BOP221102", "oven", 200, "square", "anthracite", "left", "oven"],
+  ["BOP221112", "oven", 200, "square", "metallic", "left", "oven"],
+  ["BOP221132", "oven", 200, "square", "silver", "left", "oven"],
+  ["BOP250102", "oven", 200, "square", "anthracite", "right", "oven"],
+  ["BOP250112", "oven", 200, "square", "metallic", "right", "oven"],
+  ["BOP250132", "oven", 200, "square", "silver", "right", "oven"],
+  ["BOP251102", "oven", 200, "square", "anthracite", "left", "oven"],
+  ["BOP251112", "oven", 200, "square", "metallic", "left", "oven"],
+  ["BOP251132", "oven", 200, "square", "silver", "left", "oven"],
+  ["BSP220101", "oven", 200, "compact", "anthracite", "right", "steam"],
+  ["BSP220111", "oven", 200, "compact", "metallic", "right", "steam"],
+  ["BSP220131", "oven", 200, "compact", "silver", "right", "steam"],
+  ["BSP221101", "oven", 200, "compact", "anthracite", "left", "steam"],
+  ["BSP221111", "oven", 200, "compact", "metallic", "left", "steam"],
+  ["BSP221131", "oven", 200, "compact", "silver", "left", "steam"],
+  ["BSP270101", "oven", 200, "compact", "anthracite", "right", "steam"],
+  ["BSP270111", "oven", 200, "compact", "metallic", "right", "steam"],
+  ["BSP270131", "oven", 200, "compact", "silver", "right", "steam"],
+  ["BSP271101", "oven", 200, "compact", "anthracite", "left", "steam"],
+  ["BSP271111", "oven", 200, "compact", "metallic", "left", "steam"],
+  ["BSP271131", "oven", 200, "compact", "silver", "left", "steam"],
+  ["CI262105", "hob", 200, "60", "black_glass", "", "flex"],
+  ["CI262115", "hob", 200, "60", "steel_frame", "", "flex"],
+  ["CI272103", "hob", 200, "70", "black_glass", "", "flex"],
+  ["CI272113", "hob", 200, "70", "steel_frame", "", "flex"],
+  ["CI282101", "hob", 200, "80", "black_glass", "", "circle"],
+  ["CI283113", "hob", 200, "80", "steel_frame", "", "circle"],
+  ["CI292102", "hob", 200, "90", "black_glass", "", "circle"],
+  ["CI292112", "hob", 200, "90", "steel_frame", "", "circle"],
+  ["CM450102", "coffee_maker", 400, "compact", "anthracite", "", "coffee"],
+  ["CM450112", "coffee_maker", 400, "compact", "steel", "", "coffee"],
+  ["CMP250102", "coffee_maker", 200, "compact", "anthracite", "", "coffee"],
+  ["CMP250112", "coffee_maker", 200, "compact", "metallic", "", "coffee"],
+  ["CMP250132", "coffee_maker", 200, "compact", "silver", "", "coffee"],
+  ["CX482101", "hob", 400, "80", "black_glass", "", "full"],
+  ["CX492101", "hob", 400, "90", "black_glass", "", "full"],
+  ["DF261101", "dishwasher", 200, "integrated", "panel", "", "handle"],
+  ["DF270101F", "dishwasher", 200, "integrated", "panel", "", "handleless"],
+  ["DF271101", "dishwasher", 200, "integrated", "panel", "", "handleless"],
+  ["DF480101", "dishwasher", 400, "integrated", "panel", "", "handleless"],
+  ["DF480101F", "dishwasher", 400, "integrated", "panel", "", "handleless"],
+  ["DF481101", "dishwasher", 400, "integrated", "panel", "", "handleless"],
+  ["DF481101F", "dishwasher", 400, "integrated", "panel", "", "handleless"],
+ ].map(([sku, kind, series, size, finish, hinge, layout]) =>
+  ["gaggenau_" + sku.toLowerCase(), { sku, kind, series, size, finish, hinge, layout }]));
+const gagModel = (kind, c) => {
+  const key = String(kind === "coffee_maker" ? c?.style : c?.model).toLowerCase();
+  return Object.hasOwn(GAG_MODELS, key) && GAG_MODELS[key].kind === kind ? GAG_MODELS[key] : null;
+};
+const GAG_FIELDS = ["gaggenau_connectivity", "gaggenau_local_control", "gaggenau_door", "gaggenau_progress", "gaggenau_finish_time", "gaggenau_temperature", "gaggenau_target"];
+const gagFields = kind => GAG_FIELDS.filter(k => k === "gaggenau_connectivity" ||
+  (kind === "hob" ? k === "gaggenau_local_control" : ["gaggenau_progress", "gaggenau_finish_time"].includes(k) ||
+  (["oven","dishwasher"].includes(kind) && k === "gaggenau_door") ||
+  (kind === "oven" && ["gaggenau_temperature","gaggenau_target"].includes(k))));
+const gagDomains = k => ["gaggenau_connectivity","gaggenau_local_control"].includes(k) ? ["binary_sensor"] :
+  k === "gaggenau_target" ? ["number","sensor"] : ["sensor"];
+const gagOptions = kind => Object.entries(GAG_MODELS).filter(([, m]) => m.kind === kind).map(([value, m]) => ({
+  value, label: "Gaggenau " + m.sku + " · " + m.series + " · " +
+    ({anthracite:"Anthracite",metallic:"Metallic",silver:"Silver",steel:"Stainless steel-backed glass",steel_frame:"Stainless frame",black_glass:"Black glass",panel:"Integrated (cabinet panel)"})[m.finish] +
+    (m.hinge ? " · " + m.hinge + " hinge" : kind === "hob" ? " · " + m.size + " cm" : "")
+}));
+const gagConfig = (kind, c) => {
+  const fields = gagFields(kind);
+  const keep = ["type","model","style","name","labels","state_labels","icons","language","entity",...fields,
+    "layout","transparent","illustration_size","illustration_only","illustration_background","illustration_transparent","illustration_position","tiles_position",
+    "tile_background","tile_color","tile_transparent","tile_order","tile_sort","tile_size","title_size","title_bold","title_layout",
+    "text_color","label_color","show_tiles","show_state","animations","color","vertical_align","grid_options"];
+  const cfg = Object.fromEntries(keep.filter(k => k in c).map(k => [k,c[k]]));
+  if (kind === "hob") delete cfg.entity;
+  for (const k of ["entity",...fields]) {
+    const id = cfg[k];
+    if (typeof id !== "string" || !gagDomains(k).some(d=>new RegExp("^"+d+"\\.[a-z0-9_]+$").test(id))) delete cfg[k];
+  }
+  return cfg;
+};
+
 const SVG = {};

@@ -36,3 +36,25 @@
 .s-e61 .cf-needle { transform-box: view-box; transform-origin: 86px 40px; transform: rotate(0deg); transition: transform .8s ease; }
 .k-coffee_maker.st-ready .s-e61 .cf-needle { transform: rotate(40deg); }
 .k-coffee_maker.st-brewing .s-e61 .cf-needle { transform: rotate(95deg); }
+
+/* Exact Gaggenau Home Connect fronts, shared across the four existing categories. */
+.wrap:has(.gaggenau-front) .illus { background:var(--ac-illus-bg,none); }
+.wrap:not(.layout-split):has(.gaggenau-front) .illus { width:calc(var(--appliance-illustration-size,154px) * var(--illus-scale,1)); max-width:calc(100% - 8px); }
+.wrap:has(.gaggenau-front) .tile .val,.wrap:has(.gaggenau-front) .tile .lbl {white-space:normal;overflow-wrap:anywhere}
+.gaggenau-front .gg-phase {fill:none;stroke:#81919a;stroke-width:1.35;stroke-linecap:round;opacity:.3}
+.st-running .gaggenau-front .gg-phase {opacity:1;stroke:#43baf4;stroke-dasharray:9 7;animation:gg-program 2s linear infinite}
+.st-in_use .gaggenau-front .gg-phase {opacity:1;stroke:#69b9dd;stroke-dasharray:4 10;animation:gg-interaction 1.8s linear infinite}
+.st-ready .gaggenau-front .gg-phase,.st-finished .gaggenau-front .gg-phase {opacity:1;stroke:#4bc08a}
+.st-paused .gaggenau-front .gg-phase,.st-delayed .gaggenau-front .gg-phase {opacity:1;stroke:#ecaf52;stroke-dasharray:3 8}
+.st-error .gaggenau-front .gg-phase {opacity:1;stroke:#ef6566}
+.st-unavailable .gaggenau-front .gg-phase {opacity:.6;stroke:#a6aeb4;stroke-dasharray:2 7}
+.gaggenau-front .gg-dw-open {display:none}
+.gg-door-open .gaggenau-front .gg-dw-shut {display:none}
+.gg-door-open .gaggenau-front .gg-dw-open {display:inline}
+@keyframes gg-program {to{stroke-dashoffset:-32}}
+@keyframes gg-interaction {to{stroke-dashoffset:-28}}
+@container(max-width:240px){.wrap:not(.layout-split):has(.gaggenau-front) .stats{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.wrap:has(.gaggenau-front),.wrap:has(.gaggenau-front) *{animation:none!important;transition:none!important}}
+.wrap:is(.st-running,.st-in_use):has(.gaggenau-front) .status .dot{background:#43baf4;box-shadow:none}
+.wrap:is(.st-paused,.st-delayed):has(.gaggenau-front) .status .dot{background:#ecaf52}
+.wrap.st-error:has(.gaggenau-front) .status .dot{background:#ef6566}

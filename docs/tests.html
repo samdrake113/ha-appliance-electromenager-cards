@@ -6853,6 +6853,55 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+
+// Gaggenau Home Connect: exact UK specification ledger, all front models, truthful native states
+{
+ const matrix={"oven":[["BO420102","anthracite","right","square"],["BO420112","steel","right","square"],["BO421102","anthracite","left","square"],["BO421112","steel","left","square"],["BO450112","steel","right","square"],["BO451112","steel","left","square"],["BO470102","anthracite","right","square"],["BO470112","steel","right","square"],["BO471102","anthracite","left","square"],["BO471112","steel","left","square"],["BO480112","steel","right","wide"],["BO481112","steel","left","wide"],["BOP210102","anthracite","right","square"],["BOP210112","metallic","right","square"],["BOP210132","silver","right","square"],["BOP211102","anthracite","left","square"],["BOP211112","metallic","left","square"],["BOP211132","silver","left","square"],["BOP220102","anthracite","right","square"],["BOP220112","metallic","right","square"],["BOP220132","silver","right","square"],["BOP221102","anthracite","left","square"],["BOP221112","metallic","left","square"],["BOP221132","silver","left","square"],["BOP250102","anthracite","right","square"],["BOP250112","metallic","right","square"],["BOP250132","silver","right","square"],["BOP251102","anthracite","left","square"],["BOP251112","metallic","left","square"],["BOP251132","silver","left","square"],["BSP220101","anthracite","right","compact"],["BSP220111","metallic","right","compact"],["BSP220131","silver","right","compact"],["BSP221101","anthracite","left","compact"],["BSP221111","metallic","left","compact"],["BSP221131","silver","left","compact"],["BSP270101","anthracite","right","compact"],["BSP270111","metallic","right","compact"],["BSP270131","silver","right","compact"],["BSP271101","anthracite","left","compact"],["BSP271111","metallic","left","compact"],["BSP271131","silver","left","compact"]],"coffee_maker":[["CM450102","anthracite","","compact"],["CM450112","steel","","compact"],["CMP250102","anthracite","","compact"],["CMP250112","metallic","","compact"],["CMP250132","silver","","compact"]],"hob":[["CI262105","black_glass","","60"],["CI262115","steel_frame","","60"],["CI272103","black_glass","","70"],["CI272113","steel_frame","","70"],["CI282101","black_glass","","80"],["CI283113","steel_frame","","80"],["CI292102","black_glass","","90"],["CI292112","steel_frame","","90"],["CX482101","black_glass","","80"],["CX492101","black_glass","","90"]],"dishwasher":[["DF261101","panel","","integrated"],["DF270101F","panel","","integrated"],["DF271101","panel","","integrated"],["DF480101","panel","","integrated"],["DF480101F","panel","","integrated"],["DF481101","panel","","integrated"],["DF481101F","panel","","integrated"]]};
+ const mapped={gaggenau_connectivity:'binary_sensor.conn',gaggenau_local_control:'binary_sensor.local',gaggenau_door:'sensor.door',gaggenau_progress:'sensor.progress',gaggenau_finish_time:'sensor.finish',gaggenau_temperature:'sensor.temp',gaggenau_target:'number.target'};
+ const data=(op='run',conn='on',local='on',door='closed')=>[mk('sensor.op',op),mk('binary_sensor.conn',conn),mk('binary_sensor.local',local),mk('sensor.door',door),mk('sensor.progress',54,{unit_of_measurement:'%'}),mk('sensor.finish','2027-01-01T17:00:00+00:00'),mk('sensor.temp',121.3,T),mk('number.target',180,T),mk('sensor.power',2200,W),mk('switch.heat','on')];
+ const root=({sr})=>sr.getElementById('wrap'),value=(k,f)=>k.sr.querySelector('.tile[data-k="'+f+'"] .val')?.textContent;
+ for(const [kind,models] of Object.entries(matrix)){
+  const cardKind=kind.replaceAll('_','-'),opt=kind==='coffee_maker'?'style':'model',f=customElements.get('appliance-'+cardKind+'-card').getConfigForm(),schema=JSON.stringify(f.schema);
+  for(const [sku,finish,hinge,size] of models){
+   const id='gaggenau_'+sku.toLowerCase(),c=card(cardKind,{[opt]:id,entity:'sensor.op',...mapped,power:'sensor.power',switch:'switch.heat',zone_1:'sensor.power',tap_action:{action:'toggle',entity:'switch.heat'},extra_controls:['switch.heat'],extra_tiles:[{entity:'switch.heat',tap_action:{action:'toggle'}}]},data(),'en');
+   const shape=c.sr.querySelector('.gaggenau-front'),state=()=>root(c).className,phase=()=>getComputedStyle(c.sr.querySelector('.gg-phase')).animationName;
+   ok('Gaggenau '+sku+' editor exact option',schema.includes('"'+id+'"'));
+   ok('Gaggenau '+sku+' exact front finish and geometry',shape?.dataset.ggSku===sku&&shape.dataset.ggFinish===finish&&shape.dataset.ggSize===size&&(!hinge||shape.dataset.ggHinge===hinge));
+   ok('Gaggenau '+sku+' native run, no invented mechanical movement',state().includes(kind==='hob'?'st-in_use':'st-running')&&!c.sr.querySelector('.cf-stream,.zone.on,.cf-steam,.lcd,.dw-spray'));
+   let action=false;c.el.addEventListener('hass-action',()=>action=true);c.sr.querySelector('.illus').click();
+   ok('Gaggenau '+sku+' no actuator actions or controls',!action&&!c.h.calls.length&&!c.sr.querySelector('button,input,.toggle'));
+   ok('Gaggenau '+sku+' actual connectivity',value(c,'gaggenau_connectivity')==='Connected');
+   if(kind==='hob'){
+    ok('Gaggenau '+sku+' local control only',value(c,'gaggenau_local_control')==='Local control'&&!c.sr.querySelector('.tile[data-k="gaggenau_progress"]'));
+    c.el.hass=hassOf(data('run','on','off'),'en');
+    ok('Gaggenau '+sku+' local control off, no heat inference',state().includes('st-idle')&&phase()==='none'&&/Not locally controlled/.test(c.txt()));
+   }else{
+    ok('Gaggenau '+sku+' actual progress and finish time',value(c,'gaggenau_progress')==='54 %'&&value(c,'gaggenau_finish_time')!=='--');
+    for(const [op,cls] of [['inactive','idle'],['ready','ready'],['delayedstart','delayed'],['pause','paused'],['actionrequired','paused'],['finished','finished'],['error','error'],['aborting','paused'],['unknown','unavailable'],['brewing','unavailable'],['constructor','unavailable']]){
+     c.el.hass=hassOf(data(op),'en');
+     ok('Gaggenau '+sku+' reported state '+op,state().includes('st-'+cls)&&phase()==='none'&&value(c,'gaggenau_progress')==='--'&&value(c,'gaggenau_finish_time')==='--',state());
+    }
+    if(kind==='oven'){
+     c.el.hass=hassOf(data('run'),'en');
+     ok('Gaggenau '+sku+' actual measured and target temperature',value(c,'gaggenau_temperature')==='121.3 °C'&&value(c,'gaggenau_target')==='180 °C'&&!c.sr.querySelector('[data-k="gaggenau_target"]').hasAttribute('data-entity'));
+    }
+    if(kind==='dishwasher'){
+     c.el.hass=hassOf(data('ready','on','off','open'),'en');
+     ok('Gaggenau '+sku+' actual open dishwasher door only',getComputedStyle(c.sr.querySelector('.gg-dw-open')).display!=='none'&&getComputedStyle(c.sr.querySelector('.gg-dw-shut')).display==='none');
+     c.el.hass=hassOf(data('ready','on','off','unknown'),'en');
+     ok('Gaggenau '+sku+' unknown door neutral',getComputedStyle(c.sr.querySelector('.gg-dw-open')).display==='none'&&value(c,'gaggenau_door')==='--');
+    }
+   }
+   c.el.hass=hassOf(data('run','off','on','open'),'en');
+   ok('Gaggenau '+sku+' disconnected overrides stale activity',state().includes('st-unavailable')&&phase()==='none'&&value(c,'gaggenau_connectivity')==='Disconnected');
+   c.el.setConfig({[opt]:id,entity:'switch.heat',gaggenau_connectivity:'switch.heat',gaggenau_local_control:'switch.heat',power:'sensor.power',switch:'switch.heat'});
+   c.el.hass=hassOf(data(),'en');
+   ok('Gaggenau '+sku+' rejects wrong domains, no fallback',state().includes('st-unavailable')&&!c.sr.querySelector('button,input,.toggle'));
+   c.el.remove();
+  }
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

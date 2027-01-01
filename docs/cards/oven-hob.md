@@ -43,3 +43,8 @@ Common options (`name`, `illustration_size`, `transparent`, `tap_action`, `hold_
 ⚠️ A hob is wired on a dedicated 20–32 A circuit, **never on a smart plug**: measure it with a DIN-rail energy meter or a CT clamp at the electrical panel.
 
 [← All cards](../../README.md#the-cards)
+
+
+## Gaggenau 200/400 series Home Connect
+
+See [64 verified exact UK Gaggenau models and native read-only sensor mapping](gaggenau-home-connect.md). These model-specific portraits never infer program or heating/zone activity from power. No remote heating, start, door or generic actuator actions.

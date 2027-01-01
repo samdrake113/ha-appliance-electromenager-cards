@@ -26,3 +26,8 @@ power_factor: sensor.cooktop_power_factor   # optional: power factor (cos φ) ti
 **LG**: `model` draws the LG induction hob and the top of the LG ranges, with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
 
 [← All cards](../../README.md#the-cards)
+
+
+## Gaggenau 200/400 series Home Connect
+
+See [64 verified exact UK Gaggenau models and their native read-only option mapping](gaggenau-home-connect.md). These model-specific portraits intentionally do not use the generic power-based state/zone heuristics or remote start/heat/door commands. Map the actual Home Connect status and optional compatible sensor entities; animations indicate only reported program activity or cooktop local interaction.

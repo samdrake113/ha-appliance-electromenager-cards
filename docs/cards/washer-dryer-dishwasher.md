@@ -403,3 +403,8 @@ remaining: sensor.washer_dryer_remaining_time
 ```
 
 All the options of the washer card apply (`threshold`, `heating_power`, `spin_power`, `remaining`, `program`, `last_cycle`, `estimate`…). With a smart plug only, the phase is guessed from the power: drying draws about as much as the heating of the wash, so give the card a `program` text sensor when your appliance exposes one.
+
+
+## Gaggenau 200/400 series Home Connect
+
+See [64 verified exact UK Gaggenau models and native read-only sensor mapping](gaggenau-home-connect.md). These model-specific portraits never infer program or heating/zone activity from power. No remote heating, start, door or generic actuator actions.

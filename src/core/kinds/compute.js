@@ -68,6 +68,26 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (gagModel(kind,c)) {
+    const conn = S(c.gaggenau_connectivity), local = S(c.gaggenau_local_control);
+    const connected = !c.gaggenau_connectivity || conn?.state === "on";
+    if (kind === "hob") {
+      // Home Connect exposes local interaction, not element/zone power or surface heat.
+      m.status = !connected ? "unavailable" : local?.state === "on" ? "in_use" :
+        local?.state === "off" ? "idle" : conn?.state === "on" && !c.gaggenau_local_control ? "idle" : "unavailable";
+      if (connected && local?.state === "on") m.stageText = tr(hass,"gg_local_control");
+      if (connected && local?.state === "off") m.stageText = tr(hass,"gg_no_local_control");
+      if (connected && conn?.state === "on" && !c.gaggenau_local_control) m.stageText = tr(hass,"gg_connected");
+    } else {
+      const state = String(main?.state ?? "").toLowerCase().trim();
+      const status = { inactive:"idle", ready:"ready", delayedstart:"delayed", run:"running", pause:"paused", actionrequired:"paused", finished:"finished", error:"error", aborting:"paused" };
+      m.status = connected && Object.hasOwn(status,state) ? status[state] : "unavailable";
+      if (connected && Object.hasOwn(status,state)) m.stageText = state === "actionrequired" ? tr(hass,"gg_action_required") : state === "aborting" ? tr(hass,"gg_aborting") : state === "delayedstart" ? tr(hass,"gg_delayed_start") : tr(hass,m.status);
+      const ds = connected && m.status !== "unavailable" ? String(S(c.gaggenau_door)?.state ?? "") : "";
+      m.wmCls = ds === "open" ? "gg-door-open" : "";
+    }
+    return m; // never fall through to generic power-based heat/brew/wash/zone estimations
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
