@@ -367,6 +367,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const raw = String(m.main.state).toLowerCase();
     if (![...OFF_STATES, ...DONE_STATES, "on", "running", "run"].includes(raw)) statusTxt = stateText(hass, m.main);
   }
+  if(m.mieleCoffee&&m.mieleRaw&&m.main)statusTxt=stateText(hass,m.main);
   if (ufText) statusTxt = ufText;
   if (kind === "kettle" && (m.kettleLifted || m.kettleForeign)) statusTxt = stateText(hass, m.main);
   if (m.stageText) statusTxt = m.stageText; // Elegoo: what it is doing, in the words of the integration
@@ -399,7 +400,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (spOn && m.app) statusTxt += ` · ${m.app}`;
   if (m.stageEnt) statusTxt += ` · ${stateText(hass, m.stageEnt).replace(/_/g, " ")}`; // imprimante 3D : étape en cours
   if (m.solarHeat && active) statusTxt += ` · ${tr(hass, "solar_surplus")}`;
-  const prog = m.program && active && !BAD.includes(String(m.program.state).toLowerCase()) ? stateText(hass, m.program) : "";
+  const prog = m.program && active && !BAD.includes(String(m.program.state).toLowerCase()) ? stateText(hass, m.program) + (m.mieleProfile? " · "+m.mieleProfile:"") : "";
   let sub = "";
   if (active && m.remaining != null && m.remaining > 0) {
     sub = `${tr(hass, m.estimated ? "ends_at_est" : "ends_at")} ${fmtClock(hass, new Date(Date.now() + m.remaining * 60000))}`;

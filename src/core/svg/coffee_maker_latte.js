@@ -58,3 +58,79 @@ const neffCoffeeFront=c=>{
 };
 const NCF_BASE=SVG.coffee_maker;
 SVG.coffee_maker=c=>neffCoffeeModel(c)?neffCoffeeFront(c):NCF_BASE(c);
+
+
+// Miele UK manufacturer-linked connected coffee variants. Fixed SKU finishes; no cup, milk vessel or dispense state is inferred.
+const MIELE_COFFEE=Object.freeze({
+ miele_cm6360_obsidian_black_cm:["CM 6360","cm6","obsidian_black_cm","champagne",251,359],
+ miele_cm7550_obsidian_black:["CM 7550","cm7","obsidian_black","graphite",311,397],
+ miele_cm6560_graphite_grey_pf:["CM 6560","cm6","graphite_grey_pf","graphite",251,359],
+ miele_cm6560_obsidian_black_pf:["CM 6560","cm6","obsidian_black_pf","black",251,359],
+ miele_cm6160_lotus_white:["CM 6160","cm6","lotus_white","white",251,359],
+ miele_cm6160_obsidian_black:["CM 6160","cm6","obsidian_black","black",251,359],
+ miele_cva7845_graphite_grey:["CVA 7845","cva_touch","graphite_grey","graphite",595,455],
+ miele_cva7845_obsidian_black:["CVA 7845","cva_touch","obsidian_black","black",595,455],
+ miele_cva7845_obsidian_black_matt:["CVA 7845","cva_touch","obsidian_black_matt","matte",595,455],
+ miele_cva7845_pearl_beige:["CVA 7845","cva_touch","pearl_beige","beige",595,455],
+ miele_cva7845_cleansteel:["CVA 7845","cva_touch","cleansteel","steel",595,455],
+ miele_cva7445_cleansteel:["CVA 7445","cva_direct","cleansteel","steel",595,455],
+ miele_cva7440_graphite_grey:["CVA 7440","cva_direct","graphite_grey","graphite",595,455],
+ miele_cva7440_obsidian_black:["CVA 7440","cva_direct","obsidian_black","black",595,455],
+ miele_cva7440_pearl_beige:["CVA 7440","cva_direct","pearl_beige","beige",595,455],
+ miele_cva7440_cleansteel:["CVA 7440","cva_direct","cleansteel","steel",595,455],
+ miele_cva7840_cleansteel:["CVA 7840","cva_touch","cleansteel","steel",595,455],
+ miele_cm7750_obsidian_black_matt:["CM 7750","cm7","obsidian_black_matt","matte",311,420],
+ miele_cm7750_obsidian_black:["CM 7750","cm7","obsidian_black","black",311,420],
+});
+const MIELE_COFFEE_FINISHES=Object.freeze({
+ obsidian_black_cm:"Obsidian black CleanSteelMetallic",obsidian_black:"Obsidian black",obsidian_black_pf:"Obsidian black PearlFinish",graphite_grey_pf:"Graphite grey PearlFinish",lotus_white:"Lotus white",graphite_grey:"Graphite grey",obsidian_black_matt:"Obsidian black matt",pearl_beige:"Pearl beige",cleansteel:"Stainless steel/CleanSteel"
+});
+const mieleCoffeeModel=c=>Object.hasOwn(MIELE_COFFEE,c?.style)?MIELE_COFFEE[c.style]:null;
+const mieleCoffeeFront=c=>{
+ const [sku,shape,finish,palette,mmw,mmh]=mieleCoffeeModel(c),built=shape.startsWith("cva"),touch=shape==="cva_touch",cm7=shape==="cm7";
+ const colors={graphite:["#64666a","#97969a","#4c4e51"],black:["#111518","#35383b","#14181b"],matte:["#191b1d","#292c2e","#161719"],beige:["#aaa098","#c8bfb4","#948a82"],steel:["#878a8c","#e1e1de","#96989a"],champagne:["#a99a83","#d6c6aa","#9f907c"],white:["#d8dbdc","#fbfbf9","#b6babc"]}[palette];
+ const panel=(palette==="steel"||palette==="champagne")?"#151719":colors[0],mark=palette==="white"||palette==="beige"||palette==="graphite"?"#303336":"#c6cacb";
+ const h=built?106*mmh/mmw:111,w=built?106:h*mmw/mmh,x=(120-w)/2,y=(140-h)/2-3,base=y+h;
+ const edge="url(#ID-mcf-finish)",metal="url(#ID-mcf-metal)",screen="#10151a",recess="url(#ID-mcf-well)";
+ const buttons=(positions,yy)=>positions.map(xx=>`<circle cx="${xx}" cy="${yy}" r=".62" fill="none" stroke="${mark}" stroke-width=".32" opacity=".66"/>`).join("");
+ const display=(xx,yy,ww,hh)=>`<rect x="${xx}" y="${yy}" width="${ww}" height="${hh}" rx=".45" fill="${screen}" stroke="#42474a" stroke-width=".35"/><path d="M${xx+.7} ${yy+.7}h${ww-1.4}" stroke="#697279" stroke-opacity=".25" stroke-width=".3"/>`;
+ const tray=(yy,ww)=>`<rect x="${(100-ww)/2}" y="${yy}" width="${ww}" height="3.2" rx=".5" fill="${metal}"/><path d="M${(100-ww)/2+3} ${yy+1.3}h${ww-6}m-${ww-6} 1.1h${ww-6}" stroke="#52565a" stroke-width=".5"/>`;
+ const body=built?`
+ <rect x="0" y="0" width="100" height="100" rx=".4" fill="${edge}" stroke="#242628" stroke-width=".4"/>
+ <rect x=".4" y=".4" width="99.2" height="26.5" fill="${panel}"/>
+ ${touch?display(37,5.8,26,12):display(43.6,9.5,12.8,6)}
+ ${touch?buttons([25,75],21):buttons([20,26,32,38,62,68,74,80],12.5)+buttons([20,26,32,38,44,56,62,68,74,80],21)}
+ <rect x=".4" y="26.3" width="99.2" height="12.3" fill="${edge}"/>
+ <path d="M0 25.8h100" stroke="#15191c" stroke-width=".8"/>
+ <rect x="10.5" y="39" width="79" height="48.5" fill="${recess}" stroke="#303336" stroke-width=".4"/>
+ <rect x="10.5" y="39" width="79" height="4" fill="#202226"/>
+ <rect x="42" y="39" width="16" height="11.5" rx=".25" fill="${metal}"/><path d="M47 51v2m6-2v2" stroke="#44494b" stroke-width="1.1" stroke-linecap="round"/>
+ ${tray(86.6,79)}
+ <rect x=".4" y="89.4" width="99.2" height="10.2" fill="${edge}"/>
+ <text x="50" y="95.5" font-size="3.25" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" fill="${mark}">Miele</text>
+ `:`
+ <rect x="0" y="0" width="100" height="100" rx="2.2" fill="${edge}" stroke="#27292c" stroke-width=".6"/>
+ <rect x="1" y=".6" width="98" height="${cm7?28:30}" rx="1.5" fill="${panel}"/>
+ ${cm7?display(36,4,28,17):display(35,6,30,11)}
+ ${cm7?buttons([16,84],22):buttons([19,27,73,81],11)+buttons([19,27,73,81],17)+buttons([13,26,39,46,54,61,74,87],24)}
+ <path d="M2 28.8h96" stroke="#14181a" stroke-width="1"/>
+ <rect x="1" y="30" width="98" height="3.6" fill="${edge}"/>
+ <rect x="4" y="34" width="92" height="47" fill="${edge}"/>
+ <path d="M4 57h92" stroke="#26272a" stroke-width=".4"/>
+ ${cm7?"":`<rect x="14" y="35" width="5" height="10" rx=".9" fill="${metal}"/>`}
+ <rect x="34.5" y="34" width="31" height="12.4" rx=".4" fill="${palette==="matte"?"#282b2d":metal}" stroke="#414448" stroke-width=".45"/>
+ <path d="M42 47v2.6m16-2.6v2.6" stroke="#34383b" stroke-width="1.6" stroke-linecap="round"/>
+ <text x="50" y="42.5" font-family="Arial,sans-serif" font-size="4.1" font-weight="700" text-anchor="middle" fill="${palette==="matte"?"#9fa2a4":"#515457"}">Miele</text>
+ ${tray(80.4,92)}
+ <rect x=".5" y="83.6" width="99" height="10" rx="1.2" fill="${edge}"/>
+ <rect x="2.7" y="92" width="94.6" height="6" rx="1.1" fill="#1b1d20"/>
+ <path d="M4 98.4h92" stroke="#101113" stroke-width="2"/>
+ `;
+ return `<defs>${DEFS}<linearGradient id="ID-mcf-finish" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="${colors[0]}"/><stop offset=".48" stop-color="${colors[1]}"/><stop offset="1" stop-color="${colors[2]}"/></linearGradient><linearGradient id="ID-mcf-metal"><stop stop-color="#798084"/><stop offset=".3" stop-color="#d4d7d8"/><stop offset=".55" stop-color="#b0b7b9"/><stop offset=".8" stop-color="#eef0ed"/><stop offset="1" stop-color="#929699"/></linearGradient><linearGradient id="ID-mcf-well" x2="0" y2="1"><stop stop-color="#080b0d"/><stop offset=".6" stop-color="#25272a"/><stop offset="1" stop-color="#4b4e50"/></linearGradient></defs>
+ <g class="miele-coffee" data-model="${sku}" data-style="${c.style}" data-view="front" data-finish="${finish}" data-shape="${shape}" data-width="${mmw}" data-height="${mmh}" role="img" aria-label="Miele ${sku}">
+ <ellipse cx="60" cy="${base+2}" rx="${w/2}" ry="2.6" fill="url(#ID-shadow)"/>
+ <g transform="translate(${x} ${y})scale(${w/100} ${h/100})">${body}</g>
+ <g transform="translate(60 ${base+9})"><g class="ncf-cycle" aria-hidden="true"><circle r="3.2" fill="none" stroke="var(--ac-hi,#5b9ad9)" stroke-width="1.1" stroke-dasharray="3 2"/></g></g></g>`;
+};
+const MCF_BASE=SVG.coffee_maker;
+SVG.coffee_maker=c=>mieleCoffeeModel(c)?mieleCoffeeFront(c):MCF_BASE(c);

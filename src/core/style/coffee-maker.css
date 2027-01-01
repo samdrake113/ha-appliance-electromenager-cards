@@ -42,3 +42,6 @@
 @keyframes ncf-cycle { from {stroke-dashoffset:0;} to {stroke-dashoffset:-10;} }
 .no-anim .neff-coffee * { animation:none!important; transition:none!important; }
 @media (prefers-reduced-motion:reduce) { .neff-coffee * { animation:none!important; transition:none!important; } }
+
+.no-anim .miele-coffee * { animation:none!important; transition:none!important; }
+@media (prefers-reduced-motion:reduce) { .miele-coffee * { animation:none!important; transition:none!important; } }

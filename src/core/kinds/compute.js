@@ -182,6 +182,27 @@ const neffCoffeeReport=(c,m,hass)=>{
  return m;
 };
 
+// Native Miele 2026.12 status enum, separate from Home Connect. Explicit operation reports only, no brew or heat inference.
+const mieleCoffeeReport=(c,m,hass)=>{
+ const S=id=>id?hass.states[id]:null,word=st=>String(st?.state??"unknown").trim().toLowerCase(),raw=word(m.main),online=S(c.online),connection=word(online);
+ const status={off:"off",on:"powered",idle:"idle",in_use:"running",autocleaning:"running",pause:"paused",program_ended:"finished",program_interrupted:"attention",failure:"error",waiting_to_start:"idle",programmed:"idle",reserved:"idle",locked:"attention",service:"attention",not_connected:"unavailable"};
+ const valid=domainOf(c.entity)==="sensor"&&Object.hasOwn(status,raw);
+ m.ncf=true;m.mieleCoffee=true;m.mieleRaw=valid?raw:null;
+ m.status=c.entity?(valid?status[raw]:"unavailable"):online&&connection==="on"?"online":"unavailable";
+ if(c.online&&(!online||!["on","connected","online"].includes(connection))){m.status="unavailable";m.mieleRaw=null;}
+ if(c.switch){const sw=word(m.sw);if(!m.sw||BAD.includes(sw)){m.status="unavailable";m.mieleRaw=null;}else if(sw==="off"&&m.status!=="unavailable"){m.status="off";m.mieleRaw=null;}}
+ if(m.status==="attention")m.alerts.push("attention");if(m.status==="error")m.alerts.push("error");
+ const run=m.status==="running"&&raw==="in_use";m.ncfCycle=m.status==="running"&&["in_use","autocleaning"].includes(raw);
+ const decimal=s=>/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(String(s??"").trim())?Number(s):null;
+ const p=S(c.progress),pct=decimal(p?.state);m.progress=run&&p?.attributes?.unit_of_measurement==="%"&&Number.isFinite(pct)&&pct>=0&&pct<=100?pct:null;
+ const r=S(c.remaining),rs=String(r?.state??"").trim(),u=String(r?.attributes?.unit_of_measurement??"").toLowerCase(),ts=r?.attributes?.device_class==="timestamp"||/^\d{4}-\d{2}-\d{2}T/.test(rs),duration=decimal(rs),clock=/^\d+:[0-5]\d(?::[0-5]\d)?$/.test(rs);
+ if(!run||!r||!(ts?Number.isFinite(Date.parse(rs)):clock||Number.isFinite(duration)&&duration>=0&&["s","min","h","d"].includes(u))||!Number.isFinite(m.remaining)||m.remaining<=0)m.remaining=null;
+ if(!run||domainOf(c.program)!=="sensor"||!m.program||BAD.includes(word(m.program))||/selected_program/i.test(String(c.program||"")+" "+String(hass.entities?.[c.program]?.translation_key||"")))m.program=null;
+ const profile=m.program?.attributes?.profile;
+ m.mieleProfile=(typeof profile==="string"||typeof profile==="number")&&!BAD.includes(String(profile).trim().toLowerCase())?String(profile).trim().slice(0,60):"";
+ return m;
+};
+
 
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
@@ -229,6 +250,7 @@ ApplianceCardBase.prototype._compute = function () {
   if (["fridge","drawer_freezer"].includes(kind)&&siemensCoolingModel(c,kind))return siemensCoolingReport(c,m,hass,kind);
   if(kind==="dishwasher"&&siemensDwModel(c))return siemensDwReport(c,m,hass);
   if(kind==="coffee_maker"&&neffCoffeeModel(c))return neffCoffeeReport(c,m,hass);
+  if(kind==="coffee_maker"&&mieleCoffeeModel(c))return mieleCoffeeReport(c,m,hass);
   // four à deux cavités (cavities: 2) : température, consigne, temps restant et état de la cavité 2 ; en cuisson d'après l'état (en cours,
   // chauffe…) ou, sans entité d'état, d'après la température ≥ 50 °C
   if (kind === "oven" && Number(c.cavities) === 2) {

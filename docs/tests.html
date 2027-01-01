@@ -7035,6 +7035,39 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c=card('coffee-maker',{...cfg0,style,finish:'not_a_colour'},H(),'en');ok('NEFF unverified trim defaults to deep black',c.sr.querySelector('.neff-coffee').dataset.trim==='deep_black');c.el.remove();
 }
 
+// Miele UK connected coffee: manufacturer-specific statuses and exact model/finish front profiles.
+{
+ const M=[["miele_cm6360_obsidian_black_cm","CM 6360","cm6","obsidian_black_cm","champagne",251,359],["miele_cm7550_obsidian_black","CM 7550","cm7","obsidian_black","graphite",311,397],["miele_cm6560_graphite_grey_pf","CM 6560","cm6","graphite_grey_pf","graphite",251,359],["miele_cm6560_obsidian_black_pf","CM 6560","cm6","obsidian_black_pf","black",251,359],["miele_cm6160_lotus_white","CM 6160","cm6","lotus_white","white",251,359],["miele_cm6160_obsidian_black","CM 6160","cm6","obsidian_black","black",251,359],["miele_cva7845_graphite_grey","CVA 7845","cva_touch","graphite_grey","graphite",595,455],["miele_cva7845_obsidian_black","CVA 7845","cva_touch","obsidian_black","black",595,455],["miele_cva7845_obsidian_black_matt","CVA 7845","cva_touch","obsidian_black_matt","matte",595,455],["miele_cva7845_pearl_beige","CVA 7845","cva_touch","pearl_beige","beige",595,455],["miele_cva7845_cleansteel","CVA 7845","cva_touch","cleansteel","steel",595,455],["miele_cva7445_cleansteel","CVA 7445","cva_direct","cleansteel","steel",595,455],["miele_cva7440_graphite_grey","CVA 7440","cva_direct","graphite_grey","graphite",595,455],["miele_cva7440_obsidian_black","CVA 7440","cva_direct","obsidian_black","black",595,455],["miele_cva7440_pearl_beige","CVA 7440","cva_direct","pearl_beige","beige",595,455],["miele_cva7440_cleansteel","CVA 7440","cva_direct","cleansteel","steel",595,455],["miele_cva7840_cleansteel","CVA 7840","cva_touch","cleansteel","steel",595,455],["miele_cm7750_obsidian_black_matt","CM 7750","cm7","obsidian_black_matt","matte",311,420],["miele_cm7750_obsidian_black","CM 7750","cm7","obsidian_black","black",311,420]];
+ const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]),fields=flatten(customElements.get('appliance-coffee-maker-card').getConfigForm().schema),opts=fields.find(f=>f.name==='style').selector.select.options;
+ const cfg0={entity:'sensor.miele_status',online:'binary_sensor.miele_connected',program:'sensor.miele_program',progress:'sensor.miele_percent',remaining:'sensor.miele_remaining',power:'sensor.miele_power'};
+ const H=(raw='in_use',conn='on',p='42',unit='%',rem='8',remAttr={unit_of_measurement:'min'},profile='Profile one')=>[mk('sensor.miele_status',raw,{device_class:'enum'}),mk('binary_sensor.miele_connected',conn,{device_class:'connectivity'}),mk('sensor.miele_program','Coffee',{profile}),mk('sensor.miele_selected_program','Cappuccino',{profile}),mk('sensor.miele_percent',p,{unit_of_measurement:unit}),mk('sensor.miele_remaining',rem,remAttr),mk('sensor.miele_power',1100,W)];
+ const states=[['off','on','off',false,false],['on','on','powered',false,false],['idle','on','idle',false,false],['in_use','on','running',true,true],['autocleaning','on','running',true,false],['pause','on','paused',false,false],['program_ended','on','finished',false,false],['program_interrupted','on','attention',false,false],['failure','on','error',false,false],['waiting_to_start','on','idle',false,false],['programmed','on','idle',false,false],['reserved','on','idle',false,false],['locked','on','attention',false,false],['service','on','attention',false,false],['not_connected','on','unavailable',false,false],['in_use','off','unavailable',false,false],['unknown','on','unavailable',false,false],['unavailable','on','unavailable',false,false],['on','unknown','unavailable',false,false],['brewing','on','unavailable',false,false]];
+ for(const [style,sku,shape,finish,palette,w,h] of M){
+  ok(style+' exact selector once',opts.filter(o=>o.value===style).length===1);
+  for(const layout of [undefined,'split']){
+   const name=style+' '+(layout||'normal'),cfg={...cfg0,style,finish:'brushed_bronze',layout},c=card('coffee-maker',cfg,H(),'en'),g=c.sr.querySelector('.miele-coffee'),cue=g.querySelector('.ncf-cycle');
+   ok(name+' exact model finish geometry',g.dataset.style===style&&g.dataset.model===sku&&g.dataset.view==='front'&&g.dataset.finish===finish&&g.dataset.shape===shape&&+g.dataset.width===w&&+g.dataset.height===h);
+   const bb=g.getBBox();ok(name+' true front inside SVG',bb.x>=0&&bb.y>=0&&bb.x+bb.width<=120&&bb.y+bb.height<=140,JSON.stringify(bb));
+   ok(name+' no invented dispensing or fill state',!g.querySelector('.cf-level,.cf-stream,.cf-steam,.lcd,.cup,.beans,.tank,.milk'));
+   for(const [raw,conn,want,cycle,run] of states){
+    const hass=hassOf(H(raw,conn),'en');c.el.hass=hass;let m=c.el._compute(),motion=getComputedStyle(cue).animationName;
+    ok(name+' actual state '+raw+'/'+conn,m.status===want&&has(c,'ncf-running')===cycle&&!hass.calls.length,c.wrap.className);
+    ok(name+' explicit symbolic animation '+raw+'/'+conn,motion===(cycle&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'ncf-cycle':'none'),motion);
+    ok(name+' current data only '+raw+'/'+conn,run?m.progress===42&&m.remaining===8&&m.program?.state==='Coffee'&&m.mieleProfile==='Profile one':m.progress===null&&m.remaining===null&&m.program===null&&m.mieleProfile==='');
+   }
+   c.el.hass=hassOf(H('in_use','on','4e1','%','bad',{unit_of_measurement:'min'},'unknown'),'en');ok(name+' invalid reports stay absent',c.el._compute().progress===null&&c.el._compute().remaining===null&&c.el._compute().mieleProfile==='');
+   c.el.remove();
+   const still=card('coffee-maker',{...cfg,animations:false},H(),'en');ok(name+' explicitly disabled',getComputedStyle(still.sr.querySelector('.ncf-cycle')).animationName==='none');still.el.remove();
+  }
+ }
+ const style=M[0][0];
+ let c=card('coffee-maker',{style,power:cfg0.power,online:cfg0.online},H(),'en');ok('Miele online/power do not imply brew',has(c,'st-online')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{style,power:cfg0.power},H(),'en');ok('Miele power-only remains unavailable',has(c,'st-unavailable')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,program:'sensor.miele_selected_program'},H(),'en');ok('Miele selected program and profile hidden',c.el._compute().program===null&&c.el._compute().mieleProfile==='');c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,entity:'binary_sensor.false'},[...H(),mk('binary_sensor.false','in_use')],'en');ok('Miele wrong domain status not running',has(c,'st-unavailable')&&!has(c,'ncf-running'));c.el.remove();
+ c=card('coffee-maker',{...cfg0,style,switch:'switch.manual'},[...H(),mk('switch.manual','off')],'en');ok('Miele explicitly mapped switch report with no auto control call',has(c,'st-off')&&!has(c,'ncf-running')&&!c.h.calls.length);c.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
