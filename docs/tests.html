@@ -2111,6 +2111,50 @@ c=card('garland',{entity:'light.g'},[mk('light.g','off')]); ok('garland off',has
  ['svg','smartmi','inconnu'].forEach((stl)=>{c=card('humidifier',{...H,style:stl},S()); ok(`humidifier style ${stl}`,stl==='smartmi'?/data:image\/webp/.test(c.sr.querySelector('image').getAttribute('href')):!c.sr.querySelector('image'),stl);});
  document.querySelectorAll('appliance-humidifier-card').forEach((e)=>e.remove());
 }
+// Hue physical detection fronts and Sensereo Matter MS-1
+{
+ const variants = [
+  ...['hue_sml001','hue_sml003','hue_sml002','hue_sml004'].map(m=>['motion-sensor',m,'entity','motion','motion','clear','ms']),
+  ...['hue_soc001_white','hue_soc001_black'].map(m=>['door-sensor',m,'entity','opening','open','closed','ds']),
+  ['smoke-detector','sensereo_ms1','entity_smoke','smoke','alarm','ok','sd'],
+ ];
+ for(const [kind,model,field,dc,on,off,prefix] of variants){
+  const cfg={model,[field]:'binary_sensor.a',entity_battery:'sensor.b',entity_illuminance:'sensor.l',entity_temperature:'sensor.t',entity_siren:'siren.s',entity_test_button:'button.test',entity_silence:'script.mute',entity_valve:'valve.v'};
+  const B={device_class:'battery',unit_of_measurement:'%'},A={device_class:dc},L={device_class:'illuminance',unit_of_measurement:'lx'};
+  const create=(state,a=A,b=84,bb=B,opts={},lux=123,la=L)=>card(kind,{...cfg,...opts},[mk('binary_sensor.a',state,a),mk('sensor.b',b,bb),mk('sensor.l',lux,la),mk('sensor.t',21,T),mk('siren.s','on'),mk('button.test','unknown'),mk('script.mute','off'),mk('valve.v','open'),mk('binary_sensor.low','on',{device_class:'battery'}),mk('binary_sensor.other','on',{device_class:'opening'})],'en');
+  const p=c=>c.sr.querySelector('ha-card').classList, badge=c=>c.sr.getElementById(prefix+'badge').textContent, cue=c=>c.sr.querySelector('.hd-cue'), tile=(c,k='battery')=>c.sr.querySelector('[data-k='+k+'] .v')?.textContent.trim();
+  let c=create('off'),g=c.sr.querySelector('svg.hd-front');
+  ok(model+' front and finish',g?.dataset.model===model&&g.dataset.view==='front'&&g.dataset.finish===(/sml00[24]|black/.test(model)?'black':'white')&&c.sr.querySelector('.title').textContent.includes(model==='sensereo_ms1'?'Sensereo':'Hue'));
+  ok(model+' reported clear no movement',p(c).contains(off)&&getComputedStyle(cue(c)).animationName==='none',badge(c));
+  ok(model+' native battery percent',tile(c)==='84%');
+  ok(model+' invalid type/state never clear',p(create('off',{device_class:'problem'})).contains('unavailable')&&p(create('safe')).contains('unavailable'));
+  ok(model+' unavailable never clear',p(create('unavailable')).contains('unavailable')&&(p(create('unknown')).contains('unknown')||p(create('unknown')).contains('unavailable')));
+  c=create('on');
+  ok(model+' reported detection',p(c).contains(on),badge(c));
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok(model+' cue animation only reported active and reduced static',getComputedStyle(cue(c)).animationName===(reduced?'none':'hd-pulse'));
+  ok(model+' disabled animation',getComputedStyle(cue(create('on',A,84,B,{animations:false}))).animationName==='none');
+  ok(model+' low battery warning',p(create('off',A,4)).contains(kind==='smoke-detector'?'low_battery':'lowbat'));
+  ok(model+' invalid battery never OK or low',tile(create('off',A,'unavailable'))==='--'&&tile(create('off',A,12,{device_class:'battery',unit_of_measurement:'V'}))==='--'&&tile(create('off',A,101))==='--');
+  ok(model+' native low battery binary preserved',p(create('off',A,84,B,{entity_battery:'binary_sensor.low'})).contains(kind==='smoke-detector'?'low_battery':'lowbat'));
+  if(kind==='motion-sensor'){
+    ok(model+' direct PIR occupancy report supported',p(create('on',{device_class:'occupancy'})).contains('motion'));
+    ok(model+' measured lux temperature',tile(c,'lux')==='123lx'&&tile(c,'temp')==='21°C');
+    ok(model+' invalid lux not invented',tile(create('off',A,84,B,{},-1),'lux')==='--'&&tile(create('off',A,84,B,{},123,{device_class:'power',unit_of_measurement:'W'}),'lux')==='--');
+    ok(model+' no inferred occupancy from last state',p(create('off',A,84,B,{recent_motion_minutes:100})).contains('clear'));
+  }
+  if(kind==='door-sensor'){
+    ok(model+' one sensor no aggregate inference',p(create('off',A,84,B,{entities:['binary_sensor.other']})).contains('closed'));
+    ok(model+' contact schematic motion',c.sr.querySelector('.hd-magnet')&&getComputedStyle(c.sr.querySelector('.hd-magnet')).transitionDuration===(reduced?'0s':'0.7s'));
+  }
+  if(kind==='smoke-detector'){
+    c.sr.querySelectorAll('.ctl button').forEach(e=>e.click());ok(model+' no remote test silence valve action',c.sr.querySelector('.ctl').classList.contains('hide')&&c.h.calls.length===0);
+    ok(model+' no inferred CO heat or thresholds',p(create('off',A,84,B,{entity_co:'binary_sensor.other',entity_alarm_state:'sensor.t'})).contains('ok'));
+  }
+  const editor=c.el.constructor.getConfigElement();editor.setConfig(cfg);editor.hass=c.h;ok(model+' actual model picker',editor.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===model));
+  document.querySelectorAll('appliance-'+kind+'-card').forEach(e=>e.remove());
+ }
+}
 // détecteur de fuite : une ou plusieurs sondes, vanne, sirène, gel, batterie
 {const hc=(c)=>c.sr.querySelector('ha-card').className, bd=(c)=>c.sr.getElementById('lkbadge').textContent, al=(c)=>c.sr.getElementById('lkalert').textContent;
  let c=card('leak-detector',{entity_leak:'binary_sensor.l'},[mk('binary_sensor.l','off')]); ok('leak dry',/^dry/.test(hc(c))&&bd(c)==='Sec',hc(c));

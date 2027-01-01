@@ -344,6 +344,51 @@ svg.usp{display:block;width:100%;max-width:calc(320px * var(--illus-scale,1));he
       },
     };
   })();
+  // Dedicated original front portraits. Dashboard cue, not physical indicator telemetry.
+  const HD = (() => {
+    const models = {
+      hue_sml001: ['Hue Indoor Motion Sensor (SML001)', 'indoor', 'white'],
+      hue_sml003: ['Hue Indoor Motion Sensor (SML003)', 'indoor', 'white'],
+      hue_sml002: ['Hue Outdoor Motion Sensor (SML002)', 'outdoor', 'black'],
+      hue_sml004: ['Hue Outdoor Motion Sensor (SML004)', 'outdoor', 'black'],
+      hue_soc001_white: ['Hue Secure Contact Sensor (SOC001) · White', 'contact', 'white'],
+      hue_soc001_black: ['Hue Secure Contact Sensor (SOC001) · Black', 'contact', 'black'],
+      sensereo_ms1: ['Sensereo MS-1 (LZ-1956Z)', 'smoke', 'white'],
+    };
+    const has = (m, ...types) => Object.hasOwn(models, m) && types.includes(models[m][1]);
+    const options = (...types) => Object.entries(models).filter(([, v]) => types.includes(v[1])).map(([value, v]) => ({ value, label: v[0] }));
+    const name = m => models[m]?.[0];
+    const binary = (s, ...classes) => s && s.entity_id?.startsWith('binary_sensor.') && classes.includes(s.attributes?.device_class) && /^(on|off)$/.test(s.state) ? s : null;
+    const numeric = (s, dc, ...units) => s?.entity_id?.startsWith('sensor.') && s.attributes?.device_class === dc && units.includes(s.attributes?.unit_of_measurement) && /^-?\d+(?:\.\d+)?$/.test(s.state) && Number.isFinite(Number(s.state)) ? Number(s.state) : NaN;
+    const battery = s => binary(s, 'battery') || (numeric(s, 'battery', '%') >= 0 && numeric(s, 'battery', '%') <= 100 ? s : null);
+    const css = `
+svg.hd-front{max-width:calc(220px * var(--illus-scale,1))}
+svg[data-model="sensereo_ms1"]~.tiles{grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}
+.hd-cue{stroke:#8b99a7;stroke-width:3;fill:none;opacity:0;transform-box:view-box;transform-origin:100px 74px}
+.motion .hd-cue,.open .hd-cue,.left_open .hd-cue{stroke:#ec9b35;opacity:1;animation:hd-pulse 1.2s ease-in-out infinite}
+.alarm .hd-cue{stroke:#db4437;opacity:1;animation:hd-pulse 1.2s ease-in-out infinite}
+.lowbat .hd-cue,.low_battery .hd-cue{stroke:#e6a020;opacity:.8}
+.unavailable .hd-cue,.unknown .hd-cue{stroke:#8c969f;stroke-dasharray:3 4;opacity:.75;animation:none}
+.hd-magnet{transform:translateX(0);transition:transform .7s cubic-bezier(.2,.75,.3,1)}
+.open .hd-magnet,.left_open .hd-magnet{transform:translateX(22px)}
+.unavailable .hd-magnet,.unknown .hd-magnet{opacity:.38;transform:translateX(11px);transition:none}
+.noanim .hd-magnet{transition:none!important}
+@media(prefers-reduced-motion:reduce){.hd-cue{animation:none!important}.hd-magnet{transition:none!important}}
+@keyframes hd-pulse{0%,100%{opacity:.5;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+`;
+    const defs = dark => `<defs><linearGradient id="hd-body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${dark?'#3e4145':'#fff'}"/><stop offset=".52" stop-color="${dark?'#202225':'#f4f5f6'}"/><stop offset="1" stop-color="${dark?'#111315':'#d4d7db'}"/></linearGradient><radialGradient id="hd-pir" cx=".32" cy=".25" r=".85"><stop stop-color="#fff"/><stop offset=".58" stop-color="#e8eaeb"/><stop offset="1" stop-color="#bfc4ca"/></radialGradient><radialGradient id="hd-blacklens" cx=".32" cy=".20" r=".9"><stop stop-color="#5a5d61"/><stop offset=".52" stop-color="#292c30"/><stop offset="1" stop-color="#080a0b"/></radialGradient><clipPath id="hd-pir-clip"><circle cx="100" cy="80" r="19"/></clipPath></defs>`;
+    const innerLens = `<circle cx="100" cy="80" r="20.5" fill="#aeb3b7"/><circle cx="100" cy="80" r="19" fill="url(#hd-pir)"/><g clip-path="url(#hd-pir-clip)" fill="none" stroke="#c9cdd0" stroke-width=".65" opacity=".7">${Array.from({length:8},(_,i)=>`<path d="M${81+i*5.5} 61v38M81 ${61+i*5.5}h38"/>`).join('')}</g><path d="M86 72Q100 59 112 72" stroke="#fff" opacity=".7" fill="none"/>`;
+    const indoor = `<rect x="46" y="21" width="108" height="108" rx="22" fill="#000" opacity=".16" transform="translate(2 4)"/><rect x="46" y="20" width="108" height="108" rx="20" fill="url(#hd-body)" stroke="#c4c8cc"/><rect x="49" y="23" width="102" height="102" rx="18" fill="none" stroke="#fff" stroke-opacity=".8"/><circle cx="100" cy="51" r="4.4" fill="#c3c7ca"/>${innerLens}`;
+    const outdoor = `<rect x="43" y="21" width="114" height="108" rx="15" fill="#000" opacity=".25" transform="translate(3 4)"/><rect x="43" y="20" width="114" height="108" rx="15" fill="url(#hd-body)" stroke="#0f1113" stroke-width="1.3"/><circle cx="100" cy="75" r="47" fill="url(#hd-blacklens)" stroke="#101214" stroke-width=".9"/><path d="M53.5 75Q100 80 146.5 75A46.5 46.5 0 0 1 53.5 75Z" fill="url(#hd-pir)" stroke="#b0b6bc" stroke-width=".8"/><path d="M59 82Q100 86 141 82M65 95Q100 100 135 95" fill="none" stroke="#d1d4d7" stroke-width=".85"/><path d="M65 49Q92 23 126 41" fill="none" stroke="#6c7073" stroke-opacity=".35" stroke-width="2.2" stroke-linecap="round"/>`;
+    const contact = dark => `<rect x="73" y="26" width="33" height="105" rx="7" fill="#000" opacity=".17" transform="translate(2 3)"/><rect x="71" y="23" width="33" height="105" rx="7" fill="url(#hd-body)" stroke="${dark?'#141618':'#c5c9cb'}"/><rect x="74" y="26" width="27" height="99" rx="5" fill="none" stroke="${dark?'#666a6d':'#fff'}" opacity=".7"/><circle cx="87.5" cy="45" r="10" fill="none" stroke="${dark?'#b8bec3':'#b9bec2'}" stroke-width="1.6"/><text x="87.5" y="107" transform="rotate(90 87.5 107)" text-anchor="middle" font-size="9" font-weight="600" font-family="sans-serif" fill="${dark?'#8c9297':'#a0a5aa'}">hue</text><g class="hd-magnet"><rect x="115" y="37" width="18" height="33" rx="5" fill="#000" opacity=".2" transform="translate(2 3)"/><rect x="115" y="37" width="18" height="33" rx="5" fill="url(#hd-body)" stroke="${dark?'#16181a':'#bfc3c7'}"/><rect x="117" y="39" width="14" height="29" rx="4" fill="none" stroke="${dark?'#55595e':'#fff'}" opacity=".8"/></g>`;
+    const smoke = `<rect x="46" y="21" width="108" height="108" rx="35" fill="#000" opacity=".15" transform="translate(2 4)"/><rect x="46" y="20" width="108" height="108" rx="34" fill="url(#hd-body)" stroke="#c6c9cd"/><circle cx="100" cy="74" r="40" fill="none" stroke="#bfc3c7" stroke-width="1.1"/><circle cx="100" cy="74" r="36.8" fill="url(#hd-body)" stroke="#fff"/><rect x="91" y="24" width="18" height="5" rx="2.5" fill="#d1d4d7" stroke="#b6b9bd" stroke-width=".5"/><circle cx="100" cy="74" r="13" fill="#e6e8eb" stroke="#b5bac0" stroke-width=".8"/><circle cx="100" cy="74" r="10.8" fill="#f5f6f7" stroke="#d6d9dc"/><text x="100" y="75.8" text-anchor="middle" font-family="sans-serif" font-size="3.8" fill="#767d85">TEST/HUSH</text><g fill="#858c94">${Array.from({length:5},(_,row)=>Array.from({length:row+2},(_,i)=>`<circle cx="${100-(row+1)*2.1+i*4.2}" cy="${96+row*3}" r="1.1"/>`).join('')).join('')}</g>`;
+    const svg = m => {
+      const [label,type,finish] = models[m], dark = finish === 'black';
+      return `<svg class="hd-front" data-model="${m}" data-finish="${finish}" data-view="front" viewBox="0 0 200 150" role="img" aria-label="${label}">${defs(dark)}${type==='contact' ? '<circle class="hd-cue" cx="100" cy="74" r="65"/>' : '<rect class="hd-cue" x="36" y="9" width="128" height="130" rx="30"/>'}${type==='indoor'?indoor:type==='outdoor'?outdoor:type==='contact'?contact(dark):smoke}</svg>`;
+    };
+    return { has, options, name, binary, numeric, battery, css, svg };
+  })();
+  const isSensereo = m => HD.has(m, "smoke");
 
   // états reconnus : on / off des binary_sensor, et textes des capteurs (toutes langues des traductions)
   const ON_RE = /^(on|true|yes|1|detected|alarm|alarming|triggered|fire|smoke|emergency|active|gas|leak)$/i;
@@ -574,7 +619,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       return d.toDateString() === new Date().toDateString() ? time : `${d.toLocaleDateString(loc, { day: 'numeric', month: 'short' })} ${time}`;
     }
     _call(id, pressLike) {
-      if (!this._hass || !id) return;
+      if (!this._hass || !id || isSensereo(this._c.model)) return;
       const dom = id.split('.')[0];
       const off = { switch: 'turn_off', siren: 'turn_off', input_boolean: 'turn_off', light: 'turn_off' };
       const [d, s] = { button: ['button', 'press'], input_button: ['input_button', 'press'], script: ['script', 'turn_on'], automation: ['automation', 'trigger'], scene: ['scene', 'turn_on'] }[dom]
@@ -584,6 +629,15 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
 
     _compute() {
       const c = this._c;
+      if (isSensereo(c.model)) {
+        const sS = HD.binary(this._st(c.entity_smoke), 'smoke');
+        const bS = HD.battery(this._st(c.entity_battery));
+        const batBinary = !!bS?.entity_id.startsWith('binary_sensor.');
+        const bat = bS && !batBinary ? Number(bS.state) : NaN;
+        const low = batBinary ? bS.state === 'on' : Number.isFinite(bat) && bat < Number(c.battery_low);
+        const st = !sS ? 'unavailable' : sS.state === 'on' ? 'alarm' : low ? 'low_battery' : 'ok';
+        return { st, both: false, sS, coS: null, coPpm: NaN, coNumeric: false, bS, bat, batBinary, low, valveClosed: false, off: !sS && c.entity_smoke ? [c.entity_smoke] : [], partial: false };
+      }
       // UniFi: one event (or text) entity says smoke or co
       const usp = USP.has(c.model), sS = usp ? USP.calm(this._st(c.entity_smoke), c.entity_smoke) : this._st(c.entity_smoke), isCo = usp && !!sS && /^co$/i.test(sS.state);
       const coS = usp ? USP.calm(this._st(c.entity_co), c.entity_co) || (sS && { ...sS, state: isCo ? 'on' : this._ok(sS) ? 'off' : sS.state }) : this._st(c.entity_co);
@@ -611,14 +665,14 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       return { st, both, sS, coS, coPpm, coNumeric, bS, bat, batBinary, low, valveClosed, off, partial };
     }
 
-    _title() { return this._c.name || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
+    _title() { return this._c.name || (isSensereo(this._c.model) ? HD.name(this._c.model) : USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const ring = RINGS[this._c.model];
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${isSensereo(this._c.model) ? HD.css : ''}</style><ha-card>
         <div class="head"><div class="title" id="sdtitle"></div><div class="badge" id="sdbadge"></div></div>
-        ${USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.model, this._c.name || this._t('name'))}
+        ${isSensereo(this._c.model) ? HD.svg(this._c.model) : USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.model, this._c.name || this._t('name'))}
         <div class="alert" id="sdalert"></div>
         <div class="ctl" id="sdctl"><button id="sdvalve"><ha-icon icon="mdi:valve"></ha-icon><span></span></button><button id="sdtest"><ha-icon icon="mdi:gesture-tap-button"></ha-icon><span></span></button><button class="red" id="sdmute"><ha-icon icon="mdi:volume-off"></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
@@ -628,7 +682,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       root.getElementById('sdmute').addEventListener('click', () => this._call(this._c.entity_silence || this._c.entity_siren, false));
       // vanne de coupure (gaz) : bascule, comme sur la carte détecteur de fuite
       root.getElementById('sdvalve').addEventListener('click', () => {
-        const id = this._c.entity_valve; if (!this._hass || !id) return;
+        const id = this._c.entity_valve; if (!this._hass || !id || isSensereo(this._c.model)) return;
         const dom = id.split('.')[0];
         const run = () => this._hass.callService(['switch', 'valve', 'input_boolean'].includes(dom) ? dom : 'homeassistant', 'toggle', { entity_id: id });
         // réouverture de la vanne de gaz : confirmation « Annuler / OK », sauf confirm_actions: false (la fermeture reste immédiate)
@@ -677,16 +731,16 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       bt.disabled = !!c.entity_test_button && isOffline(this._hass, c.entity_test_button);
       bt.querySelector('span').textContent = this._t('test_button');
       bm.querySelector('span').textContent = this._t('silence');
-      r.getElementById('sdctl').classList.toggle('hide', c.show_buttons === false || (bt.classList.contains('hide') && bm.classList.contains('hide') && bv.classList.contains('hide')));
+      r.getElementById('sdctl').classList.toggle('hide', isSensereo(c.model) || c.show_buttons === false || (bt.classList.contains('hide') && bm.classList.contains('hide') && bv.classList.contains('hide')));
 
       const lvS = this._st(c.entity_level), tS = this._st(c.entity_temperature), tc = window.applianceTemp ? window.applianceTemp(this._hass, c) : null;
       const temp = this._num(tS), tempV = tc ? tc.conv(temp, tS) : temp;
       const V = {
         since: [c.entity_smoke, this._ok(sS) ? this._time(sS.last_changed) : '--', '', ''],
-        co_level: [coNumeric || c.entity_co, coNumeric ? String(Math.round(coPpm)) : this._t(this._ok(coS) ? (st === 'co' ? 'co_detected_short' : 'ok') : 'unavailable'), coNumeric ? 'ppm' : '', st === 'co' ? 'bad' : ''],
-        battery: [c.entity_battery, batBinary ? this._t(low ? 'low' : 'ok') : isNaN(bat) ? '--' : String(Math.round(bat)), batBinary ? '' : '%', low ? 'warn' : ''],
-        level: [c.entity_level, isNaN(this._num(lvS)) ? '--' : (Math.round(this._num(lvS) * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), (lvS && lvS.attributes && lvS.attributes.unit_of_measurement) || '', st === 'alarm' ? 'bad' : st === 'mild' ? 'warn' : ''],
-        temperature: [c.entity_temperature, isNaN(tempV) ? '--' : (Math.round(tempV * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), tc ? tc.unit : '°C', ''],
+        co_level: [!isSensereo(c.model) && (coNumeric || c.entity_co), coNumeric ? String(Math.round(coPpm)) : this._t(this._ok(coS) ? (st === 'co' ? 'co_detected_short' : 'ok') : 'unavailable'), coNumeric ? 'ppm' : '', st === 'co' ? 'bad' : ''],
+        battery: [c.entity_battery, batBinary ? this._t(low ? 'low' : 'ok') : isNaN(bat) ? '--' : String(Math.round(bat)), batBinary || (isSensereo(c.model) && !Number.isFinite(bat)) ? '' : '%', low ? 'warn' : ''],
+        level: [!isSensereo(c.model) && c.entity_level, isNaN(this._num(lvS)) ? '--' : (Math.round(this._num(lvS) * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), (lvS && lvS.attributes && lvS.attributes.unit_of_measurement) || '', st === 'alarm' ? 'bad' : st === 'mild' ? 'warn' : ''],
+        temperature: [!isSensereo(c.model) && c.entity_temperature, isNaN(tempV) ? '--' : (Math.round(tempV * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), tc ? tc.unit : '°C', ''],
       };
       TILES.forEach(([k, , opt]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`); const [show, val, unit, cls] = V[k];
@@ -721,7 +775,7 @@ svg{display:block;width:100%;max-width:calc(200px * var(--illus-scale,1));height
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'cylinder', label: tr.model_cylinder }, { value: 'round', label: tr.model_round }, { value: 'plug', label: tr.model_plug || T.en.model_plug }, ...USP.options('unifi_smoke_co'), ...RK.models(RINGS)] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'cylinder', label: tr.model_cylinder }, { value: 'round', label: tr.model_round }, { value: 'plug', label: tr.model_plug || T.en.model_plug }, ...HD.options('smoke'), ...USP.options('unifi_smoke_co'), ...RK.models(RINGS)] } } },
         ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
         { name: 'detector', selector: { select: { mode: 'dropdown', options: [{ value: 'smoke', label: tr.name }, { value: 'gas', label: tr.gas_name || T.en.gas_name }] } } },
         { name: 'labels', selector: { object: {} } },

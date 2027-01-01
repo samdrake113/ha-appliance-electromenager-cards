@@ -133,3 +133,7 @@ entity_info: sensor.landing_motion_info
 | `entity_chirp` | chirp tone of the base station: crossed out note (*Disabled*), or one sign for each of the ten tones. Alarm sensors only |
 
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+### Philips Hue named models
+
+Select `hue_sml001`, `hue_sml003` (white indoor) or `hue_sml002`, `hue_sml004` (black outdoor). Map the specific physical PIR's native motion/occupancy binary entity; the dashboard does not infer presence, occupancy or light state. See [exact models, entity mappings and previews](../hue-detection-sensereo-scope.md).

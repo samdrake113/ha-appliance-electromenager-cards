@@ -145,3 +145,7 @@ entity_info: sensor.landing_listener_info
 | `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
 
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+### Sensereo MS-1
+
+Use `model: sensereo_ms1` for the white LZ-1956Z MS-1 / MS-1 Interlink, Matter over Thread (not Zigbee). Explicitly map its local reported smoke binary sensor; optional battery alert/percentage refers only to its mapped entity. Read-only visualization, no remote test or silence. See [scope, compatibility and previews](../hue-detection-sensereo-scope.md).
