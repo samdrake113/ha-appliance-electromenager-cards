@@ -3140,7 +3140,8 @@
     "f_show_negative": "Negatív értékek megjelenítése előjellel",
     "f_max_power": "Teljes animációsebesség ennél (W)",
     "f_show_tiles": "Csempék megjelenítése",
-    "f_show_status": "Állapot megjelenítése"
+    "f_show_status": "Állapot megjelenítése",
+    "inverter_reported_status": "Jelentett állapot"
   },
   "barometer": {
     "name": "Barométer",

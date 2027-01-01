@@ -3300,7 +3300,8 @@
     "f_show_negative": "Vis negative værdier med fortegn",
     "f_max_power": "Fuld animationshastighed ved (W)",
     "f_show_tiles": "Vis felter",
-    "f_show_status": "Vis status"
+    "f_show_status": "Vis status",
+    "inverter_reported_status": "Rapporteret status"
   },
   "barometer": {
     "name": "Barometer",

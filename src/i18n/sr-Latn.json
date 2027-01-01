@@ -4132,7 +4132,8 @@
     "f_show_negative": "Prikaži negativne vrednosti sa predznakom",
     "f_max_power": "Puna brzina animacije na (W)",
     "f_show_tiles": "Prikaži pločice",
-    "f_show_status": "Prikaži status"
+    "f_show_status": "Prikaži status",
+    "inverter_reported_status": "Prijavljeno stanje"
   },
   "barometer": {
     "name": "Barometar",

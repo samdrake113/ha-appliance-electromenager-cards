@@ -3042,7 +3042,8 @@
     "f_show_negative": "Vis negative verdier med fortegn",
     "f_max_power": "Full animasjonshastighet ved (W)",
     "f_show_tiles": "Vis ruter",
-    "f_show_status": "Vis status"
+    "f_show_status": "Vis status",
+    "inverter_reported_status": "Rapportert status"
   },
   "barometer": {
     "name": "Barometer",

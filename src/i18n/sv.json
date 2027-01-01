@@ -4132,7 +4132,8 @@
     "f_show_negative": "Visa negativa värden med tecken",
     "f_max_power": "Animation i full hastighet vid (W)",
     "f_show_tiles": "Visa brickor",
-    "f_show_status": "Visa status"
+    "f_show_status": "Visa status",
+    "inverter_reported_status": "Rapporterad status"
   },
   "barometer": {
     "name": "Barometer",

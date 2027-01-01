@@ -2960,7 +2960,8 @@
     "f_show_negative": "Pokaż wartości ujemne ze znakiem",
     "f_max_power": "Pełna prędkość animacji przy (W)",
     "f_show_tiles": "Pokaż kafelki",
-    "f_show_status": "Pokaż stan"
+    "f_show_status": "Pokaż stan",
+    "inverter_reported_status": "Zgłoszony stan"
   },
   "barometer": {
     "name": "Barometr",

@@ -4132,7 +4132,8 @@
     "f_show_negative": "Show negative values with their sign",
     "f_max_power": "Animation full speed at (W)",
     "f_show_tiles": "Show tiles",
-    "f_show_status": "Show status"
+    "f_show_status": "Show status",
+    "inverter_reported_status": "Reported status"
   },
   "barometer": {
     "name": "Barometer",

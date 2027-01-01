@@ -3531,7 +3531,8 @@
     "f_show_negative": "Negative Werte mit Vorzeichen anzeigen",
     "f_max_power": "Volle Animationsgeschwindigkeit bei (W)",
     "f_show_tiles": "Kacheln anzeigen",
-    "f_show_status": "Status anzeigen"
+    "f_show_status": "Status anzeigen",
+    "inverter_reported_status": "Gemeldeter Status"
   },
   "barometer": {
     "name": "Barometer",

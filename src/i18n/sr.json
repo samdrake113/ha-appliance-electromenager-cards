@@ -4132,7 +4132,8 @@
     "f_show_negative": "Прикажи негативне вредности са предзнаком",
     "f_max_power": "Пуна брзина анимације на (W)",
     "f_show_tiles": "Прикажи плочице",
-    "f_show_status": "Прикажи статус"
+    "f_show_status": "Прикажи статус",
+    "inverter_reported_status": "Пријављено стање"
   },
   "barometer": {
     "name": "Барометар",

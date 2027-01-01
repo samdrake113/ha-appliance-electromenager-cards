@@ -4132,7 +4132,8 @@
     "f_battery_capacity": "Capacidade da bateria (kWh, todas as baterias)",
     "f_battery_min_soc": "Descarga mínima a não ultrapassar (%)",
     "f_entity_backup": "Saída de reserva / EPS (W)",
-    "f_entity_offgrid": "Estado fora da rede (sensor binário)"
+    "f_entity_offgrid": "Estado fora da rede (sensor binário)",
+    "inverter_reported_status": "Estado comunicado"
   },
   "barometer": {
     "name": "Barómetro",

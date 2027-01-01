@@ -2872,7 +2872,8 @@
     "f_show_negative": "Zobrazit záporné hodnoty se znaménkem",
     "f_max_power": "Plná rychlost animace při (W)",
     "f_show_tiles": "Zobrazit dlaždice",
-    "f_show_status": "Zobrazit stav"
+    "f_show_status": "Zobrazit stav",
+    "inverter_reported_status": "Hlášený stav"
   },
   "barometer": {
     "name": "Barometr",

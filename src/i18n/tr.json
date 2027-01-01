@@ -4132,7 +4132,8 @@
     "f_show_negative": "Negatif değerleri işaretleriyle göster",
     "f_max_power": "Tam hız animasyon gücü (W)",
     "f_show_tiles": "Kutucukları göster",
-    "f_show_status": "Durumu göster"
+    "f_show_status": "Durumu göster",
+    "inverter_reported_status": "Bildirilen durum"
   },
   "barometer": {
     "name": "Barometre",

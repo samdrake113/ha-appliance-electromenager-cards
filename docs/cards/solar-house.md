@@ -71,3 +71,5 @@ entity_battery_2_soc: sensor.venus_2_battery_soc
 Select an exact Fronius `model` instead of the default site-wide diagram and map that individual inverter's own AC power and optional status sensor. The view shows only reported AC measurements and status, not grid/battery/PV direction. See the [exact models, entity mapping and support boundaries](../fronius-inverters-scope.md).
 
 SolarEdge individual-inverter model choices are also available in the same opt-in model mode; see the [exact SolarEdge models and local entity mapping](../solaredge-inverters-scope.md). Use individual AC power/status only, not cloud/site totals.
+
+SMA Sunny Boy, Sunny Tripower and Sunny Boy Storage exact regional cabinet choices also use the opt-in individual inverter display. See [SMA native measurement scope, model ledger and actual animation](../sma-inverters-scope.md). They are read-only, not a site diagram or inverter configuration tool.

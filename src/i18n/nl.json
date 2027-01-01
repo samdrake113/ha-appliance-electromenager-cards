@@ -3161,7 +3161,8 @@
     "f_show_negative": "Negatieve waarden met hun teken tonen",
     "f_max_power": "Volle animatiesnelheid bij (W)",
     "f_show_tiles": "Tegels tonen",
-    "f_show_status": "Status tonen"
+    "f_show_status": "Status tonen",
+    "inverter_reported_status": "Gemelde status"
   },
   "barometer": {
     "name": "Barometer",

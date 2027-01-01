@@ -4132,7 +4132,8 @@
     "f_show_negative": "Mostrar los valores negativos con su signo",
     "f_max_power": "Animación a velocidad máxima con (W)",
     "f_show_tiles": "Mostrar mosaicos",
-    "f_show_status": "Mostrar estado"
+    "f_show_status": "Mostrar estado",
+    "inverter_reported_status": "Estado informado"
   },
   "barometer": {
     "name": "Barómetro",
