@@ -4834,6 +4834,15 @@
     "f_entity_devices": "Aantal gekoppelde apparaten (sensor, optioneel)"
   },
   "wall_tablet": {
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "unknown": "Onbekend",
+    "on": "Aan",
+    "off": "Uit",
+    "unavailable": "Niet beschikbaar",
+    "output": "Uitgang",
+    "volume": "Volume",
     "name": "Wandtablet",
     "st_on": "Scherm aan",
     "st_off": "Scherm uit",

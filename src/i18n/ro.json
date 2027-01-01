@@ -4752,6 +4752,15 @@
     "f_entity_devices": "Număr de dispozitive asociate (sensor, opțional)"
   },
   "wall_tablet": {
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
+    "on": "Pornit",
+    "off": "Oprit",
+    "unavailable": "Indisponibil",
+    "output": "Ieșire",
+    "volume": "Volum",
     "name": "Tabletă de perete",
     "st_on": "Ecran pornit",
     "st_off": "Ecran oprit",

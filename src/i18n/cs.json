@@ -4641,6 +4641,15 @@
     "f_entity_devices": "Počet spárovaných zařízení (sensor, volitelné)"
   },
   "wall_tablet": {
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "unknown": "Neznámé",
+    "on": "Zapnuto",
+    "off": "Vypnuto",
+    "unavailable": "Nedostupné",
+    "output": "Výstup",
+    "volume": "Hlasitost",
     "name": "Nástěnný tablet",
     "st_on": "Obrazovka zapnuta",
     "st_off": "Obrazovka vypnuta",

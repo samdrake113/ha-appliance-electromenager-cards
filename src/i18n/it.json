@@ -4806,6 +4806,15 @@
     "f_entity_devices": "Numero di dispositivi associati (sensor, opzionale)"
   },
   "wall_tablet": {
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
+    "on": "Acceso",
+    "off": "Spento",
+    "unavailable": "Non disponibile",
+    "output": "Uscita",
+    "volume": "Volume",
     "name": "Tablet a muro",
     "st_on": "Schermo acceso",
     "st_off": "Schermo spento",

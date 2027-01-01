@@ -3951,6 +3951,15 @@
     "f_entity_devices": "Eşleşmiş cihaz sayısı (sensor, isteğe bağlı)"
   },
   "wall_tablet": {
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
+    "on": "Açık",
+    "off": "Kapalı",
+    "unavailable": "Kullanılamıyor",
+    "output": "Çıkış",
+    "volume": "Ses seviyesi",
     "name": "Duvar tableti",
     "st_on": "Ekran açık",
     "st_off": "Ekran kapalı",

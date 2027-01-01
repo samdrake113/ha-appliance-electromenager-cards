@@ -4752,6 +4752,15 @@
     "f_entity_devices": "Antall parede enheter (sensor, valgfri)"
   },
   "wall_tablet": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukjent",
+    "on": "På",
+    "off": "Av",
+    "unavailable": "Utilgjengelig",
+    "output": "Utgang",
+    "volume": "Volum",
     "name": "Veggbrett",
     "st_on": "Skjerm på",
     "st_off": "Skjerm av",

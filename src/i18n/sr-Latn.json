@@ -3951,6 +3951,15 @@
     "f_entity_devices": "Broj uparenih uređaja (senzor, opciono)"
   },
   "wall_tablet": {
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
+    "on": "Uključeno",
+    "off": "Isključeno",
+    "unavailable": "Nedostupno",
+    "output": "Izlaz",
+    "volume": "Jačina zvuka",
     "name": "Zidni tablet",
     "st_on": "Ekran uključen",
     "st_off": "Ekran isključen",

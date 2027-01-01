@@ -3951,6 +3951,15 @@
     "f_entity_devices": "Paired devices count (sensor, optional)"
   },
   "wall_tablet": {
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "unknown": "Unknown",
+    "on": "On",
+    "off": "Off",
+    "unavailable": "Unavailable",
+    "output": "Output",
+    "volume": "Volume",
     "name": "Wall tablet",
     "st_on": "Screen on",
     "st_off": "Screen off",

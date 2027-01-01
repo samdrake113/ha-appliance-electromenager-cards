@@ -3951,6 +3951,15 @@
     "f_entity_devices": "Nombre d’appareils appairés (sensor, optionnel)"
   },
   "wall_tablet": {
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
+    "on": "Marche",
+    "off": "Arrêt",
+    "unavailable": "Indisponible",
+    "output": "Sortie",
+    "volume": "Volume",
     "name": "Tablette murale",
     "st_on": "Écran allumé",
     "st_off": "Écran éteint",

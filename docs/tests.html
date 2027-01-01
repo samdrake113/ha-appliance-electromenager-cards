@@ -6892,6 +6892,89 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Shelly Wall Displays: configuration brightness only, never live panel or relay control.
+{
+ const models=['shelly_wall_display_white','shelly_wall_display_black','shelly_wall_display_x2_silver','shelly_wall_display_x2_black','shelly_wall_display_x1i_silver','shelly_wall_display_x1i_black','shelly_wall_display_x2i_silver','shelly_wall_display_x2i_black','shelly_wall_display_xl_black','shelly_wall_display_xl_grey'];
+ for(const model of models)for(const view of ['front','side'])for(const compact of [true,false]){
+   const cfg={model,view,compact,entity_brightness:'number.level',entity_output:'switch.output',entity_screen:'switch.decoy',entity_reboot:'button.restart',tap_action:{action:'toggle'}};
+   const states=(v,o='on',unit='%')=>[mk('number.level',v,{unit_of_measurement:unit,min:0,max:100}),mk('switch.output',o),mk('switch.decoy','on'),mk('button.restart','unknown')];
+   const c=card('wall-tablet',cfg,states('42'),'en'),q=s=>c.sr.querySelector(s);const ck=(n,b)=>ok(model+view+compact+n,b);
+   ck('actual case',q('.shelly-display-art').dataset.view===view&&q('.shelly-display-art').dataset.finish===model.split('_').at(-1)&&q('ha-card').classList.contains('compact')===compact);
+   for(const [val,o,kind] of [['0','off','reading'],['65','on','reading'],['unknown','unknown','unknown'],['unavailable','unavailable','unavailable'],['108','on','unavailable'],['2junk','off','unavailable']]){
+      const h=hassOf(states(val,o),'en');c.el.hass=h;q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));c.el._cmd('reboot');
+      ck('real data '+val,q('ha-card').dataset.setting===kind&&q('ha-card').dataset.output===o&&q('#wtctrls').classList.contains('hide')&&!q('button,.ui,.slides')&&!h.calls.length);
+   }
+   c.el.remove();
+ }
+}
+
+// SONOFF Stage45 explicitly reported endpoints
+{
+ const panels=["sonoff_nspanel_pro_86_dim_gray", "sonoff_nspanel_pro_86_white", "sonoff_nspanel_pro_120_dim_gray", "sonoff_nspanel_pro_120_white", "sonoff_nspanel_pro_gen2_86_dim_gray", "sonoff_nspanel_pro_gen2_86_white"];
+ for(const model of panels)for(const compact of [false,true]){
+  const panel=panels.includes(model);
+  const tag=panel?'wall-tablet':'bbq-thermometer';
+  const cfg={model,compact,...(panel?{entity_screen:'switch.screen',entity_brightness:'number.b',entity_volume:'sensor.v'}:{probes:[{entity:'sensor.one',entity_status:'sensor.status'},'sensor.two','sensor.three','sensor.four']})};
+  const ed=document.createElement('appliance-'+tag+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const check=(k,b)=>ok(model+' '+compact+' '+k,b);
+  check('editor',ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.filter(x=>x.value===model).length===1);
+  const c=card(tag,cfg,[],'en'),q=k=>c.sr.querySelector(k);
+  const feed=states=>{
+   const h=hassOf(states,'en');c.el.hass=h;
+   q('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+   check('front passive',q('svg').dataset.view==='front'&&!q('button,input')&&!h.calls.length);
+   return q('output').textContent;
+  };
+  for(const st of ['unknown','unavailable']){
+   feed([mk('switch.screen',st),mk('sensor.one',st),mk('sensor.status',st),mk('sensor.two',st)]);
+   check('clear '+st,q('span').dataset.state===st&&(!q('.lit')||q('.lit').style.opacity==='0'));
+  }
+  if(panel){
+   for(const [b,u,valid] of [['0','%',true],['71','%',true],['120','%',false],['30x','%',false],['3','W',false]]){
+    const o=feed([mk('switch.screen','on'),mk('number.b',b,{unit_of_measurement:u}),mk('sensor.v','22',{unit_of_measurement:'%'})]);
+    check('independent '+b,o.includes('22%')&&o.includes(b+'%')===valid&&q('span').dataset.state==='on');
+   }
+   check('sleep',!feed([mk('switch.screen','off'),mk('number.b','71',{unit_of_measurement:'%'})])&&q('.lit').style.opacity==='0');
+  }else{
+   const probe=(v,st,u='°C')=>feed([mk('sensor.one',v,{unit_of_measurement:u}),mk('sensor.status',st),mk('sensor.two','0',{unit_of_measurement:'°F'}),mk('sensor.four','16',{unit_of_measurement:'°C'})]);
+   check('signed and zero',probe('-3.5','ok').includes('0 °F')&&q('.lcd').textContent==='-3.5 °C');
+   for(const st of ['not_connected','too_high','too_low','invalid'])check('sentinel '+st,probe('77',st).includes(st)&&!q('.lcd').textContent);
+   check('wrong unit',!probe('31','ok','W').includes('31'));check('malformed',!probe('31xx','ok').includes('31'));
+  }
+  feed([]);check('clears previous',q('span').dataset.state==='unavailable');c.el.remove();
+ }
+}
+
+// Combined native wall-tablet exact selector, 160px auto and fixed-height visibility; native read-only restrictions.
+{
+ const models=["shelly_wall_display_white", "shelly_wall_display_black", "shelly_wall_display_x2_silver", "shelly_wall_display_x2_black", "shelly_wall_display_x1i_silver", "shelly_wall_display_x1i_black", "shelly_wall_display_x2i_silver", "shelly_wall_display_x2i_black", "shelly_wall_display_xl_grey", "shelly_wall_display_xl_black", "sonoff_nspanel_pro_86_dim_gray", "sonoff_nspanel_pro_86_white", "sonoff_nspanel_pro_120_dim_gray", "sonoff_nspanel_pro_120_white", "sonoff_nspanel_pro_gen2_86_dim_gray", "sonoff_nspanel_pro_gen2_86_white"];
+ const ed=document.createElement('appliance-wall-tablet-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});
+ const opts=ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.map(x=>x.value);
+ ok('All 16 native wall tablets and existing generic exactly once',opts.length===17&&new Set(opts).size===17&&models.every(x=>opts.includes(x)));
+ for(const model of models)for(const fixed of [false,true]){
+  const shelly=model.startsWith('shelly_'),cfg={model,compact:true,entity_brightness:'number.level',entity_screen:'switch.screen',entity_output:'switch.output',entity_volume:'sensor.volume',entity_reboot:'button.restart',tap_action:{action:'toggle'},extra_controls:[{entity:'switch.decoy'}]};
+  const c=card('wall-tablet',cfg,[mk('number.level','65',{unit_of_measurement:'%'}),mk('switch.screen','on'),mk('switch.output','on'),mk('sensor.volume','30',{unit_of_measurement:'%'}),mk('switch.decoy','on'),mk('button.restart','unknown')],'en');
+  c.el.style.cssText='display:block;width:160px;'+(fixed?'height:176px':'height:auto');
+  const svg=c.sr.querySelector('svg'),a=svg.getBoundingClientRect(),b=c.el.getBoundingClientRect();
+  ok(model+' '+(fixed?'fixed':'auto')+' actual native artwork visible',a.width>=48&&a.height>=48&&a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1,JSON.stringify([a.width,a.height,b.width,b.height]));
+  c.el._cmd('screen');c.el._cmd('reboot');svg.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  ok(model+' native panel never sends legacy commands',!c.sr.querySelector('button')&&!c.h.calls.length&&!c.el._config.extra_controls&&!c.el._config.tap_action);
+  c.el.remove();
+ }
+}
+
+// Wall tablet generic legacy kiosk controls remain unchanged.
+{
+ const cfg={entity_screen:'switch.legacy_screen',entity_wallpaper:'switch.legacy_wall',entity_brightness:'number.legacy_brightness',show_controls:true};
+ const H=(screen,wall)=>[mk('switch.legacy_screen',screen),mk('switch.legacy_wall',wall),mk('number.legacy_brightness','75',{unit_of_measurement:'%'})];
+ const c=card('wall-tablet',cfg,H('on','off'),'en'),q=s=>c.sr.querySelector(s);
+ ok('legacy tablet screen on',q('ha-card').classList.contains('on')&&!!q('.ui'));
+ c.el.hass=hassOf(H('on','on'),'en');ok('legacy tablet wallpaper',q('ha-card').classList.contains('wall'));
+ const h=hassOf(H('off','off'),'en');c.el.hass=h;
+ ok('legacy tablet screen off',q('ha-card').classList.contains('off'));q('button[data-k="screen"]').click();
+ ok('legacy tablet explicitly mapped screen toggle',h.calls.length===1&&h.calls[0][0]==='switch'&&h.calls[0][2].entity_id==='switch.legacy_screen');c.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

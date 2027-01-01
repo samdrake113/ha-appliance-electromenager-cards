@@ -4641,6 +4641,15 @@
     "f_entity_devices": "Liczba sparowanych urządzeń (sensor, opcjonalnie)"
   },
   "wall_tablet": {
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
+    "on": "Włączony",
+    "off": "Wyłączony",
+    "unavailable": "Niedostępny",
+    "output": "Wyjście",
+    "volume": "Głośność",
     "name": "Tablet ścienny",
     "st_on": "Ekran włączony",
     "st_off": "Ekran wyłączony",

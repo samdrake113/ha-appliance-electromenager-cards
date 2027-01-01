@@ -4641,6 +4641,15 @@
     "f_entity_devices": "Párosított eszközök száma (sensor, nem kötelező)"
   },
   "wall_tablet": {
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
+    "on": "Be",
+    "off": "Ki",
+    "unavailable": "Nem elérhető",
+    "output": "Kimenet",
+    "volume": "Hangerő",
     "name": "Fali tablet",
     "st_on": "Képernyő be",
     "st_off": "Képernyő ki",

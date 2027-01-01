@@ -4641,6 +4641,15 @@
     "f_entity_devices": "Antal parrede enheder (sensor, valgfri)"
   },
   "wall_tablet": {
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukendt",
+    "on": "Tændt",
+    "off": "Slukket",
+    "unavailable": "Utilgængelig",
+    "output": "Udgang",
+    "volume": "Lydstyrke",
     "name": "Vægtablet",
     "st_on": "Skærm tændt",
     "st_off": "Skærm slukket",

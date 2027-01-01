@@ -3951,6 +3951,15 @@
     "f_entity_devices": "Antal parkopplade enheter (sensor, valfri)"
   },
   "wall_tablet": {
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "unknown": "Okänd",
+    "on": "På",
+    "off": "Av",
+    "unavailable": "Otillgänglig",
+    "output": "Utgång",
+    "volume": "Volym",
     "name": "Väggplatta",
     "st_on": "Skärmen på",
     "st_off": "Skärmen av",

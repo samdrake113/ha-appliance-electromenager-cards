@@ -3923,6 +3923,15 @@
     "f_entity_devices": "Número de dispositivos emparelhados (sensor, opcional)"
   },
   "wall_tablet": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lado",
+    "unknown": "Desconhecido",
+    "on": "Ligado",
+    "off": "Desligado",
+    "unavailable": "Indisponível",
+    "output": "Saída",
+    "volume": "Volume",
     "name": "Tablet de parede",
     "st_on": "Ecrã ligado",
     "st_off": "Ecrã desligado",

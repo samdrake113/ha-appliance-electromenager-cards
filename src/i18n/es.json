@@ -3951,6 +3951,15 @@
     "f_entity_devices": "Nº de dispositivos emparejados (sensor, opcional)"
   },
   "wall_tablet": {
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconocido",
+    "on": "Encendido",
+    "off": "Apagado",
+    "unavailable": "No disponible",
+    "output": "Salida",
+    "volume": "Volumen",
     "name": "Tableta de pared",
     "st_on": "Pantalla encendida",
     "st_off": "Pantalla apagada",
