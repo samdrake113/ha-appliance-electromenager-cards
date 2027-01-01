@@ -1144,6 +1144,11 @@
     "water_hot": "Su çok sıcak"
   },
   "editor": {
+    "entity_top_rail": "Üst ray",
+    "entity_bottom_rail": "Alt ray",
+    "shade_width_cm": "Genişlik",
+    "shade_height_cm": "Yükseklik",
+    "shade_rails_absolute": "Mutlak ray konumları (0 alt, 100 üst)",
     "show_tiles": "Kutucukları göster",
     "unload_entity": "\"Boşaltılacak\" anahtarı (döngü sonunda açılır)",
     "unload_label": "\"Boşaltılacak\" rozet metni (varsayılan: Asılacak çamaşır var…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Çizimin altında, tam genişlik"
   },
   "shutter": {
+    "shade_top_rail": "Üst ray",
+    "shade_bottom_rail": "Alt ray",
+    "unknown": "Bilinmiyor",
     "sliding_curtain": "Sürgülü perdeler",
     "roller_shutter": "Panjur",
     "venetian_blind": "Jaluzi",

@@ -16,6 +16,7 @@
 (() => {
   if (customElements.get('appliance-roller-shutter-card')) return;
 
+  /*@part native-shades*/
   const T = /*@i18n shutter*/{};
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); // texte → HTML sûr
 
@@ -686,6 +687,7 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_slider: true, show_position: true, show_tilt: true, show_power: true, show_since: true,
         show_rain: true, show_wind: true, show_blind: true, show_lux: true, show_temperature: true, sun_entity: 'sun.sun', ...c };
+      if (nativeShade(this._c,this.kind)) this._c={...this._c,extra_controls:[],extra_tiles:[]};
       // volet extérieur = la fenêtre elle-même : sans objet, on l'ignore (sinon bouton et tuile « Volet » en double)
       if (this._c.entity_blind && this._c.entity_blind === this._c.entity) delete this._c.entity_blind;
       // fenêtre de toit sans ouvrant motorisé, seulement un volet roulant (Velux solaire…) : les commandes pilotent le volet
@@ -972,7 +974,39 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
       this._winRaf = requestAnimationFrame(step);
     }
 
+    _renderNativeShade() {
+      const c=this._c,m=nativeShade(c,this.kind),d=shadeRead(m,c,this._hass);
+      if(!this._built){
+        const root=this.shadowRoot||this.attachShadow({mode:'open'});
+        root.innerHTML=`<style>${CSS}${nativeShadeCSS}</style><ha-card class="native-shade-card" data-known="false"><div class="head"><div class="title" id="shtitle"></div><div class="badge" id="shbadge"></div></div><div class="scene">${shadeFront(m,c)}</div><div class="tiles" id="native-shade-tiles"></div></ha-card>`;
+        this._root=root;this._card=root.querySelector('ha-card');this._built=true;
+      }
+      const r=this._root,card=this._card,geom=shadeGeometry(m,c),tdbu=m.type==='tdbu';
+      const wasKnown=card.dataset.known==='true';
+      card.dataset.known=String(d.known);card.className='native-shade-card'+(c.animations===false?' noanim':'')+' '+(d.st||'');
+      r.getElementById('shtitle').textContent=c.name||m.label;
+      const badge=r.getElementById('shbadge');badge.hidden=c.show_status===false;
+      badge.textContent=tdbu?(d.st?this._t(d.st):d.known?d.states.map(st=>this._t(st)).join(' / '):this._t('unknown')):this._t(d.st);
+      badge.hidden=badge.hidden||!badge.textContent;
+      r.querySelector('.ns-known').toggleAttribute('hidden',!d.known);r.querySelector('.ns-rails').toggleAttribute('hidden',!d.known);r.querySelector('.ns-unknown').toggleAttribute('hidden',d.known);
+      const art=r.querySelector('.native-shade-art'),body=r.querySelector('.ns-covering'),bottom=r.querySelector('.ns-bottom-rail'),top=r.querySelector('.ns-top-rail');
+      if(d.known){
+        const from=tdbu?(100-d.top)/100:0,to=tdbu?(100-d.bottom)/100:(100-d.pos)/100;
+        if(!wasKnown){body.style.transition='none';bottom.style.transition='none';if(top)top.style.transition='none';}
+        body.style.transform=`translateY(${geom.H*from}px) scaleY(${Math.max(0,to-from)})`;
+        bottom.style.transform=`translateY(${geom.H*to}px)`;if(top)top.style.transform=`translateY(${geom.H*from}px)`;
+        if(m.type==='venetian')art.style.setProperty('--ns-slat',String(1-d.tilt/100*.82));
+        if(!wasKnown){body.getBoundingClientRect();body.style.transition='';bottom.style.transition='';if(top)top.style.transition='';}
+      }
+      const rows=[];
+      const put=(k,v,vis=true)=>{if(vis)rows.push([k,v]);};
+      if(tdbu){put('shade_top_rail',d.top,c.show_position!==false);put('shade_bottom_rail',d.bottom,c.show_position!==false);}
+      else {put('position',d.pos,c.show_position!==false);if(m.type==='venetian')put('tilt',d.tilt,c.show_tilt!==false);}
+      r.getElementById('native-shade-tiles').innerHTML=rows.map(([k,v])=>`<div class="tile" data-k="${k}"><div class="l"><span>${esc(this._l(k))}</span></div><div class="v">${v===null?'—':esc(this._fmt(v,1))+' %'}</div></div>`).join('');
+    }
+
     _render() {
+      if(nativeShade(this._c,this.kind))return this._renderNativeShade();
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, pos, known, tilt, s, sensed } = this._compute();
@@ -1142,7 +1176,10 @@ ha-card{display:block;padding:10px 12px 12px;overflow:hidden;--sh-move:var(--app
           { value: '', label: window.applianceEditorLabel('bulb_model_drawing', this._hass) },
           { value: 'somfy_smoove_origin_io', label: 'Somfy Smoove Origin io' },
           { value: 'somfy_situo_1_io', label: 'Somfy Situo 1 io Pure II' },
+          ...Object.entries(NATIVE_SHADE_MODELS).filter(([value])=>nativeShade({model:value},this.kind,true)).map(([value,m])=>({value,label:m.label})),
         ] } } }] : []),
+        ...(nativeShade(this._c,this.kind)?.eve ? [{name:'shade_width_cm',selector:{number:{min:20,max:1000,mode:'box',unit_of_measurement:'cm'}}},{name:'shade_height_cm',selector:{number:{min:20,max:1000,mode:'box',unit_of_measurement:'cm'}}}] : []),
+        ...(nativeShade(this._c,this.kind)?.type==='tdbu' ? [ent('entity_top_rail','cover'),ent('entity_bottom_rail','cover'),bool('shade_rails_absolute',false)] : []),
         ent('entity', 'cover'), ent('entity_open', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_close', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_stop', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']), ent('entity_half', ['button', 'input_button', 'script', 'switch', 'scene', 'input_boolean', 'cover']),
         { name: 'half_position', selector: { number: { min: 1, max: 99, step: 1, mode: 'box', unit_of_measurement: '%' } } },
         ent('entity_state'), ent('entity_position', 'sensor'), ent('entity_power', 'sensor'), ent('sun_entity', 'sun'),

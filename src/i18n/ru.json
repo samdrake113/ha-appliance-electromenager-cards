@@ -1144,6 +1144,11 @@
     "water_hot": "Вода слишком горячая"
   },
   "editor": {
+    "entity_top_rail": "Верхняя планка",
+    "entity_bottom_rail": "Нижняя планка",
+    "shade_width_cm": "Ширина",
+    "shade_height_cm": "Высота",
+    "shade_rails_absolute": "Абсолютные положения планок (0 внизу, 100 вверху)",
     "show_tiles": "Показывать плитки",
     "unload_entity": "Переключатель «разгрузить» (включается в конце цикла)",
     "unload_label": "Текст значка «разгрузить» (по умолчанию: Развесить бельё…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Под рисунком, на всю ширину"
   },
   "shutter": {
+    "shade_top_rail": "Верхняя планка",
+    "shade_bottom_rail": "Нижняя планка",
+    "unknown": "Неизвестно",
     "sliding_curtain": "Раздвижные шторы",
     "roller_shutter": "Рольставни",
     "venetian_blind": "Жалюзи",

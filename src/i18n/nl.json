@@ -1144,6 +1144,11 @@
     "water_hot": "Water te heet"
   },
   "editor": {
+    "entity_top_rail": "Bovenrail",
+    "entity_bottom_rail": "Onderrail",
+    "shade_width_cm": "Breedte",
+    "shade_height_cm": "Hoogte",
+    "shade_rails_absolute": "Absolute railposities (0 onder, 100 boven)",
     "show_tiles": "Tegels tonen",
     "unload_entity": "Schakelaar \"leeghalen\" (aan aan het einde van de cyclus)",
     "unload_label": "Tekst van de badge \"leeghalen\" (standaard: Was ophangen…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Onder de tekening, volle breedte"
   },
   "shutter": {
+    "shade_top_rail": "Bovenrail",
+    "shade_bottom_rail": "Onderrail",
+    "unknown": "Onbekend",
     "sliding_curtain": "Schuifgordijnen",
     "roller_shutter": "Rolluik",
     "venetian_blind": "Jaloezie",

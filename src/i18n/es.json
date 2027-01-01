@@ -1144,6 +1144,11 @@
     "water_hot": "Agua demasiado caliente"
   },
   "editor": {
+    "entity_top_rail": "Riel superior",
+    "entity_bottom_rail": "Riel inferior",
+    "shade_width_cm": "Anchura",
+    "shade_height_cm": "Altura",
+    "shade_rails_absolute": "Posiciones absolutas de los rieles (0 abajo, 100 arriba)",
     "show_tiles": "Mostrar los mosaicos",
     "unload_entity": "Interruptor «para vaciar» (encendido al final del ciclo)",
     "unload_label": "Texto de la insignia «para vaciar» (por defecto: Ropa para tender…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Debajo del dibujo, ancho completo"
   },
   "shutter": {
+    "shade_top_rail": "Riel superior",
+    "shade_bottom_rail": "Riel inferior",
+    "unknown": "Desconocido",
     "sliding_curtain": "Cortinas correderas",
     "roller_shutter": "Persiana enrollable",
     "venetian_blind": "Persiana veneciana",

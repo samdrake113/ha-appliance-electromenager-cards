@@ -1144,6 +1144,11 @@
     "water_hot": "Apa prea caldă"
   },
   "editor": {
+    "entity_top_rail": "Șină superioară",
+    "entity_bottom_rail": "Șină inferioară",
+    "shade_width_cm": "Lățime",
+    "shade_height_cm": "Înălțime",
+    "shade_rails_absolute": "Poziții absolute ale șinelor (0 jos, 100 sus)",
     "show_tiles": "Afișează plăcile",
     "unload_entity": "Comutator „de golit” (pornit la finalul ciclului)",
     "unload_label": "Textul insignei „de golit” (implicit: Rufe de întins…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Sub desen, pe toată lățimea"
   },
   "shutter": {
+    "shade_top_rail": "Șină superioară",
+    "shade_bottom_rail": "Șină inferioară",
+    "unknown": "Necunoscut",
     "sliding_curtain": "Perdele glisante",
     "roller_shutter": "Rulou exterior",
     "venetian_blind": "Jaluzea",

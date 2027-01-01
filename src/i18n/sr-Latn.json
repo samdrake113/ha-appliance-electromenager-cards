@@ -1144,6 +1144,11 @@
     "water_hot": "Voda prevruća"
   },
   "editor": {
+    "entity_top_rail": "Gornja šina",
+    "entity_bottom_rail": "Donja šina",
+    "shade_width_cm": "Širina",
+    "shade_height_cm": "Visina",
+    "shade_rails_absolute": "Apsolutni položaji šina (0 dole, 100 gore)",
     "show_tiles": "Prikaži pločice",
     "unload_entity": "Prekidač „Za pražnjenje” (uključuje se na kraju ciklusa)",
     "unload_label": "Tekst značke „Za pražnjenje” (podrazumevano: Veš za prostiranje…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Ispod crteža, puna širina"
   },
   "shutter": {
+    "shade_top_rail": "Gornja šina",
+    "shade_bottom_rail": "Donja šina",
+    "unknown": "Nepoznato",
     "sliding_curtain": "Klizne zavese",
     "roller_shutter": "Roletna",
     "venetian_blind": "Venecijaner",

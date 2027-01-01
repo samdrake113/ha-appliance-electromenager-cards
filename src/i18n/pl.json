@@ -1144,6 +1144,11 @@
     "water_hot": "Woda za gorąca"
   },
   "editor": {
+    "entity_top_rail": "Górna listwa",
+    "entity_bottom_rail": "Dolna listwa",
+    "shade_width_cm": "Szerokość",
+    "shade_height_cm": "Wysokość",
+    "shade_rails_absolute": "Bezwzględne pozycje listew (0 na dole, 100 na górze)",
     "show_tiles": "Pokaż kafelki",
     "unload_entity": "Przełącznik „do opróżnienia” (włączany na koniec cyklu)",
     "unload_label": "Tekst plakietki „do opróżnienia” (domyślnie: Pranie do rozwieszenia…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Pod rysunkiem, pełna szerokość"
   },
   "shutter": {
+    "shade_top_rail": "Górna listwa",
+    "shade_bottom_rail": "Dolna listwa",
+    "unknown": "Nieznany",
     "sliding_curtain": "Zasłony przesuwne",
     "roller_shutter": "Roleta zewnętrzna",
     "venetian_blind": "Żaluzja",

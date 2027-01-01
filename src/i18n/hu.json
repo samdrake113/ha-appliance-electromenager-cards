@@ -1177,6 +1177,9 @@
     "slider_below": "A rajz alatt, teljes szélességben"
   },
   "shutter": {
+    "shade_top_rail": "Felső sín",
+    "shade_bottom_rail": "Alsó sín",
+    "unknown": "Ismeretlen",
     "sliding_curtain": "Elhúzható függönyök",
     "roller_shutter": "Redőny",
     "venetian_blind": "Reluxa",
@@ -2007,6 +2010,11 @@
     "salt_days": "Sóellátás"
   },
   "editor": {
+    "entity_top_rail": "Felső sín",
+    "entity_bottom_rail": "Alsó sín",
+    "shade_width_cm": "Szélesség",
+    "shade_height_cm": "Magasság",
+    "shade_rails_absolute": "Abszolút sínpozíciók (0 alul, 100 felül)",
     "show_tiles": "Csempék megjelenítése",
     "unload_entity": "„Kiüríteni” kapcsoló (a ciklus végén bekapcsol)",
     "unload_label": "A „kiüríteni” jelvény szövege (alapértelmezés: Teregetni kell…)",

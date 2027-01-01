@@ -1144,6 +1144,11 @@
     "water_hot": "Вода надто гаряча"
   },
   "editor": {
+    "entity_top_rail": "Верхня планка",
+    "entity_bottom_rail": "Нижня планка",
+    "shade_width_cm": "Ширина",
+    "shade_height_cm": "Висота",
+    "shade_rails_absolute": "Абсолютні положення планок (0 внизу, 100 вгорі)",
     "show_tiles": "Показувати плитки",
     "unload_entity": "Перемикач «розвантажити» (вмикається наприкінці циклу)",
     "unload_label": "Текст значка «розвантажити» (типово: Розвісити білизну…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Під малюнком, на всю ширину"
   },
   "shutter": {
+    "shade_top_rail": "Верхня планка",
+    "shade_bottom_rail": "Нижня планка",
+    "unknown": "Невідомо",
     "sliding_curtain": "Розсувні штори",
     "roller_shutter": "Рольставні",
     "venetian_blind": "Жалюзі",

@@ -1144,6 +1144,11 @@
     "water_hot": "Água demasiado quente"
   },
   "editor": {
+    "entity_top_rail": "Calha superior",
+    "entity_bottom_rail": "Calha inferior",
+    "shade_width_cm": "Largura",
+    "shade_height_cm": "Altura",
+    "shade_rails_absolute": "Posições absolutas das calhas (0 em baixo, 100 em cima)",
     "show_tiles": "Mostrar os mosaicos",
     "unload_entity": "Interruptor \"para esvaziar\" (ligado no fim do ciclo)",
     "unload_label": "Texto do distintivo \"para esvaziar\" (predefinição: Roupa para estender…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Por baixo do desenho, largura total"
   },
   "shutter": {
+    "shade_top_rail": "Calha superior",
+    "shade_bottom_rail": "Calha inferior",
+    "unknown": "Desconhecido",
     "sliding_curtain": "Cortinas deslizantes",
     "roller_shutter": "Estore de enrolar",
     "venetian_blind": "Persiana veneziana",

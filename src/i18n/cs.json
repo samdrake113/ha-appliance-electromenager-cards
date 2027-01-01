@@ -1144,6 +1144,11 @@
     "water_hot": "Voda příliš horká"
   },
   "editor": {
+    "entity_top_rail": "Horní lišta",
+    "entity_bottom_rail": "Dolní lišta",
+    "shade_width_cm": "Šířka",
+    "shade_height_cm": "Výška",
+    "shade_rails_absolute": "Absolutní polohy lišt (0 dole, 100 nahoře)",
     "show_tiles": "Zobrazit dlaždice",
     "unload_entity": "Vypínač „k vyprázdnění“ (zapnutý na konci cyklu)",
     "unload_label": "Text odznaku „k vyprázdnění“ (výchozí: Prádlo k pověšení…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Pod kresbou, plná šířka"
   },
   "shutter": {
+    "shade_top_rail": "Horní lišta",
+    "shade_bottom_rail": "Dolní lišta",
+    "unknown": "Neznámé",
     "sliding_curtain": "Posuvné závěsy",
     "roller_shutter": "Venkovní roleta",
     "venetian_blind": "Žaluzie",

@@ -1144,6 +1144,11 @@
     "water_hot": "Vannet er for varmt"
   },
   "editor": {
+    "entity_top_rail": "Øvre skinne",
+    "entity_bottom_rail": "Nedre skinne",
+    "shade_width_cm": "Bredde",
+    "shade_height_cm": "Høyde",
+    "shade_rails_absolute": "Absolutte skinneposisjoner (0 nederst, 100 øverst)",
     "show_tiles": "Vis flisene",
     "unload_entity": "Bryter «skal tømmes» (slås på ved programslutt)",
     "unload_label": "Tekst på merket «skal tømmes» (standard: Klesvask skal henges opp…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Under tegningen, full bredde"
   },
   "shutter": {
+    "shade_top_rail": "Øvre skinne",
+    "shade_bottom_rail": "Nedre skinne",
+    "unknown": "Ukjent",
     "sliding_curtain": "Skyvegardiner",
     "roller_shutter": "Rullegardin",
     "venetian_blind": "Persienne",

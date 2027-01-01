@@ -1144,6 +1144,11 @@
     "water_hot": "Acqua troppo calda"
   },
   "editor": {
+    "entity_top_rail": "Barra superiore",
+    "entity_bottom_rail": "Barra inferiore",
+    "shade_width_cm": "Larghezza",
+    "shade_height_cm": "Altezza",
+    "shade_rails_absolute": "Posizioni assolute delle barre (0 in basso, 100 in alto)",
     "show_tiles": "Mostra i riquadri",
     "unload_entity": "Interruttore «da svuotare» (acceso a fine ciclo)",
     "unload_label": "Testo del badge «da svuotare» (predefinito: Bucato da stendere…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Sotto il disegno, larghezza intera"
   },
   "shutter": {
+    "shade_top_rail": "Barra superiore",
+    "shade_bottom_rail": "Barra inferiore",
+    "unknown": "Sconosciuto",
     "sliding_curtain": "Tende scorrevoli",
     "roller_shutter": "Tapparella",
     "venetian_blind": "Veneziana",

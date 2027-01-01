@@ -1144,6 +1144,11 @@
     "water_hot": "Water too hot"
   },
   "editor": {
+    "entity_top_rail": "Top rail",
+    "entity_bottom_rail": "Bottom rail",
+    "shade_width_cm": "Width",
+    "shade_height_cm": "Height",
+    "shade_rails_absolute": "Rail coordinates are absolute (0 bottom, 100 top)",
     "show_tiles": "Show the tiles",
     "unload_entity": "\"To unload\" switch (turned on at the end of the cycle)",
     "unload_label": "\"To unload\" badge text (default: Laundry to hang out…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Below the drawing, full width"
   },
   "shutter": {
+    "shade_top_rail": "Top rail",
+    "shade_bottom_rail": "Bottom rail",
+    "unknown": "Unknown",
     "sliding_curtain": "Sliding curtains",
     "roller_shutter": "Roller shutter",
     "venetian_blind": "Venetian blind",

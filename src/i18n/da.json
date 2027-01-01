@@ -1144,6 +1144,11 @@
     "water_hot": "Vandet er for varmt"
   },
   "editor": {
+    "entity_top_rail": "Øverste skinne",
+    "entity_bottom_rail": "Nederste skinne",
+    "shade_width_cm": "Bredde",
+    "shade_height_cm": "Højde",
+    "shade_rails_absolute": "Absolutte skinnepositioner (0 nederst, 100 øverst)",
     "show_tiles": "Vis felterne",
     "unload_entity": "Kontakt \"skal tømmes\" (tændes ved programslut)",
     "unload_label": "Tekst på mærket \"skal tømmes\" (standard: Vasketøj skal hænges op…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Under tegningen, fuld bredde"
   },
   "shutter": {
+    "shade_top_rail": "Øverste skinne",
+    "shade_bottom_rail": "Nederste skinne",
+    "unknown": "Ukendt",
     "sliding_curtain": "Skydegardiner",
     "roller_shutter": "Rulleskodde",
     "venetian_blind": "Persienne",

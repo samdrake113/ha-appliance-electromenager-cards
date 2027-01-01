@@ -243,3 +243,6 @@ wind_max: 35
 entity_rain: binary_sensor.rain
 color: "#d9cfb4"
 ```
+
+### Read-only Eve Motionblinds and IKEA native shade fronts
+Manual, brand-specific native shading styles using actual HA cover position (and independently reported tilt or calibrated absolute TDBU rails). 11 Eve motor/style options and 44 verified IKEA historic size/finish choices. These options intentionally do not render motor controls or infer movement, and make unknown geometry explicit. See [model inventory, OEM sources and native mapping](../native-shades-scope.md).

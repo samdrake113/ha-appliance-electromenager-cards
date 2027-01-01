@@ -1144,6 +1144,11 @@
     "water_hot": "Вода преврућа"
   },
   "editor": {
+    "entity_top_rail": "Горња шина",
+    "entity_bottom_rail": "Доња шина",
+    "shade_width_cm": "Ширина",
+    "shade_height_cm": "Висина",
+    "shade_rails_absolute": "Апсолутни положаји шина (0 доле, 100 горе)",
     "show_tiles": "Прикажи плочице",
     "unload_entity": "Прекидач „За пражњење” (укључује се на крају циклуса)",
     "unload_label": "Текст значке „За пражњење” (подразумевано: Веш за простирање…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Испод цртежа, пуна ширина"
   },
   "shutter": {
+    "shade_top_rail": "Горња шина",
+    "shade_bottom_rail": "Доња шина",
+    "unknown": "Непознато",
     "sliding_curtain": "Клизне завесе",
     "roller_shutter": "Ролетна",
     "venetian_blind": "Венецијанер",

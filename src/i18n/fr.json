@@ -1144,6 +1144,11 @@
     "water_hot": "Eau trop chaude"
   },
   "editor": {
+    "entity_top_rail": "Barre supérieure",
+    "entity_bottom_rail": "Barre inférieure",
+    "shade_width_cm": "Largeur",
+    "shade_height_cm": "Hauteur",
+    "shade_rails_absolute": "Positions absolues des barres (0 en bas, 100 en haut)",
     "show_tiles": "Afficher les tuiles",
     "unload_entity": "Interrupteur « à vider » (allumé en fin de cycle)",
     "unload_label": "Texte du badge « à vider » (par défaut : Linge à étendre…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Sous le dessin, pleine largeur"
   },
   "shutter": {
+    "shade_top_rail": "Barre supérieure",
+    "shade_bottom_rail": "Barre inférieure",
+    "unknown": "Inconnu",
     "sliding_curtain": "Rideaux coulissants",
     "roller_shutter": "Volet roulant",
     "venetian_blind": "Store vénitien",

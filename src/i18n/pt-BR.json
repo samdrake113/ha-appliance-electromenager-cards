@@ -1144,6 +1144,11 @@
     "water_hot": "Água muito quente"
   },
   "editor": {
+    "entity_top_rail": "Trilho superior",
+    "entity_bottom_rail": "Trilho inferior",
+    "shade_width_cm": "Largura",
+    "shade_height_cm": "Altura",
+    "shade_rails_absolute": "Posições absolutas dos trilhos (0 embaixo, 100 em cima)",
     "show_tiles": "Mostrar os blocos",
     "unload_entity": "Interruptor \"para esvaziar\" (ligado no fim do ciclo)",
     "unload_label": "Texto do selo \"para esvaziar\" (padrão: Roupa para estender…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Abaixo do desenho, largura total"
   },
   "shutter": {
+    "shade_top_rail": "Trilho superior",
+    "shade_bottom_rail": "Trilho inferior",
+    "unknown": "Desconhecido",
     "sliding_curtain": "Cortinas deslizantes",
     "roller_shutter": "Persiana de enrolar",
     "venetian_blind": "Persiana veneziana",

@@ -1144,6 +1144,11 @@
     "water_hot": "Vattnet är för varmt"
   },
   "editor": {
+    "entity_top_rail": "Övre skena",
+    "entity_bottom_rail": "Nedre skena",
+    "shade_width_cm": "Bredd",
+    "shade_height_cm": "Höjd",
+    "shade_rails_absolute": "Absoluta skenpositioner (0 nederst, 100 överst)",
     "show_tiles": "Visa rutorna",
     "unload_entity": "Brytare \"att tömma\" (slås på när programmet är klart)",
     "unload_label": "Text på märket \"att tömma\" (standard: Tvätt att hänga…)",
@@ -2206,6 +2211,9 @@
     "slider_below": "Under bilden, full bredd"
   },
   "shutter": {
+    "shade_top_rail": "Övre skena",
+    "shade_bottom_rail": "Nedre skena",
+    "unknown": "Okänd",
     "sliding_curtain": "Skjutgardiner",
     "roller_shutter": "Rullgardin",
     "venetian_blind": "Persienn",
