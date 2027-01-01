@@ -3546,6 +3546,9 @@
     "unknown": "Niedostępny"
   },
   "humidifier": {
+    "powered": "Wł.",
+    "idle": "Bezczynny",
+    "unknown": "Nieznane",
     "name": "Nawilżacz",
     "off": "Wyłączony",
     "humidifying": "Nawilża",

@@ -2575,6 +2575,9 @@
     "ok": "OK"
   },
   "humidifier": {
+    "powered": "En marche",
+    "idle": "Inactif",
+    "unknown": "Inconnu",
     "name": "Humidificateur",
     "off": "Arrêt",
     "humidifying": "Humidification",

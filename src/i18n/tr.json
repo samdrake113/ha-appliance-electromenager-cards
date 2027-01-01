@@ -2575,6 +2575,9 @@
     "ok": "Tamam"
   },
   "humidifier": {
+    "powered": "Açık",
+    "idle": "Boşta",
+    "unknown": "Bilinmiyor",
     "name": "Nemlendirici",
     "off": "Kapalı",
     "humidifying": "Nemlendiriyor",

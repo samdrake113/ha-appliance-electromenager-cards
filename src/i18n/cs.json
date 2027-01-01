@@ -3458,6 +3458,9 @@
     "unknown": "Nedostupné"
   },
   "humidifier": {
+    "powered": "Zapnuto",
+    "idle": "Nečinný",
+    "unknown": "Neznámé",
     "name": "Zvlhčovač",
     "off": "Vypnuto",
     "humidifying": "Zvlhčuje",
