@@ -3,6 +3,9 @@
     "retry": "Loading failed. Retry"
   },
   "common": {
+    "f_sl_connection": "Home Connect connectivity sensor",
+    "sl_delayed": "Delayed start",
+    "sl_aborting": "Aborting",
     "wm_weighing": "Weighing the load",
     "wm_detergent": "Measuring detergent",
     "wm_draining": "Draining",

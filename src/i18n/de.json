@@ -3,6 +3,9 @@
     "retry": "Laden fehlgeschlagen. Erneut versuchen"
   },
   "common": {
+    "f_sl_connection": "Home Connect Verbindungssensor",
+    "sl_delayed": "Startzeitvorwahl",
+    "sl_aborting": "Wird abgebrochen",
     "wm_weighing": "Beladung wird gewogen",
     "wm_detergent": "Waschmittel wird abgemessen",
     "wm_draining": "Abpumpen",

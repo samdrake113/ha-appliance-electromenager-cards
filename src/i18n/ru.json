@@ -3,6 +3,9 @@
     "retry": "Ошибка загрузки. Повторить"
   },
   "common": {
+    "f_sl_connection": "Датчик подключения Home Connect",
+    "sl_delayed": "Отложенный запуск",
+    "sl_aborting": "Прерывание",
     "wm_weighing": "Взвешивание белья",
     "wm_detergent": "Отмеривание моющего средства",
     "wm_draining": "Слив воды",

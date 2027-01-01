@@ -3,6 +3,9 @@
     "retry": "Caricamento non riuscito. Riprova"
   },
   "common": {
+    "f_sl_connection": "Sensore connettività Home Connect",
+    "sl_delayed": "Avvio ritardato",
+    "sl_aborting": "Interruzione",
     "wm_weighing": "Pesatura del carico",
     "wm_detergent": "Dosaggio del detersivo",
     "wm_draining": "Scarico dell'acqua",

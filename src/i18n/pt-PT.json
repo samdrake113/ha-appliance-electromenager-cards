@@ -3,6 +3,9 @@
     "retry": "Falha ao carregar. Tentar novamente"
   },
   "common": {
+    "f_sl_connection": "Sensor de ligação Home Connect",
+    "sl_delayed": "Início diferido",
+    "sl_aborting": "A cancelar",
     "wm_weighing": "A pesar a carga",
     "wm_detergent": "A medir o detergente",
     "wm_draining": "A escoar a água",

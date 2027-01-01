@@ -58,3 +58,23 @@
 .k-washer.st-error .shake, .k-washer.st-error .shake *, .k-washer_dryer.st-error .shake, .k-washer_dryer.st-error .shake * { animation-play-state: paused; }
 @keyframes wm-rock { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
 @keyframes wm-drain { 0%,10% { transform: translateY(0); } 80%,100% { transform: translateY(22px); } }
+
+/* Siemens native Home Connect: external activity/door glyphs, not the
+ * appliance's physical panel. No mechanical movement or fictitious phases. */
+.siemens-laundry .sl-arc { opacity: 0; transform-box: fill-box; transform-origin:center; }
+.siemens-laundry .sl-point { transition:fill .18s ease; }
+.sl-ready .siemens-laundry .sl-point, .sl-finished .siemens-laundry .sl-point { fill:#80e1a1; }
+.sl-delayed .siemens-laundry .sl-point { fill:#c3a1ef; }
+.sl-run .siemens-laundry .sl-point { fill:#60d5c7; }
+.sl-run .siemens-laundry .sl-arc { opacity:1; animation:sl-activity 1.4s linear infinite; }
+.sl-pause .siemens-laundry .sl-point, .sl-aborting .siemens-laundry .sl-point, .sl-alert .siemens-laundry .sl-point { fill:#ffc16d; }
+.sl-error .siemens-laundry .sl-point { fill:#ff7878; }
+.siemens-laundry .sl-door > path { opacity:0; }
+.sl-door-open .siemens-laundry .sl-door-open, .sl-door-closed .siemens-laundry .sl-door-closed, .sl-door-locked .siemens-laundry .sl-door-locked { opacity:1; }
+.sl-door-unknown .siemens-laundry .sl-door { opacity:.2; }
+@keyframes sl-activity { from { transform:rotate(-90deg); } to { transform:rotate(270deg); } }
+.no-anim .siemens-laundry .sl-arc { animation:none; }
+@media (prefers-reduced-motion: reduce) {
+ .siemens-laundry .sl-point { transition:none; }
+ .siemens-laundry .sl-arc { animation:none!important; }
+}

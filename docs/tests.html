@@ -31,6 +31,50 @@ ok(`customCards = ${wanted.length}`,picked.length===wanted.length&&wanted.every(
 // config validation
 try{document.createElement('appliance-washer-card').setConfig({});ok('empty config throws',false)}catch(e){ok('empty config throws',/entity|power/.test(e.message),e.message)}
 
+// Siemens native Home Connect laundry: exact fronts, explicit operation and connectivity, no guessed phase or commands.
+{
+ const range={washer:['wg66b2a2gb','wg66b2a3gb','wg56h2a9gb','wg56h2axgb','wg56b2a3gb','wg66b2a1gb','wg66b2axgb'],'washer-dryer':['wn54c2atgb'],dryer:['wr47b2csgb','wr47b2c9gb','wq46h2d9gb','wq46h2dxgb','wq46h2d9ie']};
+ const cfg=(model,extra={})=>({model:'siemens_'+model,entity:'sensor.operation',sl_connection:'binary_sensor.connected',door:'sensor.door',progress:'sensor.progress',remaining:'sensor.finish',program:'select.program',switch:'switch.machine',unload_entity:'switch.unload',power:'sensor.p',estimate:true,...extra});
+ const data=(state,connected='on',door='locked',progress=47,pAttrs={unit_of_measurement:'%'})=>[mk('sensor.operation',state),mk('binary_sensor.connected',connected),mk('sensor.door',door),mk('sensor.progress',progress,pAttrs),mk('sensor.finish',new Date(Date.now()+45*60000).toISOString(),{device_class:'timestamp'}),mk('select.program','laundry_care_washer_program_cotton'),mk('switch.machine','on'),mk('switch.unload','on'),mk('sensor.p',1800,W)];
+ const make=(kind,model,state,conn='on',door='locked',extra={})=>card(kind,cfg(model,extra),data(state,conn,door),'en');
+ const motion=(o)=>getComputedStyle(o.sr.querySelector('.siemens-laundry .sl-arc'));
+ const art=(o)=>o.sr.querySelector('.siemens-laundry');
+ const matrix=[['inactive','idle','idle',false],['ready','ready','ready',false],['delayedstart','idle','delayed',false],['run','running','run',true],['pause','paused','pause',false],['actionrequired','attention','alert',false],['finished','finished','finished',false],['error','error','error',false],['aborting','idle','aborting',false],['unknown','unavailable','unknown',false]];
+ for(const [kind,models] of Object.entries(range)){
+  for(const model of models){
+   for(const [state,st,sl,active] of matrix){
+    const o=make(kind,model,state);
+    ok(`Siemens native ${model} ${state} truthful state/front`,art(o)?.dataset.model==='siemens_'+model&&has(o,'st-'+st)&&has(o,'sl-'+sl)&&motion(o).opacity===(active?'1':'0')&&!o.sr.querySelector('.drum,.water,.foam,.shake,.heat')&&!o.el._sw&&!o.el._unload&&!o.el._compute().phase,o.wrap.className);
+    o.el.remove();
+   }
+   const o=make(kind,model,'run','on','locked',{view:'side',finish:'red',animations:false});
+   ok('Siemens native '+model+' front retained + animation disabled',!!art(o)&&motion(o).animationName==='none'&&o.el._compute().progress===47&&o.sr.getElementById('stats').textContent.includes('47 %')&&o.el._compute().remaining>=44&&o.el._compute().program?.state.includes('cotton'),o.wrap.className);
+   o.el.remove();
+  }
+  const f=customElements.get('appliance-'+kind+'-card').getConfigForm(),flat=(a)=>a.flatMap(x=>x.schema?flat(x.schema):[x]),fs=flat(f.schema);
+  ok('Siemens native '+kind+' editor exact model options and connection',fs.find(x=>x.name==='model').selector.select.options.filter(o=>o.value.startsWith('siemens_')).length===models.length&&fs.some(x=>x.name==='sl_connection'));
+ }
+ let o=make('washer','wg66b2a2gb','run','off','open');
+ ok('Siemens native offline clears stale state, progress, active program and door',has(o,'st-unavailable')&&has(o,'sl-door-unknown')&&o.el._compute().progress===null&&!o.el._compute().program&&!o.el._compute().remaining&&!has(o,'alert'),o.wrap.className);
+ o.el.remove();o=make('washer','wg66b2a2gb','run','on','open');
+ ok('Siemens native door-open is reported, no motion despite conflicting run',has(o,'sl-door-open')&&has(o,'sl-alert')&&has(o,'alert')&&motion(o).opacity==='0',o.wrap.className);
+ o.el._toggleSw();ok('Siemens native no implicit switch or unload action',o.h.calls.length===0&&!o.el._unload);
+ o.el.remove();
+ for(const [value,attrs] of [[101,{unit_of_measurement:'%'}],['45x',{unit_of_measurement:'%'}],[45,{}],['unavailable',{unit_of_measurement:'%'}]]){
+  o=card('washer',cfg('wg66b2a2gb'),data('run','on','locked',value,attrs),'en');
+  ok('Siemens native invalid progress '+value+' '+JSON.stringify(attrs),o.el._compute().progress===null);
+  o.el.remove();
+ }
+ o=make('washer','wg66b2a2gb','run');
+ o.el.hass={...o.h,states:{...o.h.states,'binary_sensor.connected':mk('binary_sensor.connected','off')}};
+ ok('Siemens native connection-only refresh clears active state',has(o,'st-unavailable')&&motion(o).opacity==='0'&&o.el._ids().includes('binary_sensor.connected'),o.wrap.className);
+ o.el.remove();o=make('washer','wg66b2a2gb','ready','on','unknown');
+ ok('Siemens native unknown door never assumed closed',has(o,'sl-door-unknown')&&getComputedStyle(o.sr.querySelector('.siemens-laundry .sl-door')).opacity==='0.2',o.wrap.className);
+ o.el.remove();
+ const old=card('washer',{entity:'switch.machine',power:'sensor.p',view:'side'},[mk('switch.machine','on'),mk('sensor.p',1500,W)]);
+ ok('Siemens native leaves legacy side/proxy unchanged',!art(old)&&has(old,'st-running')&&!!old.sr.querySelector('.shake'),old.wrap.className);
+ old.el.remove();
+}
 // washer state matrix
 const wcases=[
  ['input_boolean off -> idle',{entity:'input_boolean.w'},[mk('input_boolean.w','off')],'st-idle','OFF'],

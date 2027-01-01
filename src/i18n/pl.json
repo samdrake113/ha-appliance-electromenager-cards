@@ -3,6 +3,9 @@
     "retry": "Ładowanie nie powiodło się. Spróbuj ponownie"
   },
   "common": {
+    "f_sl_connection": "Czujnik łączności Home Connect",
+    "sl_delayed": "Opóźniony start",
+    "sl_aborting": "Przerywanie",
     "wm_weighing": "Ważenie prania",
     "wm_detergent": "Odmierzanie detergentu",
     "wm_draining": "Odpompowywanie wody",

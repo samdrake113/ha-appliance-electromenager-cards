@@ -3,6 +3,9 @@
     "retry": "Načtení selhalo. Zkusit znovu"
   },
   "common": {
+    "f_sl_connection": "Snímač připojení Home Connect",
+    "sl_delayed": "Odložený start",
+    "sl_aborting": "Přerušování",
     "wm_weighing": "Vážení prádla",
     "wm_detergent": "Odměřování pracího prostředku",
     "wm_draining": "Vypouštění vody",

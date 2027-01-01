@@ -3,6 +3,9 @@
     "retry": "Det gick inte att ladda. Försök igen"
   },
   "common": {
+    "f_sl_connection": "Home Connect anslutningssensor",
+    "sl_delayed": "Fördröjd start",
+    "sl_aborting": "Avbryter",
     "wm_weighing": "Väger tvätten",
     "wm_detergent": "Mäter upp tvättmedel",
     "wm_draining": "Tömmer ut vatten",

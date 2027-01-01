@@ -3,6 +3,9 @@
     "retry": "Laden mislukt. Opnieuw proberen"
   },
   "common": {
+    "f_sl_connection": "Home Connect-verbindingssensor",
+    "sl_delayed": "Uitgestelde start",
+    "sl_aborting": "Afbreken",
     "wm_weighing": "Lading wegen",
     "wm_detergent": "Wasmiddel afmeten",
     "wm_draining": "Afpompen",

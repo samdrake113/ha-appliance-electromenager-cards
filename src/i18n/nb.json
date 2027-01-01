@@ -3,6 +3,9 @@
     "retry": "Innlasting mislyktes. Prøv igjen"
   },
   "common": {
+    "f_sl_connection": "Home Connect tilkoblingssensor",
+    "sl_delayed": "Utsatt start",
+    "sl_aborting": "Avbryter",
     "wm_weighing": "Veier tøyet",
     "wm_detergent": "Måler opp vaskemiddel",
     "wm_draining": "Tømmer ut vann",

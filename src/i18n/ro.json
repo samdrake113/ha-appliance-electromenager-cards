@@ -3,6 +3,9 @@
     "retry": "Încărcarea a eșuat. Reîncearcă"
   },
   "common": {
+    "f_sl_connection": "Senzor conectivitate Home Connect",
+    "sl_delayed": "Pornire întârziată",
+    "sl_aborting": "Anulare",
     "wm_weighing": "Cântărirea rufelor",
     "wm_detergent": "Măsurarea detergentului",
     "wm_draining": "Evacuarea apei",

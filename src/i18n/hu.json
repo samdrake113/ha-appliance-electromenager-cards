@@ -3,6 +3,9 @@
     "retry": "A betöltés sikertelen. Újra"
   },
   "common": {
+    "f_sl_connection": "Home Connect kapcsolati érzékelő",
+    "sl_delayed": "Késleltetett indítás",
+    "sl_aborting": "Megszakítás",
     "wm_weighing": "Ruhák mérése",
     "wm_detergent": "Mosószer adagolása",
     "wm_draining": "Vízleeresztés",

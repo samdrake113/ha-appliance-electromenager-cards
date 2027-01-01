@@ -3,6 +3,9 @@
     "retry": "Učitavanje nije uspelo. Pokušaj ponovo"
   },
   "common": {
+    "f_sl_connection": "Home Connect senzor veze",
+    "sl_delayed": "Odloženi početak",
+    "sl_aborting": "Prekidanje",
     "wm_weighing": "Merenje veša",
     "wm_detergent": "Odmeravanje deterdženta",
     "wm_draining": "Ispuštanje vode",

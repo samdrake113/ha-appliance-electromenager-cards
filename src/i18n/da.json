@@ -3,6 +3,9 @@
     "retry": "Indlæsning mislykkedes. Prøv igen"
   },
   "common": {
+    "f_sl_connection": "Home Connect forbindelsessensor",
+    "sl_delayed": "Forsinket start",
+    "sl_aborting": "Afbryder",
     "wm_weighing": "Vejer vasketøjet",
     "wm_detergent": "Doserer vaskemiddel",
     "wm_draining": "Tømmer vand ud",
