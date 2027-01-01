@@ -725,7 +725,15 @@
     "dv_rest_n": "No está en estos dispositivos ({n})",
     "dv_optional": "Son opcionales. Déjalos vacíos o elige una entidad de otro sitio.",
     "dv_yours": "Elegido por ti. Vacía el campo para volver a usar el dispositivo.",
-    "dv_off": "Vacío a propósito"
+    "dv_off": "Vacío a propósito",
+    "gg_connected": "Conectado",
+    "gg_disconnected": "Desconectado",
+    "gg_local_control": "Control local",
+    "gg_no_local_control": "Sin control local",
+    "gaggenau_connectivity": "Conexión",
+    "gaggenau_local_control": "Control local",
+    "f_gaggenau_connectivity": "Gaggenau · Conexión",
+    "f_gaggenau_local_control": "Gaggenau · Control local"
   },
   "aquarium": {
     "power": "Potencia",

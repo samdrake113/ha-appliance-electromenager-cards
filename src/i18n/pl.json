@@ -725,7 +725,15 @@
     "dv_rest_n": "Brak na tych urządzeniach ({n})",
     "dv_optional": "Te pola są opcjonalne. Zostaw je puste albo wybierz encję z innego miejsca.",
     "dv_yours": "Wybrane przez Ciebie. Wyczyść pole, aby znów używać urządzenia.",
-    "dv_off": "Celowo puste"
+    "dv_off": "Celowo puste",
+    "gg_connected": "Połączono",
+    "gg_disconnected": "Rozłączono",
+    "gg_local_control": "Sterowanie lokalne",
+    "gg_no_local_control": "Brak sterowania lokalnego",
+    "gaggenau_connectivity": "Połączenie",
+    "gaggenau_local_control": "Sterowanie lokalne",
+    "f_gaggenau_connectivity": "Gaggenau · Połączenie",
+    "f_gaggenau_local_control": "Gaggenau · Sterowanie lokalne"
   },
   "aquarium": {
     "power": "Moc",

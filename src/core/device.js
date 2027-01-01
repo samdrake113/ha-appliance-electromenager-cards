@@ -171,9 +171,11 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
+const deviceRules = (kind,c) => {
   const own = DV_KINDS[kind] || {};
-  return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
+  const rules={ ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
+  if(kind==="hob"&&nativeHob(c))return hobCat_honHobModel(c)||hobCat_gagModel('hob',c)?{}:{...rules,switch:""};
+  return rules;
 };
 // registry changed, or an entity of the device that had no state has one now
 const deviceStale = (r, hass) => !!r && !!hass && ((r.wait && !!hass.entities) || (!!r.reg && (r.reg !== hass.entities || r.dev !== hass.devices || r.miss.some((i) => hass.states[i]))));

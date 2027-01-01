@@ -725,7 +725,15 @@
     "dv_rest_n": "Nincs ezeken az eszközökön ({n})",
     "dv_optional": "Ezek nem kötelezőek. Hagyja őket üresen, vagy válasszon máshonnan entitást.",
     "dv_yours": "Ön választotta. Törölje a mezőt, hogy újra az eszközt használja.",
-    "dv_off": "Szándékosan üres"
+    "dv_off": "Szándékosan üres",
+    "gg_connected": "Csatlakoztatva",
+    "gg_disconnected": "Leválasztva",
+    "gg_local_control": "Helyi vezérlés",
+    "gg_no_local_control": "Nincs helyi vezérlés",
+    "gaggenau_connectivity": "Kapcsolat",
+    "gaggenau_local_control": "Helyi vezérlés",
+    "f_gaggenau_connectivity": "Gaggenau · Kapcsolat",
+    "f_gaggenau_local_control": "Gaggenau · Helyi vezérlés"
   },
   "aquarium": {
     "power": "Teljesítmény",

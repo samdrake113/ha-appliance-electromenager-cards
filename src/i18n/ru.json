@@ -725,7 +725,15 @@
     "dv_rest_n": "Нет на этих устройствах ({n})",
     "dv_optional": "Эти поля необязательны. Оставьте их пустыми или выберите объект из другого места.",
     "dv_yours": "Выбрано вами. Очистите поле, чтобы снова использовать устройство.",
-    "dv_off": "Намеренно оставлено пустым"
+    "dv_off": "Намеренно оставлено пустым",
+    "gg_connected": "Подключено",
+    "gg_disconnected": "Отключено",
+    "gg_local_control": "Местное управление",
+    "gg_no_local_control": "Нет местного управления",
+    "gaggenau_connectivity": "Соединение",
+    "gaggenau_local_control": "Местное управление",
+    "f_gaggenau_connectivity": "Gaggenau · Соединение",
+    "f_gaggenau_local_control": "Gaggenau · Местное управление"
   },
   "aquarium": {
     "power": "Мощность",

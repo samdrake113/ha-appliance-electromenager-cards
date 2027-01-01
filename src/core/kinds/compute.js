@@ -47,6 +47,7 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+const hobCat_boschDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -68,6 +69,33 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if(kind==="hob"&&hobCat_honHobModel(c)){
+    const manual=this._cfgIn||c;
+    m.honHob=hobCat_honFridgeBinary(manual.entity,S(manual.entity),"running");
+    m.honHot=hobCat_honFridgeBinary(manual.hot_status,S(manual.hot_status),"heat");
+    m.status=m.honHot==="on"?"residual":m.honHob==="on"?"idle":m.honHob==="off"?"off":"unavailable";
+    m.zones=null;m.remaining=null;m.program=null;return m;
+  }
+  if (hobCat_gagModel(kind,c)) {
+    const conn = S(c.gaggenau_connectivity), local = S(c.gaggenau_local_control);
+    const connected = !c.gaggenau_connectivity || conn?.state === "on";
+    if (kind === "hob") {
+      // Home Connect exposes local interaction, not element/zone power or surface heat.
+      m.status = !connected ? "unavailable" : local?.state === "on" ? "in_use" :
+        local?.state === "off" ? "idle" : conn?.state === "on" && !c.gaggenau_local_control ? "idle" : "unavailable";
+      if (connected && local?.state === "on") m.stageText = tr(hass,"gg_local_control");
+      if (connected && local?.state === "off") m.stageText = tr(hass,"gg_no_local_control");
+      if (connected && conn?.state === "on" && !c.gaggenau_local_control) m.stageText = tr(hass,"gg_connected");
+    } else {
+      const state = String(main?.state ?? "").toLowerCase().trim();
+      const status = { inactive:"idle", ready:"ready", delayedstart:"delayed", run:"running", pause:"paused", actionrequired:"paused", finished:"finished", error:"error", aborting:"paused" };
+      m.status = connected && Object.hasOwn(status,state) ? status[state] : "unavailable";
+      if (connected && Object.hasOwn(status,state)) m.stageText = state === "actionrequired" ? tr(hass,"gg_action_required") : state === "aborting" ? tr(hass,"gg_aborting") : state === "delayedstart" ? tr(hass,"gg_delayed_start") : tr(hass,m.status);
+      const ds = connected && m.status !== "unavailable" ? String(S(c.gaggenau_door)?.state ?? "") : "";
+      m.wmCls = ds === "open" ? "gg-door-open" : "";
+    }
+    return m; // never fall through to generic power-based heat/brew/wash/zone estimations
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -135,7 +163,7 @@ ApplianceCardBase.prototype._compute = function () {
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
-  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
+  if (!usable && !(kind==="hob"&&nativeHob(c)) && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
   const lgA = lgPic && main && main.attributes ? main.attributes : {}, lgRun = typeof lgA.run_state === "string";
   const word = !main ? "" : !lgPic ? String(main.state).toLowerCase()
@@ -310,6 +338,37 @@ ApplianceCardBase.prototype._compute = function () {
     m.heat = m.status !== "heating" ? 0 : watts != null ? Math.max(0.3, Math.min(1, watts / (c.max_power || 1500))) : 0.8;
     if (isOn(m.window)) m.alerts.push("window_open");
   } else if (kind === "hob") {
+    if(Object.hasOwn(hobCat_BOSCH_HOBS,c.model)){
+      // Native Home Connect cooktop power/local control is not a zone report.
+      // Never spread overall watts or status across zones, nor infer residual heat.
+      m.boschHob=true;const n=["five-round","right-flex"].includes(hobCat_BOSCH_HOBS[c.model][3])?5:4;
+      const raw=String(main?.state??"").toLowerCase(),invalid=!!c.entity&&(!main||BAD.includes(raw));
+      const off=["off","inactive","standby"].includes(raw),fault=raw==="error"||raw==="fault";
+      const read=(st)=>{
+        if(!st||BAD.includes(String(st.state).toLowerCase()))return null;
+        const t=String(st.state).trim().toLowerCase(),u=String(st.attributes?.unit_of_measurement||"").trim(),v=hobCat_boschDecimal(t);
+        if(["off","idle","inactive","0"].includes(t))return {on:false,text:"0",res:false};
+        if(["hot","residual","residual_heat","h"].includes(t))return {on:false,text:"H",res:true};
+        if(["on","running","active","cooking","heating"].includes(t))return {on:true,text:"ON",res:false};
+        if(["boost","p"].includes(t))return {on:true,text:"P",res:false};
+        if(v===null||v<0)return null;
+        if(u==="%"&&v<=100)return {on:v>0,text:`${v}%`,res:false};
+        if(["W","kW"].includes(u))return {on:v>0,text:`${v}${u}`,res:false};
+        if(!u&&v<=9)return {on:v>0,text:String(v),res:false};
+        return null;
+      };
+      const zones=Array.from({length:n},(_,i)=>{
+        if(invalid||fault)return null;
+        const lv=read(S(c[`zone_${i+1}`])),id=c[`zone_state_${i+1}`];
+        let report=id?read(S(id)):lv;
+        if(id&&report?.on&&lv?.on)report={...report,text:lv.text};
+        if(off&&report?.on)return null;
+        return report;
+      });
+      m.zones=zones.map(z=>z?.on?1:0);m.residualZones=zones.map(z=>!!z?.res);m.boschZoneText=zones.map(z=>z?.text??"—");m.activeZones=m.zones.filter(Boolean).length;
+      m.status=invalid?"unavailable":fault?"error":m.activeZones?"cooking":m.residualZones.some(Boolean)?"residual":off?"off":raw==="on"||raw==="run"||raw==="running"||raw==="active"||watts>threshold?"powered":zones.some(Boolean)?"idle":main?"idle":"unavailable";
+      if(fault)m.alerts.push("error");
+    }else{
     const zp = c.zone_power || 1500;
     const lvlOf = (st) => {
       if (!st || BAD.includes(String(st.state).toLowerCase())) return null;
@@ -346,6 +405,7 @@ ApplianceCardBase.prototype._compute = function () {
     else if (m.activeZones > 0) m.status = "cooking";
     else if (m.residualZones.some(Boolean)) m.status = "residual";
     else m.status = "off";
+    }
   } else if (kind === "vmc") {
     const sp = m.speed ? String(m.speed.state).toLowerCase() : "";
     const spn = num(m.speed);

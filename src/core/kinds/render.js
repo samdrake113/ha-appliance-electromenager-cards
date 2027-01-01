@@ -16,6 +16,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
+    kind==="hob"&&nativeHob(c)?"native-hob":"",
     active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
@@ -140,6 +141,7 @@ ApplianceCardBase.prototype._render = function (m) {
     this._tvPrev = m.status;
   }
   const sr = this.shadowRoot;
+  const honHb=sr.querySelector(".hon-hob");if(honHb){honHb.dataset.operation=m.honHob;honHb.dataset.hot=m.honHot;}
   const lcdEl = sr.querySelector(".lcd");
   if (lcdEl) lcdEl.textContent = this._lcdText(m);
   const lg = this._lg && !this._lgWaits; // an LG drawing (src/lazy/lg) is on the card
@@ -265,7 +267,7 @@ ApplianceCardBase.prototype._render = function (m) {
       const res = m.residualZones[i];
       z.style.setProperty("--lvl", v > 0 ? (0.25 + v * 0.083).toFixed(2) : res ? "0.12" : "0");
       z.classList.toggle("on", v > 0); z.classList.toggle("res", !!res);
-      d.textContent = v > 0 ? String(v) : res ? "H" : "0";
+      d.textContent = m.boschHob ? (m.boschZoneText[i]??"—") : v > 0 ? String(v) : res ? "H" : "0";
       d.classList.toggle("on", v > 0 || !!res);
     });
     $("wrap").classList.toggle("pot-on", m.zones[0] > 0);
@@ -356,6 +358,7 @@ ApplianceCardBase.prototype._render = function (m) {
   // name + status
   const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
+  if(m.honHob)statusTxt=m.honHot==="on"?statusTxt:m.honHob==="on"?"ON":m.honHob==="unknown"?tr(hass,"unknown"):statusTxt;
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
       active && !["fridge", "water_heater", "printer_3d", "pool_pump", "wet_vacuum", "kettle"].includes(kind) && !(kind === "printer" && /^brother|mfc.?j5955|^epson|ecotank|et.?285|^hp|^320[12]/i.test(String(c.model || "")))) {
@@ -464,7 +467,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = kind==="hob"&&nativeHob(c)?null:c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
@@ -1031,6 +1034,25 @@ ApplianceCardBase.prototype._render = function (m) {
     if (kind === "water_heater" && c.leak && c.show_leak !== false && hass.states[c.leak]) tile(m.leak ? "mdi:water-alert" : "mdi:water-check-outline", tr(hass, m.leak ? "leak_wet" : "leak_dry"), lb("leak"), c.leak, m.leak ? "warn" : "");
     if (kind === "ac_split" && m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity || c.entity)} %`, lb("humidity"), c.humidity || c.entity);
     if (kind === "towel_dryer" && m.humidity != null) tile("mdi:water-percent", `${fmtNum(hass, m.humidity, 0, 0, c.humidity || c.entity)} %`, lb("humidity"), c.humidity || c.entity);
+  }
+  if (hobCat_gagModel(kind,c)) for (const k of hobCat_gagFields(kind)) {
+    if (!c[k]) continue;
+    const st = hass.states[c[k]], raw = String(st?.state ?? "").trim(), unit = st?.attributes?.unit_of_measurement;
+    const n = /^-?\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : NaN;
+    let v = "--";
+    if (k === "gaggenau_connectivity") {
+      if (raw === "on") v = tr(hass,"gg_connected");
+      else if (raw === "off") v = tr(hass,"gg_disconnected");
+    } else if (m.status !== "unavailable") {
+      if (k === "gaggenau_local_control" && ["on","off"].includes(raw)) v = tr(hass,raw === "on" ? "gg_local_control" : "gg_no_local_control");
+      if (k === "gaggenau_door" && ["open","closed","locked"].includes(raw)) v = stateText(hass,st);
+      if (k === "gaggenau_progress" && m.status === "running" && unit === "%" && n >= 0 && n <= 100) v = `${fmtNum(hass,n,1)} %`;
+      if (k === "gaggenau_finish_time" && m.status === "running" && /^\d{4}-\d{2}-\d{2}T/.test(raw) && Number.isFinite(Date.parse(raw))) v = fmtClock(hass,new Date(raw));
+      if (["gaggenau_temperature","gaggenau_target"].includes(k) && Number.isFinite(n) && ["°C","°F"].includes(unit)) v = `${fmtNum(hass,n,1)} ${unit}`;
+    }
+    const icon = ({gaggenau_connectivity:"mdi:wifi",gaggenau_local_control:"mdi:gesture-tap",gaggenau_door:"mdi:door",gaggenau_progress:"mdi:chart-donut",gaggenau_finish_time:"mdi:clock-outline"})[k] || "mdi:thermometer";
+    // No click-through to writable number target; no tile is a control.
+    tile(icon,v,lb(k),k === "gaggenau_target" ? null : c[k],k === "gaggenau_connectivity" && raw === "off" ? "warn" : "");
   }
   if (kind === "printer_3d") {
     m.fans.forEach((f) => tile("mdi:fan", f.v == null ? "—" : `${fmtNum(hass, f.v, 0, 0, f.id)} ${f.u}`, lb(`fan_${f.role}`), f.id));

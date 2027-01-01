@@ -725,7 +725,15 @@
     "dv_rest_n": "Bu cihazlarda yok ({n})",
     "dv_optional": "Bunlar isteğe bağlıdır. Boş bırakın veya başka bir yerden varlık seçin.",
     "dv_yours": "Siz seçtiniz. Cihazı yeniden kullanmak için alanı temizleyin.",
-    "dv_off": "Bilerek boş bırakıldı"
+    "dv_off": "Bilerek boş bırakıldı",
+    "gg_connected": "Bağlı",
+    "gg_disconnected": "Bağlı değil",
+    "gg_local_control": "Yerel kontrol",
+    "gg_no_local_control": "Yerel kontrol yok",
+    "gaggenau_connectivity": "Bağlantı",
+    "gaggenau_local_control": "Yerel kontrol",
+    "f_gaggenau_connectivity": "Gaggenau · Bağlantı",
+    "f_gaggenau_local_control": "Gaggenau · Yerel kontrol"
   },
   "aquarium": {
     "power": "Güç",

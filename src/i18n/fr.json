@@ -725,7 +725,15 @@
     "dv_rest_n": "Absent de ces appareils ({n})",
     "dv_optional": "Ces champs sont facultatifs. Laissez-les vides, ou choisissez une entité venue d'ailleurs.",
     "dv_yours": "Choisi par vous. Videz le champ pour revenir à l'appareil.",
-    "dv_off": "Laissé vide volontairement"
+    "dv_off": "Laissé vide volontairement",
+    "gg_connected": "Connecté",
+    "gg_disconnected": "Déconnecté",
+    "gg_local_control": "Commande locale",
+    "gg_no_local_control": "Pas de commande locale",
+    "gaggenau_connectivity": "Connexion",
+    "gaggenau_local_control": "Commande locale",
+    "f_gaggenau_connectivity": "Gaggenau · Connexion",
+    "f_gaggenau_local_control": "Gaggenau · Commande locale"
   },
   "aquarium": {
     "power": "Puissance",

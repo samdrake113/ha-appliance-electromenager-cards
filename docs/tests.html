@@ -6892,6 +6892,88 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Exactly verified Bosch Home Connect cooktops; front-on cooking surface and actual per-zone reports.
+{const models=[['bosch_piv831hb1e',5],['bosch_pix631hc1e',4],['bosch_pvq731h26e',4],['bosch_pvq81ah26e',4],['bosch_pxv831hc1e',5],['bosch_pxx875d67e',4]],form=JSON.stringify(customElements.get('appliance-hob-card').getConfigForm().schema);
+ for(const [model,count] of models){ok(model+' exact model editor',form.includes(`"value":"${model}"`));for(const layout of [undefined,'split']){
+  const name=model+(layout?' split':' normal'),cfg={model,layout,entity:'switch.hob_power',power:'sensor.w',zone_1:'sensor.z1',zone_2:'sensor.z2',zone_state_2:'sensor.z2state',zone_5:'sensor.z5'};
+  const H=(state='on',z1='unknown',z2='6',z2state='unknown',z5='4',unit='')=>[mk('switch.hob_power',state),mk('sensor.w',3000,W),mk('sensor.z1',z1,{unit_of_measurement:unit}),mk('sensor.z2',z2),mk('sensor.z2state',z2state),mk('sensor.z5',z5)];
+  const c=card('hob',cfg,H('on','unknown','6','unknown','unknown'),'en'),art=c.sr.querySelector('.bosch-hob');
+  ok(name+' true front surface and exact zone count',art?.dataset.model===model&&art.dataset.view==='top'&&art.querySelectorAll('.zone').length===count);
+  ok(name+' watts/power and stale level alone never light guessed zones',!art.querySelector('.zone.on')&&c.wrap.classList.contains('st-powered')&&art.querySelector('.zd1').textContent==='—'&&art.querySelector('.zd2').textContent==='—');
+  c.el.hass=hassOf(H('on','5','6','on','4'),'en');ok(name+' actual mapped zones',art.querySelector('.z1').classList.contains('on')&&art.querySelector('.zd1').textContent==='5'&&art.querySelector('.z2').classList.contains('on')&&art.querySelector('.zd2').textContent==='6'&&art.querySelectorAll('.zone.on').length===(count===5?3:2));
+  ok(name+' actual zone motion only when allowed',[...art.querySelectorAll('.zone.on .bh-ind')].every(e=>(getComputedStyle(e).animationName!=='none')===!matchMedia('(prefers-reduced-motion: reduce)').matches));
+  c.el.hass=hassOf(H('on','0x5','6','unknown','unknown'),'en');ok(name+' malformed numeric never heats a zone',!art.querySelector('.z1').classList.contains('on')&&art.querySelector('.zd1').textContent==='—');
+  c.el.hass=hassOf(H('on','50','6','off','unknown','%'),'en');ok(name+' actual percentage and explicit off',art.querySelector('.zd1').textContent==='50%'&&!art.querySelector('.z2').classList.contains('on')&&art.querySelector('.zd2').textContent==='0');
+  c.el.hass=hassOf(H('on','101','6','hot','unknown','%'),'en');ok(name+' invalid percent and actual residual only',!art.querySelector('.z1').classList.contains('on')&&art.querySelector('.zd1').textContent==='—'&&art.querySelector('.z2').classList.contains('res')&&art.querySelector('.zd2').textContent==='H');
+  for(const state of ['off','unknown','unavailable']){const h=hassOf(H(state,'9','7','on','9'),'en');c.el.hass=h;ok(name+' no stale zone animation '+state,!art.querySelector('.zone.on')&&!h.calls.length&&[...art.querySelectorAll('.bh-ind')].every(e=>getComputedStyle(e).animationName==='none'));}
+  c.el.remove();
+  const still=card('hob',{...cfg,animations:false},H('on','6','0','off','0'),'en');ok(name+' animation opt-out',getComputedStyle(still.sr.querySelector('.z1 .bh-ind')).animationName==='none');still.el.remove();
+ }}
+ const generic=card('hob',{view:'top',power:'sensor.w'},[mk('sensor.w',1800,W)],'en');ok('generic hob front surface available',!!generic.sr.querySelector('.hob-top[data-view=top]'));generic.el.setConfig({view:'angled',power:'sensor.w'});ok('legacy angled cooktop preserved',!generic.sr.querySelector('.hob-top')&&!!generic.sr.querySelector('.zone'));generic.el.remove();
+}
+// Exact Haier hOn hob and hood: aggregate report only.
+{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ for(const [model,layout] of [['haier_ha2mtsj68mc','flex'],['haier_haidsj63mc','three'],['candy_cis633scttwifi','three_round']]){
+  const cfg={model,entity:'binary_sensor.hob',hot_status:'binary_sensor.hot',power:'sensor.p',zone_1:'sensor.zone',view:'side'},st=(a,b,dc='running')=>[mk('binary_sensor.hob',a,{device_class:dc}),mk('binary_sensor.hot',b,{device_class:'heat'}),mk('sensor.p',3000,W),mk('sensor.zone',9)],q=card('hob',cfg,st('off','off'),'en');let g=q.sr.querySelector('.hon-hob');const pulse=()=>getComputedStyle(g.querySelector('.hon-kitchen-dot')).animationName!=='none',feed=(...v)=>q.el.hass=hassOf(st(...v),'en');
+  ok(model+' exact frontal control surface, zone layout',g?.dataset.view==='front'&&g.dataset.layout===layout&&g.dataset.finish==='black_glass');
+  ok(model+' off ignores stale zone/high aggregate power',g.dataset.operation==='off'&&!pulse()&&!has(q,'active')&&!g.querySelector('.zone,.coil,.pot,.pan'));
+  feed('on','off');ok(model+' powered aggregate only, no claimed cooking',g.dataset.operation==='on'&&pulse()===!reduced&&!has(q,'active'));
+  feed('off','on');ok(model+' actual residual heat even when off',g.dataset.hot==='on'&&g.dataset.operation==='off'&&!pulse()&&has(q,'st-residual')&&getComputedStyle(g.querySelector('.hon-hot')).opacity==='1');
+  feed('on','off','power');ok(model+' wrong binary class does not animate',g.dataset.operation==='unknown'&&!pulse());
+  feed('unavailable','unknown');ok(model+' unavailable and unknown heat distinct',g.dataset.operation==='unavailable'&&g.dataset.hot==='unknown'&&!pulse());
+  q.el.setConfig({...cfg,layout:'split',animations:false});g=q.sr.querySelector('.hon-hob');feed('on','off');ok(model+' compact exact front and disabled motion',g.dataset.view==='front'&&!pulse());q.el.remove();
+ }
+}
+// Gaggenau Home Connect: exact UK specification ledger, all front models, truthful native states
+{
+ const matrix={"hob":[["CI262105","black_glass","","60"],["CI262115","steel_frame","","60"],["CI272103","black_glass","","70"],["CI272113","steel_frame","","70"],["CI282101","black_glass","","80"],["CI283113","steel_frame","","80"],["CI292102","black_glass","","90"],["CI292112","steel_frame","","90"],["CX482101","black_glass","","80"],["CX492101","black_glass","","90"]]};
+ const mapped={gaggenau_connectivity:'binary_sensor.conn',gaggenau_local_control:'binary_sensor.local',gaggenau_door:'sensor.door',gaggenau_progress:'sensor.progress',gaggenau_finish_time:'sensor.finish',gaggenau_temperature:'sensor.temp',gaggenau_target:'number.target'};
+ const data=(op='run',conn='on',local='on',door='closed')=>[mk('sensor.op',op),mk('binary_sensor.conn',conn),mk('binary_sensor.local',local),mk('sensor.door',door),mk('sensor.progress',54,{unit_of_measurement:'%'}),mk('sensor.finish','2027-01-01T17:00:00+00:00'),mk('sensor.temp',121.3,T),mk('number.target',180,T),mk('sensor.power',2200,W),mk('switch.heat','on')];
+ const root=({sr})=>sr.getElementById('wrap'),value=(k,f)=>k.sr.querySelector('.tile[data-k="'+f+'"] .val')?.textContent;
+ for(const [kind,models] of Object.entries(matrix)){
+  const cardKind=kind.replaceAll('_','-'),opt=kind==='coffee_maker'?'style':'model',f=customElements.get('appliance-'+cardKind+'-card').getConfigForm(),schema=JSON.stringify(f.schema);
+  for(const [sku,finish,hinge,size] of models){
+   const id='gaggenau_'+sku.toLowerCase(),c=card(cardKind,{[opt]:id,entity:'sensor.op',...mapped,power:'sensor.power',switch:'switch.heat',zone_1:'sensor.power',tap_action:{action:'toggle',entity:'switch.heat'},extra_controls:['switch.heat'],extra_tiles:[{entity:'switch.heat',tap_action:{action:'toggle'}}]},data(),'en');
+   const shape=c.sr.querySelector('.gaggenau-front'),state=()=>root(c).className,phase=()=>getComputedStyle(c.sr.querySelector('.gg-phase')).animationName;
+   ok('Gaggenau '+sku+' editor exact option',schema.includes('"'+id+'"'));
+   ok('Gaggenau '+sku+' exact front finish and geometry',shape?.dataset.ggSku===sku&&shape.dataset.ggFinish===finish&&shape.dataset.ggSize===size&&(!hinge||shape.dataset.ggHinge===hinge));
+   ok('Gaggenau '+sku+' native run, no invented mechanical movement',state().includes(kind==='hob'?'st-in_use':'st-running')&&!c.sr.querySelector('.cf-stream,.zone.on,.cf-steam,.lcd,.dw-spray'));
+   let action=false;c.el.addEventListener('hass-action',()=>action=true);c.sr.querySelector('.illus').click();
+   ok('Gaggenau '+sku+' no actuator actions or controls',!action&&!c.h.calls.length&&!c.sr.querySelector('button,input,.toggle'));
+   ok('Gaggenau '+sku+' actual connectivity',value(c,'gaggenau_connectivity')==='Connected');
+   if(kind==='hob'){
+    ok('Gaggenau '+sku+' local control only',value(c,'gaggenau_local_control')==='Local control'&&!c.sr.querySelector('.tile[data-k="gaggenau_progress"]'));
+    c.el.hass=hassOf(data('run','on','off'),'en');
+    ok('Gaggenau '+sku+' local control off, no heat inference',state().includes('st-idle')&&phase()==='none'&&/Not locally controlled/.test(c.txt()));
+   }else{
+    ok('Gaggenau '+sku+' actual progress and finish time',value(c,'gaggenau_progress')==='54 %'&&value(c,'gaggenau_finish_time')!=='--');
+    for(const [op,cls] of [['inactive','idle'],['ready','ready'],['delayedstart','delayed'],['pause','paused'],['actionrequired','paused'],['finished','finished'],['error','error'],['aborting','paused'],['unknown','unavailable'],['brewing','unavailable'],['constructor','unavailable']]){
+     c.el.hass=hassOf(data(op),'en');
+     ok('Gaggenau '+sku+' reported state '+op,state().includes('st-'+cls)&&phase()==='none'&&value(c,'gaggenau_progress')==='--'&&value(c,'gaggenau_finish_time')==='--',state());
+    }
+    if(kind==='oven'){
+     c.el.hass=hassOf(data('run'),'en');
+     ok('Gaggenau '+sku+' actual measured and target temperature',value(c,'gaggenau_temperature')==='121.3 °C'&&value(c,'gaggenau_target')==='180 °C'&&!c.sr.querySelector('[data-k="gaggenau_target"]').hasAttribute('data-entity'));
+    }
+    if(kind==='dishwasher'){
+     c.el.hass=hassOf(data('ready','on','off','open'),'en');
+     ok('Gaggenau '+sku+' actual open dishwasher door only',getComputedStyle(c.sr.querySelector('.gg-dw-open')).display!=='none'&&getComputedStyle(c.sr.querySelector('.gg-dw-shut')).display==='none');
+     c.el.hass=hassOf(data('ready','on','off','unknown'),'en');
+     ok('Gaggenau '+sku+' unknown door neutral',getComputedStyle(c.sr.querySelector('.gg-dw-open')).display==='none'&&value(c,'gaggenau_door')==='--');
+    }
+   }
+   c.el.hass=hassOf(data('run','off','on','open'),'en');
+   ok('Gaggenau '+sku+' disconnected overrides stale activity',state().includes('st-unavailable')&&phase()==='none'&&value(c,'gaggenau_connectivity')==='Disconnected');
+   c.el.setConfig({[opt]:id,entity:'switch.heat',gaggenau_connectivity:'switch.heat',gaggenau_local_control:'switch.heat',power:'sensor.power',switch:'switch.heat'});
+   c.el.hass=hassOf(data(),'en');
+   ok('Gaggenau '+sku+' rejects wrong domains, no fallback',state().includes('st-unavailable')&&!c.sr.querySelector('button,input,.toggle'));
+   c.el.remove();
+  }
+ }
+}
+
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

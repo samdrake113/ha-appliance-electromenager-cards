@@ -725,7 +725,15 @@
     "dv_rest_n": "Nicht auf diesen Geräten ({n})",
     "dv_optional": "Diese Felder sind optional. Leer lassen oder eine Entität von anderswo wählen.",
     "dv_yours": "Selbst ausgewählt. Feld leeren, um wieder das Gerät zu verwenden.",
-    "dv_off": "Absichtlich leer gelassen"
+    "dv_off": "Absichtlich leer gelassen",
+    "gg_connected": "Verbunden",
+    "gg_disconnected": "Getrennt",
+    "gg_local_control": "Lokale Bedienung",
+    "gg_no_local_control": "Keine lokale Bedienung",
+    "gaggenau_connectivity": "Verbindung",
+    "gaggenau_local_control": "Lokale Bedienung",
+    "f_gaggenau_connectivity": "Gaggenau · Verbindung",
+    "f_gaggenau_local_control": "Gaggenau · Lokale Bedienung"
   },
   "aquarium": {
     "power": "Leistung",

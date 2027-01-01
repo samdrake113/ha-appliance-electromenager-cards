@@ -26,3 +26,7 @@ power_factor: sensor.cooktop_power_factor   # optional: power factor (cos φ) ti
 **LG**: `model` draws the LG induction hob and the top of the LG ranges, with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
 
 [← All cards](../../README.md#the-cards)
+
+## Verified connected cooktops
+
+See the [category model and telemetry guide](hob-category-consolidation.md).

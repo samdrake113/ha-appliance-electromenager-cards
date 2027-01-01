@@ -725,7 +725,15 @@
     "dv_rest_n": "Nije na ovim uređajima ({n})",
     "dv_optional": "Ova polja su opciona. Ostavite ih prazna ili izaberite entitet sa drugog mesta.",
     "dv_yours": "Vi ste izabrali. Ispraznite polje da biste ponovo koristili uređaj.",
-    "dv_off": "Namerno ostavljeno prazno"
+    "dv_off": "Namerno ostavljeno prazno",
+    "gg_connected": "Povezano",
+    "gg_disconnected": "Prekinuto",
+    "gg_local_control": "Lokalno upravljanje",
+    "gg_no_local_control": "Nema lokalnog upravljanja",
+    "gaggenau_connectivity": "Veza",
+    "gaggenau_local_control": "Lokalno upravljanje",
+    "f_gaggenau_connectivity": "Gaggenau · Veza",
+    "f_gaggenau_local_control": "Gaggenau · Lokalno upravljanje"
   },
   "aquarium": {
     "power": "Snaga",
