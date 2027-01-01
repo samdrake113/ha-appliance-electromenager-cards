@@ -82,5 +82,18 @@ const drumInside = (cx, cy, r) => `
 const feet = (xs, y) => xs.map((x) => `<rect x="${x}" y="${y}" width="10" height="7" rx="1.5" fill="#3a3f45"/>`).join("");
 
 const cfStyle = (c) => ({ filtre: "filtre", filter: "filtre", drip: "filtre", dosette: "dosette", dosettes: "dosette", pod: "dosette", capsule: "dosette", capsules: "dosette", senseo: "dosette", nespresso: "dosette", expresso: "expresso", espresso: "expresso", grains: "expresso", bean: "expresso", beans: "expresso", e61: "e61", e_61: "e61", "e-61": "e61", isomac: "e61", portafilter: "e61", porte_filtre: "e61", latte: "latte", lattego: "latte", ep544x: "latte", philips: "latte", philips5400: "latte", photo: "latte",
-  eletta_explore: "eletta_explore", "eletta-explore": "eletta_explore", "eletta explore": "eletta_explore", eletta: "eletta_explore", delonghi_eletta_explore: "eletta_explore", ecam450: "eletta_explore" }[String(c?.style || "filtre").toLowerCase()] || "filtre");
+  eletta_explore: "eletta_explore", "eletta-explore": "eletta_explore", "eletta explore": "eletta_explore", eletta: "eletta_explore", delonghi_eletta_explore: "eletta_explore", ecam450: "eletta_explore", sage_oracle_dual_boiler_bss: "sage_oracle_dual_boiler_bss", sage_oracle_dual_boiler_btr: "sage_oracle_dual_boiler_btr" }[String(c?.style || "filtre").toLowerCase()] || "filtre");
+// Oracle Dual Boiler is a native read-only mode, never the plug-power brewing heuristic.
+const sageCoffeeStyle = (c) => ["sage_oracle_dual_boiler_bss", "sage_oracle_dual_boiler_btr"].includes(cfStyle(c));
+const SAGE_FIELDS = ["sage_brew_temperature", "sage_brew_target", "sage_steam_temperature", "sage_steam_target", "sage_grind_size", "sage_water_fault"];
+const sageCoffeeConfig = (c) => {
+  const keep = ["type", "style", "name", "labels", "state_labels", "icons", "language", "entity", ...SAGE_FIELDS,
+    "layout", "transparent", "illustration_size", "illustration_width", "illustration_only", "illustration_background", "illustration_transparent", "illustration_position", "tiles_position", "tile_background", "tile_color", "tile_transparent", "tile_order", "tile_sort", "tile_size", "title_size", "title_bold", "title_layout", "text_color", "label_color", "show_tiles", "show_state", "animations", "show_sparklines", "color", "hide_when_inactive", "hide_delay", "vertical_align", "grid_options"];
+  const cfg = Object.fromEntries(keep.filter(k => k in c).map(k => [k, c[k]]));
+  for (const k of ["entity", ...SAGE_FIELDS]) {
+    const domain = k === "sage_water_fault" ? "binary_sensor" : "sensor";
+    if (typeof cfg[k] !== "string" || !new RegExp("^" + domain + "\\.[a-z0-9_]+$").test(cfg[k])) delete cfg[k];
+  }
+  return cfg;
+};
 const SVG = {};

@@ -68,6 +68,14 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (kind === "coffee_maker" && sageCoffeeStyle(c)) {
+    const raw = String(main?.state ?? "").trim().toLowerCase();
+    m.status = raw === "asleep" ? "standby" : raw === "warming" ? "preheating" : raw === "ready" ? "ready" : "unavailable";
+    if (raw === "asleep") m.stageText = tr(hass, "sage_asleep");
+    if (raw === "warming") m.stageText = tr(hass, "sage_warming");
+    if (raw === "offline") m.stageText = tr(hass, "sage_offline");
+    return m;
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;

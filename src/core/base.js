@@ -90,6 +90,8 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
+    const sage = this.constructor.kind === "coffee_maker" && sageCoffeeStyle(config);
+    if (sage) config = sageCoffeeConfig(config);
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
     // on applique le tout dès qu'il arrive (sinon la carte reste sans transparence ni disposition)
     const tok = (this._cfgTok = {});
@@ -100,7 +102,7 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!sage && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
@@ -215,6 +217,7 @@ class ApplianceCardBase extends HTMLElement {
       "status_message", "counter", "button_on", "button_off", "sun_entity", "unload_entity", "leak", "projector", "current_layer", "total_layers"].map((k) => c[k])
       .concat(this._kind === "solar" && !c.sun_entity ? ["sun.sun"] : []).concat(priceEntity(c.price_per_kwh) ? [priceEntity(c.price_per_kwh)] : []).concat(typeof c.tank_volume === "string" ? [c.tank_volume] : []).filter(Boolean).concat(this._nozzles()).concat(this._amsIds()).concat(this._kind === "printer_3d" ? p3Ids(c) : []).concat(Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [])
       .concat(this._kind === "air_fryer" ? basketIds(c) : [])
+      .concat(this._kind === "coffee_maker" && sageCoffeeStyle(c) ? SAGE_FIELDS.map(k => c[k]).filter(Boolean) : [])
       .concat(this._kind === "smart_speaker" ? ["connectivity", "announcing", "in_zone", "zone_broadcast", "admin_lock", "upgrade_status", "led_brightness", "led_color", "restart_button"].map((k) => c[k]).filter(Boolean) : []) // UniFi
       .concat(typeof c.ambilight === "string" && c.ambilight ? [c.ambilight] : [])
       .concat([].concat(c.lamps || []).filter((i) => typeof i === "string" && i))

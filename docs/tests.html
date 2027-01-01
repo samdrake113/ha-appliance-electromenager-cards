@@ -6427,6 +6427,41 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c=el(0,{},'off'); ok('eletta off: dark screen, empty glass',has(c,'st-off')&&op(c,'.cf-dark')>.8&&/ 43\)$/.test(y(c)),[c.wrap.className,op(c,'.cf-dark'),y(c)].join(' '));
  ok('eletta aliases',['Eletta Explore','eletta','ECAM450'].every(style=>el(0,{style}).sr.querySelector('.s-eletta'))&&!!el(0,{style:'latte'}).sr.querySelector('.s-latte')&&!!el(0,{style:'e61'}).sr.querySelector('.s-e61'));
 }
+// Sage Oracle Dual Boiler: exact UK finishes, read-only native telemetry
+{
+ const styles=['sage_oracle_dual_boiler_bss','sage_oracle_dual_boiler_btr'];
+ const fields=['sage_brew_temperature','sage_brew_target','sage_steam_temperature','sage_steam_target','sage_grind_size','sage_water_fault'];
+ const cfg=Object.fromEntries(fields.map((f,i)=>[f,(i===5?'binary_sensor.':'sensor.')+f]));
+ const data=(state,fault='off')=>[mk('sensor.st',state),mk('sensor.sage_brew_temperature',91.3,T),mk('sensor.sage_brew_target',93,T),mk('sensor.sage_steam_temperature',260,{unit_of_measurement:'°F'}),mk('sensor.sage_steam_target','unknown',T),mk('sensor.sage_grind_size',15),mk('binary_sensor.sage_water_fault',fault),mk('switch.heat','on'),mk('sensor.p',1800,W)];
+ for(const style of styles){
+  const k=card('coffee-maker',{style,entity:'sensor.st',...cfg,switch:'switch.heat',power:'sensor.p',tap_action:{action:'toggle',entity:'switch.heat'},extra_controls:['switch.heat'],extra_tiles:[{entity:'switch.heat',tap_action:{action:'toggle'}}]},data('warming'),'en');
+  const val=f=>k.sr.querySelector('.tile[data-k="'+f+'"] .val')?.textContent;
+  ok('Sage Oracle Dual Boiler '+style+' exact front',k.sr.querySelector('.sage-front[data-sage-finish="'+style.slice(-3)+'"]')&&!k.sr.querySelector('.cf-stream,.cf-steam,.cf-level,.lcd'));
+  ok('Sage Oracle Dual Boiler '+style+' actual warming, no inferred brew',has(k,'st-preheating')&&!has(k,'st-brewing')&&/Warming up/.test(k.txt()),k.txt());
+  ok('Sage Oracle Dual Boiler '+style+' exact readouts',val(fields[0])==='91.3 °C'&&val(fields[1])==='93 °C'&&val(fields[2])==='260 °F'&&val(fields[3])==='--'&&val(fields[4])==='15'&&val(fields[5])==='Clear',fields.map(val).join(' | '));
+  let external=false;k.el.addEventListener('hass-action',()=>external=true);k.sr.querySelector('.illus').click();
+  ok('Sage Oracle Dual Boiler '+style+' read-only ignores switch/actions',!external&&!k.h.calls.length&&!k.sr.querySelector('button,input,.toggle'),k.h.calls);
+  for(const [raw,st] of [['ready','st-ready'],['asleep','st-standby'],['offline','st-unavailable'],['unknown','st-unavailable'],['unavailable','st-unavailable'],['brewing','st-unavailable'],['constructor','st-unavailable']]){
+   k.h=hassOf(data(raw,'on'),'en');k.el.hass=k.h;
+   ok('Sage Oracle Dual Boiler '+style+' state '+raw,has(k,st)&&!has(k,'st-brewing')&&!k.sr.querySelector('.cf-stream')&&getComputedStyle(k.sr.querySelector('.sage-phase')).animationName==='none'&&val(fields[5])==='Reported',k.txt());
+   if(st==='st-unavailable')ok('Sage Oracle Dual Boiler '+style+' unavailable suppresses boiler telemetry',val(fields[0])==='--'&&val(fields[4])==='--');
+  }
+  k.el.setConfig({style,entity:'switch.heat',power:'sensor.p',sage_brew_temperature:'number.t',sage_water_fault:'sensor.fake'});
+  k.el.hass=hassOf([mk('switch.heat','warming'),mk('sensor.p',2200,W),mk('number.t',100,T),mk('sensor.fake','on')],'en');
+  ok('Sage Oracle Dual Boiler '+style+' rejects actuator domains',k.sr.getElementById('wrap').classList.contains('st-unavailable')&&!k.sr.querySelector('button,input,.toggle,.tile[data-k="sage_water_fault"]'));
+  k.el.setConfig({style,entity:'sensor.st',...cfg,animations:false});
+  k.el.hass=hassOf(data('warming'),'en');
+  ok('Sage Oracle Dual Boiler '+style+' disabled animation',getComputedStyle(k.sr.querySelector('.sage-phase')).animationName==='none');
+  k.el.setConfig({style:'e61',entity:'switch.m',power:'sensor.p'});k.el.hass=hassOf([mk('switch.m','on'),mk('sensor.p',1200,W)],'en');
+  ok('Sage Oracle Dual Boiler '+style+' legacy E61 preserved',k.sr.getElementById('wrap').classList.contains('st-brewing')&&k.sr.querySelector('.s-e61')&&!k.sr.querySelector('.sage-front'));k.el.remove();
+ }
+ const f=customElements.get('appliance-coffee-maker-card').getConfigForm();
+ const flatten=list=>list.flatMap(x=>x.schema?flatten(x.schema):[x]);
+ const flat=flatten(f.schema), style=flat.find(x=>x.name==='style');
+ ok('Sage Oracle Dual Boiler editor offers both exact finishes',styles.every(s=>style.selector.select.options.some(o=>o.value===s)));
+ ok('Sage Oracle Dual Boiler editor has six native sensor mappings',fields.every((field,i)=>flat.some(x=>x.name===field&&x.selector.entity.domain===(i===5?'binary_sensor':'sensor'))));
+}
+
 // mode extérieur de la carte climat (#1145)
 { const TT=(v,u='°C')=>mk('sensor.t',v,{unit_of_measurement:u,device_class:'temperature'}),HH=(v)=>mk('sensor.h',v,{unit_of_measurement:'%',device_class:'humidity'});
  const o=(t,h=85,x={},more=[])=>card('room-climate',{entity_temperature:'sensor.t',entity_humidity:'sensor.h',outdoor_mode:true,...x},[TT(t),HH(h),...more]);

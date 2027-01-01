@@ -354,7 +354,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (lg) this._lgDraw(m, sr, $("wrap"));
 
   // name + status
-  const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
+  const name = c.name || (kind === "coffee_maker" && sageCoffeeStyle(c) ? "Sage Oracle Dual Boiler" : null) || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
@@ -859,6 +859,24 @@ ApplianceCardBase.prototype._render = function (m) {
     tiles.push(`<div class="tile ${cls}" ${k ? `data-k="${esc(k)}"` : ""} ${entity ? `data-entity="${esc(entity)}"` : ""}>
       <span class="val">${esc(value)}</span><span class="lbl"><ha-icon icon="${esc(ic)}"></ha-icon>${esc(label)}</span>${spk}</div>`);
   };
+  if (kind === "coffee_maker" && sageCoffeeStyle(c)) {
+    for (const k of SAGE_FIELDS) {
+      if (!c[k]) continue;
+      const st = hass.states[c[k]], raw = String(st?.state ?? "").trim(), u = st?.attributes?.unit_of_measurement;
+      const n = /^-?\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : NaN;
+      let value = "--";
+      if (k === "sage_water_fault") {
+        if (raw === "on") value = tr(hass, "sage_fault_reported");
+        else if (raw === "off") value = tr(hass, "sage_fault_clear");
+      } else if (k === "sage_grind_size") {
+        if (m.status !== "unavailable" && Number.isInteger(n) && n >= 1 && n <= 45) value = fmtNum(hass, n, 0);
+      } else if (m.status !== "unavailable" && Number.isFinite(n) && ["°C", "°F"].includes(u)) {
+        value = `${fmtNum(hass, n, 1)} ${u}`;
+      }
+      tile(k === "sage_water_fault" ? "mdi:water-alert" : k === "sage_grind_size" ? "mdi:grain" : "mdi:thermometer",
+        value, lb(k), c[k], k === "sage_water_fault" && raw === "on" ? "warn" : "");
+    }
+  }
   const tEntity = c.temperature || (["water_heater", "climate"].includes(domainOf(c.entity)) ? c.entity : null);
   if (kind === "chest_freezer" || kind === "drawer_freezer") {
     if (m.tempVal != null) tile("mdi:snowflake-thermometer", `${fmtNum(hass, m.tempVal, 1, 0, tEntity)} ${m.tempUnit}`, lb("temperature"), tEntity,

@@ -51,6 +51,43 @@ entity: switch.coffee_plug
 power: sensor.coffee_power
 ```
 
+## Sage Oracle Dual Boiler (SES995 / BES995)
+
+Choose either of the two UK [Oracle Dual Boiler](https://www.sageappliances.com/en-gb/product/bes995) finishes: `sage_oracle_dual_boiler_bss` (SES995BSS4GUK1, Brushed Stainless Steel) or `sage_oracle_dual_boiler_btr` (SES995BTR4GUK1, Black Truffle). Both use an original front illustration of the same manufacturer-confirmed machine geometry. The [community Sage Coffee integration](https://github.com/simonjgreen/sageha) supports the Oracle Dual Boiler BES995 (Sage UK SES995). No hardware testing was performed for this card.
+
+**Read-only native telemetry mode.** The `entity` must be the integration's State sensor, not a power switch. Only reported `asleep`, `warming`, `ready` and `offline` produce those respective state appearances. Unknown, missing, unrecognized or unavailable states remain neutral/unavailable. The amber line below the portrait moves during reported warming; ready is still green; asleep and offline are still. This line is a card-level status marker, not a physical lamp or the machine's screen. The integration does not reliably report extraction, grinding, steaming or shot progress, so no simulated coffee flow, cup filling, steam, estimated progress or power-based state inference is used. No remote wake, heater, power or extra-control commands are exposed in this mode.
+
+Manually select the actual corresponding entities on the machine. Optional mapped readouts show two dashes if missing, malformed or unavailable; boiler units must be °C or °F. The water fault diagnostic can remain visible during an outage, reflecting the latest cloud-reported indication; it does not prove current water level or a successful refill. Other state-dependent readouts are suppressed while the machine state is unavailable.
+
+| Option | Actual HA entity |
+|---|---|
+| `entity` | State sensor (`machine_state`) |
+| `sage_brew_temperature` | Brew Temperature (`brew_temperature`) |
+| `sage_brew_target` | Brew Target Temperature (`brew_target` sensor, read-only) |
+| `sage_steam_temperature` | Steam Temperature (`steam_temperature`) |
+| `sage_steam_target` | Steam Target Temperature (`steam_target` sensor, read-only) |
+| `sage_grind_size` | Grind Size (`grind_size`, current setting rather than grinding activity) |
+| `sage_water_fault` | Water fault reported binary sensor |
+| `layout`, `illustration_size`, `show_tiles`, `show_state`, `animations`, `labels`, `language`, `transparent`, `tile_background`, `tile_order`, `tile_sort` | Standard display options; reduced-motion preference stops the motion. |
+
+The generic editor's other coffee options remain available for its existing styles, but smart plug, power thresholds, automatic device discovery, actions and extra controls do not apply to this Sage mode.
+
+```yaml
+type: custom:appliance-coffee-maker-card
+style: sage_oracle_dual_boiler_bss
+entity: sensor.oracle_dual_boiler_state
+sage_brew_temperature: sensor.oracle_dual_boiler_brew_temperature
+sage_brew_target: sensor.oracle_dual_boiler_brew_target_temperature
+sage_steam_temperature: sensor.oracle_dual_boiler_steam_temperature
+sage_steam_target: sensor.oracle_dual_boiler_steam_target_temperature
+sage_grind_size: sensor.oracle_dual_boiler_grind_size
+sage_water_fault: binary_sensor.oracle_dual_boiler_water_fault_reported
+```
+
+The above entity IDs are examples. Oracle Jet BES985/SES985 is explicitly unsupported by this integration; other Sage coffee machines are not represented as native connected models.
+
+<p align="center"><img src="../sage-oracle-dual-boiler.gif" width="450" alt="Sage Oracle Dual Boiler front in its two UK finishes, with simulated HA warming, ready, asleep and unavailable states."></p>
+
 ## Samsung MS23F301TAK microwave (photo)
 
 On the microwave card, `model: samsung_ms23f301tak` shows the Samsung MS23F301TAK as a cut-out photo: lit window, turning plate, steam, clock / countdown on the display.
