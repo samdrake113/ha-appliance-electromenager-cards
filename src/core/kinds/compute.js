@@ -47,6 +47,7 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+const hoodCat_boschDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -68,6 +69,13 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if(kind==="range_hood"&&hoodCat_honHoodModel(c)){
+    const manual=this._cfgIn||c,e=S(manual.entity);
+    // Native hOn fan state is derived from wind-speed setting, not RPM/airflow.
+    m.honHood=!manual.entity?"unmapped":!e||e.state==="unavailable"?"unavailable":domainOf(manual.entity)!=="fan"?"unknown":e.state==="on"?"on":e.state==="off"?"off":"unknown";
+    m.status=m.honHood==="on"?"idle":m.honHood==="off"?"off":"unavailable";
+    m.lights=false;m.speed=null;m.light=null;return m;
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -135,7 +143,7 @@ ApplianceCardBase.prototype._compute = function () {
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
-  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
+  if (!usable && !(kind==="range_hood"&&nativeHood(c)) && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
   const lgA = lgPic && main && main.attributes ? main.attributes : {}, lgRun = typeof lgA.run_state === "string";
   const word = !main ? "" : !lgPic ? String(main.state).toLowerCase()
@@ -502,6 +510,25 @@ ApplianceCardBase.prototype._compute = function () {
     else m.status = base === "running" ? "screen_on" : "standby";
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
   } else if (kind === "range_hood") {
+    if(Object.hasOwn(hoodCat_BOSCH_HOODS,c.model)){
+      // Native Home Connect venting level is a requested setting, not RPM.
+      // Require actual running operation, or a separately mapped live fan report.
+      const raw=String(main?.state??"").toLowerCase(),invalid=!!c.entity&&(!main||BAD.includes(raw)),swInvalid=!!c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase())),off=raw==="off"||raw==="inactive"||sw&&String(sw.state).toLowerCase()==="off";
+      const t=String(m.speed?.state??"").toLowerCase(),unit=String(m.speed?.attributes?.unit_of_measurement||"").trim(),v=hoodCat_boschDecimal(t);let setting=null,zero=false;
+      if(c.speed&&m.speed&&!BAD.includes(t)){
+        const stage=t.match(/^(?:cooking_hood_enum_type_stage_fan_stage_0?|fan_stage_0?)([1-5])$/),intensive=t.match(/^(?:cooking_hood_enum_type_intensive_stage_intensive_stage|intensive_stage_?)([12])$/);
+        if(/^(?:off|cooking_hood_enum_type_stage_fan_off|cooking_hood_enum_type_intensive_stage_intensive_stage_off|0)$/.test(t))zero=true;
+        else if(stage)setting=stage[1];else if(intensive)setting=`I${intensive[1]}`;
+        else if(v!==null&&unit==="%"&&v>=0&&v<=100){setting=`${v}%`;zero=v===0;}
+        else if(Number.isInteger(v)&&!unit&&v>=1&&v<=5)setting=String(v);
+      }
+      const p=main?.attributes?.percentage,fanLive=domainOf(c.entity)==="fan"&&raw==="on"&&typeof p==="number"&&p>0&&p<=100;
+      m.boschHood=true;m.boschHoodRun=!invalid&&!swInvalid&&!off&&!zero&&(["run","running"].includes(raw)||fanLive);
+      m.boschHoodSetting=m.boschHoodRun?(setting??(fanLive&&!c.speed?`${p}%`:"RUN")):"—";
+      m.lights=isOn(m.light)&&m.light?.attributes?.brightness!==0;
+      m.status=invalid||swInvalid?"unavailable":raw==="error"?"error":m.boschHoodRun?"running":raw==="pause"?"paused":raw==="actionrequired"?"attention":raw==="finished"?"finished":m.lights?"lights":off||zero?"off":raw==="on"||watts>threshold?"powered":main||m.light?"idle":"unavailable";
+      if(m.status==="error")m.alerts.push("error");if(m.status==="attention")m.alerts.push("attention");
+    }else{
     const sp = m.speed ? String(m.speed.state).toLowerCase() : "", spn = num(m.speed);
     const hi = c.high_threshold ?? 130, lightT = c.light_threshold ?? 3;
     if (base === "off" || base === "unavailable") m.status = base;
@@ -511,6 +538,7 @@ ApplianceCardBase.prototype._compute = function () {
     else if (watts !== null) m.status = watts > hi ? "speed2" : powered ? "speed1" : watts > lightT ? "lights" : "off";
     else m.status = base === "running" ? "speed1" : base === "standby" ? "off" : base;
     m.lights = m.light ? isOn(m.light) : (m.status === "lights" || ((m.status === "speed1" || m.status === "speed2") && c.light === undefined && watts !== null && watts > threshold));
+    }
   } else if (kind === "towel_dryer") {
     // entité climate : hvac_action fait foi (heating / idle / off), hvac_mode seulement en repli
     const isClimate = main && domainOf(c.entity) === "climate";

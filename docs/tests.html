@@ -6892,6 +6892,32 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Bosch exact connected extractor fronts; actual running report, setting, independently lit functional lights.
+{const models=['bosch_dbb67dp60b','bosch_dbb97dp60b','bosch_dwb67dn60b','bosch_dwb97dn60b','bosch_dwk67pn61b','bosch_dwk87pn61b','bosch_dwk91lt60b'],form=JSON.stringify(customElements.get('appliance-range-hood-card').getConfigForm().schema);
+ for(const model of models){ok(model+' editor selector',form.includes(`"value":"${model}"`));for(const layout of [undefined,'split']){
+  const name=model+(layout?' split':' normal'),cfg={model,layout,entity:'sensor.operation',speed:'select.vent',light:'light.functional',power:'sensor.w'};
+  const H=(state='on',setting='cooking_hood_enum_type_stage_fan_stage_03',light='off',brightness=100)=>[mk('sensor.operation',state),mk('select.vent',setting),mk('light.functional',light,{brightness}),mk('sensor.w',200,W)];
+  const c=card('range-hood',cfg,H(),'en'),art=c.sr.querySelector('.bosch-hood');ok(name+' exact true front',art?.dataset.model===model&&art.dataset.view==='front'&&!art.querySelector('.hd-fan,.hd-steam'));
+  ok(name+' watts and selected level do not establish extraction',c.wrap.classList.contains('st-powered')&&!c.wrap.classList.contains('bh-running')&&art.querySelector('.bh-setting').textContent==='—');
+  for(const [raw,setting,run,label] of [['run','cooking_hood_enum_type_stage_fan_stage_03',true,'3'],['run','cooking_hood_enum_type_intensive_stage_intensive_stage1',true,'I1'],['run','unknown',true,'RUN'],['run','0x3',true,'RUN'],['run','1.5',true,'RUN'],['run','cooking_hood_enum_type_stage_fan_off',false,'—'],['pause','3',false,'—'],['off','3',false,'—'],['error','3',false,'—'],['unknown','3',false,'—'],['unavailable','3',false,'—']]){
+   const h=hassOf(H(raw,setting),'en');c.el.hass=h;ok(name+' report '+raw+setting,c.wrap.classList.contains('bh-running')===run&&art.querySelector('.bh-setting').textContent===label&&!h.calls.length&&(((getComputedStyle(art.querySelector('.bh-extract')).animationName!=='none')===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches))));
+  }
+  for(const [state,b,lit] of [['on',130,true],['on',0,false],['off',130,false],['unavailable',130,false]]){c.el.hass=hassOf(H('off','3',state,b),'en');ok(name+' actual independent light '+state+b,c.wrap.classList.contains('lights-on')===lit&&!c.wrap.classList.contains('bh-running'));}
+  c.el.remove();
+  const d=card('range-hood',{...cfg,animations:false},H('run'),'en');ok(name+' opt out',getComputedStyle(d.sr.querySelector('.bh-extract')).animationName==='none');d.el.remove();
+ }}
+ const g=card('range-hood',{view:'front',power:'sensor.w'},[mk('sensor.w',100,W)],'en');ok('generic true hood front available',!!g.sr.querySelector('.hood-front'));g.el.setConfig({view:'angled',power:'sensor.w'});ok('legacy hood angled preserved',!g.sr.querySelector('.hood-front')&&!!g.sr.querySelector('.hd-fan'));g.el.remove();
+}
+// Exact Haier hOn hood: selected on only, no airflow inference.
+{const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const cfg={model:'haier_hadg6ds46bwifi',entity:'fan.hood',switch:'switch.s',power:'sensor.p',speed:'sensor.speed',light:'light.l',view:'side'},st=w=>[mk('fan.hood',w,{percentage:80}),mk('switch.s','on'),mk('sensor.p',150,W),mk('sensor.speed','high'),mk('light.l','on')],q=card('range-hood',cfg,st('off'),'en');let g=q.sr.querySelector('.hon-hood');const pulse=()=>getComputedStyle(g.querySelector('.hon-kitchen-dot')).animationName!=='none',feed=w=>q.el.hass=hassOf(st(w),'en');
+ ok('Haier hood exact black front no fake air/fan/beam',g?.dataset.view==='front'&&g.dataset.finish==='black_glass'&&!g.querySelector('.hd-fan,.hd-air,.hd-beam,.hd-steam'));
+ ok('Haier hood off ignores watts/selected speed',g.dataset.operation==='off'&&!pulse()&&!has(q,'active'));
+ feed('on');ok('Haier hood reported fan selected on only',g.dataset.operation==='on'&&pulse()===!reduced&&!has(q,'active')&&!q.sr.querySelector('#actions .toggle'));
+ for(const state of ['unknown','unavailable']){feed(state);ok('Haier hood '+state+' remains still',g.dataset.operation===state&&!pulse());}
+ q.el.setConfig({...cfg,layout:'split',animations:false});g=q.sr.querySelector('.hon-hood');feed('on');ok('Haier hood compact exact front disabled motion',g.dataset.view==='front'&&!pulse());q.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

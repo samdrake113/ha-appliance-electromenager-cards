@@ -6854,6 +6854,31 @@ ${slim ? `<g transform="${XS_VENT}"><ellipse class="xb-top" cx="17.2" cy="27.7" 
 <g transform="translate(${slim ? 25 : 31} 31)"${k.o || k.l ? ` style="${k.o ? `--xo:${k.o};` : ""}${k.l ? `--xl:${k.l}` : ""}"` : ""}>${xsPad(k.pad)}${XB_MARK}</g>`;
 };
 
+// Straight-on extractor fronts, OEM widths / fascia. Hidden rotor is not
+// shown; the external state pulse and actual functional-light strip are symbolic.
+const hoodCat_BOSCH_HOODS=Object.freeze({bosch_dbb67dp60b:['DBB67DP60B',598,'built','Matt black'],bosch_dbb97dp60b:['DBB97DP60B',898,'built','Matt black'],bosch_dwb67dn60b:['DWB67DN60B',598,'chimney','Matt black'],bosch_dwb97dn60b:['DWB97DN60B',898,'chimney','Matt black'],bosch_dwk67pn61b:['DWK67PN61B',590,'angled','Black'],bosch_dwk87pn61b:['DWK87PN61B',790,'angled','Black'],bosch_dwk91lt60b:['DWK91LT60B',890,'angled-tall','Black']});
+function hoodCat_hoodFront(model){
+ const [sku,width,shape,finish]=hoodCat_BOSCH_HOODS[model]||['Generic hood',600,'chimney','Generic finish'];const w=width>=850?112:width>=750?100:83,x=60-w/2,m=shape==='built'||shape==='chimney',base=shape==='built'?79:shape==='chimney'?91:106,bodyH=shape==='built'?10:shape==='chimney'?9:shape==='angled-tall'?53:40,top=base-bodyH;
+ const chimneyW=shape==='built'?w*.62:width>=850?36:33,chimneyTop=shape==='built'?35:18;
+ return `<defs>${DEFS}<linearGradient id="ID-bh-body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#16181b"/><stop offset=".45" stop-color="#37383b"/><stop offset="1" stop-color="#111316"/></linearGradient><linearGradient id="ID-bh-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#15171a"/><stop offset=".52" stop-color="#303237"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient><linearGradient id="ID-bh-light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0b8" stop-opacity=".48"/><stop offset="1" stop-color="#fff0b8" stop-opacity="0"/></linearGradient></defs>
+ <g class="hood-front${hoodCat_BOSCH_HOODS[model]?' bosch-hood':''}" data-model="${model||'generic'}" data-view="front" data-shape="${shape}" role="img" aria-label="${sku} straight-on front">
+ <rect x="${60-chimneyW/2}" y="${chimneyTop}" width="${chimneyW}" height="${top-chimneyTop+5}" rx=".4" fill="url(#ID-bh-body)" stroke="#424348" stroke-width=".5"/><path d="M${60-chimneyW/2+2} ${chimneyTop+9}H${60+chimneyW/2-2}" stroke="#25272b" stroke-width=".48"/>
+ ${m?`<rect x="${x}" y="${top}" width="${w}" height="${bodyH}" rx=".65" fill="url(#ID-bh-body)" stroke="#4b4e53" stroke-width=".6"/><path d="M${x+1} ${base-2}H${x+w-1}" stroke="#1a1b1e" stroke-width="1.6"/>`:`<rect x="${x}" y="${top}" width="${w}" height="${bodyH-4}" rx="1" fill="url(#ID-bh-glass)" stroke="#55575c" stroke-width=".6"/><path d="M${x+3} ${top+2}H${x+w-3}" stroke="#85868a" stroke-opacity=".25" stroke-width=".55"/><rect x="${x+w*.095}" y="${base-6}" width="${w*.81}" height="5" rx="1" fill="#111316" stroke="#505359" stroke-width=".4"/>`}
+ <g fill="#787a81">${[0,1,2,3].map(i=>`<circle cx="${55+i*3.8}" cy="${m?base-5:top+bodyH*.42}" r=".5"/>`).join('')}</g><text class="bh-setting" x="${m?40:60}" y="${m?base-4:top+bodyH*.42+1}" text-anchor="middle" font-size="2.8" fill="#9fb5c2">--</text>
+ <text x="${x+w-8}" y="${m?base-3:top+bodyH*.42+1}" font-size="2" font-weight="bold" fill="#888b8f" text-anchor="middle">${hoodCat_BOSCH_HOODS[model]?'BOSCH':''}</text>
+ <g class="bh-light"><rect x="${x+w*.20}" y="${base}" width="${w*.13}" height="2" rx=".7" fill="#fff2c8"/><rect x="${x+w*.67}" y="${base}" width="${w*.13}" height="2" rx=".7" fill="#fff2c8"/><path d="M${x+w*.20} ${base+1}l-7 18h${w*.13+14}l-7-18zM${x+w*.67} ${base+1}l-7 18h${w*.13+14}l-7-18z" fill="url(#ID-bh-light)"/></g>
+ <g class="bh-extract" aria-hidden="true"><path d="M${hoodCat_centerX(w,0)} ${base+13}v-9m8 9v-9m-16 9v-9" fill="none" stroke="#8abde1" stroke-width="1.1" stroke-dasharray="2 2" stroke-linecap="round"/></g>
+ </g>`;
+}
+const hoodCat_centerX=(w,ofs)=>60+ofs;
+// Exact 36901712 sloped black glass wall hood; straight-on projection, no claimed fan rotation.
+const hoodCat_honHoodModel=c=>c?.model==="haier_hadg6ds46bwifi";
+const hoodCat_honHoodView=c=>hoodCat_honHoodModel(c)?`<defs>${DEFS}<linearGradient id="ID-honhood" x2="0" y2="1"><stop stop-color="#2d3034"/><stop offset=".48" stop-color="#121416"/><stop offset="1" stop-color="#232729"/></linearGradient></defs><g class="hon-hood" data-model="${c.model}" data-view="front" data-finish="black_glass" data-operation="unmapped"><rect x="43" y="13" width="34" height="38" fill="#24272a"/><rect x="5" y="41" width="110" height="80" fill="url(#ID-honhood)"/><path d="M5 42h110" stroke="#8f9396" stroke-width=".65"/><path d="M22 83h76v8H22z" fill="#070809"/><g fill="#64686a">${[48,53,58,63,68,73].map(x=>`<circle cx="${x}" cy="72" r=".65"/>`).join("")}</g><text x="60" y="118" text-anchor="middle" font-size="2.7" fill="#a9aaac">Haier</text><circle class="hon-kitchen-dot" cx="60" cy="128" r="2" fill="#787e84"/></g>`:"";
+const nativeHood=c=>!!(Object.hasOwn(hoodCat_BOSCH_HOODS,c?.model)||hoodCat_honHoodModel(c));
+const nativeHoodConfig=c=>{if(!nativeHood(c))return c;const n={...c};n.tap_action={action:"none"};n.hold_action={action:"none"};n.double_tap_action={action:"none"};n.extra_controls=[];n.extra_tiles=Array.isArray(n.extra_tiles)?n.extra_tiles.map(x=>typeof x==="string"?{entity:x,dropdown:false}:{...x,dropdown:false}):n.extra_tiles;n.view="front";return n;};
+const categoryHoodBase=SVG.range_hood;
+SVG.range_hood=c=>Object.hasOwn(hoodCat_BOSCH_HOODS,c?.model)||c?.view==="front"&&!nativeHood(c)?hoodCat_hoodFront(c.model):hoodCat_honHoodView(c)||categoryHoodBase(c);
+
 /* ------------------------------------------------------------------ */
 /* Appliance definitions                                               */
 /* ------------------------------------------------------------------ */
@@ -7522,9 +7547,11 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
+const deviceRules = (kind,c) => {
   const own = DV_KINDS[kind] || {};
-  return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
+  const rules={ ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
+  if(kind==="range_hood"&&nativeHood(c))return hoodCat_honHoodModel(c)?{}:{...rules,switch:""};
+  return rules;
 };
 // registry changed, or an entity of the device that had no state has one now
 const deviceStale = (r, hass) => !!r && !!hass && ((r.wait && !!hass.entities) || (!!r.reg && (r.reg !== hass.entities || r.dev !== hass.devices || r.miss.some((i) => hass.states[i]))));
@@ -7610,9 +7637,9 @@ const dvContext = (rules, cfg, hass) => {
   const ctx = { fields: [] };
   let r, key, from;
   const found = () => {
-    const ids = dvIds(cfg()), k = ids.join(), h = hass();
+    const ids = dvIds(cfg()), activeRules = rules(), k = ids.join()+"|"+JSON.stringify(activeRules), h = hass();
     if (!r || k !== key || deviceStale(r, h)) {
-      key = k; r = deviceFill(rules(), { device: ids }, h);
+      key = k; r = deviceFill(activeRules, { device: ids }, h);
       from = r.reg && new Set(Object.values(r.reg).filter((e) => e && ids.includes(e.device_id)).map((e) => e.platform));
     }
     return r.cfg;
@@ -7659,9 +7686,16 @@ const dvContext = (rules, cfg, hass) => {
 const deviceForm = (form, rules) => {
   if (!rules || !form || !Array.isArray(form.schema) || !form.schema.some((x) => x.name === "device")) return form;
   const base = form.schema, assert = form.assertConfig;
-  let cfg, el, laid;
-  const ctx = dvContext(() => rules, () => cfg, () => (el && el.hass) || dvPage());
-  const schemaFor = (c, e) => { cfg = c; if (e) el = e; return dvIds(c).length ? (laid ??= dvLayout(base, rules, ctx))() : base; };
+  let cfg, el, laid, ruleKey;
+  const current = () => typeof rules === "function" ? rules(cfg) : rules;
+  const ctx = dvContext(current, () => cfg, () => (el && el.hass) || dvPage());
+  const schemaFor = (c, e) => {
+    cfg = c; if (e) el = e;
+    if (!dvIds(c).length) return base;
+    const r = current(), key = typeof rules === "function" ? JSON.stringify(r) : null;
+    if (!laid || key !== ruleKey) { ruleKey = key; laid = dvLayout(base, r, ctx); }
+    return laid();
+  };
   return { ...form, schemaFor, computeHelper: ctx.helper(form.computeHelper),
     assertConfig(c) { if (assert) assert.call(this, c); if (this) this.schema = schemaFor(c, this); } };
 };
@@ -7790,13 +7824,14 @@ class ApplianceCardBase extends HTMLElement {
       if (this._hass && this._config) this._update(true);
     }, { once: true });
     // multiprise : les prises commandées (outlets) suffisent, sans entité globale (ex. Lidl TS011F, un switch par prise)
-    if (!dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
+    if (!(this.constructor.kind==="range_hood"&&nativeHood(config)) && !dvIds(config).length && !["entity", "power", "power_solar", "switch", "switch_low", "switch_high", "temperature", "zone_1", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5"].some((f) => config[f]) && !(Array.isArray(config.outlets) && config.outlets.some((i) => typeof i === "string" && i)) && !basketList(config).length) {
       throw new Error(tr(undefined, "err_need_entity"));
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
+    this._dv = deviceFill(deviceRules(this.constructor.kind,this._cfgIn), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
+    if(this.constructor.kind==="range_hood")this._config=nativeHoodConfig(this._config);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
     // et les lectures encore en cours pour l'ancienne config sont ignorées (jeton _fetchTok)
@@ -7826,8 +7861,9 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
-      const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
+      if (stale) this._dv = deviceFill(deviceRules(this._kind,this._cfgIn), this._cfgIn, hass);
+      let nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
+      if(this._kind==="range_hood")nc=nativeHoodConfig(nc);
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
     if (this._config) this._update(false);
@@ -8043,6 +8079,7 @@ class ApplianceCardBase extends HTMLElement {
   }
 
   _action1(a) {
+    if(this._kind==="range_hood"&&nativeHood(this._config))return;
     const c = this._config, hass = this._hass;
     if (!a || !hass) return;
     const type = typeof a === "string" ? a : a.action;
@@ -8084,6 +8121,7 @@ class ApplianceCardBase extends HTMLElement {
   }
 
   _toggleSw() {
+    if(this._kind==="range_hood"&&nativeHood(this._config))return;
     const sw = this._sw, hass = this._hass;
     if (!sw || !hass || !this.isConnected || !sw.key || sw.key !== this._switchKey(sw)) {
       this._clearConfirmation();
@@ -8347,6 +8385,7 @@ class ApplianceCardBase extends HTMLElement {
     // sans horodatage (état simulé), repli sur l'état et les attributs affichés. La tranche de 30 s garde à jour les textes horaires.
     const ATTRS = ["temperature", "current_temperature", "current_humidity", "humidity", "action", "mode", "percentage", "volume_level", "is_volume_muted", "media_title",
       "hvac_action", "preset_mode", "source", "app_name", "sound_mode", "current_position", "direction", "oscillating", "brightness", "rgb_color", "effect", "status"];
+    if(this._kind==="range_hood"&&nativeHood(this._config))ATTRS.push("device_class","unit_of_measurement");
     const key = this._ids().map((i) => {
       const s = hass.states[i];
       if (!s) return "x";
@@ -8752,6 +8791,7 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+const hoodCat_boschDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -8773,6 +8813,13 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if(kind==="range_hood"&&hoodCat_honHoodModel(c)){
+    const manual=this._cfgIn||c,e=S(manual.entity);
+    // Native hOn fan state is derived from wind-speed setting, not RPM/airflow.
+    m.honHood=!manual.entity?"unmapped":!e||e.state==="unavailable"?"unavailable":domainOf(manual.entity)!=="fan"?"unknown":e.state==="on"?"on":e.state==="off"?"off":"unknown";
+    m.status=m.honHood==="on"?"idle":m.honHood==="off"?"off":"unavailable";
+    m.lights=false;m.speed=null;m.light=null;return m;
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -8840,7 +8887,7 @@ ApplianceCardBase.prototype._compute = function () {
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
-  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
+  if (!usable && !(kind==="range_hood"&&nativeHood(c)) && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
   const lgA = lgPic && main && main.attributes ? main.attributes : {}, lgRun = typeof lgA.run_state === "string";
   const word = !main ? "" : !lgPic ? String(main.state).toLowerCase()
@@ -9207,6 +9254,25 @@ ApplianceCardBase.prototype._compute = function () {
     else m.status = base === "running" ? "screen_on" : "standby";
     if (sw && String(sw.state).toLowerCase() === "off") m.status = "off";
   } else if (kind === "range_hood") {
+    if(Object.hasOwn(hoodCat_BOSCH_HOODS,c.model)){
+      // Native Home Connect venting level is a requested setting, not RPM.
+      // Require actual running operation, or a separately mapped live fan report.
+      const raw=String(main?.state??"").toLowerCase(),invalid=!!c.entity&&(!main||BAD.includes(raw)),swInvalid=!!c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase())),off=raw==="off"||raw==="inactive"||sw&&String(sw.state).toLowerCase()==="off";
+      const t=String(m.speed?.state??"").toLowerCase(),unit=String(m.speed?.attributes?.unit_of_measurement||"").trim(),v=hoodCat_boschDecimal(t);let setting=null,zero=false;
+      if(c.speed&&m.speed&&!BAD.includes(t)){
+        const stage=t.match(/^(?:cooking_hood_enum_type_stage_fan_stage_0?|fan_stage_0?)([1-5])$/),intensive=t.match(/^(?:cooking_hood_enum_type_intensive_stage_intensive_stage|intensive_stage_?)([12])$/);
+        if(/^(?:off|cooking_hood_enum_type_stage_fan_off|cooking_hood_enum_type_intensive_stage_intensive_stage_off|0)$/.test(t))zero=true;
+        else if(stage)setting=stage[1];else if(intensive)setting=`I${intensive[1]}`;
+        else if(v!==null&&unit==="%"&&v>=0&&v<=100){setting=`${v}%`;zero=v===0;}
+        else if(Number.isInteger(v)&&!unit&&v>=1&&v<=5)setting=String(v);
+      }
+      const p=main?.attributes?.percentage,fanLive=domainOf(c.entity)==="fan"&&raw==="on"&&typeof p==="number"&&p>0&&p<=100;
+      m.boschHood=true;m.boschHoodRun=!invalid&&!swInvalid&&!off&&!zero&&(["run","running"].includes(raw)||fanLive);
+      m.boschHoodSetting=m.boschHoodRun?(setting??(fanLive&&!c.speed?`${p}%`:"RUN")):"—";
+      m.lights=isOn(m.light)&&m.light?.attributes?.brightness!==0;
+      m.status=invalid||swInvalid?"unavailable":raw==="error"?"error":m.boschHoodRun?"running":raw==="pause"?"paused":raw==="actionrequired"?"attention":raw==="finished"?"finished":m.lights?"lights":off||zero?"off":raw==="on"||watts>threshold?"powered":main||m.light?"idle":"unavailable";
+      if(m.status==="error")m.alerts.push("error");if(m.status==="attention")m.alerts.push("attention");
+    }else{
     const sp = m.speed ? String(m.speed.state).toLowerCase() : "", spn = num(m.speed);
     const hi = c.high_threshold ?? 130, lightT = c.light_threshold ?? 3;
     if (base === "off" || base === "unavailable") m.status = base;
@@ -9216,6 +9282,7 @@ ApplianceCardBase.prototype._compute = function () {
     else if (watts !== null) m.status = watts > hi ? "speed2" : powered ? "speed1" : watts > lightT ? "lights" : "off";
     else m.status = base === "running" ? "speed1" : base === "standby" ? "off" : base;
     m.lights = m.light ? isOn(m.light) : (m.status === "lights" || ((m.status === "speed1" || m.status === "speed2") && c.light === undefined && watts !== null && watts > threshold));
+    }
   } else if (kind === "towel_dryer") {
     // entité climate : hvac_action fait foi (heating / idle / off), hvac_mode seulement en repli
     const isClimate = main && domainOf(c.entity) === "climate";
@@ -10351,6 +10418,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
+    kind==="range_hood"&&nativeHood(c)?"native-hood":"",m.boschHoodRun?"bh-running":"",
     active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
@@ -10475,6 +10543,8 @@ ApplianceCardBase.prototype._render = function (m) {
     this._tvPrev = m.status;
   }
   const sr = this.shadowRoot;
+  const honHd=sr.querySelector(".hon-hood");if(honHd)honHd.dataset.operation=m.honHood;
+  const bhSetting=sr.querySelector(".bh-setting");if(bhSetting&&m.boschHood)bhSetting.textContent=m.boschHoodSetting??"—";
   const lcdEl = sr.querySelector(".lcd");
   if (lcdEl) lcdEl.textContent = this._lcdText(m);
   const lg = this._lg && !this._lgWaits; // an LG drawing (src/lazy/lg) is on the card
@@ -10691,6 +10761,7 @@ ApplianceCardBase.prototype._render = function (m) {
   // name + status
   const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
+  if(m.honHood)statusTxt=m.honHood==="on"?"ON":m.honHood==="unknown"?tr(hass,"unknown"):statusTxt;
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
       active && !["fridge", "water_heater", "printer_3d", "pool_pump", "wet_vacuum", "kettle"].includes(kind) && !(kind === "printer" && /^brother|mfc.?j5955|^epson|ecotank|et.?285|^hp|^320[12]/i.test(String(c.model || "")))) {
@@ -10799,7 +10870,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = kind==="range_hood"&&nativeHood(c)?null:c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
@@ -11631,7 +11702,7 @@ const lgKitchenForm = (kind) => {
   if (!LG_KITCHEN[kind]) return [];
   const used = Object.values(LG_KITCHEN[kind]).flat(), ent = (name, domain, more) => ({ name, selector: { entity: { ...(domain ? { domain } : {}), ...more } } });
   return [
-    ...(kind === "microwave" ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind)] } } }]),
+    ...(kind === "microwave" ? [] : [{ name: "model", selector: { select: { mode: "dropdown", options: [{ value: "", label: tr(null, "printer_drawing") }, ...lgKitchenModels(kind),...(kind==="range_hood"?[...Object.entries(hoodCat_BOSCH_HOODS).map(([value,[sku,width]])=>({value,label:`Bosch ${sku} · ${width} mm`})),{value:"haier_hadg6ds46bwifi",label:"Haier HADG6DS46BWIFI"}]:[])] } } }]),
     ...(kind === "fridge" || used.length < 2 ? [] : [{ name: "finish", selector: { select: { mode: "dropdown", options: LG_K_FINISH.filter((o) => used.includes(o.value)).map((o) => (kind === "oven" && o.value === "black" ? { ...o, label: "Inox noir / Black Stainless Steel" } : o)) } } }]),
     ...(kind === "beer_tap" ? [ent("program", ["sensor", "select", "input_select"])] : []),
     ...(["microwave", "wine_cooler"].includes(kind) ? [ent("light", ["light", "number", "select", "switch", "binary_sensor"])] : []), ...(kind === "microwave" ? [ent("fan_speed", ["fan", "number", "select", "sensor"])] : []),
@@ -11973,6 +12044,7 @@ function buildForm(kind) {
             { name: "standby_threshold", selector: { number: { min: 0, max: 10, step: 0.1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "range_hood" ? [
+            {name:"view",selector:{select:{mode:"dropdown",options:[{value:"front",label:"Vue de face / Front view"},{value:"angled",label:"Vue oblique / Angled (generic)"}]}}},
             { name: "high_threshold", selector: { number: { min: 40, max: 600, step: 5, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "deep_fryer" ? [
@@ -12121,7 +12193,7 @@ function buildForm(kind) {
     ],
     computeHelper: (s) => (s.name === "device" ? edLabel("f_device_help") : undefined),
     computeLabel: (s) => (/^(zone_state|compartment)_\d$/.test(s.name) ? `${edLabel(`f_${s.name.slice(0, -2)}`)} ${s.name.slice(-1)}` : s.name ? edLabel(kind === "printer" && s.name === "counter" ? "f_page_counter" : kind === "solar" && s.name === "max_power" ? "f_max_power_solar" : kind === "wine_cooler" && s.name === "max_temperature" ? "f_max_temperature_wine" : kind === "air_compressor" && s.name === "pressure" ? "f_pressure_tank" : ["contact_grill", "iron", "steam_station"].includes(kind) && s.name === "ready_minutes" ? "f_grill_ready_minutes" : kind === "cookeo" && s.name === "style" ? "f_cookeo_style" : kind === "fridge" && s.name === "style" ? "f_fridge_style" : kind === "fridge" && s.name === "finish" ? "f_fridge_finish" : kind === "tv" && s.name === "style" ? "f_tv_style" : kind === "tv" && s.name === "model" ? "f_tv_model" : kind === "ceiling_fan" && s.name === "show_controls" ? "f_show_fan_controls" : kind === "tv" && s.name === "show_controls" ? "f_show_controls_tv" : kind === "tv" && s.name === "show_media" ? "f_show_media_tv" : kind === "desktop_pc" && s.name === "style" ? "f_pc_style" : ["thermomix", "microwave", "vmc", "kettle", "phone_charger", "deep_fryer", "switch2"].includes(kind) && s.name === "model" ? "f_thermomix_model" : kind === "air_fryer" && s.name === "model" ? "f_thermomix_model" : kind === "smart_speaker" && s.name === "model" ? "f_speaker_model" : kind === "smart_speaker" && s.name === "finish" ? "f_speaker_finish" : ["printer_3d", "printer"].includes(kind) && s.name === "model" ? "f_printer_model" : ["monitor", "phone_charger", "piano", "thermomix", "printer"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_monitor" : ["ps5", "xbox_one"].includes(kind) && s.name === "standby_threshold" ? "f_standby_threshold_ps5" : kind === "switch2" && s.name === "standby_threshold" ? "f_standby_threshold_switch2" : kind === "server_rack" && s.name === "max_power" ? "f_max_power_rack" : kind === "radiator" && s.name === "max_power" ? "f_max_power_rad" : kind === "radiator" && s.name === "style" ? "f_radiator_style" : s.name === "view" ? "f_view" : `f_${s.name}`) : undefined),
-  }, deviceRules(kind));
+  }, kind==="range_hood"?(c)=>deviceRules(kind,c):deviceRules(kind));
 }
 
 /* ------------------------------------------------------------------ */
@@ -13372,6 +13444,20 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .k-range_hood.st-speed1 .hd-zone, .k-range_hood.st-speed2 .hd-zone { opacity: .85; filter: drop-shadow(0 0 1.5px #ff7a2e); }
 @keyframes hd-up { to { stroke-dashoffset: -16; } }
 @keyframes hd-suck { 0% { opacity: 0; transform: translateY(2px) scaleX(1); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-14px) scaleX(.5); } }
+.hood-front .bh-light,.hood-front .bh-extract{opacity:0;}
+.lights-on .hood-front .bh-light{opacity:1;}
+.bh-running .bosch-hood .bh-extract,.k-range_hood.st-speed1 .hood-front:not(.bosch-hood) .bh-extract,.k-range_hood.st-speed2 .hood-front:not(.bosch-hood) .bh-extract{opacity:.85;animation:bh-extraction 1.55s linear infinite;}
+@keyframes bh-extraction{to{stroke-dashoffset:-8}}
+@media(prefers-reduced-motion:reduce){.hood-front *{animation:none!important;transition:none!important;}}
+.no-anim .hood-front *{animation:none!important;transition:none!important;}
+.hon-hood[data-operation="on"] .hon-kitchen-dot{fill:#79d8d2;animation:ac-pulse 2s ease-in-out infinite}
+.hon-hood[data-operation="unknown"] .hon-kitchen-dot{fill:#e4b361}
+.no-anim .hon-kitchen-dot{animation:none!important}@media(prefers-reduced-motion:reduce){.wrap:not(.force-anim) .hon-kitchen-dot{animation:none!important}}
+@container (max-width:230px){
+.wrap.layout-split.native-hood .top {grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"illus" "right"!important;gap:7px!important;}
+.wrap.layout-split.native-hood .illus {width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;aspect-ratio:120/140;justify-self:center;}
+.wrap.layout-split.native-hood .illus svg {max-height:none!important;height:auto!important;transform:none!important;}
+}
 .k-ac_split { --acc: #9aa3ad; }
 .k-ac_split.st-cooling { --acc: #4fc3f7; } .k-ac_split.st-heating { --acc: #ff8a3d; }
 .k-ac_split.st-ac_dry { --acc: #7fd6c0; } .k-ac_split.st-ac_fan { --acc: #cfd6dd; } .k-ac_split.st-at_target { --acc: #9fd3f0; }
