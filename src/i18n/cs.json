@@ -3435,6 +3435,11 @@
     "f_auto_entities": "Najít ostatní senzory zařízení"
   },
   "gateway": {
+    "hy_controller_status": "Poslední hlášená diagnostika řadiče",
+    "f_entity_hy_status": "Senzor stavu řadiče AquaLogic",
+    "hy_ok": "Hlášeno OK",
+    "hy_unknown": "Neznámé",
+    "hy_unavailable": "Nedostupné",
     "name": "Brána chytré domácnosti",
     "online": "Online",
     "offline": "Offline",

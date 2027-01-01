@@ -3889,6 +3889,11 @@
     "f_auto_entities": "Trova gli altri sensori del dispositivo"
   },
   "gateway": {
+    "hy_controller_status": "Ultima diagnostica segnalata dal controller",
+    "f_entity_hy_status": "Sensore di stato del controller AquaLogic",
+    "hy_ok": "OK segnalato",
+    "hy_unknown": "Sconosciuto",
+    "hy_unavailable": "Non disponibile",
     "name": "Gateway domotico",
     "online": "Online",
     "offline": "Offline",

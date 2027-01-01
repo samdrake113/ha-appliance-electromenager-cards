@@ -3703,6 +3703,11 @@
     "f_auto_entities": "Az eszköz többi érzékelőjének keresése"
   },
   "gateway": {
+    "hy_controller_status": "Utolsó jelentett vezérlődiagnosztika",
+    "f_entity_hy_status": "AquaLogic vezérlő állapotérzékelő",
+    "hy_ok": "Jelentett OK",
+    "hy_unknown": "Ismeretlen",
+    "hy_unavailable": "Nem elérhető",
     "name": "Okosotthon-átjáró",
     "online": "Online",
     "offline": "Offline",

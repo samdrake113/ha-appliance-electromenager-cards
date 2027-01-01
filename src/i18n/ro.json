@@ -3546,6 +3546,11 @@
     "f_auto_entities": "Găsește ceilalți senzori ai dispozitivului"
   },
   "gateway": {
+    "hy_controller_status": "Ultimul diagnostic raportat de controler",
+    "f_entity_hy_status": "Senzor de stare al controlerului AquaLogic",
+    "hy_ok": "OK raportat",
+    "hy_unknown": "Necunoscut",
+    "hy_unavailable": "Indisponibil",
     "name": "Gateway casă inteligentă",
     "online": "Online",
     "offline": "Offline",

@@ -4621,6 +4621,11 @@
     "f_auto_entities": "Шукати інші датчики пристрою"
   },
   "gateway": {
+    "hy_controller_status": "Остання діагностика, повідомлена контролером",
+    "f_entity_hy_status": "Датчик стану контролера AquaLogic",
+    "hy_ok": "Повідомлено OK",
+    "hy_unknown": "Невідомо",
+    "hy_unavailable": "Недоступно",
     "name": "Шлюз розумного дому",
     "online": "У мережі",
     "offline": "Не в мережі",

@@ -3716,6 +3716,11 @@
     "f_auto_entities": "Finn enhetens andre sensorer"
   },
   "gateway": {
+    "hy_controller_status": "Siste rapporterte kontrollerdiagnose",
+    "f_entity_hy_status": "AquaLogic-kontrollerens tilstandssensor",
+    "hy_ok": "Rapportert OK",
+    "hy_unknown": "Ukjent",
+    "hy_unavailable": "Utilgjengelig",
     "name": "Smarthus-gateway",
     "online": "Tilkoblet",
     "offline": "Frakoblet",

@@ -5170,6 +5170,11 @@
     "f_auto_entities": "Buscar los demás sensores del dispositivo"
   },
   "gateway": {
+    "hy_controller_status": "Último diagnóstico indicado por el controlador",
+    "f_entity_hy_status": "Sensor de estado del controlador AquaLogic",
+    "hy_ok": "OK indicado",
+    "hy_unknown": "Desconocido",
+    "hy_unavailable": "No disponible",
     "name": "Pasarela domótica",
     "online": "En línea",
     "offline": "Sin conexión",

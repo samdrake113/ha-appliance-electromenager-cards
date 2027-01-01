@@ -5342,6 +5342,11 @@
     "f_auto_entities": "Find the other sensors of the device"
   },
   "gateway": {
+    "hy_controller_status": "Last reported controller diagnostic",
+    "f_entity_hy_status": "AquaLogic controller status sensor",
+    "hy_ok": "Reported OK",
+    "hy_unknown": "Unknown",
+    "hy_unavailable": "Unavailable",
     "name": "Home automation gateway",
     "online": "Online",
     "offline": "Offline",

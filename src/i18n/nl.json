@@ -3917,6 +3917,11 @@
     "f_auto_entities": "De andere sensoren van het apparaat vinden"
   },
   "gateway": {
+    "hy_controller_status": "Laatst gemelde controllerdiagnose",
+    "f_entity_hy_status": "AquaLogic-controllerstatussensor",
+    "hy_ok": "OK gemeld",
+    "hy_unknown": "Onbekend",
+    "hy_unavailable": "Niet beschikbaar",
     "name": "Domoticagateway",
     "online": "Online",
     "offline": "Offline",

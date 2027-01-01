@@ -5342,6 +5342,11 @@
     "f_auto_entities": "Pronađi ostale senzore uređaja"
   },
   "gateway": {
+    "hy_controller_status": "Poslednja prijavljena dijagnostika kontrolera",
+    "f_entity_hy_status": "Senzor stanja AquaLogic kontrolera",
+    "hy_ok": "Prijavljeno OK",
+    "hy_unknown": "Nepoznato",
+    "hy_unavailable": "Nedostupno",
     "name": "Gejtvej za kućnu automatizaciju",
     "online": "Na mreži",
     "offline": "Van mreže",

@@ -4569,6 +4569,11 @@
     "f_auto_entities": "Andere Sensoren des Geräts finden"
   },
   "gateway": {
+    "hy_controller_status": "Zuletzt gemeldete Controllerdiagnose",
+    "f_entity_hy_status": "AquaLogic-Controllerstatussensor",
+    "hy_ok": "OK gemeldet",
+    "hy_unknown": "Unbekannt",
+    "hy_unavailable": "Nicht verfügbar",
     "name": "Smart-Home-Gateway",
     "online": "Online",
     "offline": "Offline",

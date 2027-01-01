@@ -3523,6 +3523,11 @@
     "f_auto_entities": "Znajdź pozostałe czujniki urządzenia"
   },
   "gateway": {
+    "hy_controller_status": "Ostatnia diagnostyka zgłoszona przez sterownik",
+    "f_entity_hy_status": "Czujnik stanu sterownika AquaLogic",
+    "hy_ok": "Zgłoszono OK",
+    "hy_unknown": "Nieznany",
+    "hy_unavailable": "Niedostępny",
     "name": "Bramka inteligentnego domu",
     "online": "Online",
     "offline": "Offline",

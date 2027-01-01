@@ -3863,6 +3863,11 @@
     "f_auto_entities": "Find enhedens andre sensorer"
   },
   "gateway": {
+    "hy_controller_status": "Seneste rapporterede controllerdiagnose",
+    "f_entity_hy_status": "AquaLogic controller-tilstandssensor",
+    "hy_ok": "Rapporteret OK",
+    "hy_unknown": "Ukendt",
+    "hy_unavailable": "Utilgængelig",
     "name": "Smart home-gateway",
     "online": "Online",
     "offline": "Offline",

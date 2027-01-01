@@ -5342,6 +5342,11 @@
     "f_auto_entities": "Trouver les autres capteurs de l'appareil"
   },
   "gateway": {
+    "hy_controller_status": "Dernier diagnostic signalé par le contrôleur",
+    "f_entity_hy_status": "Capteur d’état du contrôleur AquaLogic",
+    "hy_ok": "OK signalé",
+    "hy_unknown": "Inconnu",
+    "hy_unavailable": "Indisponible",
     "name": "Passerelle domotique",
     "online": "En ligne",
     "offline": "Hors ligne",

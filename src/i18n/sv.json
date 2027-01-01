@@ -5269,6 +5269,11 @@
     "f_auto_entities": "Hitta enhetens andra sensorer"
   },
   "gateway": {
+    "hy_controller_status": "Senast rapporterad styrenhetsdiagnostik",
+    "f_entity_hy_status": "AquaLogic-styrenhetens tillståndssensor",
+    "hy_ok": "Rapporterat OK",
+    "hy_unknown": "Okänd",
+    "hy_unavailable": "Otillgänglig",
     "name": "Hemautomationsgateway",
     "online": "Online",
     "offline": "Offline",

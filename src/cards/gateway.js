@@ -67,8 +67,53 @@
   const RING_CSS = RK.css + `.online{--rk-c:#35b4ff}.on_battery{--rk-c:#ff9f1c}.offline{--rk-c:var(--gw-alert)}.on_battery .badge{background:color-mix(in srgb,var(--gw-warn) 22%,transparent);color:var(--gw-warn)}.rk-lr,.rk-lg{fill:none;stroke:#35b35a;stroke-width:1.7;opacity:0}.rk-lg{stroke-width:5}.blue .rk-lr,.blue .rk-lg{stroke:#1f97f0}.online .rk-lr{opacity:1}.online .rk-lg{opacity:.3}.on_battery .rk-lr,.offline .rk-lr{stroke:var(--rk-c);opacity:1;animation:rkpulse 1s infinite}.on_battery .rk-lg,.offline .rk-lg{stroke:var(--rk-c);opacity:.35;animation:rkpulse 1s infinite}
 .rk-sw,.rk-wl{fill:#b4bbc1}.rk-g2{opacity:0}.online .rk-sw{fill:#2fb557}.online .rk-wl,.offline .rk-wl{fill:#1f97f0}.online .rk-g2,.offline .rk-wl.rk-g2{opacity:.3}.offline .rk-wl{animation:rkpulse 2.4s infinite}
 .online .rk-halo{opacity:.3}.on_battery .rk-halo{opacity:.45}.rk-air{fill:none;stroke:var(--rk-c);stroke-width:2.6;stroke-linecap:round;opacity:0}.online .rk-air,.on_battery .rk-air,.offline .rk-air{opacity:.9}.online .rk-air path{animation:rkpulse 2.4s infinite}.rk-air .a2{animation-delay:.3s!important}.rk-air .a3{animation-delay:.6s!important}.on_battery .rk-air .a3{opacity:0}.offline .rk-air{stroke-dasharray:2.4 6}`;
+  // Exact Hayward/Goldline local control-panel fronts; the larger load center is not
+  // the unit depicted. All panel buttons and LEDs are static artwork.
+  const HY_MODELS={
+    hayward_aqualogic_p4:{label:'Hayward AquaLogic AQL-P-4',front:'aqua'},
+    hayward_prologic_p4:{label:'Hayward ProLogic PL-P-4',front:'pro'},
+    hayward_prologic_ps4:{label:'Hayward ProLogic PL-PS-4',front:'ps'},
+  };
+  const hyPanel=m=>{
+    const vertical=m.front==='aqua',ps=m.front==='ps',x=vertical?67:31,w=vertical?186:258,y=vertical?10:37,h=vertical?236:188;
+    const Y=n=>y+(vertical||n<=78?n:78+(n-78)*.68);
+    const blue=(cx,cy,label,r=13)=>`<g><ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="6.5" fill="#0e6bab" stroke="#173a52" stroke-width="1"/><ellipse cx="${cx}" cy="${cy-1.7}" rx="${r-2}" ry="3.6" fill="#63c3f0" opacity=".35"/><text x="${cx}" y="${cy+2.7}" font-size="5.7" text-anchor="middle" fill="#e8f7ff" font-family="Arial,sans-serif" font-weight="700">${label}</text></g>`;
+    const nav=(cx,cy,dir)=>`<g><path d="${dir===1?'M0 -10L10 8H-10Z':'M-10 -8H10L0 10Z'}" transform="translate(${cx} ${cy})" fill="#168aca" stroke="#153b52" stroke-width="1"/><path d="M-3 0H3${dir===1?'M0-3V3':''}" transform="translate(${cx} ${cy})" fill="none" stroke="#e2f6ff" stroke-width="1.1"/></g>`;
+    const bkey=(cx,cy,label,red=false)=>`<g><rect x="${cx}" y="${cy-7}" width="66" height="14" rx="7" fill="#3d4040" stroke="#8b8d88" stroke-width=".7"/><text x="${cx+7}" y="${cy+2}" font-family="Arial,sans-serif" font-size="6.4" fill="#d5d6d2">${label}</text><circle cx="${cx+44}" cy="${cy}" r="2.2" fill="#808680"/><circle cx="${cx+57}" cy="${cy}" r="5.2" fill="${red?'#a43c37':'#141819'}" stroke="#202322"/></g>`;
+    return `<svg class="hy-portrait" viewBox="0 0 320 270" role="img" aria-label="${esc(m.label)}">
+      <defs><linearGradient id="hy-case" x2="1" y2="1"><stop stop-color="#414342"/><stop offset=".35" stop-color="#252729"/><stop offset="1" stop-color="#171919"/></linearGradient>
+      <linearGradient id="hy-top" x2=".4" y2="1"><stop stop-color="#36393a"/><stop offset="1" stop-color="#1e2021"/></linearGradient>
+      <linearGradient id="hy-lcd" x2="1" y2="1"><stop stop-color="#718775"/><stop offset=".5" stop-color="#485f50"/><stop offset="1" stop-color="#3f5549"/></linearGradient></defs>
+      <ellipse cx="160" cy="${y+h+6}" rx="${w*.49}" ry="9" fill="#161b1d" opacity=".18"/>
+      ${vertical?`<g fill="#222626" stroke="#666967"><path d="M${x} 43h-8q-9 0-9 9t9 9h8v-9h-5a3.6 3.6 0 1 1 0-7h5z"/><path d="M${x+w} 43h8q9 0 9 9t-9 9h-8v-9h5a3.6 3.6 0 1 0 0-7h-5z"/><path d="M${x+18} 243v8q0 9 9 9t9-9v-8M${x+w-36} 243v8q0 9 9 9t9-9v-8" fill="none" stroke-width="4"/></g>`:''}
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${vertical?19:30}" fill="url(#hy-case)" stroke="#141616" stroke-width="1.6"/>
+      <path d="M${x+15} ${y+10}q5-5 14-5H${x+w-27}q13 0 18 10" stroke="#818786" stroke-opacity=".22" stroke-width="1.4" fill="none"/>
+      ${ps?`<path d="M${x+3} ${y+51}h${w-6}v-21q0-29-30-29H${x+33}q-30 0-30 29z" fill="url(#hy-top)" stroke="#171a1b"/>
+        <rect x="67" y="49" width="181" height="34" rx="16" fill="#181b1b" stroke="#555958"/>
+        <rect x="79" y="56" width="135" height="20" rx="2" fill="url(#hy-lcd)" stroke="#6d8b7a"/>
+        <circle cx="244" cy="66" r="18" fill="#262929" stroke="#171a1b"/><circle cx="244" cy="66" r="7" fill="#16191a" stroke="#505455"/>
+        <text x="244" y="68.2" font-size="4.8" fill="#a8afaa" text-anchor="middle">MENU</text>
+        <path d="M244 52v6m-3-3h6M244 79h-5M230 64l-3 2 3 2M258 64l3 2-3 2" fill="none" stroke="#a4aaa4" stroke-width="1"/>
+        ${['SERVICE','POOL / SPA','FILTER','LIGHTS'].map((t,i)=>bkey(49,103+i*24,t,i===0)).join('')}
+        ${['HEATER 1','VALVE 3','VALVE 4','AUX 1','AUX 2'].map((t,i)=>bkey(121,103+i*21,t)).join('')}
+        <path d="M${x+8} ${y+h-12}h${w-16}" stroke="#6b6e6a" stroke-width="2" opacity=".5"/>
+        <rect x="102" y="${y+h-7}" width="116" height="4" rx="2" fill="#353a39"/>
+      `:`<path d="M${x+2} ${y+78}q26-12 54-12h${w-102}q35 0 46-15V${y+26}q0-25-28-25H${x+26}q-24 0-24 25z" fill="url(#hy-top)" stroke="#171a1b"/>
+        <rect x="${x+31}" y="${y+29}" width="${w-62}" height="38" rx="13" fill="#181b1c" stroke="#494d4c"/>
+        <rect x="${x+41}" y="${y+36}" width="${w-82}" height="23" rx="3" fill="url(#hy-lcd)" stroke="#718979"/>
+        <path d="M${x+43} ${y+38}h${w-86}" stroke="#9db5aa" opacity=".25"/>
+        <g font-family="Arial,sans-serif" font-size="6.3" fill="#d1d5d3">${['Heater','Option Valve','Check System'].map((t,i)=>`<g transform="translate(${x+(vertical?20:64)} ${Y(92+11*i)})"><circle r="2.4" fill="#888f89"/><text x="6" y="2">${t}</text></g>`).join('')}</g>
+        ${['Pool/Spa','Filter','Lights','Aux 1','Aux 2'].map((t,i)=>`<circle cx="${x+w-(vertical?45:82)}" cy="${Y(91+i*22)}" r="2.3" fill="#888e8a"/>${blue(x+w-(vertical?25:62),Y(91+i*22),t,15)}`).join('')}
+        ${nav(x+w*.53,Y(127),1)}${nav(x+w*.53,Y(161),-1)}
+        ${blue(x+(vertical?35:91),Y(164),'Service',16)}${blue(x+(vertical?17:70),y+h-22,'‹',6)}${blue(x+(vertical?40:93),y+h-22,'Menu',12)}${blue(x+(vertical?62:116),y+h-22,'›',6)}
+        ${!vertical?'<path d="M41 137h25m-25 19h25m-25 19h25M254 137h24m-24 19h24m-24 19h24" stroke="#555c5a" stroke-width="1.6" opacity=".35"/>':''}
+      `}
+      <!-- Separate card diagnostic marker; physical indicators remain unlit artwork. -->
+      <g class="hy-indicator" transform="translate(296 21)"><circle r="11" fill="#879595" opacity=".15"/><circle class="hy-pulse" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle r="3.5" fill="currentColor"/></g>
+    </svg>`;
+  };
   const ALIAS = { tahomaswitch: 'tahoma_switch', switch: 'tahoma_switch', somfy: 'tahoma_switch', tahomapremium: 'tahoma', hue: 'hue_bridge', huebridge: 'hue_bridge', philipshue: 'hue_bridge', legrand: 'legrand_control', control: 'legrand_control', legrandcontrol: 'legrand_control', netatmo: 'legrand_control', legrandmobile: 'legrand_control_mobile', controlmobile: 'legrand_control_mobile', bubendorff: 'idiamant', zwave: 'zwave_stick', zstick: 'zwave_stick', zstick7: 'zwave_stick', aeotec: 'zwave_stick', zwavejs: 'zwave_stick' };
-  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k] || RINGS[k]) return k; return ALIAS[k.replace(/[^a-z0-9]/g, '')] || 'tahoma_switch'; };
+  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k] || RINGS[k] || HY_MODELS[k]) return k; return ALIAS[k.replace(/[^a-z0-9]/g, '')] || 'tahoma_switch'; };
 
   const CSS = `
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box}
@@ -155,15 +200,28 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_devices: true, animations: true, ...c };
+      if(Object.hasOwn(HY_MODELS,this._c.model)) {
+        for(const k of ['extra_controls','extra_tiles','tap_action','hold_action','double_tap_action','title_tap_action','status_tap_action','entity_restart'])delete this._c[k];
+      }
       this._built = false; this._lastAct = null;
       if (this._hass) this._render();
+      if(this.isConnected)this._setupHyVisibility();
     }
     set hass(h) {
       const ch = this._c && window.applianceChanged(this, h, this._c);
+      if(Object.hasOwn(HY_MODELS,this._c?.model)){this._hass=h;if(ch)this._render();return;}
       const ids = this._intIds(h), prev = this._hass;
       const moved = !!prev && ids.some((i) => prev.states[i] !== h.states[i]);
       this._hass = h;
       if (ch || moved) this._render();
+    }
+    connectedCallback(){this._setupHyVisibility();}
+    disconnectedCallback(){this._hyObserver?.disconnect();this._hyObserver=null;}
+    _setupHyVisibility(){
+      this._hyObserver?.disconnect();this._hyObserver=null;this.removeAttribute('offscreen');
+      if(Object.hasOwn(HY_MODELS,this._c?.model)&&typeof IntersectionObserver!=='undefined'){
+        this._hyObserver=new IntersectionObserver(entries=>{for(const e of entries)this.toggleAttribute('offscreen',!e.isIntersecting);});this._hyObserver.observe(this);
+      }
     }
     getCardSize() { return 4; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
@@ -174,7 +232,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _st(id) { return id && this._hass && this._hass.states[id]; }
     _ok(s) { return !!s && !/^(unavailable|unknown)$/i.test(String(s.state)); }
     _more(id) { if (id && window.applianceMore) window.applianceMore(this, id); }
-    _model() { const k = modelKey(this._c.model); return MODELS[k] || { label: 'Ring ' + RINGS[k].n, integration: '' }; }
+    _model() { const k = modelKey(this._c.model); return MODELS[k] || HY_MODELS[k] || { label: 'Ring ' + RINGS[k].n, integration: '' }; }
     _integration() { const v = this._c.integration; return v === false || v === 'none' ? '' : String(v || this._model().integration || ''); }
 
     // entités de l'intégration (registre hass.entities), mises en cache tant que le registre ne change pas
@@ -208,6 +266,36 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return dev.ids.some((i) => this._ok(this._hass.states[i])) ? 'online' : 'offline';
     }
 
+    _buildHy(){
+      const c=this._c,m=HY_MODELS[c.model],root=this.shadowRoot||this.attachShadow({mode:'open'});
+      root.innerHTML=`<style>
+        :host{display:block;height:100%;container-type:inline-size}ha-card{box-sizing:border-box;height:100%;padding:10px;overflow:hidden}
+        .title{font-size:1rem;font-weight:600;text-align:center;overflow-wrap:anywhere;margin:0 0 4px}
+        .hy-portrait{display:block;width:min(100%,240px);height:auto;margin:auto;max-width:calc(100% * var(--illus-scale,1))}
+        .hy-indicator{color:#89949a}.hy-indicator[data-state="ok"]{color:#5b9ac5}.hy-indicator[data-state="check"]{color:#d69a38}.hy-indicator[data-state="service"]{color:#d69a38}
+        .hy-indicator[data-state="check"] .hy-pulse{animation:hy-pulse 1.3s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+        @keyframes hy-pulse {50%{opacity:.3;transform:scale(1.23)}}
+        :host([offscreen]) .hy-pulse,:host([no-animation]) .hy-pulse,ha-card.noanim .hy-pulse{animation:none!important}
+        @media(prefers-reduced-motion:reduce){.hy-pulse{animation:none!important}}
+        .hy-status{text-align:center;font-size:.85rem;font-weight:600;margin:2px 0 5px;overflow-wrap:anywhere}
+        .hy-caption{text-align:center;font-size:.72rem;opacity:.75;overflow-wrap:anywhere}
+        @container(max-width:180px){ha-card{padding:5px}.title{font-size:.82rem}.hy-status{font-size:.75rem}}
+      </style><ha-card><div class="title">${esc(c.name||m.label)}</div>${hyPanel(m)}<div class="hy-status" role="status"></div><div class="hy-caption"></div></ha-card>`;
+      this._root=root;this._card=root.querySelector('ha-card');this._mk=c.model;this._built=true;
+    }
+    _renderHy(){
+      const c=this._c;if(!this._built||this._mk!==c.model)this._buildHy();
+      const r=this._root,id=c.entity_hy_status,s=typeof id==='string'&&id.startsWith('sensor.')?this._hass.states[id]:undefined;
+      const raw=typeof s?.state==='string'?s.state.trim():'';
+      // AquaLogic dependency returns literal OK or the last Check System message.
+      // A reported message is not a live safety/chemistry or equipment determination.
+      const st=raw==='unavailable'?'unavailable':raw==='OK'?'ok':
+        raw&&!/^(unknown|on|off|true|false|none|null|[-+]?\d+(?:\.\d+)?)$/i.test(raw)?'check':'unknown';
+      r.querySelector('.hy-indicator').dataset.state=st;this._card.classList.toggle('noanim',c.animations===false);
+      const status=r.querySelector('.hy-status');status.textContent=st==='check'?raw:this._t('hy_'+st);status.hidden=c.show_status===false;
+      const caption=r.querySelector('.hy-caption');caption.textContent=this._t('hy_controller_status');caption.hidden=c.show_status===false;
+    }
+
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const m = this._model();
@@ -238,6 +326,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
 
     _render() {
+      if(Object.hasOwn(HY_MODELS,this._c.model))return this._renderHy();
       if (!this._built || this._mk !== modelKey(this._c.model)) this._build();
       const c = this._c, r = this._root, card = this._card, m = this._model();
       const dev = this._devices(), st = this._state(dev);
@@ -297,7 +386,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
-        this._form.addEventListener('value-changed', (e) => { this._c = e.detail.value; this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
+        this._form.addEventListener('value-changed', (e) => { const previous=this._c?.model; this._c=e.detail.value;if(previous!==this._c.model&&(Object.hasOwn(HY_MODELS,this._c.model)||Object.hasOwn(HY_MODELS,previous)))this._draw(); this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
         this.appendChild(this._form);
       }
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
@@ -305,7 +394,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
         { name: 'name', selector: { text: {} } }, { name: 'labels', selector: { object: {} } },
-        { name: 'model', default: 'tahoma_switch', selector: { select: { mode: 'dropdown', options: [...Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })), ...RK.models(RINGS)] } } },
+        { name: 'model', default: 'tahoma_switch', selector: { select: { mode: 'dropdown', options: [...Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })), ...RK.models(RINGS), ...Object.entries(HY_MODELS).map(([value,m])=>({value,label:m.label}))] } } },
+        ...(Object.hasOwn(HY_MODELS,this._c.model)?[{name:'entity_hy_status',selector:{entity:{domain:'sensor'}}}]:[]),
         ent('entity'), { name: 'integration', selector: { text: {} } },
         ent('entity_update', 'update'), ent('entity_version', 'sensor'), ent('entity_devices', 'sensor'), ent('entity_restart'),
         ...(RINGS[this._c.model] ? [{ name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } }, ...RK.fields('tamper info')] : []),
@@ -319,6 +409,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_devices'), bool('compact', false), bool('show_controls'), bool('animations')] },
       ];
+      if(Object.hasOwn(HY_MODELS,this._c.model)) {
+        const allow=new Set(['name','model','entity_hy_status','illustration_size','transparent','language']);
+        this._form.schema=this._form.schema.filter(x=>allow.has(x.name)).concat([{type:'grid',name:'',schema:[bool('show_status'),bool('animations')]}]);
+      }
       this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(RK.label(s.name, 1), this._hass); };
     }
   }

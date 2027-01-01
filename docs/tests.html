@@ -6892,6 +6892,16 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Hayward AquaLogic native exact local controller panel diagnostic text
+{const models=['hayward_aqualogic_p4','hayward_prologic_p4','hayward_prologic_ps4'];
+ const cfg={entity_hy_status:'sensor.aqualogic_status',entity:'switch.pump',entity_restart:'button.restart',extra_controls:[{entity:'switch.pump'}],tap_action:{action:'call-service',service:'switch.turn_on'},integration:'aqualogic'};
+ const make=(model,state,o={})=>card('gateway',{...cfg,model,...o},[mk('sensor.aqualogic_status',state),mk('switch.pump','on'),mk('button.restart','unknown')],'en');
+ const E=[['OK','ok','Reported OK'],['Check System','check','Check System'],['No Flow','check','No Flow'],['unavailable','unavailable','Unavailable'],['unknown','unknown','Unknown'],['on','unknown','Unknown'],['23','unknown','Unknown'],['<img src=x>','check','<img src=x>']];
+ for(const m of models)for(const [st,k,t] of E){const {el,sr,h}=make(m,st),ind=sr.querySelector('.hy-indicator');ok('Hayward AquaLogic native '+m+' '+st,ind.dataset.state===k&&sr.querySelector('.hy-status').textContent===t&&!!sr.querySelector('.hy-portrait')&&!sr.querySelector('button,img,.wave,.led,.ctrls,.tile')&&h.calls.length===0,JSON.stringify({status:ind.dataset.state,label:sr.querySelector('.hy-status').textContent}));el.remove();}
+ const a=make(models[0],'Check System',{entity_hy_status:'switch.pump'});await new Promise(r=>setTimeout(r,20));ok('Hayward AquaLogic native wrong domain and unsafe generic control ignored',a.sr.querySelector('.hy-indicator').dataset.state==='unknown'&&!a.sr.querySelector('button')&&a.h.calls.length===0);a.el.remove();
+ const b=make(models[0],'Check System',{animations:false,show_status:false});ok('Hayward AquaLogic native explicit reduced animation and status settings',b.sr.querySelector('ha-card').classList.contains('noanim')&&b.sr.querySelector('.hy-status').hidden);b.el.remove();
+ const ed=document.createElement('appliance-gateway-card-editor');ed.hass=hassOf([],'en');ed.setConfig({type:'custom:appliance-gateway-card',model:models[0]});const form=ed.querySelector('ha-form').schema,opts=form.find(f=>f.name==='model').selector.select.options;ok('Hayward AquaLogic native exact model options & read-only editor',models.every(m=>opts.some(x=>x.value===m))&&opts.some(x=>x.value==='hue_bridge')&&form.some(f=>f.name==='entity_hy_status')&&!form.some(f=>['entity_restart','extra_controls','entity','integration','tap_action'].includes(f.name)));
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

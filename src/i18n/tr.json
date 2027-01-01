@@ -5342,6 +5342,11 @@
     "f_auto_entities": "Cihazın diğer sensörlerini bul"
   },
   "gateway": {
+    "hy_controller_status": "Son bildirilen kontrolör tanı durumu",
+    "f_entity_hy_status": "AquaLogic kontrolör durum sensörü",
+    "hy_ok": "OK bildirildi",
+    "hy_unknown": "Bilinmiyor",
+    "hy_unavailable": "Kullanılamıyor",
     "name": "Akıllı ev ağ geçidi",
     "online": "Çevrimiçi",
     "offline": "Çevrimdışı",
