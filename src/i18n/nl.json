@@ -4595,7 +4595,9 @@
     "f_entity_last_recording": "Laatste opname",
     "f_show_last_recording": "Tegel: Laatste opname",
     "f_entity_motion_warning": "Bewegingswaarschuwing",
-    "f_show_motion_warning": "Tegel: Bewegingswaarschuwing"
+    "f_show_motion_warning": "Tegel: Bewegingswaarschuwing",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant"
   },
   "poe_switch": {
     "name": "PoE-switch",

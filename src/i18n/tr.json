@@ -3712,7 +3712,9 @@
     "f_entity_last_recording": "Son kayıt",
     "f_show_last_recording": "Kutucuk: Son kayıt",
     "f_entity_motion_warning": "Hareket uyarısı",
-    "f_show_motion_warning": "Kutucuk: Hareket uyarısı"
+    "f_show_motion_warning": "Kutucuk: Hareket uyarısı",
+    "v_front": "Önden",
+    "v_side": "Yandan"
   },
   "poe_switch": {
     "name": "PoE anahtar",

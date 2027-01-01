@@ -3712,7 +3712,9 @@
     "f_entity_last_recording": "Poslednji snimak",
     "f_show_last_recording": "Pločica: Poslednji snimak",
     "f_entity_motion_warning": "Upozorenje na pokret",
-    "f_show_motion_warning": "Pločica: Upozorenje na pokret"
+    "f_show_motion_warning": "Pločica: Upozorenje na pokret",
+    "v_front": "Spreda",
+    "v_side": "Sa strane"
   },
   "poe_switch": {
     "name": "PoE svič",

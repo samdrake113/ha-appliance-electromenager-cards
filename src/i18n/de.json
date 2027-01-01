@@ -4877,7 +4877,9 @@
     "f_entity_last_recording": "Letzte Aufnahme",
     "f_show_last_recording": "Kachel: Letzte Aufnahme",
     "f_entity_motion_warning": "Bewegungswarnung",
-    "f_show_motion_warning": "Kachel: Bewegungswarnung"
+    "f_show_motion_warning": "Kachel: Bewegungswarnung",
+    "v_front": "Vorne",
+    "v_side": "Seite"
   },
   "poe_switch": {
     "name": "PoE-Switch",

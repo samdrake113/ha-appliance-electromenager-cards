@@ -3638,7 +3638,9 @@
     "f_entity_last_recording": "Последняя запись",
     "f_show_last_recording": "Плитка: Последняя запись",
     "f_entity_motion_warning": "Предупреждение о движении",
-    "f_show_motion_warning": "Плитка: Предупреждение о движении"
+    "f_show_motion_warning": "Плитка: Предупреждение о движении",
+    "v_front": "Спереди",
+    "v_side": "Сбоку"
   },
   "poe_switch": {
     "name": "PoE-коммутатор",

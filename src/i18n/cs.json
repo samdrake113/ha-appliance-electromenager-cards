@@ -4402,7 +4402,9 @@
     "f_entity_last_recording": "Poslední záznam",
     "f_show_last_recording": "Dlaždice: Poslední záznam",
     "f_entity_motion_warning": "Varování při pohybu",
-    "f_show_motion_warning": "Dlaždice: Varování při pohybu"
+    "f_show_motion_warning": "Dlaždice: Varování při pohybu",
+    "v_front": "Zepředu",
+    "v_side": "Z boku"
   },
   "poe_switch": {
     "name": "PoE switch",

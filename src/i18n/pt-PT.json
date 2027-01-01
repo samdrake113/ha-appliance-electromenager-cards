@@ -3684,7 +3684,9 @@
     "f_entity_last_recording": "Última gravação",
     "f_show_last_recording": "Bloco: Última gravação",
     "f_entity_motion_warning": "Aviso de movimento",
-    "f_show_motion_warning": "Bloco: Aviso de movimento"
+    "f_show_motion_warning": "Bloco: Aviso de movimento",
+    "v_front": "Frente",
+    "v_side": "Lado"
   },
   "poe_switch": {
     "name": "Switch PoE",

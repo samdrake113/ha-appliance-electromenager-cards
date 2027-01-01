@@ -3638,7 +3638,9 @@
     "f_entity_last_recording": "Останній запис",
     "f_show_last_recording": "Плитка: Останній запис",
     "f_entity_motion_warning": "Попередження про рух",
-    "f_show_motion_warning": "Плитка: Попередження про рух"
+    "f_show_motion_warning": "Плитка: Попередження про рух",
+    "v_front": "Спереду",
+    "v_side": "Збоку"
   },
   "poe_switch": {
     "name": "PoE-комутатор",

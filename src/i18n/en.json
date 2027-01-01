@@ -3712,7 +3712,9 @@
     "f_entity_last_recording": "Last recording",
     "f_show_last_recording": "Last recording tile",
     "f_entity_motion_warning": "Motion warning",
-    "f_show_motion_warning": "Motion warning tile"
+    "f_show_motion_warning": "Motion warning tile",
+    "v_front": "Front",
+    "v_side": "Side"
   },
   "poe_switch": {
     "name": "PoE switch",

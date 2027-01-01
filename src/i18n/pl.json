@@ -4402,7 +4402,9 @@
     "f_entity_last_recording": "Ostatnie nagranie",
     "f_show_last_recording": "Kafelek: Ostatnie nagranie",
     "f_entity_motion_warning": "Ostrzeżenie o ruchu",
-    "f_show_motion_warning": "Kafelek: Ostrzeżenie o ruchu"
+    "f_show_motion_warning": "Kafelek: Ostrzeżenie o ruchu",
+    "v_front": "Przód",
+    "v_side": "Bok"
   },
   "poe_switch": {
     "name": "Switch PoE",

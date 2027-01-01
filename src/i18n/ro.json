@@ -4513,7 +4513,9 @@
     "f_entity_last_recording": "Ultima înregistrare",
     "f_show_last_recording": "Placă: Ultima înregistrare",
     "f_entity_motion_warning": "Avertizare de mișcare",
-    "f_show_motion_warning": "Placă: Avertizare de mișcare"
+    "f_show_motion_warning": "Placă: Avertizare de mișcare",
+    "v_front": "Față",
+    "v_side": "Lateral"
   },
   "poe_switch": {
     "name": "Switch PoE",

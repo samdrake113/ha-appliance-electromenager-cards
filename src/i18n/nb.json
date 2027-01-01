@@ -4513,7 +4513,9 @@
     "f_entity_last_recording": "Siste opptak",
     "f_show_last_recording": "Rute: Siste opptak",
     "f_entity_motion_warning": "Bevegelsesvarsel",
-    "f_show_motion_warning": "Rute: Bevegelsesvarsel"
+    "f_show_motion_warning": "Rute: Bevegelsesvarsel",
+    "v_front": "Forfra",
+    "v_side": "Fra siden"
   },
   "poe_switch": {
     "name": "PoE-svitsj",

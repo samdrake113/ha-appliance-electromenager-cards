@@ -4402,7 +4402,9 @@
     "f_entity_last_recording": "Utolsó felvétel",
     "f_show_last_recording": "Csempe: Utolsó felvétel",
     "f_entity_motion_warning": "Mozgásfigyelmeztetés",
-    "f_show_motion_warning": "Csempe: Mozgásfigyelmeztetés"
+    "f_show_motion_warning": "Csempe: Mozgásfigyelmeztetés",
+    "v_front": "Elölről",
+    "v_side": "Oldalról"
   },
   "poe_switch": {
     "name": "PoE switch",

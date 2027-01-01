@@ -4402,7 +4402,9 @@
     "f_entity_last_recording": "Seneste optagelse",
     "f_show_last_recording": "Felt: Seneste optagelse",
     "f_entity_motion_warning": "Bevægelsesadvarsel",
-    "f_show_motion_warning": "Felt: Bevægelsesadvarsel"
+    "f_show_motion_warning": "Felt: Bevægelsesadvarsel",
+    "v_front": "Forfra",
+    "v_side": "Fra siden"
   },
   "poe_switch": {
     "name": "PoE-switch",

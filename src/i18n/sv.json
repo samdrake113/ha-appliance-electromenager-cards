@@ -3712,7 +3712,9 @@
     "f_entity_last_recording": "Senaste inspelning",
     "f_show_last_recording": "Bricka: Senaste inspelning",
     "f_entity_motion_warning": "Rörelsevarning",
-    "f_show_motion_warning": "Bricka: Rörelsevarning"
+    "f_show_motion_warning": "Bricka: Rörelsevarning",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan"
   },
   "poe_switch": {
     "name": "PoE-switch",
