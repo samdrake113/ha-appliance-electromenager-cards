@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "Газ виявлено о {t}",
     "level": "Рівень газу",
     "open_valve": "Відкрити кран",
-    "close_valve": "Закрити кран"
+    "close_valve": "Закрити кран",
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "unknown": "Невідомо",
+    "combined_alarm": "Сигналізація"
   },
   "leak_detector": {
     "name": "Датчик протікання",

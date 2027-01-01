@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "Gas otkriven u {t}",
     "level": "Nivo gasa",
     "open_valve": "Otvori ventil",
-    "close_valve": "Zatvori ventil"
+    "close_valve": "Zatvori ventil",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "unknown": "Nepoznato",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Detektor curenja",

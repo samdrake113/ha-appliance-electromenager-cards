@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "{t} saatinde gaz algılandı",
     "level": "Gaz seviyesi",
     "open_valve": "Vanayı aç",
-    "close_valve": "Vanayı kapat"
+    "close_valve": "Vanayı kapat",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "unknown": "Bilinmiyor",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Su kaçak dedektörü",

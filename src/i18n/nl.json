@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "Gas gedetecteerd om {t}",
     "level": "Gasniveau",
     "open_valve": "Klep openen",
-    "close_valve": "Klep sluiten"
+    "close_valve": "Klep sluiten",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "unknown": "Onbekend",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Lekdetector",

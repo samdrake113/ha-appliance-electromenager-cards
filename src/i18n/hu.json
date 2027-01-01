@@ -1571,7 +1571,12 @@
     "gas_alarm_at": "Gáz észlelve: {t}",
     "level": "Gázszint",
     "open_valve": "Szelep nyitása",
-    "close_valve": "Szelep zárása"
+    "close_valve": "Szelep zárása",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "unknown": "Ismeretlen",
+    "combined_alarm": "Riasztó"
   },
   "leak_detector": {
     "name": "Szivárgásérzékelő",

@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "Gas rilevato alle {t}",
     "level": "Livello di gas",
     "open_valve": "Apri valvola",
-    "close_valve": "Chiudi valvola"
+    "close_valve": "Chiudi valvola",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "unknown": "Sconosciuto",
+    "combined_alarm": "Allarme"
   },
   "leak_detector": {
     "name": "Rilevatore di perdite",

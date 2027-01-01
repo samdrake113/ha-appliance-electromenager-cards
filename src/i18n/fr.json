@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "Gaz détecté à {t}",
     "level": "Niveau de gaz",
     "open_valve": "Ouvrir la vanne",
-    "close_valve": "Fermer la vanne"
+    "close_valve": "Fermer la vanne",
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "unknown": "Inconnu",
+    "combined_alarm": "Alarme"
   },
   "leak_detector": {
     "name": "Détecteur de fuite",

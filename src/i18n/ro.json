@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "Gaz detectat la {t}",
     "level": "Nivel de gaz",
     "open_valve": "Deschide robinetul",
-    "close_valve": "Închide robinetul"
+    "close_valve": "Închide robinetul",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "unknown": "Necunoscut",
+    "combined_alarm": "Alarmă"
   },
   "leak_detector": {
     "name": "Detector de scurgeri",

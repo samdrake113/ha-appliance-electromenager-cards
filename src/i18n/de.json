@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "Gas erkannt um {t}",
     "level": "Gaskonzentration",
     "open_valve": "Ventil öffnen",
-    "close_valve": "Ventil schließen"
+    "close_valve": "Ventil schließen",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "unknown": "Unbekannt",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Wassermelder",

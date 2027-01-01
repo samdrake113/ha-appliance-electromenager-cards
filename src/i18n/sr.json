@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "Гас откривен у {t}",
     "level": "Ниво гаса",
     "open_valve": "Отвори вентил",
-    "close_valve": "Затвори вентил"
+    "close_valve": "Затвори вентил",
+    "view": "Поглед",
+    "v_front": "Спреда",
+    "v_side": "Са стране",
+    "unknown": "Непознато",
+    "combined_alarm": "Аларм"
   },
   "leak_detector": {
     "name": "Детектор цурења",

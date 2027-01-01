@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "Gás detectado às {t}",
     "level": "Nível de gás",
     "open_valve": "Abrir válvula",
-    "close_valve": "Fechar válvula"
+    "close_valve": "Fechar válvula",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "unknown": "Desconhecido",
+    "combined_alarm": "Alarme"
   },
   "leak_detector": {
     "name": "Detector de vazamentos",

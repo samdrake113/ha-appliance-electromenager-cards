@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "Plyn zjištěn v {t}",
     "level": "Koncentrace plynu",
     "open_valve": "Otevřít ventil",
-    "close_valve": "Zavřít ventil"
+    "close_valve": "Zavřít ventil",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "unknown": "Neznámé",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Detektor úniku vody",

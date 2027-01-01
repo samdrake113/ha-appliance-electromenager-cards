@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "Gaz wykryty o {t}",
     "level": "Poziom gazu",
     "open_valve": "Otwórz zawór",
-    "close_valve": "Zamknij zawór"
+    "close_valve": "Zamknij zawór",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "unknown": "Nieznany",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Czujnik wycieku",

@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "Gas upptäckt kl. {t}",
     "level": "Gasnivå",
     "open_valve": "Öppna ventilen",
-    "close_valve": "Stäng ventilen"
+    "close_valve": "Stäng ventilen",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "unknown": "Okänd",
+    "combined_alarm": "Larm"
   },
   "leak_detector": {
     "name": "Läckagedetektor",

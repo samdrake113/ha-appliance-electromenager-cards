@@ -2545,7 +2545,12 @@
     "gas_alarm_at": "Gas registreret kl. {t}",
     "level": "Gasniveau",
     "open_valve": "Åbn ventil",
-    "close_valve": "Luk ventil"
+    "close_valve": "Luk ventil",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "unknown": "Ukendt",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Lækagesensor",
