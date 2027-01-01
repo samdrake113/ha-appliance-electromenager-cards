@@ -3079,6 +3079,7 @@
     "view": "Vista en directo"
   },
   "scale": {
+    "reported": "Registrado",
     "name": "Báscula inteligente",
     "weight": "Peso",
     "fat": "Grasa corporal",

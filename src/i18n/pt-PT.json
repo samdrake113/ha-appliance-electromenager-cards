@@ -3051,6 +3051,7 @@
     "view": "Vista em direto"
   },
   "scale": {
+    "reported": "Reportado",
     "name": "Balança inteligente",
     "weight": "Peso",
     "fat": "Gordura corporal",

@@ -3079,6 +3079,7 @@
     "view": "Vue en direct"
   },
   "scale": {
+    "reported": "Rapporté",
     "name": "Balance connectée",
     "weight": "Poids",
     "fat": "Masse grasse",

@@ -2861,6 +2861,7 @@
     "view": "Liveweergave"
   },
   "scale": {
+    "reported": "Gerapporteerd",
     "name": "Slimme weegschaal",
     "weight": "Gewicht",
     "fat": "Vetpercentage",

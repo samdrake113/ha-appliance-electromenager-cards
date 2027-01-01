@@ -1787,6 +1787,7 @@
     "view": "Élő nézet"
   },
   "scale": {
+    "reported": "Jelentett",
     "name": "Okosmérleg",
     "weight": "Súly",
     "fat": "Testzsír",

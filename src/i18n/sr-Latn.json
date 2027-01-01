@@ -3079,6 +3079,7 @@
     "view": "Prikaz uživo"
   },
   "scale": {
+    "reported": "Prijavljeno",
     "name": "Pametna vaga",
     "weight": "Težina",
     "fat": "Telesna mast",

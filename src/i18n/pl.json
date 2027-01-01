@@ -2742,6 +2742,7 @@
     "view": "Widok na żywo"
   },
   "scale": {
+    "reported": "Zgłoszone",
     "name": "Inteligentna waga",
     "weight": "Waga",
     "fat": "Tkanka tłuszczowa",

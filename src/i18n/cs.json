@@ -2742,6 +2742,7 @@
     "view": "Živé zobrazení"
   },
   "scale": {
+    "reported": "Nahlášeno",
     "name": "Chytrá váha",
     "weight": "Hmotnost",
     "fat": "Tělesný tuk",

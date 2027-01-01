@@ -3079,6 +3079,7 @@
     "view": "Live view"
   },
   "scale": {
+    "reported": "Reported",
     "name": "Smart scale",
     "weight": "Weight",
     "fat": "Body fat",

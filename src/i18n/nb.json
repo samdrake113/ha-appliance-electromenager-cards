@@ -2742,6 +2742,7 @@
     "view": "Direktevisning"
   },
   "scale": {
+    "reported": "Rapportert",
     "name": "Smartvekt",
     "weight": "Vekt",
     "fat": "Kroppsfett",

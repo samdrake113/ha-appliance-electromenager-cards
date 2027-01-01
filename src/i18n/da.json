@@ -2861,6 +2861,7 @@
     "view": "Livevisning"
   },
   "scale": {
+    "reported": "Rapporteret",
     "name": "Smart vægt",
     "weight": "Vægt",
     "fat": "Fedtprocent",

@@ -2861,6 +2861,7 @@
     "view": "Vista dal vivo"
   },
   "scale": {
+    "reported": "Registrato",
     "name": "Bilancia smart",
     "weight": "Peso",
     "fat": "Massa grassa",
