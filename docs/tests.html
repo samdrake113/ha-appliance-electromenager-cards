@@ -6866,6 +6866,38 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Exact QIDI Moonraker print-state telemetry: physical fronts stay still and never infer power or progress.
+{
+ const models={qidi_q1_pro_svg:["q1","graphite","477","489"],qidi_plus4_svg:["plus4","silver","505","550"],qidi_q2_svg:["q2","silver","402","494"],qidi_q2c_svg:["q2c","graphite","402","494"],qidi_max4_svg:["max4","silver","558","612"]};
+ const cfg={entity:"sensor.q_print_state",progress:"sensor.q_progress",temperature:"sensor.q_nozzle",bed_temperature:"sensor.q_bed",power:"sensor.q_watts",switch:"switch.q_plug",remaining:"sensor.q_elapsed",light:"light.q_chamber",fans:["sensor.q_fan"],door:"binary_sensor.q_door",extra_controls:["switch.q_plug"],extra_tiles:["sensor.q_elapsed"],tap_action:{action:"toggle"}};
+ const S=(raw,pct,unit="%",nozzle=210,bed=60,tUnit="°C")=>[mk(cfg.entity,raw),mk(cfg.progress,pct,{unit_of_measurement:unit}),mk(cfg.temperature,nozzle,{unit_of_measurement:tUnit}),mk(cfg.bed_temperature,bed,T),mk(cfg.power,1500,W),mk(cfg.switch,"on"),mk(cfg.remaining,180,{unit_of_measurement:"min"}),mk(cfg.light,"on"),mk("sensor.q_fan",100,{unit_of_measurement:"%"}),mk(cfg.door,"on")];
+ const form=JSON.stringify(customElements.get("appliance-printer-3d-card").getConfigForm().schema);
+ for(const [model,profile] of Object.entries(models)){
+  ok("QIDI exact profile selector "+model,form.includes('"value":"'+model+'"'));
+  for(const layout of ["stack","split"]){
+   const a=card("printer-3d",{...cfg,model,layout},S("printing",42),"en"),f=a.sr.querySelector(".qd-front"),p=a.sr.querySelector(".qd-progress-value"),l=a.sr.querySelector(".qd-lcd"),shell=a.sr.querySelector(".qd-shell"),view=a.sr.querySelector("svg");
+   ok("QIDI exact front profile "+model+" "+layout,[f.dataset.model,f.dataset.finish,f.dataset.width,f.dataset.height].join()===profile.join()&&!!shell&&!f.querySelector(".object,.head,.gantry,.spool,.pd-fan,.objclip")&&view.getAttribute("viewBox")==="0 0 120 140");
+   ok("QIDI actual printing + percentage and temperatures "+model+" "+layout,has(a,"st-printing")&&p.textContent==="42 %"&&l.textContent==="PRINT"&&a.el._compute().tempVal===210&&a.el._compute().bedTemp===60&&[...f.querySelectorAll(".qd-progress")].every(el=>el.style.getPropertyValue("--qd-progress")==="0.42"));
+   ok("QIDI no inferred power/light/fan/door/control "+model+" "+layout,!a.el._sw&&!a.el._config.switch&&!a.el._config.power&&!a.el._config.light&&!a.el._config.remaining&&!a.el._config.fans&&!a.el._config.extra_controls&&!has(a,"lights-on")&&!has(a,"door-open")&&!a.sr.querySelector(".toggle,.ac-xc")&&a.el._compute().watts===null);
+   let emitted=0;a.el.addEventListener("hass-action",()=>emitted++);a.el._action1({action:"toggle"});a.el._action1({action:"call-service",service:"switch.turn_off"});ok("QIDI no explicit actuator actions "+model+" "+layout,emitted===0&&a.h.calls.length===0);
+   for(const [state,expect,word,pg,out] of [["standby","standby","STBY",42,"—"],["paused","paused","PAUSE",42,"42 %"],["complete","finished","DONE","unknown","—"],["cancelled","stopped","STOP",17,"17 %"],["error","failed","ERROR",19,"19 %"],["unknown","unknown","?",50,"—"],["unavailable","unavailable","—",50,"—"],["ready","unknown","?",80,"—"],["printing","printing","PRINT",0,"0 %"],["printing","printing","PRINT",120,"—"]]){
+    a.el.hass=hassOf(S(state,pg),"en");
+    ok("QIDI exact Moonraker state "+model+" "+layout+" "+state+" "+pg,has(a,"st-"+expect)&&l.textContent===word&&p.textContent===out&&getComputedStyle(shell).animationName==="none"&&getComputedStyle(shell).transform==="none"&&(!has(a,"indeterminate")));
+   }
+   a.el.hass=hassOf(S("printing",42,"W",400,60,"W"),"en");
+   ok("QIDI rejects malformed units "+model+" "+layout,a.el._compute().progress===null&&a.el._compute().tempVal===null&&p.textContent==="—");
+   a.el.hass=hassOf(S("printing",42,"%",212,60,"°F"),"en");ok("QIDI real Fahrenheit normalization "+model+" "+layout,a.el._compute().tempVal===100&&a.el._compute().bedTemp===60);
+   a.el.remove();
+  }
+ }
+ const bad=card("printer-3d",{...cfg,model:"qidi_q1_pro_svg",entity:cfg.switch,temperature:cfg.switch,progress:cfg.power},S("printing",42),"en");
+ ok("QIDI rejects actuator state, power and unsupported temperature domains",has(bad,"st-unknown")&&bad.el._compute().tempVal===null&&bad.el._compute().progress===null);bad.el.remove();
+ const off=card("printer-3d",{...cfg,model:"qidi_q2_svg",animations:false},S("printing",30),"en");ok("QIDI disabled animation stays still",getComputedStyle(off.sr.querySelector(".qd-telemetry > rect:first-child")).animationName==="none");off.el.remove();
+ const d=card("printer-3d",{device:"qd",model:"qidi_max4_svg"},S("printing",42),"en");
+ d.el.hass={...hassOf(S("printing",42),"en"),entities:Object.fromEntries([[cfg.entity,"print_state"],[cfg.progress,"progress"],[cfg.temperature,"heater_temperature"],[cfg.bed_temperature,"bed_temperature"]].map(([id,key])=>[id,{entity_id:id,device_id:"qd",platform:"moonraker",translation_key:key}])),devices:{qd:{name:"QIDI Max4"}}};
+ ok("QIDI exact Moonraker device mapping",d.el._config.entity===cfg.entity&&d.el._config.progress===cfg.progress&&d.el._config.temperature===cfg.temperature&&d.el._config.bed_temperature===cfg.bed_temperature&&d.el.shadowRoot.getElementById("wrap").classList.contains("st-printing"));d.el.remove();
+ const old=card("printer-3d",{entity:"sensor.q_print_state",progress:cfg.progress},S("printing",42),"en");ok("QIDI additions preserve legacy physical model drawing",!!old.sr.querySelector(".head,.gantry")&&!old.sr.querySelector(".qd-front")&&has(old,"st-printing"));old.el.remove();
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
