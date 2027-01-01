@@ -665,6 +665,18 @@ ApplianceCardBase.prototype._compute = function () {
       m.atHome = ps === "home" || ps === "on" || ps === "présent" || ps === "present";
     }
   } else if (kind === "coffee_maker") {
+    if (juraCoffee(c)) {
+      const s = String(main?.state || ""), link = S(c.online);
+      const linked = domainOf(c.online) === "binary_sensor" && link?.state === "on" && domainOf(c.entity) === "sensor" && main?.attributes?.last_poll_success !== false;
+      const cycles = ["heating_up", "coffee_rinsing", "system_filling", "system_emptying"];
+      const alerts = ["fill_water","fill_system","fill_powder","insert_tray","insert_coffee_bin","empty_grounds","empty_tray","close_powder_cover","outlet_missing","rear_cover_missing","remove_water_tank","filter_alert","descale_alert","cleaning_alert","cappu_rinse_alert","ventilation_closed","press_rinse","milk_alert","milk_sensor_error","milk_sensor_no_signal","no_milk_sensor","no_beans","not_enough_powder","periphery_alert"];
+      const states = { idle: "idle", coffee_ready: "ready", enjoy_product: "finished", energy_safe: "standby", welcome: "idle", goodbye: "idle", please_wait: "idle", program_mode_status: "idle", switch_off_delay_active: "idle", error_status: "error" };
+      m.status = linked ? cycles.includes(s) ? "running" : alerts.includes(s) ? "attention" : Object.hasOwn(states, s) ? states[s] : "unavailable" : "unavailable";
+      if (linked && m.status !== "unavailable") m.phaseText = stateText(hass, main).replace(/_/g, " ");
+      // Never use a command in progress, last brew frame, power draw or smart plug to infer dispensing.
+      m.remaining = null; m.progress = null; m.program = null; m.sw = null;
+      return m;
+    }
     const warmT = c.warm_threshold ?? 5;
     if (["off", "unavailable"].includes(base)) m.status = base;
     else if (base === "finished") m.status = "ready";

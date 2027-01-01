@@ -163,7 +163,7 @@ const DEF = {
     fields: ["entity", "power", "energy", "cost", "temperature", "target_temperature", "program", "remaining", "progress", "switch"],
     keys: ["cookeo", "moulinex", "multicuiseur", "multi_cuiseur", "multicooker", "pressure_cooker", "autocuiseur", "instant_pot", "instantpot"] },
   coffee_maker: { accent: "heat", threshold: 300,
-    fields: ["entity", "power", "energy", "cost", "switch"],
+    fields: ["entity", "online", "power", "energy", "cost", "switch"],
     keys: ["cafetiere", "coffee", "senseo", "nespresso", "dolce_gusto", "tassimo", "expresso", "espresso", "cafe"] },
   wine_cooler: { accent: "cold", threshold: 15,
     fields: ["entity", "power", "energy", "cost", "temperature", "zone2_temperature", "humidity", "door", "switch"],

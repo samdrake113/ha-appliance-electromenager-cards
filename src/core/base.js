@@ -90,6 +90,10 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
+    // Jura Connect card is a read-only status display: never expose appliance start/heat/power controls.
+    if (this.constructor.kind === "coffee_maker" && juraCoffee(config)) {
+      config = { ...config, switch: false, tap_action: { action: "more-info" }, hold_action: false };
+    }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
     // on applique le tout dès qu'il arrive (sinon la carte reste sans transparence ni disposition)
     const tok = (this._cfgTok = {});

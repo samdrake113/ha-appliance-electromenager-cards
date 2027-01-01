@@ -56,4 +56,45 @@ power: sensor.coffee_power
 On the microwave card, `model: samsung_ms23f301tak` shows the Samsung MS23F301TAK as a cut-out photo: lit window, turning plate, steam, clock / countdown on the display.
 
 
+
+## JURA Connect Wi-Fi (read-only)
+
+<p align="center"><img src="../jura-connect-coffee.gif" width="760" alt="Three JURA coffee machine fronts; reported heating status has a separate rotating ring"></p>
+
+The following exact UK model/finish selections use independently drawn fronts and the
+[community JURA Connect integration](https://github.com/makefu/jura-connect-hass)
+rather than a power-to-brewing estimate. The integration lists the S8 EB (EF1091),
+GIGA 6 (EF566) and GIGA 10 EA (EF1065) as tested on real hardware; the card uses
+manual entity mapping and has not been tested against a live machine.
+
+| Style | UK model and finish | Width × height | Manufacturer |
+|---|---|---|---|
+| `jura_s8_eb_piano_black` | S8 EB, Piano Black, 15482 | 28 × 34.8 cm | [Product](https://uk.jura.com/en/homeproducts/factory-service-machines/s8-piano-black-eb-s1-15482) |
+| `jura_giga6_ea_aluminium` | GIGA 6 EA, Aluminium, 15394 | 32 × 41.5 cm | [Product](https://uk.jura.com/en/homeproducts/automatic-coffee-machines/giga-6-aluminium-ea-15394) |
+| `jura_giga10_ea_diamond_black` | GIGA 10 EA, Diamond Black, 15478 | 32 × 41.5 cm | [Product](https://uk.jura.com/en/homeproducts/automatic-coffee-machines/giga-10-diamond-black-ea-15478) |
+
+```yaml
+type: custom:appliance-coffee-maker-card
+style: jura_giga10_ea_diamond_black
+entity: sensor.jura_status
+online: binary_sensor.jura_connectivity
+```
+
+Choose your actual integration Status sensor and Connectivity binary sensor.
+The status is shown only while connectivity reports `on` and the status sensor
+has not explicitly reported poll failure. Statuses such as `heating_up`,
+`coffee_rinsing`, `system_filling` and `system_emptying` animate the separate
+status ring beneath the machine. Ready, finished, maintenance/attention,
+error, idle and unavailable have stationary indicators. The text uses the
+reported status. The status ring is a card indicator, not a physical JURA lamp.
+
+The [status and progress implementation](https://github.com/makefu/jura-connect-hass/blob/c960de0bab1806f17fc8b2bb909cbf6ab403e791/custom_components/jura/sensor.py)
+does not prove current normal coffee dispensing: command-in-progress attributes,
+the last brew progress frame, counters, power and alerts are not interpreted as
+dispensing. No invented coffee stream, cup fill, temperature, bean/water level,
+or display state. No switch, remote start, heating or brew commands; the
+illustration only opens the selected entity information. This is not a claim
+of support for other firmware, the unqualified Z10 generation, simulator-only
+profiles, or the separate [JURA BLE integration](https://github.com/AlexxIT/Jura).
+
 [← All cards](../../README.md#the-cards)

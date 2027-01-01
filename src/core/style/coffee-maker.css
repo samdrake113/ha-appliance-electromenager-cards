@@ -36,3 +36,13 @@
 .s-e61 .cf-needle { transform-box: view-box; transform-origin: 86px 40px; transform: rotate(0deg); transition: transform .8s ease; }
 .k-coffee_maker.st-ready .s-e61 .cf-needle { transform: rotate(40deg); }
 .k-coffee_maker.st-brewing .s-e61 .cf-needle { transform: rotate(95deg); }
+
+/* Jura Connect report indicator (separate from appliance drawing). No inferred dispense. */
+.jura-cycle { opacity: 0; transform-origin: 0 0; }
+.k-coffee_maker.st-running .jura-cycle { opacity: 1; animation: jura-cycle 1.8s linear infinite; }
+.k-coffee_maker.st-running .jura-signal { fill: #49caff; }
+.k-coffee_maker.st-ready .jura-signal, .k-coffee_maker.st-finished .jura-signal { fill: #3ddc84; }
+.k-coffee_maker.st-attention .jura-signal { fill: #ffc15c; }
+.k-coffee_maker.st-error .jura-signal { fill: #ff625f; }
+.k-coffee_maker.st-unavailable .jura-signal { fill: #62707c; }
+@keyframes jura-cycle { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
