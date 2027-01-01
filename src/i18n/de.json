@@ -5614,7 +5614,19 @@
     "backup_off": "Notstromakku getrennt",
     "zone_fault": "Zonenstörung",
     "offline": "Offline",
-    "battery_low": "Batterie schwach"
+    "battery_low": "Batterie schwach",
+    "abode_on": "Ein",
+    "abode_off": "Aus",
+    "abode_battery_low": "Batterie schwach",
+    "disarmed": "Nicht scharf",
+    "armed_home": "Scharf · Zuhause",
+    "armed_away": "Scharf · Abwesend",
+    "connected": "Verbunden",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Batterie · Notstrom",
+    "battery_normal": "Batterie: OK",
+    "reported_clear": "Aus",
+    "temperature": "Temperatur"
   },
   "door_access": {
     "name": "Türzugang",

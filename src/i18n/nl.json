@@ -5614,7 +5614,19 @@
     "backup_off": "Noodaccu losgekoppeld",
     "zone_fault": "Zonestoring",
     "offline": "Offline",
-    "battery_low": "Batterij bijna leeg"
+    "battery_low": "Batterij bijna leeg",
+    "abode_on": "Aan",
+    "abode_off": "Uit",
+    "abode_battery_low": "Batterij bijna leeg",
+    "disarmed": "Niet ingeschakeld",
+    "armed_home": "Ingeschakeld · Thuis",
+    "armed_away": "Ingeschakeld · Afwezig",
+    "connected": "Verbonden",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Batterij · Back-up",
+    "battery_normal": "Batterij: OK",
+    "reported_clear": "Uit",
+    "temperature": "Temperatuur"
   },
   "door_access": {
     "name": "Deurtoegang",

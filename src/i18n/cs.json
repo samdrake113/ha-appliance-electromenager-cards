@@ -5614,7 +5614,19 @@
     "backup_off": "Záložní baterie odpojena",
     "zone_fault": "Porucha zóny",
     "offline": "Offline",
-    "battery_low": "Slabá baterie"
+    "battery_low": "Slabá baterie",
+    "abode_on": "Zapnuto",
+    "abode_off": "Vypnuto",
+    "abode_battery_low": "Slabá baterie",
+    "disarmed": "Nezajištěno",
+    "armed_home": "Zajištěno · Doma",
+    "armed_away": "Zajištěno · Pryč",
+    "connected": "Připojeno",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Baterie · Záloha",
+    "battery_normal": "Baterie: OK",
+    "reported_clear": "Vypnuto",
+    "temperature": "Teplota"
   },
   "door_access": {
     "name": "Přístup dveřmi",

@@ -5614,7 +5614,19 @@
     "backup_off": "Yedek pil bağlı değil",
     "zone_fault": "Bölge arızası",
     "offline": "Çevrimdışı",
-    "battery_low": "Düşük pil"
+    "battery_low": "Düşük pil",
+    "abode_on": "Açık",
+    "abode_off": "Kapalı",
+    "abode_battery_low": "Düşük pil",
+    "disarmed": "Kurulu değil",
+    "armed_home": "Kurulu · Evde",
+    "armed_away": "Kurulu · Dışarıda",
+    "connected": "Bağlı",
+    "disconnected": "Çevrimdışı",
+    "abode_battery_backup": "Pil · Yedek",
+    "battery_normal": "Pil: Tamam",
+    "reported_clear": "Kapalı",
+    "temperature": "Sıcaklık"
   },
   "door_access": {
     "name": "Kapı erişimi",

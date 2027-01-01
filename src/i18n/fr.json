@@ -5614,7 +5614,19 @@
     "backup_off": "Batterie de secours débranchée",
     "zone_fault": "Défaut de zone",
     "offline": "Hors ligne",
-    "battery_low": "Pile faible"
+    "battery_low": "Pile faible",
+    "abode_on": "Marche",
+    "abode_off": "Arrêt",
+    "abode_battery_low": "Pile faible",
+    "disarmed": "Non actif",
+    "armed_home": "Actif · À la maison",
+    "armed_away": "Actif · Absente",
+    "connected": "Connectée",
+    "disconnected": "Hors ligne",
+    "abode_battery_backup": "Batterie · Secours",
+    "battery_normal": "Batterie: OK",
+    "reported_clear": "Arrêt",
+    "temperature": "Température"
   },
   "door_access": {
     "name": "Accès de porte",

@@ -5614,7 +5614,19 @@
     "backup_off": "Batería de respaldo desconectada",
     "zone_fault": "Fallo de zona",
     "offline": "Sin conexión",
-    "battery_low": "Batería baja"
+    "battery_low": "Batería baja",
+    "abode_on": "Encendida",
+    "abode_off": "Apagada",
+    "abode_battery_low": "Batería baja",
+    "disarmed": "Desactivada",
+    "armed_home": "Activada · En casa",
+    "armed_away": "Activada · Fuera",
+    "connected": "Conectada",
+    "disconnected": "Sin conexión",
+    "abode_battery_backup": "Batería · Respaldo",
+    "battery_normal": "Batería: OK",
+    "reported_clear": "Apagado",
+    "temperature": "Temperatura"
   },
   "door_access": {
     "name": "Acceso de puerta",

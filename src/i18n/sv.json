@@ -5614,7 +5614,19 @@
     "backup_off": "Reservbatteri frånkopplat",
     "zone_fault": "Zonfel",
     "offline": "Offline",
-    "battery_low": "Lågt batteri"
+    "battery_low": "Lågt batteri",
+    "abode_on": "På",
+    "abode_off": "Av",
+    "abode_battery_low": "Lågt batteri",
+    "disarmed": "Ej larmad",
+    "armed_home": "Larmad · Hemma",
+    "armed_away": "Larmad · Borta",
+    "connected": "Ansluten",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Batteri · Reserv",
+    "battery_normal": "Batteri: OK",
+    "reported_clear": "Av",
+    "temperature": "Temperatur"
   },
   "door_access": {
     "name": "Dörråtkomst",

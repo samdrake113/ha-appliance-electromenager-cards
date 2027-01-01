@@ -5614,7 +5614,19 @@
     "backup_off": "Bateria zapasowa odłączona",
     "zone_fault": "Usterka strefy",
     "offline": "Offline",
-    "battery_low": "Niski poziom baterii"
+    "battery_low": "Niski poziom baterii",
+    "abode_on": "Włączone",
+    "abode_off": "Wyłączone",
+    "abode_battery_low": "Niski poziom baterii",
+    "disarmed": "Nieuzbrojony",
+    "armed_home": "Uzbrojony · W domu",
+    "armed_away": "Uzbrojony · Poza domem",
+    "connected": "Połączony",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Bateria · Zasilanie awaryjne",
+    "battery_normal": "Bateria: OK",
+    "reported_clear": "Wyłączony",
+    "temperature": "Temperatura"
   },
   "door_access": {
     "name": "Dostęp do drzwi",

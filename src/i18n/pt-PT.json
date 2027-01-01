@@ -5614,7 +5614,19 @@
     "backup_off": "Bateria de reserva desligada",
     "zone_fault": "Falha de zona",
     "offline": "Offline",
-    "battery_low": "Bateria fraca"
+    "battery_low": "Bateria fraca",
+    "abode_on": "Ligado",
+    "abode_off": "Desligado",
+    "abode_battery_low": "Bateria fraca",
+    "disarmed": "Desarmado",
+    "armed_home": "Armado · Em casa",
+    "armed_away": "Armado · Ausente",
+    "connected": "Ligada",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Bateria · Backup",
+    "battery_normal": "Bateria: OK",
+    "reported_clear": "Desligado",
+    "temperature": "Temperatura"
   },
   "door_access": {
     "name": "Acesso da porta",

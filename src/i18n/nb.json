@@ -5614,7 +5614,19 @@
     "backup_off": "Reservebatteri frakoblet",
     "zone_fault": "Sonefeil",
     "offline": "Frakoblet",
-    "battery_low": "Lavt batteri"
+    "battery_low": "Lavt batteri",
+    "abode_on": "På",
+    "abode_off": "Av",
+    "abode_battery_low": "Lavt batteri",
+    "disarmed": "Ikke aktivert",
+    "armed_home": "Aktivert · Hjemme",
+    "armed_away": "Aktivert · Borte",
+    "connected": "Tilkoblet",
+    "disconnected": "Frakoblet",
+    "abode_battery_backup": "Batteri · Reservekraft",
+    "battery_normal": "Batteri: OK",
+    "reported_clear": "Av",
+    "temperature": "Temperatur"
   },
   "door_access": {
     "name": "Døradgang",

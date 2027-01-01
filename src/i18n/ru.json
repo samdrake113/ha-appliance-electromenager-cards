@@ -5614,7 +5614,19 @@
     "backup_off": "Резервная батарея отключена",
     "zone_fault": "Неисправность зоны",
     "offline": "Нет связи",
-    "battery_low": "Батарея разряжена"
+    "battery_low": "Батарея разряжена",
+    "abode_on": "Вкл",
+    "abode_off": "Выкл",
+    "abode_battery_low": "Батарея разряжена",
+    "disarmed": "Снята с охраны",
+    "armed_home": "Под охраной · Дома",
+    "armed_away": "Под охраной · Не дома",
+    "connected": "Подключено",
+    "disconnected": "Нет связи",
+    "abode_battery_backup": "Батарея · Резервный выход",
+    "battery_normal": "Батарея: Норма",
+    "reported_clear": "Выкл",
+    "temperature": "Температура"
   },
   "door_access": {
     "name": "Доступ через дверь",

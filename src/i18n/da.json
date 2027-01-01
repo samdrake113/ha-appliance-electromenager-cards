@@ -5614,7 +5614,19 @@
     "backup_off": "Backupbatteri frakoblet",
     "zone_fault": "Zonefejl",
     "offline": "Offline",
-    "battery_low": "Lavt batteri"
+    "battery_low": "Lavt batteri",
+    "abode_on": "Tændt",
+    "abode_off": "Slukket",
+    "abode_battery_low": "Lavt batteri",
+    "disarmed": "Ikke aktiveret",
+    "armed_home": "Aktiveret · Hjemme",
+    "armed_away": "Aktiveret · Ude",
+    "connected": "Forbundet",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Batteri · Nødstrøm",
+    "battery_normal": "Batteri: OK",
+    "reported_clear": "Slukket",
+    "temperature": "Temperatur"
   },
   "door_access": {
     "name": "Døradgang",

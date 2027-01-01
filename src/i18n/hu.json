@@ -5614,7 +5614,19 @@
     "backup_off": "Tartalék akkumulátor leválasztva",
     "zone_fault": "Zónahiba",
     "offline": "Offline",
-    "battery_low": "Alacsony akkuszint"
+    "battery_low": "Alacsony akkuszint",
+    "abode_on": "Be",
+    "abode_off": "Ki",
+    "abode_battery_low": "Alacsony akkuszint",
+    "disarmed": "Nincs élesítve",
+    "armed_home": "Élesítve · Otthon",
+    "armed_away": "Élesítve · Távol",
+    "connected": "Csatlakoztatva",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Akkumulátor · Tartalék",
+    "battery_normal": "Akkumulátor: OK",
+    "reported_clear": "Ki",
+    "temperature": "Hőmérséklet"
   },
   "door_access": {
     "name": "Ajtóbeléptetés",

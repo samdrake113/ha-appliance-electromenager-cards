@@ -6892,6 +6892,100 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Abode verified front profiles: native panel and keypad connectivity.
+{const alarm=(v,b)=>mk('alarm_control_panel.abode',v,{battery_backup:b}),key=(v,n=false,l=false,t='Keypad')=>mk('binary_sensor.abode_keypad',v,{device_class:'connectivity',device_type:t,battery_low:l,no_response:n});
+ const common={extra_controls:[{entity:'alarm_control_panel.abode'}],extra_tiles:[{entity:'switch.s'}],tap_action:{action:'toggle'},title_tap_action:{action:'toggle'},hold_action:{action:'call-service'}};
+ const state=c=>c.el.shadowRoot.querySelector('ha-card').dataset.state,art=c=>c.el.shadowRoot.querySelector('.ab-hardware'),svg=c=>c.el.shadowRoot.querySelector('.ab-svg'),txt=c=>c.el.shadowRoot.querySelector('.ab-list').textContent;
+ const set=(c,...xs)=>{c.el.hass=hassOf(xs,'en')};
+ const safe=c=>!c.el.shadowRoot.querySelector('button,.ac-xc,.xled,.xk,.usp')&&!c.el._c.tap_action&&!c.el._c.title_tap_action&&!c.el._c.hold_action&&!c.el._c.extra_controls&&!c.el._c.extra_tiles;
+ for(const [model,w,h] of [['abode_gateway_gen2',43.18,195.58],['abode_iota',77.72,178.05]]) {
+   const c=card('alarm-device',{...common,model,entity_alarm:'alarm_control_panel.abode',entity_event:'event.bad',entity_status:'sensor.bad'},[alarm('armed_home',false)],'en'),original=art(c).innerHTML;
+   ok('Abode '+model+' exact front dimensions and finish',+art(c).dataset.width===w&&+art(c).dataset.height===h&&art(c).dataset.finish==='black-white');
+   ok('Abode '+model+' reported home arm only',state(c)==='armed_home'&&txt(c).includes('Armed')&&txt(c).includes('Home')&&txt(c).includes('Off'),txt(c));
+   set(c,alarm('armed_away',true));ok('Abode '+model+' reported away mode and active battery backup',state(c)==='armed_away'&&txt(c).includes('Away')&&txt(c).includes('On')&&art(c).innerHTML===original,txt(c));
+   set(c,alarm('disarmed',false));ok('Abode '+model+' reported disarm no physical motion',state(c)==='disarmed'&&txt(c).includes('Not armed')&&art(c).innerHTML===original);
+   set(c,alarm('triggered',true));ok('Abode '+model+' unsupported triggered state not shown as physical alarm',state(c)==='unavailable'&&!txt(c).includes('Triggered')&&!svg(c).classList.contains('armed_away'),txt(c));
+   set(c,alarm('unknown',true));ok('Abode '+model+' unknown state with stale backup suppressed',state(c)==='unavailable'&&txt(c).includes('—'));
+   set(c,alarm('armed_home','1'));ok('Abode '+model+' malformed backup rejected',state(c)==='armed_home'&&txt(c).includes('—'));
+   svg(c).dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok('Abode '+model+' no arm/unlock/siren actions',safe(c)&&!c.el._c.entity_event&&!c.el._c.entity_status&&c.h.calls.length===0);
+   const hState=hassOf([alarm('armed_away',false)],'en');hState.entities={'alarm_control_panel.abode':{entity_id:'alarm_control_panel.abode',platform:'wrong',device_id:'A'}};c.el.hass=hState;ok('Abode '+model+' nonnative platform rejected',state(c)==='unavailable');
+   c.el.remove();
+ }
+ const k=card('alarm-device',{...common,model:'abode_keypad_2',entity_status:'binary_sensor.abode_keypad',entity_alarm:'alarm_control_panel.abode'},[key('on')],'en'),ko=art(k).innerHTML;
+ ok('Abode Keypad 2 exact static front',art(k).dataset.finish==='white-black'&&+art(k).dataset.width===145&&+art(k).dataset.height===80);
+ ok('Abode Keypad 2 actual native connected, not alarm',state(k)==='connected'&&txt(k).includes('Connected')&&txt(k).includes('Off')&&!k.el._c.entity_alarm,txt(k));
+ set(k,key('off',false,true));ok('Abode Keypad 2 raw disconnected and low battery',state(k)==='disconnected'&&svg(k).classList.contains('battery-low')&&txt(k).includes('On')&&art(k).innerHTML===ko);
+ set(k,key('on',true,true));ok('Abode Keypad 2 no_response overrides stale On/low battery',state(k)==='unavailable'&&!svg(k).classList.contains('battery-low')&&txt(k).includes('—'));
+ set(k,key('on',null,false));ok('Abode Keypad 2 missing boolean rejected',state(k)==='unavailable');
+ set(k,key('on',false,false,'Siren'));ok('Abode Keypad 2 other connectivity type rejected',state(k)==='unavailable');
+ svg(k).dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok('Abode Keypad 2 physical controls not actionable',safe(k)&&k.h.calls.length===0);k.el.remove();
+}
+
+// SimpliSafe exact read-only alarm-device fronts
+{
+ const baseModels=['simplisafe_base_v2','simplisafe_base_v3_cloud','simplisafe_base_v3_obsidian'];
+ const batteryModels=['simplisafe_keypad_cloud','simplisafe_keypad_obsidian','simplisafe_sskf3','simplisafe_sspb3'];
+ const sirens=['simplisafe_ssws3','simplisafe_ca003'];
+ const temp=['simplisafe_ssfs3'];
+ const fmt={device_class:'battery'},TEMP={device_class:'temperature',unit_of_measurement:'°F'};
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const checkFront=(c,m)=>{const g=c.sr.querySelector('svg.ss-front');ok(m+' exact front and finish',g?.dataset.model===m&&g.dataset.view==='front'&&g.dataset.finish===(/obsidian|sskf3/.test(m)?'black':'white')&&c.sr.querySelector('.title').textContent.includes('SimpliSafe'))};
+ const base=(m,st,opts={})=>card('alarm-device',{model:m,entity_alarm:'alarm_control_panel.a',...opts},[mk('alarm_control_panel.a',st,{supported_features:63})],'en');
+ const cls=c=>c.sr.querySelector('ha-card').classList, cue=c=>getComputedStyle(c.sr.querySelector('.ss-cue')).animationName, badge=c=>c.sr.querySelector('.badge').textContent;
+ const editor=(c,m)=>{const e=c.el.constructor.getConfigElement();e.setConfig({model:m});e.hass=c.h;ok(m+' editor presents named model',e.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options.some(o=>o.value===m))};
+ for(const m of baseModels){
+  let c=base(m,'disarmed');checkFront(c,m);ok(m+' disarmed reported only',cls(c).contains('ss-clear')&&badge(c)==='Disarmed'&&cue(c)==='none');
+  for(const state of ['armed_away','armed_home'])ok(m+' '+state,cls(base(m,state)).contains('ss-armed')&&cue(base(m,state))==='none');
+  for(const state of ['arming','pending'])ok(m+' '+state,cls(base(m,state)).contains('ss-pending')&&cue(base(m,state))===(reduced?'none':'ss-pulse'));
+  c=base(m,'triggered');ok(m+' trigger not physical siren',cls(c).contains('ss-alarm')&&cue(c)===(reduced?'none':'ss-pulse'));
+  ok(m+' invalid and unknown not armed or clear',cls(base(m,'unavailable')).contains('ss-unavailable')&&cls(base(m,'weird')).contains('ss-unavailable'));
+  ok(m+' user disabled animation',cue(base(m,'triggered',{animations:false}))==='none');
+  c.sr.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok(m+' read only no buttons no services',!c.sr.querySelector('button')&&c.h.calls.length===0);editor(c,m);
+  document.querySelectorAll('appliance-alarm-device-card').forEach(e=>e.remove());
+ }
+ for(const m of [...batteryModels,...sirens,...temp]){
+  const isSiren=sirens.includes(m),isTemp=temp.includes(m);
+  const create=(state='off',b='off',a={device_class:'safety'},bat=fmt,ta=TEMP)=>card('alarm-device',{model:m,entity_battery:'binary_sensor.b',entity_status:'binary_sensor.a',entity_temperature:'sensor.t',entity_alarm:'alarm_control_panel.a'},[mk('binary_sensor.b',b,bat),mk('binary_sensor.a',state,a),mk('sensor.t',isTemp?state:62,ta),mk('alarm_control_panel.a','armed_away')],'en');
+  let c=create(isTemp?'62':'off');checkFront(c,m);
+  ok(m+' normal mapped state no guessed alarm',cls(c).contains('ss-clear')&&cue(c)==='none',badge(c));
+  ok(m+' battery binary not numeric percent',c.sr.querySelector('[data-k=battery] .v').textContent.includes('Battery')&&!c.sr.querySelector('[data-k=battery] .v').textContent.includes('%'));
+  ok(m+' reported low battery',cls(create(isTemp?'62':'off','on')).contains('ss-low'));
+  ok(m+' invalid battery unknown',create(isTemp?'62':'off','unavailable').sr.querySelector('[data-k=battery] .v').textContent==='Unavailable');
+  if(isSiren){c=create('on');ok(m+' reported safety alert',cls(c).contains('ss-alarm')&&cue(c)===(reduced?'none':'ss-pulse'));ok(m+' invalid safety class unknown',cls(create('off','off',{device_class:'motion'})).contains('ss-unavailable'))}
+  if(isTemp){ok(m+' measured native Fahrenheit not inferred freeze',badge(c).includes('62 °F')&&cls(create('-3')).contains('ss-clear'));ok(m+' invalid temperature unit unavailable',cls(create('62','off',{device_class:'safety'},fmt,{device_class:'temperature',unit_of_measurement:'V'})).contains('ss-unavailable'))}
+  if(!isTemp&&!isSiren)ok(m+' unknown battery not ready even mapped panel armed',cls(create('off','unknown')).contains('ss-unavailable')&&!cls(create('off','off')).contains('ss-armed'));
+  c.sr.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));ok(m+' no buttons or services',!c.sr.querySelector('button')&&c.h.calls.length===0);editor(c,m);
+  document.querySelectorAll('appliance-alarm-device-card').forEach(e=>e.remove());
+ }
+}
+
+
+// Alarm-device category union: exact 13 new and 5 legacy, strict native manual mapping and no commands.
+{
+ const keys=["abode_gateway_gen2", "abode_iota", "abode_keypad_2", "simplisafe_base_v2", "simplisafe_base_v3_cloud", "simplisafe_base_v3_obsidian", "simplisafe_keypad_cloud", "simplisafe_keypad_obsidian", "simplisafe_sskf3", "simplisafe_sspb3", "simplisafe_ssws3", "simplisafe_ca003", "simplisafe_ssfs3"];
+ const legacy=['unifi_keyfob','unifi_keyfob_numbers','unifi_alarm_keypad','unifi_alarm_hub','unifi_relay'];
+ const editor=model=>{const ed=document.createElement('appliance-alarm-device-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model});return ed.querySelector('ha-form')};
+ const opts=f=>f.schema.find(x=>x.name==='model').selector.select.options.map(o=>o.value);
+ const all=opts(editor(legacy[0]));
+ ok('alarm-device category unique 13+5 choices',all.length===18&&new Set(all).size===18&&[...keys,...legacy].every(k=>all.includes(k)),all.join(','));
+ for(const k of keys){let form=editor(k);ok('alarm-device category complete selector and no native controls '+k,opts(form).join()===all.join()&&!form.schema.some(x=>['extra_controls','extra_tiles','outputs','inputs','tap_action','entity_event'].includes(x.name)));}
+ const h=hassOf([mk('alarm_control_panel.a','armed_away'),mk('binary_sensor.b','off',{device_class:'battery'}),mk('binary_sensor.s','on',{device_class:'safety'}),mk('sensor.t','19',{device_class:'temperature',unit_of_measurement:'°C'})],'en');
+ h.entities=Object.fromEntries(Object.values(h.states).map(s=>[s.entity_id,{entity_id:s.entity_id,platform:'simplisafe',device_id:'A'}]));
+ const el=document.createElement('appliance-alarm-device-card');document.getElementById('g').append(el);
+ const evil={tap_action:{action:'call-service',service:'alarm_control_panel.alarm_disarm'},hold_action:{action:'toggle'},title_tap_action:{action:'toggle'},extra_controls:[{entity:'siren.bad'}],extra_tiles:[{entity:'switch.bad'}],outputs:['switch.bad'],entity_event:'event.bad'};
+ for(const [model,entity,cls] of [['simplisafe_base_v3_cloud','entity_alarm','ss-armed'],['simplisafe_keypad_cloud','entity_battery','ss-clear'],['simplisafe_ssws3','entity_status','ss-alarm'],['simplisafe_ssfs3','entity_temperature','ss-clear']]){
+  const id={entity_alarm:'alarm_control_panel.a',entity_battery:'binary_sensor.b',entity_status:'binary_sensor.s',entity_temperature:'sensor.t'}[entity];
+  el.setConfig({...evil,model,device:'A',[entity]:id});el.hass=h;
+  const r=el.shadowRoot,card=r.querySelector('ha-card');r.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  ok('alarm-device category native exact report and no actions '+model,card.classList.contains(cls)&&!r.querySelector('button,.ac-xc')&&!h.calls.length&&!el._c.tap_action&&!el._c.title_tap_action&&!el._c.outputs&&!el._c.entity_event&&!el._c.extra_controls?.length);
+  el.setConfig({...evil,model,device:'B',[entity]:id});el.hass=h;ok('alarm-device category different device rejected '+model,el.shadowRoot.querySelector('ha-card').classList.contains('ss-unavailable'));
+  el.setConfig({...evil,model,device:'A',[entity]:false});el.hass=h;ok('alarm-device category manual false not discovered '+model,el._c[entity]===false&&el.shadowRoot.querySelector('ha-card').classList.contains('ss-unavailable'));
+  const other={...h,entities:{...h.entities,[id]:{...h.entities[id],platform:'other'}}};el.setConfig({model,[entity]:id});el.hass=other;ok('alarm-device category wrong platform not device state '+model,el.shadowRoot.querySelector('ha-card').classList.contains('ss-unavailable'));
+ }
+ el.setConfig({model:'abode_mini_door_window'});el.hass=h;ok('alarm-device category contact model remains separate kind',el._c.model==='unifi_keyfob'&&!el.shadowRoot.querySelector('.ab-hardware'));
+ el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
