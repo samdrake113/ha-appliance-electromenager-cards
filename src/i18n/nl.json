@@ -789,6 +789,12 @@
     "health": "Gezondheid"
   },
   "ev_charger": {
+    "oe_sleeping": "Slaapstand",
+    "oe_disabled": "Uitgeschakeld",
+    "oe_fault": "Storing",
+    "oe_current": "Gemeten stroom",
+    "oe_unknown": "Onbekend",
+    "oe_unavailable": "Niet beschikbaar",
     "name": "Laadpaal",
     "power": "Vermogen",
     "energy": "Sessie",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Retourtemperatuur",
     "entity_runtime": "Looptijd",
     "entity_scop": "SCOP",
+    "entity_oe_status": "OpenEVSE-status (enum-sensor)",
+    "entity_oe_current": "OpenEVSE gemeten stroom",
     "entity_session_energy": "Sessie-energie",
     "entity_soc": "Laadtoestand",
     "entity_calibration": "Volgende kalibratie (datumsensor)",

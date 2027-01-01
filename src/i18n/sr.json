@@ -789,6 +789,12 @@
     "health": "Здравље"
   },
   "ev_charger": {
+    "oe_sleeping": "Мировање",
+    "oe_disabled": "Онемогућено",
+    "oe_fault": "Грешка",
+    "oe_current": "Измерена струја",
+    "oe_unknown": "Непознато",
+    "oe_unavailable": "Недоступно",
     "name": "Пуњач за EV",
     "power": "Снага",
     "energy": "Сесија",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Температура поврата",
     "entity_runtime": "Време рада",
     "entity_scop": "SCOP",
+    "entity_oe_status": "Стање OpenEVSE (enum сензор)",
+    "entity_oe_current": "Измерена струја OpenEVSE",
     "entity_session_energy": "Енергија сесије",
     "entity_soc": "Стање напуњености",
     "entity_calibration": "Следећа калибрација (сензор датума)",

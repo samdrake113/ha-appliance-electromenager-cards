@@ -789,6 +789,12 @@
     "health": "Zdraví"
   },
   "ev_charger": {
+    "oe_sleeping": "Spánek",
+    "oe_disabled": "Zakázáno",
+    "oe_fault": "Porucha",
+    "oe_current": "Měřený proud",
+    "oe_unknown": "Neznámé",
+    "oe_unavailable": "Nedostupné",
     "name": "Nabíječka EV",
     "power": "Výkon",
     "energy": "Relace",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Teplota zpátečky",
     "entity_runtime": "Doba běhu",
     "entity_scop": "SCOP",
+    "entity_oe_status": "Stav OpenEVSE (výčtový senzor)",
+    "entity_oe_current": "Měřený proud OpenEVSE",
     "entity_session_energy": "Energie relace",
     "entity_soc": "Stav nabití",
     "entity_calibration": "Další kalibrace (senzor data)",

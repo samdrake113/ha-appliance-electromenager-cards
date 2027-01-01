@@ -789,6 +789,12 @@
     "health": "Zustand"
   },
   "ev_charger": {
+    "oe_sleeping": "Ruhezustand",
+    "oe_disabled": "Deaktiviert",
+    "oe_fault": "Fehler",
+    "oe_current": "Gemessener Strom",
+    "oe_unknown": "Unbekannt",
+    "oe_unavailable": "Nicht verfügbar",
     "name": "Wallbox",
     "power": "Leistung",
     "energy": "Ladevorgang",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Rücklauftemperatur",
     "entity_runtime": "Laufzeit",
     "entity_scop": "SCOP",
+    "entity_oe_status": "OpenEVSE-Status (Enumsensor)",
+    "entity_oe_current": "OpenEVSE gemessener Strom",
     "entity_session_energy": "Energie der Sitzung",
     "entity_soc": "Ladezustand",
     "entity_calibration": "Nächste Kalibrierung (Datumssensor)",

@@ -789,6 +789,12 @@
     "health": "Salud"
   },
   "ev_charger": {
+    "oe_sleeping": "En reposo",
+    "oe_disabled": "Desactivado",
+    "oe_fault": "Fallo",
+    "oe_current": "Corriente medida",
+    "oe_unknown": "Desconocido",
+    "oe_unavailable": "No disponible",
     "name": "Cargador de coche eléctrico",
     "power": "Potencia",
     "energy": "Sesión",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Temperatura de retorno",
     "entity_runtime": "Tiempo de marcha",
     "entity_scop": "SCOP",
+    "entity_oe_status": "Estado OpenEVSE (sensor enumerado)",
+    "entity_oe_current": "Corriente medida OpenEVSE",
     "entity_session_energy": "Energía de la sesión",
     "entity_soc": "Estado de carga",
     "entity_calibration": "Próxima calibración (sensor de fecha)",

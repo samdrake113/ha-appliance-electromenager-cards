@@ -789,6 +789,12 @@
     "health": "Salute"
   },
   "ev_charger": {
+    "oe_sleeping": "In sospensione",
+    "oe_disabled": "Disabilitato",
+    "oe_fault": "Guasto",
+    "oe_current": "Corrente misurata",
+    "oe_unknown": "Sconosciuto",
+    "oe_unavailable": "Non disponibile",
     "name": "Colonnina di ricarica",
     "power": "Potenza",
     "energy": "Sessione",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Temperatura di ritorno",
     "entity_runtime": "Tempo di funzionamento",
     "entity_scop": "SCOP",
+    "entity_oe_status": "Stato OpenEVSE (sensore enum)",
+    "entity_oe_current": "Corrente misurata OpenEVSE",
     "entity_session_energy": "Energia della sessione",
     "entity_soc": "Stato di carica",
     "entity_calibration": "Prossima calibrazione (sensore data)",

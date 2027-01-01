@@ -789,6 +789,12 @@
     "health": "Saúde"
   },
   "ev_charger": {
+    "oe_sleeping": "Em repouso",
+    "oe_disabled": "Desativado",
+    "oe_fault": "Falha",
+    "oe_current": "Corrente medida",
+    "oe_unknown": "Desconhecido",
+    "oe_unavailable": "Indisponível",
     "name": "Carregador de veículo elétrico",
     "power": "Potência",
     "energy": "Sessão",
@@ -1309,6 +1315,8 @@
     "entity_return_temp": "Temperatura de retorno",
     "entity_runtime": "Tempo de funcionamento",
     "entity_scop": "SCOP",
+    "entity_oe_status": "Estado OpenEVSE (sensor enumerado)",
+    "entity_oe_current": "Corrente medida OpenEVSE",
     "entity_session_energy": "Energia da sessão",
     "entity_soc": "Estado de carga",
     "entity_calibration": "Próxima calibração (sensor de data)",

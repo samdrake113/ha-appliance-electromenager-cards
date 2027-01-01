@@ -789,6 +789,12 @@
     "health": "Стан"
   },
   "ev_charger": {
+    "oe_sleeping": "Режим сну",
+    "oe_disabled": "Вимкнено",
+    "oe_fault": "Несправність",
+    "oe_current": "Виміряний струм",
+    "oe_unknown": "Невідомо",
+    "oe_unavailable": "Недоступно",
     "name": "Зарядна станція для EV",
     "power": "Потужність",
     "energy": "Сесія",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Температура зворотної лінії",
     "entity_runtime": "Час роботи",
     "entity_scop": "SCOP",
+    "entity_oe_status": "Стан OpenEVSE (датчик переліку)",
+    "entity_oe_current": "Виміряний струм OpenEVSE",
     "entity_session_energy": "Енергія сесії",
     "entity_soc": "Рівень заряду",
     "entity_calibration": "Наступне калібрування (датчик дати)",

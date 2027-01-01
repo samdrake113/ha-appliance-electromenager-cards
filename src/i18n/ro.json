@@ -789,6 +789,12 @@
     "health": "Sănătate"
   },
   "ev_charger": {
+    "oe_sleeping": "În repaus",
+    "oe_disabled": "Dezactivat",
+    "oe_fault": "Defecțiune",
+    "oe_current": "Curent măsurat",
+    "oe_unknown": "Necunoscut",
+    "oe_unavailable": "Indisponibil",
     "name": "Stație de încărcare",
     "power": "Putere",
     "energy": "Sesiune",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Temperatură retur",
     "entity_runtime": "Timp de funcționare",
     "entity_scop": "SCOP",
+    "entity_oe_status": "Stare OpenEVSE (senzor enum)",
+    "entity_oe_current": "Curent măsurat OpenEVSE",
     "entity_session_energy": "Energia sesiunii",
     "entity_soc": "Nivel de încărcare",
     "entity_calibration": "Următoarea calibrare (senzor de dată)",

@@ -262,6 +262,47 @@ const EVX_CSS = `
       @media (prefers-reduced-motion: reduce) { .evxs, .evxs * { animation:none !important; transition:none !important; } }
 `;
 
+// OEM Advanced Series clear polycarbonate enclosure, current colour-screen or legacy two-line display.
+// Plug standards share the same cabinet; front shows only fixed glands, not a cable route.
+const OPENEVSE_MODELS = {
+  openevse_advanced_48a_j1772:{label:'OpenEVSE Advanced 48A J1772, clear / teal',legacy:false},
+  openevse_advanced_48a_nacs:{label:'OpenEVSE Advanced 48A NACS, clear / teal',legacy:false},
+  openevse_advanced_kit_35:{label:'OpenEVSE Advanced kit, OEM 3.5-inch enclosure',legacy:false},
+  openevse_advanced_40a_legacy:{label:'OpenEVSE Advanced 40A, original LCD',legacy:true},
+};
+const OPENEVSE_STATES = {
+  charging:'charging',connected:'plugged',not_connected:'disconnected',sleeping:'oe_sleeping',disabled:'oe_disabled',
+  diode_check_failed:'oe_diode_check_failed',gfci_fault:'oe_gfci_fault',gfci_self_test_failure:'oe_gfci_self_test_failure',
+  no_ground:'oe_no_ground',over_temperature:'oe_over_temperature',stuck_relay:'oe_stuck_relay',vent_required:'oe_vent_required'
+};
+const openEvseFront = (m) => `<svg class="oe-portrait" viewBox="0 0 300 370" role="img" aria-label="${esc(m.label)}">
+ <defs>
+  <linearGradient id="oe-clear" x2="1" y2=".8"><stop stop-color="#859394" stop-opacity=".92"/><stop offset=".12" stop-color="#d4dbd4" stop-opacity=".8"/><stop offset=".47" stop-color="#5a6d70" stop-opacity=".8"/><stop offset=".84" stop-color="#a7b2af" stop-opacity=".9"/><stop offset="1" stop-color="#727e7e"/></linearGradient>
+  <linearGradient id="oe-teal" x2=".65" y2="1"><stop stop-color="#9ebfc4"/><stop offset=".3" stop-color="#709fa6"/><stop offset="1" stop-color="#3b7380"/></linearGradient>
+  <linearGradient id="oe-screen" x2="1" y2="1"><stop stop-color="#13282f"/><stop offset=".65" stop-color="#071318"/><stop offset="1" stop-color="#1a333c"/></linearGradient>
+  <pattern id="oe-circuit" width="86" height="78" patternUnits="userSpaceOnUse">
+   <g fill="none" stroke="#d7e6dc" stroke-width="2" opacity=".15"><path d="M3 12h16v12h13v20h25v13h29M0 38h12v15h16v18M45 0v14h25v17h12M19 0v11m34 8h10m-13 34h15v20"/><path d="M8 5v7m11 22v13m60-38v15"/></g>
+   <g fill="#deebe2" opacity=".16"><rect x="29" y="15" width="8" height="8"/><rect x="5" y="58" width="9" height="9"/><rect x="58" y="45" width="8" height="8"/><circle cx="76" cy="33" r="3"/><circle cx="43" cy="63" r="4"/></g>
+  </pattern>
+ </defs>
+ <ellipse cx="150" cy="348" rx="103" ry="9" fill="#152228" opacity=".16"/>
+ <g fill="#20272b" stroke="#0b1013"><path d="M92 326h36v26q-1 9-9 9h-18q-9 0-9-9z"/><path d="M173 326h36v26q-1 9-9 9h-18q-9 0-9-9z"/></g>
+ <g stroke="#4d5456" stroke-width="2"><path d="M96 339h28m-28 5h28m-28 5h28M177 339h28m-28 5h28m-28 5h28"/></g>
+ <rect x="49" y="8" width="202" height="326" rx="20" fill="#404e50" opacity=".5"/>
+ <rect x="48" y="7" width="204" height="328" rx="19" fill="url(#oe-clear)" stroke="#879398" stroke-width="2"/>
+ <rect x="56" y="15" width="188" height="312" rx="15" fill="#405154" stroke="#d3d8d3" stroke-opacity=".75" stroke-width="2"/>
+ <path d="M61 30v266q0 20 14 22M239 29v271q0 13-14 18" fill="none" stroke="#e9e7d7" stroke-opacity=".65" stroke-width="2"/>
+ <rect x="62" y="22" width="176" height="293" rx="7" fill="url(#oe-teal)" stroke="#748e91"/>
+ <rect x="62" y="22" width="176" height="293" rx="7" fill="url(#oe-circuit)"/>
+ <path d="M63 24h174v72L63 196Z" fill="#fff" opacity=".055"/>
+ ${[23,170,316].flatMap(y=>[57,243].map(x=>`<g transform="translate(${x} ${y})"><circle r="5.6" fill="#b6bdb7" opacity=".86" stroke="#5a6b6c"/><circle r="3" fill="#6e7774"/><path d="M-2 0h4M0-2v4" stroke="#d9ddd6" stroke-width=".8"/></g>`)).join('')}
+ ${m.legacy?'<rect x="105" y="46" width="90" height="25" rx="1" fill="#070a0b" stroke="#3d4c4f"/><rect x="108" y="49" width="84" height="19" fill="url(#oe-screen)"/><path d="M143 104h14l3 4v12h-20v-12z" fill="#dae6e1" opacity=".74"/><path d="M144 110h12m-12 3h12m-12 3h12" stroke="#567b80"/>':'<rect x="82" y="47" width="136" height="92" fill="#182328" stroke="#c8d5cf" stroke-width="2"/><rect x="86" y="51" width="128" height="84" fill="url(#oe-screen)"/><path d="M89 54h122v2H89Z" fill="#96c0c5" opacity=".2"/>'}
+ <rect x="111" y="250" width="125" height="36" rx="2" fill="#ece9cf" stroke="#cad1c4"/>
+ <g transform="translate(123 268)" fill="#468091"><path d="M-3-9h6l1 3 3 1 3-1 3 5-3 2v3l2 2-3 5-3-1-3 1-1 3h-6l-1-3-3-1-3 1-3-5 2-2V1l-3-2 3-5 3 1 3-1z" transform="scale(.7)"/><circle r="3" fill="#ece9cf"/></g>
+ <text x="178" y="274" font-family="Georgia,serif" font-size="16" fill="#243536" text-anchor="middle" textLength="92" lengthAdjust="spacingAndGlyphs">OpenEVSE</text>
+ <!-- Exterior state indicator belongs to the card, not to the physical LCD. -->
+ <g class="oe-indicator" transform="translate(268 27)"><circle r="12" fill="#6e8c94" opacity=".18"/><circle class="oe-pulse" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle r="3.8" fill="currentColor"/></g>
+</svg>`;
 class ApplianceEvChargerCard extends HTMLElement {
   // option `device` (see core/device.js)
   static get deviceRules() {
@@ -296,7 +337,10 @@ class ApplianceEvChargerCard extends HTMLElement {
         { name: 'entity_session_start', selector: { entity: { domain: ['sensor', 'input_datetime'] } } },
         { name: 'entity_charge_limit', selector: { entity: { domain: ['sensor', 'number', 'input_number'] } } },
         { name: 'car_model', selector: { select: { mode: 'dropdown', options: [{ value: 'generic', label: 'Voiture de profil (dessin) / Drawn car' }, { value: 'zoe', label: 'Renault Zoé (photo)' }, { value: 'id3', label: 'Volkswagen ID.3 (photo)' }, { value: 'scenic', label: 'Renault Scénic E-Tech (photo)' }, { value: 'puma', label: 'Ford Puma Gen-E jaune (photo)' }, { value: 'megane', label: 'Renault Mégane E-Tech (photo)' }, { value: 'tesla_y', label: 'Tesla Model Y blanche (photo) / White' }] } } },
-        { name: 'charger_model', selector: { select: { mode: 'dropdown', options: [{ value: 'green_up', label: "Legrand Green'up sur pied (photo) / Pedestal" }, { value: 'schneider', label: 'Schneider Charge murale (photo) / Wall box' }, { value: 'keba_p30', label: 'KEBA KeContact P30 PV Edition (photo) / Wall box' }, { value: 'green_up_wall', label: "Legrand Green'up prise murale (photo) / Wall socket" }, { value: 'green_up_home', label: "Legrand Green'up Home 7,4 kW (photo) / Wall box" }, { value: 'wallbox', label: 'Wallbox murale (dessin) / Drawn wallbox' }, ...Object.keys(CHARGERS).map((value) => ({ value, label: CHARGERS[value].label }))] } } },
+        { name: 'charger_model', selector: { select: { mode: 'dropdown', options: [{ value: 'green_up', label: "Legrand Green'up sur pied (photo) / Pedestal" }, { value: 'schneider', label: 'Schneider Charge murale (photo) / Wall box' }, { value: 'keba_p30', label: 'KEBA KeContact P30 PV Edition (photo) / Wall box' }, { value: 'green_up_wall', label: "Legrand Green'up prise murale (photo) / Wall socket" }, { value: 'green_up_home', label: "Legrand Green'up Home 7,4 kW (photo) / Wall box" }, { value: 'wallbox', label: 'Wallbox murale (dessin) / Drawn wallbox' }, ...Object.keys(CHARGERS).map((value) => ({ value, label: CHARGERS[value].label })), ...Object.entries(OPENEVSE_MODELS).map(([value,m])=>({value,label:m.label}))] } } },
+        { name: 'entity_session_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },
+        { name: 'entity_oe_status', selector: { entity: { domain: 'sensor', device_class: 'enum' } } },
+        { name: 'entity_oe_current', selector: { entity: { domain: 'sensor', device_class: 'current' } } },
         { name: 'entity_plugged', selector: { entity: { domain: ['binary_sensor', 'switch', 'sensor'] } } },
         { name: 'entity_climate', selector: { entity: { domain: ['climate', 'binary_sensor', 'switch', 'sensor'] } } },
         { name: 'entity_doors', selector: { entity: { domain: ['binary_sensor', 'cover', 'sensor'], multiple: true } } },
@@ -336,11 +380,18 @@ class ApplianceEvChargerCard extends HTMLElement {
   }
 
   setConfig(config) {
+    // Select the explicit inputs from the user's config, rather than device discovery.
+    if (Object.hasOwn(OPENEVSE_MODELS, config.charger_model) && this._dvIn) config = this._dvIn;
     if (window.applianceSize) window.applianceSize(this, config);
     this._config = { show_power: true, show_energy: true, show_soc: true, show_status: true, show_duration: true, show_cost: true,
       max_power: 7400, price_per_kwh: 0.2, car_color: '#3d6fb6', show_climate: true, show_doors: true, show_miles: true,
            car_model: 'generic', show_miles: true, ...config };
+    if (Object.hasOwn(OPENEVSE_MODELS,this._config.charger_model)) {
+      // Native OpenEVSE is deliberately read-only, including opt-in generic controls/actions.
+      for (const k of ['extra_controls','extra_tiles','tap_action','hold_action','double_tap_action','title_tap_action','status_tap_action']) delete this._config[k];
+    }
     this._built = false; this._build();
+    if (this.isConnected) this._setupOpenEvseVisibility();
   }
   set hass(h) {
     this._hass = h;
@@ -351,8 +402,15 @@ class ApplianceEvChargerCard extends HTMLElement {
   }
   getCardSize() { return 5; }
   getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
-  connectedCallback() { this._timer = setInterval(() => this._update(), 30000); } // rafraîchit la durée
-  disconnectedCallback() { clearInterval(this._timer); }
+  connectedCallback() { this._timer = setInterval(() => this._update(), 30000); this._setupOpenEvseVisibility(); } // rafraîchit la durée
+  disconnectedCallback() { clearInterval(this._timer); this._oeObserver?.disconnect(); this._oeObserver=null; }
+  _setupOpenEvseVisibility() {
+    this._oeObserver?.disconnect(); this._oeObserver=null; this.removeAttribute('offscreen');
+    if (Object.hasOwn(OPENEVSE_MODELS,this._config?.charger_model) && typeof IntersectionObserver!=='undefined') {
+      this._oeObserver=new IntersectionObserver(entries=>{for(const e of entries)this.toggleAttribute('offscreen',!e.isIntersecting);});
+      this._oeObserver.observe(this);
+    }
+  }
   _t(k) { return (I18N_EV[lang(this._hass, this._config)] || I18N_EV.en)[k] ?? I18N_EV.en[k] ?? k; }
   // libellé perso (option labels) sinon traduction
   _l(k) { const L = this._config && this._config.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
@@ -399,8 +457,56 @@ class ApplianceEvChargerCard extends HTMLElement {
     `;
   }
 
+  _buildOpenEvse() {
+    const c=this._config, m=OPENEVSE_MODELS[c.charger_model];
+    this.shadowRoot.innerHTML=`<style>
+      :host{display:block;height:100%;container-type:inline-size}ha-card{box-sizing:border-box;height:100%;padding:10px;overflow:hidden}
+      .title{font-weight:600;font-size:1rem;text-align:center;overflow-wrap:anywhere;margin:0 0 5px}
+      .oe-portrait{display:block;width:min(100%,220px);height:auto;margin:auto;max-width:calc(100% * var(--illus-scale,1))}
+      .oe-indicator{color:#889399}.oe-indicator[data-state="charging"]{color:#20a5d9}.oe-indicator[data-state="plugged"]{color:#35b783}
+      .oe-indicator[data-state="fault"]{color:#e16b45}.oe-indicator[data-active="true"] .oe-pulse{animation:oe-pulse 1.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+      @keyframes oe-pulse{50%{opacity:.3;transform:scale(1.24)}}
+      :host([offscreen]) .oe-pulse,:host([no-animation]) .oe-pulse{animation:none!important}
+      @media(prefers-reduced-motion:reduce){.oe-pulse{animation:none!important}}
+      .oe-status{text-align:center;font-size:.85rem;font-weight:600;margin:2px 0 8px;overflow-wrap:anywhere}
+      .oe-stats[hidden]{display:none}.oe-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,75px),1fr));gap:5px}
+      .oe-tile{background:var(--ac-tile-bg,rgba(127,127,127,.09));padding:5px 2px;border-radius:8px;text-align:center;min-width:0;overflow-wrap:anywhere}
+      .oe-tile b{display:block;font-size:.9rem}.oe-tile span{font-size:.72rem;opacity:.75}
+      @container(max-width:180px){ha-card{padding:5px}.title{font-size:.82rem}.oe-status{font-size:.75rem}.oe-tile b{font-size:.8rem}}
+    </style><ha-card><div class="title">${esc(c.name||m.label)}</div>${openEvseFront(m)}<div class="oe-status" role="status"></div><div class="oe-stats"></div></ha-card>`;
+    this._built=true;
+    this._updateOpenEvse();
+  }
+
+  _updateOpenEvse() {
+    if (!this._built || !this._hass) return;
+    const c=this._config,r=this.shadowRoot,S=this._hass.states||{};
+    const measure=(id,units)=>{
+      if(typeof id!=='string'||!id.startsWith('sensor.'))return null;
+      const s=S[id];if(!s||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(String(s.state??'').trim())||!Object.hasOwn(units,s.attributes?.unit_of_measurement))return null;
+      const v=Number(s.state)*units[s.attributes.unit_of_measurement];return Number.isFinite(v)&&v>=0?v:null;
+    };
+    const reported=typeof c.entity_oe_status==='string'&&c.entity_oe_status.startsWith('sensor.')?S[c.entity_oe_status]?.state:undefined;
+    const key=Object.hasOwn(OPENEVSE_STATES,reported)?OPENEVSE_STATES[reported]:reported==='unavailable'?'oe_unavailable':'oe_unknown';
+    const fault=['diode_check_failed','gfci_fault','gfci_self_test_failure','no_ground','over_temperature','stuck_relay','vent_required'].includes(reported);
+    const power=measure(c.entity_power,{mW:.001,W:1,kW:1000}),energy=measure(c.entity_session_energy,{Wh:.001,kWh:1}),current=measure(c.entity_oe_current,{A:1,mA:.001});
+    const ind=r.querySelector('.oe-indicator');ind.dataset.state=fault?'fault':key;
+    ind.dataset.active=String(key==='charging'&&(!c.entity_power||power!==null&&power>0)&&(!c.entity_oe_current||current!==null&&current>0));
+    const t=r.querySelector('.oe-status');
+    // Preserve the exact HA fault code; use native localized display when available.
+    t.textContent=fault ? this._t('oe_fault')+' — '+(typeof this._hass.formatEntityState==='function'?this._hass.formatEntityState(S[c.entity_oe_status]):reported) : this._t(key);
+    t.hidden=c.show_status===false;
+    const tiles=[];
+    if(c.show_power!==false&&c.entity_power)tiles.push([this._l('power'),power===null?'—':power>=1000?(power/1000).toFixed(2)+' kW':Math.round(power)+' W']);
+    if(c.show_energy!==false&&c.entity_session_energy)tiles.push([this._l('energy'),energy===null?'—':energy.toFixed(2)+' kWh']);
+    if(c.entity_oe_current)tiles.push([this._t('oe_current'),current===null?'—':current.toFixed(1)+' A']);
+    r.querySelector('.oe-stats').hidden=c.show_tiles===false;
+    r.querySelector('.oe-stats').innerHTML=tiles.map(([l,v])=>`<div class="oe-tile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  }
+
   _build() {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    if (Object.hasOwn(OPENEVSE_MODELS, this._config.charger_model)) return this._buildOpenEvse();
     if (PHOTO[this._config.car_model]) return this._buildPhoto();
     const car = esc(this._config.car_color);
     // charger_model (photo intégrée de la borne) aussi avec la voiture dessinée ou car_image ; charger_image reste prioritaire
@@ -716,6 +822,7 @@ class ApplianceEvChargerCard extends HTMLElement {
 
   _update() {
     if (!this._built || !this._hass) return;
+    if (Object.hasOwn(OPENEVSE_MODELS, this._config.charger_model)) return this._updateOpenEvse();
     const c = this._config, r = this.shadowRoot;
     // plusieurs véhicules sur la même borne : l'image suit l'état de car_image_entity (car_images)
     const ci = r.getElementById('carimgc');

@@ -789,6 +789,12 @@
     "health": "Helse"
   },
   "ev_charger": {
+    "oe_sleeping": "Hvilemodus",
+    "oe_disabled": "Deaktivert",
+    "oe_fault": "Feil",
+    "oe_current": "Målt strøm",
+    "oe_unknown": "Ukjent",
+    "oe_unavailable": "Utilgjengelig",
     "name": "Elbillader",
     "power": "Effekt",
     "energy": "Økt",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Returtemperatur",
     "entity_runtime": "Driftstid",
     "entity_scop": "SCOP",
+    "entity_oe_status": "OpenEVSE-status (enum-sensor)",
+    "entity_oe_current": "OpenEVSE målt strøm",
     "entity_session_energy": "Øktens energi",
     "entity_soc": "Ladenivå",
     "entity_calibration": "Neste kalibrering (datosensor)",

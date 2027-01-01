@@ -789,6 +789,12 @@
     "health": "Santé"
   },
   "ev_charger": {
+    "oe_sleeping": "En veille",
+    "oe_disabled": "Désactivé",
+    "oe_fault": "Défaut",
+    "oe_current": "Courant mesuré",
+    "oe_unknown": "Inconnu",
+    "oe_unavailable": "Indisponible",
     "name": "Borne de recharge",
     "power": "Puissance",
     "energy": "Session",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Température de retour",
     "entity_runtime": "Durée de fonctionnement",
     "entity_scop": "SCOP",
+    "entity_oe_status": "État OpenEVSE (capteur énuméré)",
+    "entity_oe_current": "Courant mesuré OpenEVSE",
     "entity_session_energy": "Énergie de la session",
     "entity_soc": "Niveau de charge",
     "entity_calibration": "Prochaine calibration (capteur de date)",

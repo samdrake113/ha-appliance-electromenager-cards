@@ -789,6 +789,12 @@
     "health": "Состояние"
   },
   "ev_charger": {
+    "oe_sleeping": "Спящий режим",
+    "oe_disabled": "Отключено",
+    "oe_fault": "Неисправность",
+    "oe_current": "Измеренный ток",
+    "oe_unknown": "Неизвестно",
+    "oe_unavailable": "Недоступно",
     "name": "Зарядка электромобиля",
     "power": "Мощность",
     "energy": "Сессия",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Температура обратки",
     "entity_runtime": "Наработка",
     "entity_scop": "SCOP",
+    "entity_oe_status": "Состояние OpenEVSE (датчик перечисления)",
+    "entity_oe_current": "Измеренный ток OpenEVSE",
     "entity_session_energy": "Энергия сессии",
     "entity_soc": "Уровень заряда",
     "entity_calibration": "Следующая калибровка (сенсор даты)",

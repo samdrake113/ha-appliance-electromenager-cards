@@ -789,6 +789,12 @@
     "health": "Kondycja"
   },
   "ev_charger": {
+    "oe_sleeping": "Uśpienie",
+    "oe_disabled": "Wyłączone",
+    "oe_fault": "Usterka",
+    "oe_current": "Zmierzony prąd",
+    "oe_unknown": "Nieznany",
+    "oe_unavailable": "Niedostępny",
     "name": "Ładowarka EV",
     "power": "Moc",
     "energy": "Sesja",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Temperatura powrotu",
     "entity_runtime": "Czas pracy",
     "entity_scop": "SCOP",
+    "entity_oe_status": "Stan OpenEVSE (czujnik enum)",
+    "entity_oe_current": "Zmierzony prąd OpenEVSE",
     "entity_session_energy": "Energia sesji",
     "entity_soc": "Stan naładowania",
     "entity_calibration": "Następna kalibracja (czujnik daty)",

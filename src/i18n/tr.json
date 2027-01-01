@@ -789,6 +789,12 @@
     "health": "Sağlık"
   },
   "ev_charger": {
+    "oe_sleeping": "Uyku modu",
+    "oe_disabled": "Devre dışı",
+    "oe_fault": "Arıza",
+    "oe_current": "Ölçülen akım",
+    "oe_unknown": "Bilinmiyor",
+    "oe_unavailable": "Kullanılamıyor",
     "name": "Araç şarj istasyonu",
     "power": "Güç",
     "energy": "Oturum",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Dönüş sıcaklığı",
     "entity_runtime": "Çalışma süresi",
     "entity_scop": "SCOP",
+    "entity_oe_status": "OpenEVSE durumu (enum sensörü)",
+    "entity_oe_current": "OpenEVSE ölçülen akım",
     "entity_session_energy": "Oturum enerjisi",
     "entity_soc": "Şarj durumu (SoC)",
     "entity_calibration": "Sonraki kalibrasyon (tarih sensörü)",

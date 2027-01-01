@@ -789,6 +789,12 @@
     "health": "Health"
   },
   "ev_charger": {
+    "oe_sleeping": "Sleeping",
+    "oe_disabled": "Disabled",
+    "oe_fault": "Fault",
+    "oe_current": "Measured current",
+    "oe_unknown": "Unknown",
+    "oe_unavailable": "Unavailable",
     "name": "EV charger",
     "power": "Power",
     "energy": "Session",
@@ -1294,6 +1300,8 @@
     "entity_return_temp": "Return temperature",
     "entity_runtime": "Runtime",
     "entity_scop": "SCOP",
+    "entity_oe_status": "OpenEVSE status (enum sensor)",
+    "entity_oe_current": "OpenEVSE measured current",
     "entity_session_energy": "Session energy",
     "entity_soc": "State of charge",
     "entity_calibration": "Next calibration (date sensor)",

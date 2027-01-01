@@ -789,6 +789,12 @@
     "health": "Állapot"
   },
   "ev_charger": {
+    "oe_sleeping": "Alvó mód",
+    "oe_disabled": "Letiltva",
+    "oe_fault": "Hiba",
+    "oe_current": "Mért áram",
+    "oe_unknown": "Ismeretlen",
+    "oe_unavailable": "Nem elérhető",
     "name": "EV töltő",
     "power": "Teljesítmény",
     "energy": "Munkamenet",
@@ -2157,6 +2163,8 @@
     "entity_return_temp": "Visszatérő hőmérséklet",
     "entity_runtime": "Futási idő",
     "entity_scop": "SCOP",
+    "entity_oe_status": "OpenEVSE állapot (enum érzékelő)",
+    "entity_oe_current": "OpenEVSE mért áram",
     "entity_session_energy": "Munkamenet energia",
     "entity_soc": "Töltöttség",
     "entity_calibration": "Következő kalibrálás (dátum érzékelő)",
