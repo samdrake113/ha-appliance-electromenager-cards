@@ -2802,7 +2802,11 @@
     "ok": "ОК",
     "leaf": "Стулка",
     "leaf_left": "Ліва",
-    "leaf_right": "Права"
+    "leaf_right": "Права",
+    "abode_on": "Увімк.",
+    "abode_off": "Вимк.",
+    "abode_battery_low": "Низький заряд",
+    "abode_contact": "Датчик дверей"
   },
   "motion_sensor": {
     "name": "Датчик руху",
@@ -5614,7 +5618,16 @@
     "backup_off": "Резервну батарею відключено",
     "zone_fault": "Несправність зони",
     "offline": "Немає зв’язку",
-    "battery_low": "Низький заряд"
+    "battery_low": "Низький заряд",
+    "abode_on": "Увімк.",
+    "abode_off": "Вимк.",
+    "abode_battery_low": "Низький заряд",
+    "disarmed": "Не поставлено на охорону",
+    "armed_home": "На охороні · Вдома",
+    "armed_away": "На охороні · Не вдома",
+    "connected": "Підключено",
+    "disconnected": "Немає зв’язку",
+    "abode_battery_backup": "Батарея · Резерв"
   },
   "door_access": {
     "name": "Доступ через двері",

@@ -6892,6 +6892,47 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Abode verified front profiles: native panel, keypad connectivity and mini contact.
+{const alarm=(v,b)=>mk('alarm_control_panel.abode',v,{battery_backup:b}),key=(v,n=false,l=false,t='Keypad')=>mk('binary_sensor.abode_keypad',v,{device_class:'connectivity',device_type:t,battery_low:l,no_response:n}),door=(v,n=false,l=false,t='Door Contact',dc='door')=>mk('binary_sensor.abode_door',v,{device_class:dc,device_type:t,battery_low:l,no_response:n});
+ const common={extra_controls:[{entity:'alarm_control_panel.abode'}],extra_tiles:[{entity:'switch.s'}],tap_action:{action:'toggle'},title_tap_action:{action:'toggle'},hold_action:{action:'call-service'}};
+ const state=c=>c.el.shadowRoot.querySelector('ha-card').dataset.state,art=c=>c.el.shadowRoot.querySelector('.ab-hardware'),svg=c=>c.el.shadowRoot.querySelector('.ab-svg'),txt=c=>c.el.shadowRoot.querySelector('.ab-list').textContent;
+ const set=(c,...xs)=>{c.el.hass=hassOf(xs,'en')};
+ const safe=c=>!c.el.shadowRoot.querySelector('button,.ac-xc,.xled,.xk,.usp')&&!c.el._c.tap_action&&!c.el._c.title_tap_action&&!c.el._c.hold_action&&!c.el._c.extra_controls&&!c.el._c.extra_tiles;
+ for(const [model,w,h] of [['abode_gateway_gen2',43.18,195.58],['abode_iota',77.72,178.05]]) {
+   const c=card('alarm-device',{...common,model,entity_alarm:'alarm_control_panel.abode',entity_event:'event.bad',entity_status:'sensor.bad'},[alarm('armed_home',false)],'en'),original=art(c).innerHTML;
+   ok('Abode '+model+' exact front dimensions and finish',+art(c).dataset.width===w&&+art(c).dataset.height===h&&art(c).dataset.finish==='black-white');
+   ok('Abode '+model+' reported home arm only',state(c)==='armed_home'&&txt(c).includes('Armed')&&txt(c).includes('Home')&&txt(c).includes('Off'),txt(c));
+   set(c,alarm('armed_away',true));ok('Abode '+model+' reported away mode and active battery backup',state(c)==='armed_away'&&txt(c).includes('Away')&&txt(c).includes('On')&&art(c).innerHTML===original,txt(c));
+   set(c,alarm('disarmed',false));ok('Abode '+model+' reported disarm no physical motion',state(c)==='disarmed'&&txt(c).includes('Not armed')&&art(c).innerHTML===original);
+   set(c,alarm('triggered',true));ok('Abode '+model+' unsupported triggered state not shown as physical alarm',state(c)==='unavailable'&&!txt(c).includes('Triggered')&&!svg(c).classList.contains('armed_away'),txt(c));
+   set(c,alarm('unknown',true));ok('Abode '+model+' unknown state with stale backup suppressed',state(c)==='unavailable'&&txt(c).includes('—'));
+   set(c,alarm('armed_home','1'));ok('Abode '+model+' malformed backup rejected',state(c)==='armed_home'&&txt(c).includes('—'));
+   svg(c).dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok('Abode '+model+' no arm/unlock/siren actions',safe(c)&&!c.el._c.entity_event&&!c.el._c.entity_status&&c.h.calls.length===0);
+   const hState=hassOf([alarm('armed_away',false)],'en');hState.entities={'alarm_control_panel.abode':{entity_id:'alarm_control_panel.abode',platform:'wrong',device_id:'A'}};c.el.hass=hState;ok('Abode '+model+' nonnative platform rejected',state(c)==='unavailable');
+   c.el.remove();
+ }
+ const k=card('alarm-device',{...common,model:'abode_keypad_2',entity_status:'binary_sensor.abode_keypad',entity_alarm:'alarm_control_panel.abode'},[key('on')],'en'),ko=art(k).innerHTML;
+ ok('Abode Keypad 2 exact static front',art(k).dataset.finish==='white-black'&&+art(k).dataset.width===145&&+art(k).dataset.height===80);
+ ok('Abode Keypad 2 actual native connected, not alarm',state(k)==='connected'&&txt(k).includes('Connected')&&txt(k).includes('Off')&&!k.el._c.entity_alarm,txt(k));
+ set(k,key('off',false,true));ok('Abode Keypad 2 raw disconnected and low battery',state(k)==='disconnected'&&svg(k).classList.contains('battery-low')&&txt(k).includes('On')&&art(k).innerHTML===ko);
+ set(k,key('on',true,true));ok('Abode Keypad 2 no_response overrides stale On/low battery',state(k)==='unavailable'&&!svg(k).classList.contains('battery-low')&&txt(k).includes('—'));
+ set(k,key('on',null,false));ok('Abode Keypad 2 missing boolean rejected',state(k)==='unavailable');
+ set(k,key('on',false,false,'Siren'));ok('Abode Keypad 2 other connectivity type rejected',state(k)==='unavailable');
+ svg(k).dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok('Abode Keypad 2 physical controls not actionable',safe(k)&&k.h.calls.length===0);k.el.remove();
+ const d=card('door-sensor',{...common,model:'abode_mini_door_window',entity:'binary_sensor.abode_door',entity_battery:'sensor.bad',entities:['binary_sensor.bad']},[door('off')],'en'),doo=art(d).innerHTML;
+ ok('Abode Mini Door/Window exact front pair',+art(d).dataset.width===27.94&&+art(d).dataset.height===53.086&&art(d).dataset.finish==='white');
+ ok('Abode Mini Door/Window reported closed no physical movement',state(d)==='closed'&&txt(d).includes('Closed')&&txt(d).includes('Off'));
+ set(d,door('on',false,true));ok('Abode Mini Door/Window reported open and native low battery',state(d)==='open'&&txt(d).includes('Open')&&txt(d).includes('On')&&svg(d).classList.contains('battery-low')&&art(d).innerHTML===doo);
+ set(d,door('on',true,true));ok('Abode Mini Door/Window no_response overrides stale Open and battery',state(d)==='unavailable'&&!svg(d).classList.contains('battery-low')&&art(d).innerHTML===doo);
+ set(d,door('on',false,false,'Motion Sensor'));ok('Abode Mini Door/Window wrong device type rejected',state(d)==='unavailable');
+ set(d,door('on',false,false,'Door Contact','window'));ok('Abode Mini Door/Window native window entity accepted',state(d)==='open');
+ set(d,door('on',false,false,'Door Contact','motion'));ok('Abode Mini Door/Window unrelated motion rejected',state(d)==='unavailable');
+ const hh=hassOf([door('on')],'en');hh.entities={'binary_sensor.abode_door':{entity_id:'binary_sensor.abode_door',platform:'abode',device_id:'A'}};hh.devices={A:{id:'A',name:'Abode contact',manufacturer:'Abode',model:'Door Contact'}};
+ d.el.setConfig({model:'abode_mini_door_window',device:'A'});d.el.hass=hh;ok('Abode Mini Door/Window exact native device picker',d.el._c.entity==='binary_sensor.abode_door'&&state(d)==='open',JSON.stringify(d.el._c));
+ svg(d).dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok('Abode Mini Door/Window no actions or unrelated extra sensors',safe(d)&&!d.el._c.entity_battery&&!d.el._c.entities);
+ d.el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

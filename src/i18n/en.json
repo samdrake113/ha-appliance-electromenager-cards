@@ -2876,7 +2876,11 @@
     "ok": "OK",
     "leaf": "Leaf",
     "leaf_left": "Left",
-    "leaf_right": "Right"
+    "leaf_right": "Right",
+    "abode_on": "On",
+    "abode_off": "Off",
+    "abode_battery_low": "Low battery",
+    "abode_contact": "Door sensor"
   },
   "motion_sensor": {
     "name": "Motion sensor",
@@ -5614,7 +5618,16 @@
     "backup_off": "Backup battery disconnected",
     "zone_fault": "Zone fault",
     "offline": "Offline",
-    "battery_low": "Low battery"
+    "battery_low": "Low battery",
+    "abode_on": "On",
+    "abode_off": "Off",
+    "abode_battery_low": "Low battery",
+    "disarmed": "Not armed",
+    "armed_home": "Armed · Home",
+    "armed_away": "Armed · Away",
+    "connected": "Connected",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Battery · Backup"
   },
   "door_access": {
     "name": "Door access",

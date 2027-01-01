@@ -81,3 +81,7 @@ outputs:
 ```
 
 [← All cards](../../README.md#the-cards)
+
+### Abode security devices
+
+Optional read-only [Abode hub, iota and Keypad 2 model fronts](abode-security-models.md) use native alarm/connectivity state and battery flags.

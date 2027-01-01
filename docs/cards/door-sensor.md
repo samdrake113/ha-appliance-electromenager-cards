@@ -183,3 +183,7 @@ entity_chirp: select.back_door_chirp_tone     # optional
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
 
 The Retrofit Alarm Kit zones and the tilt sensors have the same entities: use the door, window or contact model that suits the opening.
+
+### Abode Mini Door/Window Sensor
+
+Optional read-only [Abode Mini Door/Window Sensor front](abode-security-models.md) uses native Abode contact and battery flags.

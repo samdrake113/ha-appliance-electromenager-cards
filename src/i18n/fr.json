@@ -2876,7 +2876,11 @@
     "ok": "OK",
     "leaf": "Vantail",
     "leaf_left": "Gauche",
-    "leaf_right": "Droit"
+    "leaf_right": "Droit",
+    "abode_on": "Marche",
+    "abode_off": "Arrêt",
+    "abode_battery_low": "Pile faible",
+    "abode_contact": "Détecteur d'ouverture"
   },
   "motion_sensor": {
     "name": "Détecteur de mouvement",
@@ -5614,7 +5618,16 @@
     "backup_off": "Batterie de secours débranchée",
     "zone_fault": "Défaut de zone",
     "offline": "Hors ligne",
-    "battery_low": "Pile faible"
+    "battery_low": "Pile faible",
+    "abode_on": "Marche",
+    "abode_off": "Arrêt",
+    "abode_battery_low": "Pile faible",
+    "disarmed": "Non actif",
+    "armed_home": "Actif · À la maison",
+    "armed_away": "Actif · Absente",
+    "connected": "Connectée",
+    "disconnected": "Hors ligne",
+    "abode_battery_backup": "Batterie · Secours"
   },
   "door_access": {
     "name": "Accès de porte",

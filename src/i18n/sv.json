@@ -2876,7 +2876,11 @@
     "ok": "OK",
     "leaf": "Dörrblad",
     "leaf_left": "Vänster",
-    "leaf_right": "Höger"
+    "leaf_right": "Höger",
+    "abode_on": "På",
+    "abode_off": "Av",
+    "abode_battery_low": "Lågt batteri",
+    "abode_contact": "Dörrsensor"
   },
   "motion_sensor": {
     "name": "Rörelsesensor",
@@ -5614,7 +5618,16 @@
     "backup_off": "Reservbatteri frånkopplat",
     "zone_fault": "Zonfel",
     "offline": "Offline",
-    "battery_low": "Lågt batteri"
+    "battery_low": "Lågt batteri",
+    "abode_on": "På",
+    "abode_off": "Av",
+    "abode_battery_low": "Lågt batteri",
+    "disarmed": "Ej larmad",
+    "armed_home": "Larmad · Hemma",
+    "armed_away": "Larmad · Borta",
+    "connected": "Ansluten",
+    "disconnected": "Offline",
+    "abode_battery_backup": "Batteri · Reserv"
   },
   "door_access": {
     "name": "Dörråtkomst",

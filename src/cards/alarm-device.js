@@ -9,6 +9,7 @@
   const T = /*@i18n alarm_device*/{};
 
   /*@part unifi-sense*/
+  /*@part abode-readonly*/
 
   const { at, esc, lost, stp, lg, U, DOWN, floor, both, num, word, ico, toggle, value, sw, plain, I } = USP.kit;
   const list = (v) => (Array.isArray(v) ? v : v == null || v === '' ? [] : String(v).split(',')).map((s) => String(s).trim()).filter(Boolean);
@@ -216,16 +217,17 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
     static getConfigElement() { return document.createElement(TAG + '-editor'); }
     static getStubConfig(hass) { const h = hass || {}, f = (k) => Object.keys(h.states || {}).find((i) => ((h.entities || {})[i] || {}).translation_key === k) || ''; return { model: 'unifi_keyfob', entity_event: f('keyfob'), entity_status: f('fob_status') }; }
     // Read-only discovery. Leave access and alarm controls explicit.
-    static get deviceRules() { return { _: 'battery', entity_status: 'sensor:fob_status|status' }; }
+    static deviceRules(c) { return ABODE.rules(c) ?? { _: 'battery', entity_status: 'sensor:fob_status|status' }; }
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      this._c = { event_seconds: 30, battery_low: 20, show_status: true, ...c };
-      if (!MODELS.includes(this._c.model)) this._c.model = MODELS[0];
+      this._c = { event_seconds: 30, battery_low: 20, show_status: true, ...ABODE.config(c) };
+      if(ABODE.m(this._c))this._c=ABODE.config(this._c);
+      if (!ABODE.m(this._c)&&!MODELS.includes(this._c.model)) this._c.model = MODELS[0];
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch || ABODE.m(this._c)) this._render(); }
     getCardSize() { return 6; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -271,6 +273,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
     }
 
     _render() {
+      if(ABODE.m(this._c))return ABODE.render(this,k=>this._t(k));
       if (!this._built) this._build();
       const c = this._c, r = this._root, hub = c.model === 'unifi_alarm_hub', relay = c.model === 'unifi_relay', remote = REMOTE.test(c.model); this._due = [];
       const state = (id) => { const s = this._st(id); return s ? String(s.state) : 'unavailable'; }, events = list(c.entity_event), evs = events.map((id) => ({ id, s: this._st(id), ...this._event(id, this._st(id)) })), last = evs.reduce((a, b) => (b.at > (a ? a.at : 0) ? b : a), null);
@@ -341,11 +344,16 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
       this._form.hass = this._hass;
       this._form.data = { ...this._c, ...Object.fromEntries(multi.filter((k) => this._c[k] != null).map((k) => [k, list(this._c[k])])) };
       this._form.computeHelper = s => s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined;
-      this._form.schema = [
+      this._form.schema = ABODE.m(this._c)?[
+        {name:'device',selector:{device:{multiple:false}}},{name:'name',selector:{text:{}}},
+        {name:'model',selector:{select:{mode:'dropdown',options:[...USP.options(...MODELS),...ABODE.opts('alarm')]}}},
+        ...(ABODE.m(this._c).kind==='hub'?[ent('entity_alarm',['alarm_control_panel'])]:[ent('entity_status',['binary_sensor'])]),
+        bool('animations'),window.applianceLanguageField(T),
+      ]:[
         ...(window.applianceDeviceWrap ? [{ name: 'device', selector: { device: { multiple: true } } }] : []),
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
-        { name: 'model', default: MODELS[0], selector: { select: { mode: 'dropdown', options: USP.options(...MODELS) } } },
+        { name: 'model', default: MODELS[0], selector: { select: { mode: 'dropdown', options: [...USP.options(...MODELS),...ABODE.opts("alarm")] } } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),

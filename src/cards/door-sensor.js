@@ -22,6 +22,7 @@
   const T = /*@i18n door_sensor*/{};
 
   /*@part unifi-sense*/
+  /*@part abode-readonly*/
 
   const CSS = `
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box}
@@ -347,8 +348,8 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 
   class ApplianceDoorSensorCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
-      return {
+    static deviceRules(c) {
+      return ABODE.rules(c) ?? {
         _: 'battery', entity: 'binary_sensor@door;binary_sensor@window;binary_sensor@garage_door;binary_sensor@opening;binary_sensor:contact',
       };
     }
@@ -363,7 +364,8 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object' || (!c.entity && !(c.device && c.device.length))) throw new Error('entity is required');
-      this._c = { model: 'front_door', open_alert_minutes: 5, battery_low: 20, show_status: true, show_battery: true, show_since: true, ...c };
+      this._c = { model: 'front_door', open_alert_minutes: 5, battery_low: 20, show_status: true, show_battery: true, show_since: true, ...ABODE.config(c) };
+      if(ABODE.m(this._c))this._c=ABODE.config(this._c);
       this._built = false;
       if (this._hass) this._render();
     }
@@ -383,7 +385,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     _sideOf(x, i) { return x.side || (i ? '' : 'right'); }
     _watched() { const l = this._sensors(), s = this._sided(l), has = (d) => l.some((x, i) => this._sideOf(x, i) === d); return { left: s && has('left'), right: !s || has('right') }; }
     _use() { const M = MODELS[this._c.model] || MODELS.front_door; const p = (M.pitch || 0) * Math.PI / 180; G.ow = M.ow; G.oh = M.oh; G.cp = Math.cos(p); G.sp = Math.sin(p); const v = (M.view || TH) * Math.PI / 180; G.ct = Math.cos(v); G.st = Math.sin(v); return M; }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch || ABODE.m(this._c)) this._render(); }
     getCardSize() { return 5; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
     // animation coupée en cours : on oublie la cible pour que le prochain rendu reprenne le mouvement depuis l'angle atteint
@@ -442,6 +444,7 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
     }
 
     _render() {
+      if(ABODE.m(this._c))return ABODE.render(this,k=>this._t(k));
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, sensors = this._sensors().map((x) => ({ ...x, st: this._st(x.id) }));
       const openOf = (x) => this._ok(x.st) && /^(on|open|opened|true)$/.test(String(x.st.state).toLowerCase());
@@ -535,10 +538,14 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
       const extra = this._extra(), double = !!(MODELS[this._c.model] || {}).double, slide = double || this._c.model === 'sliding_door';
       const leafSel = { select: { mode: 'dropdown', options: [{ value: 'left', label: tr.leaf_left }, { value: 'right', label: tr.leaf_right }] } };
       this._form.data = { ...this._c, ...(this._c.entities ? { entities: extra.map((x) => x.entity) } : {}), ...(slide ? Object.fromEntries(extra.map((x) => [`side:${x.entity}`, x.side])) : {}) };
-      this._form.schema = [
+      this._form.schema = ABODE.m(this._c)?[
+        {name:'device',selector:{device:{multiple:false}}},{name:'name',selector:{text:{}}},
+        {name:'model',selector:{select:{mode:'dropdown',options:[{value:'front_door',label:tr.model_front_door},...ABODE.opts('door')]}}},
+        {name:'entity',selector:{entity:{domain:'binary_sensor'}}},{name:'animations',selector:{boolean:{}}},window.applianceLanguageField(T),
+      ]:[
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'interior_door', label: tr.model_interior_door }, { value: 'wooden_door', label: tr.model_wooden_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'wooden_double_window', label: tr.model_wooden_double_window }, { value: 'roof_window', label: tr.model_roof_window }, ...USP.options('unifi_entry', 'unifi_entry_recessed', 'unifi_sense'), ...RK.models(RINGS)] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'front_door', label: tr.model_front_door }, { value: 'service_door', label: tr.model_service_door }, { value: 'interior_door', label: tr.model_interior_door }, { value: 'wooden_door', label: tr.model_wooden_door }, { value: 'sliding_door', label: tr.model_sliding_door }, { value: 'window', label: tr.model_window }, { value: 'double_window', label: tr.model_double_window }, { value: 'wooden_double_window', label: tr.model_wooden_double_window }, { value: 'roof_window', label: tr.model_roof_window }, ...USP.options('unifi_entry', 'unifi_entry_recessed', 'unifi_sense'), ...RK.models(RINGS),...ABODE.opts("door")] } } },
         ...RK.finish(RINGS, this._c),
         { name: 'entity', required: true, selector: { entity: { domain: 'binary_sensor' } } },
         { name: 'entities', selector: { entity: { domain: 'binary_sensor', multiple: true } } },

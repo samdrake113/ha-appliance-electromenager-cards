@@ -2876,7 +2876,11 @@
     "ok": "OK",
     "leaf": "Крило",
     "leaf_left": "Лево",
-    "leaf_right": "Десно"
+    "leaf_right": "Десно",
+    "abode_on": "Укључено",
+    "abode_off": "Искључено",
+    "abode_battery_low": "Слаба батерија",
+    "abode_contact": "Сензор врата"
   },
   "motion_sensor": {
     "name": "Сензор покрета",
@@ -5614,7 +5618,16 @@
     "backup_off": "Резервна батерија искључена",
     "zone_fault": "Квар зоне",
     "offline": "Ван мреже",
-    "battery_low": "Слаба батерија"
+    "battery_low": "Слаба батерија",
+    "abode_on": "Укључено",
+    "abode_off": "Искључено",
+    "abode_battery_low": "Слаба батерија",
+    "disarmed": "Није активиран",
+    "armed_home": "Активиран · Код куће",
+    "armed_away": "Активиран · Одсутан",
+    "connected": "Повезано",
+    "disconnected": "Ван мреже",
+    "abode_battery_backup": "Батерија · Резервно напајање"
   },
   "door_access": {
     "name": "Приступ вратима",
