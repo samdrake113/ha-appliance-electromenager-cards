@@ -15,3 +15,5 @@ The full 13-model Haier tranche spans five existing kitchen card families (7 ref
 
 Actual distribution demonstration (simulated reports including deliberately high independent power as stress-test input, not live hardware or typical consumption):
 [Hobs](../roadmap-haier-04-hob.gif) · [Hood](../roadmap-haier-05-range-hood.gif).
+
+Related manufacturer-specific models: [Candy / Hoover hOn kitchens](candy-hoover-hon-kitchen.md).

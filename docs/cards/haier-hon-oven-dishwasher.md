@@ -36,3 +36,5 @@ No remote controls generated; manually configured user extra controls unchanged.
 
 Actual distribution demonstration (simulated reports, not live hardware):
 [Oven](../roadmap-haier-02-oven.gif) · [Dishwashers](../roadmap-haier-03-dishwasher.gif).
+
+Related manufacturer-specific models: [Candy / Hoover hOn kitchens](candy-hoover-hon-kitchen.md).

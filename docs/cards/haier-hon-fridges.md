@@ -36,3 +36,5 @@ This tranche also includes the oven, two dishwashers, two hobs and hood from the
 
 Actual distribution demonstration (simulated reports, not live hardware):
 [Four models](../roadmap-haier-00-fridge.gif) · [Three models](../roadmap-haier-01-fridge.gif).
+
+Related manufacturer-specific models: [Candy / Hoover hOn kitchens](candy-hoover-hon-kitchen.md).

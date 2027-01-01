@@ -1,6 +1,6 @@
 # Candy / Hoover kitchen — nine exact hOn choices
 
-This is a dependent incremental follow-up to the validated Haier hOn renderer, not a second copy of its status processing. All model electronics and physical housings below are independently identified by exact manufacturer product code. The support list is [the pinned community hOn owner-reported compatibility table](https://github.com/poweredbycoffee/hon/blob/bbbe0b6919b5262e3ea2a8dc551926fb09310533/README.md). Each linked OEM sheet was downloaded from the manufacturer's document generator and visually reviewed; no OEM photos bundled. Use exact model selection and manual actual entity mapping, not unsupported remote-start controls. Actual browser tests and motion galleries are pending.
+This is a dependent incremental follow-up to the validated Haier hOn renderer, not a second copy of its status processing. All model electronics and physical housings below are independently identified by exact manufacturer product code. The support list is [the pinned community hOn owner-reported compatibility table](https://github.com/poweredbycoffee/hon/blob/bbbe0b6919b5262e3ea2a8dc551926fb09310533/README.md). Each linked OEM sheet was downloaded from the manufacturer's document generator and visually reviewed; no OEM photos bundled. Use exact model selection and manual actual entity mapping, not unsupported remote-start controls. Actual browser checks use simulated Home Assistant entity reports, never physical devices.
 
 | Card / key | Exact manufacturer sheet | Physical true front / genuine finish |
 |---|---|---|
@@ -20,3 +20,7 @@ Same explicitly mapped actual reports as the Haier range; refer to [fridges](hai
 
 ## Held exact identity
 The pinned community report says **CE4T620EB** with one C. The manufacturer documents **CCE4T620EB** 34004960 and another revision 34005866. The near-spelling is not established as an alias; no exact community SKU was recovered. Manufacturer [34004960 sheet](https://docgenerator.candy.it/docgenerator/productdetails?lan=EN&mkt=it&sku=34004960) confirms connected black variant, but it remains held pending independent exact pairing or confirmed report correction. This branch covers all five Hoover kitchen owner-listed models and four exact Candy models, not all worldwide catalogues or unverified historical products.
+
+## Actual distribution examples
+
+Rendered from the built cards using deliberately simulated states, not live paired hardware: [three refrigerators](../roadmap-candy-hoover-00-fridge.gif) · [oven](../roadmap-candy-hoover-01-oven.gif) · [four dishwashers](../roadmap-candy-hoover-02-dishwasher.gif) · [induction hob](../roadmap-candy-hoover-03-hob.gif). These are stepped state galleries; each active scene has multiple captured animation frames. Compact and reduced-motion behavior was verified independently. The deliberately high power in some test fixtures is a stress input, not typical appliance consumption.
