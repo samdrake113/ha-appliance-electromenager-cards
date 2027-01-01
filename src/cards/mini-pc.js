@@ -123,6 +123,20 @@
     hp_prodesk_600_g6:['ProDesk 600 G6','modern','PRODESK',true,1],
   });
   Object.entries(HP_NATIVE).forEach(([key,hp])=>MODELS[key]={hp,key});
+  // OEM Lenovo Tiny front layouts. Share strict read-only host telemetry, not physical indicators.
+  const LENOVO_NATIVE=Object.freeze({
+    lenovo_m710q: ['M710q','legacy_a',2,0,2],
+    lenovo_m720q: ['M720q','legacy_end',1,1,2],
+    lenovo_m75q_gen1: ['M75q Gen 1','legacy_c',1,1,2],
+    lenovo_m75q_gen2: ['M75q Gen 2','rib_single',1,1,1],
+    lenovo_m75q_gen5: ['M75q Gen 5','rib_double',2,1,1],
+    lenovo_m90q_gen1: ['M90q Gen 1','rib_single',1,1,1],
+    lenovo_m90q_gen2: ['M90q Gen 2','rib_single',1,1,1],
+    lenovo_m90q_gen3: ['M90q Gen 3','rib_double',2,1,1],
+    lenovo_m90q_gen4: ['M90q Gen 4','rib_double',2,1,1],
+    lenovo_m90q_gen5: ['M90q Gen 5','rib_double',2,1,1],
+  });
+  Object.entries(LENOVO_NATIVE).forEach(([key,lenovo])=>MODELS[key]={hp:lenovo,lenovo,key});
   const hpAvailable=(cfg,hass)=>!cfg.entity||['on','online','connected','home','running','up','true'].includes(String(hass.states?.[cfg.entity]?.state??'').trim().toLowerCase());
   const hpNumber=(state,units,min=-Infinity,max=Infinity)=>{
     const raw=String(state?.state??'').trim(),u=String(state?.attributes?.unit_of_measurement??'').trim();
@@ -336,6 +350,33 @@ ${GAUGES}
     </svg>`;
   };
 
+  // Native straight-on black front face. All port symbols and physical indicator marks are neutral.
+  const SVG_LENOVO=(label,M)=>{
+    const [name,style,a,c,j]=M.lenovo,legacy=style.startsWith('legacy'),x=12,y=67,w=226,h=w*34.5/179;
+    const usbA=p=>`<rect x="${p}" y="97" width="15" height="6.2" rx=".9" fill="#07090b" stroke="#494f53" stroke-width=".6" data-port="usb-a"/><path d="M${p+2} 100h11" stroke="#526168" stroke-width="1.2"/>`;
+    const usbC=p=>`<rect x="${p}" y="98.2" width="11" height="4" rx="2" fill="#07090b" stroke="#687074" stroke-width=".55" data-port="usb-c"/>`;
+    const jack=p=>`<circle cx="${p}" cy="100" r="2.9" fill="#090b0c" stroke="#687074" stroke-width=".55" data-port="audio"/>`;
+    const grille=legacy?Array.from({length:5},(_,r)=>Array.from({length:42},(_,i)=>`<circle cx="${16+i*5.3+(r%2)*2.65}" cy="${72+r*5.8}" r="1.7" fill="#060809" stroke="#45484a" stroke-width=".25"/>`).join('')).join(''):Array.from({length:4},(_,i)=>`<rect x="15" y="${71+i*7}" width="220" height="5" rx="1" fill="url(#lenovo-rib)"/>`).join('');
+    return `<svg viewBox="0 0 300 180" role="img" aria-label="${esc(label)}">
+      <defs>${GAUGE_DEFS}${GAUGE_CLIP}<linearGradient id="lenovo-rib" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#414548"/><stop offset=".42" stop-color="#222527"/><stop offset="1" stop-color="#0a0c0e"/></linearGradient><linearGradient id="lenovo-case" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#35393b"/><stop offset=".65" stop-color="#25292b"/><stop offset="1" stop-color="#16191b"/></linearGradient><clipPath id="lenovo-clip"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/></clipPath></defs>
+      <g class="lenovo-front" data-model="${M.key}" data-view="front" data-chassis="${style}" data-finish="black">
+      <ellipse cx="125" cy="114" rx="105" ry="3.3" opacity=".14" fill="#000"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="url(#lenovo-case)" stroke="#626669" stroke-width=".65"/>
+      <g clip-path="url(#lenovo-clip)">${grille}
+      ${legacy?`<rect x="16" y="${style==='legacy_a'?69:90}" width="${style==='legacy_end'?218:135}" height="${style==='legacy_a'?42:20}" fill="#242729"/>
+      <circle cx="31" cy="100" r="5.8" fill="#171a1c" stroke="#62676b" stroke-width=".75" data-port="power-button"/>
+      <circle cx="48" cy="100" r="1.15" fill="#5e656a" data-port="drive-light"/>
+      ${jack(63)}${jack(82)}${c?usbC(95)+usbA(115):usbA(94)+usbA(116)}
+      <rect x="${style==='legacy_end'?220:146}" y="89" width="10" height="22" rx=".3" fill="#bf222a"/><text x="${style==='legacy_end'?225:151}" y="106" fill="#eee" text-anchor="middle" font-size="5" font-weight="600" transform="rotate(-90 ${style==='legacy_end'?225:151} 106)">Lenovo</text>
+      ${style==='legacy_end'?'':`<text x="213" y="82" fill="#bfc4c6" font-size="6.7" font-weight="700" text-anchor="middle">ThinkCentre</text>`}`:
+      `<rect x="16" y="90" width="218" height="20" fill="#272a2c"/><rect x="20" y="96" width="33" height="10" rx="1" fill="#b7bbbe"/><text x="36.5" y="103" fill="#303336" font-size="7" text-anchor="middle" font-weight="700">Lenovo</text>
+      ${jack(a===2?130:147)}${a===2?usbA(141)+usbA(162):usbA(161)}${usbC(186)}<circle cx="219" cy="100" r="5.8" fill="#101214" stroke="#777e81" stroke-width=".6" data-port="power-button"/>
+      <text x="213" y="82" fill="#c1c5c7" font-size="6.7" font-weight="700" text-anchor="middle">ThinkCentre</text>`}
+      </g><path d="M17 68h216" stroke="#777e81" stroke-opacity=".6" stroke-width=".5"/>
+      </g><g class="hp-workload" transform="translate(125 139)" aria-hidden="true"><circle r="9" fill="none" stroke="var(--secondary-text-color)" opacity=".16" stroke-width="1.8"/><circle class="hp-activity" r="9" fill="none" stroke="#2f9bff" opacity="0" stroke-width="1.8" stroke-dasharray="7 8"/></g>
+      ${GAUGES.replace('>SSD<','>DSK<')}</svg>`;
+  };
+
   // Raspberry Pi: the board in place of the photo. Its lights replace the power ring, and it has no vents, so no air streams.
   const SVG_PI = (label, M) => `
 <svg viewBox="0 0 300 180" role="img" aria-label="${esc(label)}">
@@ -402,7 +443,7 @@ ${GAUGES}
   class ApplianceMiniPcCard extends HTMLElement {
     // option `device` (see core/device.js)
     static deviceRules(cfg) {
-      if(Object.hasOwn(HP_NATIVE,cfg?.model))return null; // explicitly map the monitored machine, not generic registry neighbours
+      if(Object.hasOwn(HP_NATIVE,cfg?.model)||Object.hasOwn(LENOVO_NATIVE,cfg?.model))return null; // explicitly map the monitored machine, not generic registry neighbours
       return {
         _: 'energy', entity_power: 'sensor@power!cpu|gpu|package+one', entity: 'binary_sensor@running:status', entity_cpu: 'sensor:processor_use|cpu_usage|load|node_cpu|cpu_total_load',
         entity_cpu_temp: 'sensor@temperature:processor_temperature|cpu_temperature', entity_ram: 'sensor:memory_use_percent|memory_usage|memory_used_percentage|node_memory_percentage',
@@ -474,7 +515,7 @@ ${GAUGES}
       const M = modelOf(this._c);
       root.innerHTML = `<style>${CSS}${M.pi ? PI.css : ''}</style><ha-card>
         <div class="head"><div class="title" id="mptitle"></div><div class="badge" id="mpbadge"></div></div>
-        ${(M.hp?SVG_HP:M.pi ? SVG_PI : SVG)(this._c.name || this._t('name'), M)}
+        ${(M.lenovo?SVG_LENOVO:M.hp?SVG_HP:M.pi ? SVG_PI : SVG)(this._c.name || this._t('name'), M)}
         <div class="alert" id="mpalert"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${esc(k)}"><div class="l"><ha-icon icon="${esc(ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
         <div class="vols"></div><div class="temps"></div>
@@ -561,7 +602,7 @@ ${GAUGES}
       r.querySelector('.g-dsk .gf').classList.toggle('bad', alerts.includes('disk_full'));
       r.querySelector('.g-cpu .gf').classList.toggle('bad', st === 'hot');
 
-      r.getElementById('mptitle').textContent = c.name || (native?'HP '+modelOf(c).hp[0]+' Desktop Mini':this._t('name'));
+      r.getElementById('mptitle').textContent = c.name || (native?(modelOf(c).lenovo?'Lenovo ThinkCentre '+modelOf(c).lenovo[0]+' Tiny':'HP '+modelOf(c).hp[0]+' Desktop Mini'):this._t('name'));
       const badge = r.getElementById('mpbadge'); badge.textContent = this._t(native&&st==='hot'?'hp_temp_limit':st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('mpalert'); al.textContent = alerts.map((a) => this._t(a) + (a === 'disk_full' && multi ? ` : ${full.name}` : '')).join(' · '); al.classList.toggle('on', alerts.length > 0);
 
