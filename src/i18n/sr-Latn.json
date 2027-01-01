@@ -2292,6 +2292,10 @@
     "variant_belgian": "Belgijski (komunikacioni gasomer G4, fotografija)"
   },
   "electric_meter": {
+    "unknown": "Nepoznato",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
     "name": "Električno brojilo",
     "idle": "Nema protoka",
     "consuming": "Troši",

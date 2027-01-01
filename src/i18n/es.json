@@ -2292,6 +2292,10 @@
     "variant_belgian": "Belga (contador comunicante G4, foto)"
   },
   "electric_meter": {
+    "unknown": "Desconocido",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
     "name": "Contador eléctrico",
     "idle": "Sin consumo",
     "consuming": "Consumiendo",

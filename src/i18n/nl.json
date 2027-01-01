@@ -2292,6 +2292,10 @@
     "variant_belgian": "Belgisch (communicerende G4-meter, foto)"
   },
   "electric_meter": {
+    "unknown": "Onbekend",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
     "name": "Elektriciteitsmeter",
     "idle": "Geen verbruik",
     "consuming": "Verbruik bezig",

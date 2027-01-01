@@ -2292,6 +2292,10 @@
     "variant_belgian": "Belgian (communicating G4 meter, photo)"
   },
   "electric_meter": {
+    "unknown": "Unknown",
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
     "name": "Electric meter",
     "idle": "No flow",
     "consuming": "Consuming",

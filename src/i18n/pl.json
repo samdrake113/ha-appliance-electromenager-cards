@@ -2292,6 +2292,10 @@
     "variant_belgian": "Belgijski (komunikujący licznik G4, zdjęcie)"
   },
   "electric_meter": {
+    "unknown": "Nieznany",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
     "name": "Licznik energii elektrycznej",
     "idle": "Brak przepływu",
     "consuming": "Pobór",

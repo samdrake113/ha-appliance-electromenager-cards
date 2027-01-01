@@ -10,6 +10,69 @@
  * entity_export, entity_peak (pointe du mois), entity_avg, entity_voltage, entity_current, entity_battery.
  */
 (() => {
+  // Dedicated read-only profiles. Each instrument uses explicit sensor readings only.
+  const INSTRUMENTS = {
+    shelly_pro_em_50: 'Shelly Pro EM-50',
+    shelly_pro_3em: 'Shelly Pro 3EM',
+    shelly_pro_3em_400: 'Shelly Pro 3EM-400',
+    shelly_pro_3em_3ct_63: 'Shelly Pro 3EM-3CT63',
+  };
+  // The API family name and the v2 store entry describe existing meters.
+  function meterConfig(c) {
+    if (c?.model === 'shelly_pro_em') return { ...c, model: 'shelly_pro_em_50' };
+    if (c?.model === 'shelly_pro_3em_v2') return { ...c, model: 'shelly_pro_3em' };
+    return c;
+  }
+  const CHANNELS = {
+    power: ['power', { W: 1, kW: 1000 }, 'W', 'flash'],
+    index: ['energy', { Wh: .001, kWh: 1 }, 'kWh', 'counter'],
+    voltage: ['voltage', { V: 1 }, 'V', 'sine-wave'],
+    current: ['current', { A: 1, mA: .001 }, 'A', 'current-ac'],
+  };
+  function reading(state, key) {
+    const [kind, scales] = CHANNELS[key];
+    const attrs = state?.attributes || {};
+    const unit = String(attrs.unit_of_measurement ?? '').trim();
+    const raw = String(state?.state ?? '').trim();
+    if ((attrs.device_class != null && attrs.device_class !== kind) || !Object.hasOwn(scales,unit)
+      || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)) return NaN;
+    const value = Number(raw) * scales[unit];
+    return Number.isFinite(value) ? value : NaN;
+  }
+  function instrumentSVG(model, view) {
+    const side = view === 'side', three = model.startsWith('shelly_pro_3em');
+    const screw = (x,y,scale=1) => `<g transform="translate(${x} ${y}) scale(${scale})">
+      <circle r="5.6" fill="#191b1f"/><circle r="4.6" fill="url(#inst-metal)"/>
+      <path d="M-4 0H4M0 -3V3" stroke="#303135" transform="rotate(${x%2?24:-26})" stroke-width="1.25"/></g>`;
+    // Shared 94 × 19 × 69 mm enclosure. The CT package is external.
+    const din = () => `<g transform="translate(${side?41:71} 2)">
+      ${side?`<path d="M0 38L28 32V20L51 15V4L78 0V47H72V74L78 73V110L26 121L0 105Z" fill="url(#inst-case)" stroke="#868797" stroke-width=".5"/>
+        <path d="M26 39L78 27M26 105L72 94M49 15L75 10M28 27L48 23" stroke="#9999ac" stroke-width=".6"/>
+        <g transform="translate(40 38) skewY(-12)" stroke="#838495" stroke-width=".55" fill="none">
+          <rect width="28" height="51"/><path d="M0 8H28M0 37H28M5 8V26H14V37M19 8V24H26M9 19H4M0 46H28"/><circle cx="18" cy="27" r="4"/>
+        </g>`:''}
+      <rect x="2" y="3" width="23" height="117" rx="2" fill="url(#inst-case)" stroke="#b1b2bc" stroke-width=".7"/>
+      <path d="M4 104H23V120H4Z" fill="#28292d"/>
+      <path d="M7 119v-9h13v9h-4v2h-5v-2Z" fill="#0a0b0e" stroke="#52545b" stroke-width=".55"/>
+      <path d="M8 111h11" stroke="#b79c6c" stroke-width="1.25" stroke-dasharray=".78 .62"/>
+      <path d="M3 18h21m-21 16h21" stroke="#acaeb9" stroke-width=".65"/>
+      ${(three?[4,20]:[4]).map(y=>`<g transform="translate(0 ${y})"><rect x="2" width="23" height="13" rx="1.5" fill="#45876a"/><path d="M3 1h21" stroke="#82b598"/><path d="M3 12h21" stroke="#2c6951"/>
+        ${screw(8,7,.69)}${screw(19,7,.69)}</g>`).join('')}
+      ${three?'':'<rect x="3" y="20" width="20" height="12" fill="#efeef4" stroke="#c2c2c9"/>'}
+      <rect y="37" width="27" height="68" rx="1.5" fill="url(#inst-face)" stroke="#a9a8b2" stroke-width=".55"/>
+      <path d="M1 103V38h25" stroke="#fff" fill="none" stroke-width=".55"/>
+      <path d="M26 38v66H1" stroke="#9999a5" fill="none" stroke-width=".5"/>
+      <g font-size="3.6" font-weight="bold" fill="#2c2c32">
+      ${['Power','Wi-Fi','LAN',three?'':'Out','Count'].map((s,i)=>s?`<text x="16" y="${44+i*6}" text-anchor="end">${s}</text><circle cx="20" cy="${43+i*6}" r=".95"/>`:'').join('')}
+      <text x="13.5" y="79" text-anchor="middle" font-size="5.8" font-style="italic">Shelly</text>
+      <circle cx="13.5" cy="90" r="5" fill="url(#inst-case)" stroke="#adb0bc" stroke-width=".55"/>
+      <text x="13.5" y="100" text-anchor="middle">Reset</text></g></g>`;
+    return `<svg class="instrument" role="img" aria-label="${INSTRUMENTS[model]}" data-view="${side?'side':'front'}" viewBox="0 0 168 130" font-family="Arial,sans-serif">
+     <defs>${[['case','#f0f0f6','#fff','#c5c7cf'],['metal','#aaa9ac','#f8faff','#898e9a'],['face','#f6f6fb','#e0dfeb','#d3d2dc']].map(([k,a,b,c])=>`<linearGradient id="inst-${k}" x2=".23" y2="1"><stop stop-color="${a}"/><stop offset=".4" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')}
+     <radialGradient id="inst-shadow"><stop stop-color="#0003"/><stop offset="1" stop-color="#0000"/></radialGradient></defs>
+     <ellipse cx="84" cy="121" rx="38" ry="5" fill="url(#inst-shadow)"/>
+     <g transform="${!side?'translate(0 0)':'matrix(.95 .07 0 .93 5 0)'}">${din()}</g></svg>`;
+  }
   const TAG = 'appliance-electric-meter-card';
   if (customElements.get(TAG)) return;
 
@@ -48,6 +111,18 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 .tile .v{font-size:14px;line-height:18px;font-weight:600;color:var(--primary-text-color);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .v small{font-size:10px;font-weight:400;color:var(--secondary-text-color);margin-left:2px}
 .tile.hide{display:none}.tile.bad .v{color:var(--em-alert)}
+.measured .badge{transition:background-color .32s,color .32s}
+.measured.flow .badge{background:color-mix(in srgb,var(--em-on) 20%,transparent);color:var(--primary-text-color)}
+.measured .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.measured.compact{display:grid;grid-template-columns:42% 1fr;gap:4px;align-content:center}
+.measured.compact .head{grid-column:1/-1}
+.measured.compact svg{align-self:center;width:100%;grid-column:1;grid-row:2}
+.measured.compact .tiles{grid-column:2;grid-row:2;gap:3px}
+.measured.compact .tile{padding:4px 1px}
+.measured.compact .v{font-size:12px}
+.measured.compact .l ha-icon{display:none}
+.measured.noanim .badge,.measured:not([data-state="reading"]) .badge{transition:none}
+@media(prefers-reduced-motion:reduce){.measured .badge{transition:none}}
 /* ---- illustration ---- */
 .em-disc{transform-box:fill-box;transform-origin:50% 50%}
 .consuming .em-disc,.overload .em-disc{animation:emrot var(--spd) linear infinite}
@@ -170,9 +245,11 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       };
     }
     setConfig(c) {
+      c = meterConfig(c);
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_power: true, show_today: true, show_index: true, show_cost: true, show_tariff: true, show_phases: true, show_tariffs: true, show_peak: true, show_electrics: true, show_battery: true, power_threshold: 5, ...c };
+      if (this._lcdTimer) { clearInterval(this._lcdTimer); this._lcdTimer = null; }
       this._built = false;
       if (this._hass) this._render();
     }
@@ -217,13 +294,46 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     _pw(w) { return isNaN(w) ? ['--', 'W'] : Math.abs(w) >= 10000 ? [this._fmt(w / 1000, 2), 'kW'] : [this._fmt(w, 0), 'W']; }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
 
+    _readInstrument() {
+      const c = this._c, r = this._root;
+      const keys = Object.keys(CHANNELS).filter(k => c['entity_'+k] && c['show_'+k] !== false);
+      const values = {};
+      const status = {};
+      for (const k of keys) {
+        const id = c['entity_'+k];
+        const state = /^sensor[.][a-z0-9_]+$/.test(id) ? this._st(id) : null;
+        const n = values[k] = reading(state,k);
+        const valid = Number.isFinite(n);
+        status[k] = valid ? 'reading' : state?.state === 'unknown' ? 'unknown' : 'unavailable';
+        const el = r.querySelector('[data-k="'+k+'"]');
+        el.classList.remove("hide");
+        el.dataset.state = status[k];
+        el.querySelector('.lbl').textContent = this._l(k);
+        const unit = document.createElement('small');
+        unit.textContent = valid ? CHANNELS[k][2] : '';
+        el.querySelector('.v').replaceChildren(valid ? this._fmt(n,3) : '--',unit);
+        el.title = valid ? id : this._t(status[k]);
+      }
+      const primary = keys[0], badge = r.getElementById('embadge');
+      const st = status[primary] || 'unavailable';
+      badge.textContent = st === 'reading' ? this._fmt(values[primary],3)+' '+CHANNELS[primary][2] : this._t(st);
+      badge.hidden = c.show_status === false;
+      r.getElementById('emtitle').textContent = c.name || INSTRUMENTS[c.model];
+      this._card.dataset.state = st;
+      this._card.className = 'measured'+(c.compact?' compact':'')+(c.animations===false?' noanim':'');
+      // Only change the dashboard highlight when a new, nonzero power reading arrives.
+      this._card.classList.toggle('flow',Number.isFinite(values.power) && values.power !== 0);
+    }
     _build() {
+      const instrument = Object.hasOwn(INSTRUMENTS,this._c.model);
+      const tiles = instrument ? Object.entries(CHANNELS).filter(([k]) => this._c['entity_'+k] && this._c['show_'+k] !== false)
+        .map(([k,v]) => [k,'mdi:'+v[3]]) : TILES;
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}</style><ha-card${this._p1() ? ' class="p1"' : ''}>
         <div class="head"><div class="title" id="emtitle"></div><div class="badge" id="embadge"></div></div>
-        ${(this._pm() === 'e360' ? SVG_E360 : this._p1() ? SVG_P1 : SVG)(this._c.name || this._t('name'))}
+        ${instrument ? instrumentSVG(this._c.model,this._c.view) : (this._pm() === 'e360' ? SVG_E360 : this._p1() ? SVG_P1 : SVG)(this._c.name || this._t('name'))}
         <div class="alert" id="emalert"></div>
-        <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
+        <div class="tiles">${tiles.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_power || this._c.entity_index));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => {
@@ -259,6 +369,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
+      if (Object.hasOwn(INSTRUMENTS,c.model)) return this._readInstrument();
       const { st, idx, power } = this._compute();
       card.className = `${st}${c.animations === false ? ' noanim' : ''}${this._p1() ? ' p1' : ''}`;
       // vitesse du disque : un tour en 2 s à 1 kW, bornée (plus la puissance est forte, plus il tourne vite)
@@ -328,7 +439,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 
   /* ---- éditeur visuel ---- */
   class ApplianceElectricMeterCardEditor extends HTMLElement {
-    setConfig(c) { this._c = c; this._draw(); }
+    setConfig(c) { this._c = meterConfig(c); this._draw(); }
     set hass(h) { this._hass = h; if (this._form) this._form.hass = h; }
     _draw() {
       if (!this._form) {
@@ -343,7 +454,9 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       const num = (name, min, max, step, def, unit) => ({ name, default: def, selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
       this._form.hass = this._hass;
-      this._form.data = this._c;
+      const instrument = Object.hasOwn(INSTRUMENTS,this._c.model);
+      const locale = T[window.applianceLang(T,this._c,this._hass)] || T.en;
+      this._form.data = instrument ? {...this._c,view:this._c.view==='side'?'side':'front'} : this._c;
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
@@ -356,15 +469,24 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity_power', 'sensor'), ent('entity_index', 'sensor'), ent('entity_today', 'sensor'), ent('entity_cost', ['sensor', 'input_number']), ent('entity_tariff', ['sensor', 'select', 'input_select']),
         ent('entity_power_l1', 'sensor'), ent('entity_power_l2', 'sensor'), ent('entity_power_l3', 'sensor'),
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Disque / Disc (' + (this._hass && String(this._hass.language).startsWith('fr') ? 'défaut' : 'default') + ')' }, { value: 'sagemcom_xs212', label: 'Sagemcom XS212 (BE, P1)' }, { value: 'landis_gyr_e360_3p', label: 'Landis+Gyr E360-3P (BE, P1)' }] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: 'Disque / Disc (' + (this._hass && String(this._hass.language).startsWith('fr') ? 'défaut' : 'default') + ')' }, { value: 'sagemcom_xs212', label: 'Sagemcom XS212 (BE, P1)' }, { value: 'landis_gyr_e360_3p', label: 'Landis+Gyr E360-3P (BE, P1)' }, ...Object.entries(INSTRUMENTS).map(([value,label])=>({value,label}))] } } },
         ...['entity_import_t1', 'entity_import_t2', 'entity_export_t1', 'entity_export_t2', 'entity_export', 'entity_peak', 'entity_avg', 'entity_voltage', 'entity_current', 'entity_voltage_l1', 'entity_voltage_l2', 'entity_voltage_l3', 'entity_current_l1', 'entity_current_l2', 'entity_current_l3', 'entity_battery'].map((n) => ent(n, 'sensor')),
         { type: 'grid', name: '', schema: [num('subscribed_power', 0, 100, 0.5, 0, 'kVA')] },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_power'), bool('show_today'), bool('show_index'), bool('show_cost'), bool('show_tariff'), bool('show_phases'), bool('show_tariffs'), bool('show_peak'), bool('show_electrics'), bool('show_battery'), bool('animations')] },
       ];
+      if (instrument) {
+        const keep = ['name','labels','model','illustration_size','transparent'];
+        this._form.schema = [
+          ...this._form.schema.filter(field => keep.includes(field.name)),
+          {name:'view', selector:{select:{mode:'dropdown', options:['front','side'].map(value=>({value,label:locale['v_'+value]}))}}},
+          ...Object.keys(CHANNELS).map(k=>ent('entity_'+k,'sensor')),
+          bool('compact'), bool('show_status'), bool('animations')
+        ];
+      }
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
+      this._form.computeLabel = (s) => s.name==='view'?locale.view:window.applianceEditorLabel(s.name, this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceElectricMeterCardEditor);

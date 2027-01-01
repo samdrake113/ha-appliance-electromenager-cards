@@ -2292,6 +2292,10 @@
     "variant_belgian": "Belgisk (kommuniserende G4-måler, foto)"
   },
   "electric_meter": {
+    "unknown": "Ukjent",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
     "name": "Strømmåler",
     "idle": "Ikke noe forbruk",
     "consuming": "Forbruk pågår",

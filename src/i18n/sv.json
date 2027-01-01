@@ -2292,6 +2292,10 @@
     "variant_belgian": "Belgisk (kommunicerande G4-mätare, foto)"
   },
   "electric_meter": {
+    "unknown": "Okänd",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
     "name": "Elmätare",
     "idle": "Ingen förbrukning",
     "consuming": "Förbrukar",

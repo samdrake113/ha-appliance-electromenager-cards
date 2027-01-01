@@ -2292,6 +2292,10 @@
     "variant_belgian": "Belgian (contor G4 comunicant, fotografie)"
   },
   "electric_meter": {
+    "unknown": "Necunoscut",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
     "name": "Contor electric",
     "idle": "Fără consum",
     "consuming": "Consum în curs",

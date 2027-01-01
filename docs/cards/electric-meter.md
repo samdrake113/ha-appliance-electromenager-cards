@@ -78,3 +78,25 @@ entity_current: sensor.p1_current
 ```
 
 [← All cards](../../README.md#the-cards)
+
+### Shelly Pro DIN meters
+
+| Profile | Meter | Measurement point |
+|---|---|---|
+| `shelly_pro_em_50` | [Pro EM-50](https://kb.shelly.cloud/knowledge-base/shelly-pro-em-50) | One of two single-phase CT channels |
+| `shelly_pro_3em` | [Pro 3EM](https://kb.shelly.cloud/knowledge-base/shelly-pro-3em) including [v2](https://www.shelly.com/products/shelly-pro-3em-v2) | Explicit phase, independent channel or reported total |
+| `shelly_pro_3em_400` | [Pro 3EM-400](https://kb.shelly.cloud/knowledge-base/shelly-pro-3em-400) | Same mapping with the 400 A kit |
+| `shelly_pro_3em_3ct_63` | [Pro 3EM-3CT63](https://kb.shelly.cloud/knowledge-base/shelly-pro-3em-3ct63) | Same mapping with the 63 A assembly |
+
+The front shows the meter. Set `view: side` for an angled view. All three Pro 3EM kits share the meter housing. External transformers are omitted. Kit names do not scale readings. The earlier `shelly_pro_em` and `shelly_pro_3em_v2` keys select EM-50 and 3EM respectively.
+
+```yaml
+type: custom:appliance-electric-meter-card
+model: shelly_pro_3em_400
+entity_power: sensor.phase_a_active_power
+entity_index: sensor.phase_a_energy
+entity_voltage: sensor.phase_a_voltage
+entity_current: sensor.phase_a_current
+```
+
+Use real [Home Assistant Shelly](https://www.home-assistant.io/integrations/shelly/) sensor IDs for one measurement point. Available entities depend on the firmware, device profile and enabled diagnostics. Only map reported readings. Omit missing channels. Power accepts W or kW, energy Wh or kWh, voltage V and current A or mA. Use exact unit case. Negative power retains its sign. Zero watts does not imply a disconnected device. A dashboard highlight follows nonzero measured power. Enclosure indicators remain static. No energy deltas, phase totals or relay states are calculated. This view has no built-in contactor, add-on or reset commands.

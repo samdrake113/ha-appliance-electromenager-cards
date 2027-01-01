@@ -2292,6 +2292,10 @@
     "variant_belgian": "Belgisch (kommunizierender G4-Zähler, Foto)"
   },
   "electric_meter": {
+    "unknown": "Unbekannt",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
     "name": "Stromzähler",
     "idle": "Kein Verbrauch",
     "consuming": "Verbrauch läuft",

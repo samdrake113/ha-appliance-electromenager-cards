@@ -2292,6 +2292,10 @@
     "variant_belgian": "Belgický (komunikující plynoměr G4, fotografie)"
   },
   "electric_meter": {
+    "unknown": "Neznámé",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
     "name": "Elektroměr",
     "idle": "Bez odběru",
     "consuming": "Odběr",

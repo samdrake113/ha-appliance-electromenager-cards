@@ -1272,6 +1272,10 @@
     "variant_belgian": "Belga (kommunikáló G4 mérő, fotó)"
   },
   "electric_meter": {
+    "unknown": "Ismeretlen",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
     "name": "Villanyóra",
     "idle": "Nincs fogyasztás",
     "consuming": "Fogyaszt",

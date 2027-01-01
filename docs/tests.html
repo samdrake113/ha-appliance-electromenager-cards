@@ -6783,6 +6783,53 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Shelly Pro DIN instruments
+{
+ for(const model of ["shelly_pro_em_50", "shelly_pro_3em","shelly_pro_3em_400","shelly_pro_3em_3ct_63"]){
+  const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');
+  ed.setConfig({model,entity_power:'sensor.w'});
+  const form=ed.querySelector('ha-form');
+  ok(model+' meter editor',form.data.view==='front'&&form.schema.some(x=>x.name==='model'&&x.selector.select.options.some(o=>o.value===model)));
+  ok(model+' meter only',!form.schema.some(x=>/switch|relay|control/.test(x.name))&&form.schema.filter(x=>x.name.startsWith('entity_')).length===4);
+  for(const compact of [true,false])for(const view of [undefined,'side']){
+   const cfg={model,view,compact,entity:'switch.other',entity_power:'sensor.w',entity_index:'sensor.k',entity_voltage:'sensor.v',entity_current:'sensor.a'};
+   const states=(w,u='W',cls='power')=>[mk('sensor.w',w,{unit_of_measurement:u,device_class:cls}),mk('sensor.k',1250,{unit_of_measurement:'Wh',device_class:'energy'}),mk('sensor.v',229,{unit_of_measurement:'V'}),mk('sensor.a',1500,{unit_of_measurement:'mA'}),mk('switch.other','on')];
+   const c=card('electric-meter',cfg,states('0'),'en'),q=s=>c.sr.querySelector(s);
+   const val=k=>q('[data-k="'+k+'"] .v').firstChild.textContent;
+   const check=(name,b)=>ok(model+compact+view+name,b);
+   check('orientation',q('svg').dataset.view===(view||'front'));
+   check('no relay',!q('button,.contact,.em-disc,[role="switch"]'));
+   check('readings',val('index')==='1.25'&&val('current')==='1.5'&&val('voltage')==='229'&&val('power')==='0');
+   for(const [w,u,cl,expected] of [[' +2e-2 ','kW','power','20'],['-2.5','W','power','-2.5'],['49','W','energy'],['12','kWh'],...['12junk','0x10','1,2oops','','unknown','unavailable','1e999'].map(w=>[w,'W'])]){
+    const h=hassOf(states(w,u,cl),'en');c.el.hass=h;
+    check('power '+w,val('power')===(expected??'--')&&!h.calls.length);
+    if(!expected)check('data gap '+w,!q('ha-card').classList.contains('flow'));
+   }
+   c.el.hass=hassOf(states('12'),'en');check('recovered',val('power')==='12');
+   c.el.setConfig({...cfg,entity_power:'climate.fake'});c.el.hass=hassOf([mk('climate.fake',99,{unit_of_measurement:'W'})],'en');check('domain',val('power')==='--');
+   c.el.setConfig({model,entity_index:'sensor.k'});c.el.hass=hassOf(states('10'),'en');
+   check('no inferred load',!q('[data-k="power"]')&&!q('ha-card').classList.contains('flow'));
+   c.el.setConfig({...cfg,entity_index:'sensor.k'});
+   for(const unit of ['MA','ma','mAh','kA','']){
+    const h=hassOf([mk('sensor.a','2',{unit_of_measurement:unit,device_class:'current'})],'en');
+    c.el.hass=h;check('reject current '+unit,val('current')==='--'&&!h.calls.length);
+   }
+   c.el.remove();
+  }
+ }
+
+ for(const [alias,model] of [['shelly_pro_em','shelly_pro_em_50'],['shelly_pro_3em_v2','shelly_pro_3em']]){
+  const cfg={model:alias,view:'side',entity_power:'sensor.custom',name:'Channel B'};
+  const c=card('electric-meter',cfg,[mk('sensor.custom','-1.5',{unit_of_measurement:'kW'})],'en');
+  const ed=document.createElement('appliance-electric-meter-card-editor');ed.hass=hassOf([],'en');ed.setConfig(cfg);
+  const form=ed.querySelector('ha-form'), options=form.schema.find(x=>x.name==='model').selector.select.options;
+  ok(alias+' unique',options.filter(o=>o.value===model).length===1&&!options.some(o=>o.value===alias));
+  ok(alias+' override',form.data.model===model&&form.data.entity_power==='sensor.custom'&&form.data.view==='side'&&cfg.model===alias);
+  ok(alias+' signed kW',c.sr.querySelector('svg').dataset.view==='side'&&c.sr.querySelector('#embadge').textContent.replace(',','')==='-1500 W');
+  c.el.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
