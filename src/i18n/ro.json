@@ -2289,7 +2289,9 @@
     "opening": "Se deschide",
     "closing": "Se închide",
     "water_valve": "Vană de apă",
-    "battery_voltage": "Baterie · Tensiune"
+    "battery_voltage": "Baterie · Tensiune",
+    "on": "Pornit",
+    "off": "Oprit"
   },
   "gas_meter": {
     "name": "Contor de gaz",

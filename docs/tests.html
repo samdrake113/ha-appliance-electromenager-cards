@@ -6914,6 +6914,29 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  c.el.remove();
 }
 
+// Moen Flo 900-001/006/002: verified front profiles, read-only official Flo telemetry.
+{const cfg={entity_flow:'sensor.flo_flow',entity_today:'sensor.flo_today',entity_temperature:'sensor.flo_water_temperature',entity_pressure:'sensor.flo_pressure',entity_valve:'switch.flo_shutoff',entity_index:'sensor.bad',entity_voltage:'sensor.bad',entity_leak:'binary_sensor.leak',extra_controls:[{entity:'switch.flo_shutoff'}],title_tap_action:{action:'toggle'},tap_action:{action:'toggle'}};
+ const flow=(v,u='gal/min')=>mk('sensor.flo_flow',v,{device_class:'volume_flow_rate',unit_of_measurement:u}),today=v=>mk('sensor.flo_today',v,{device_class:'water',unit_of_measurement:'gal'}),temp=v=>mk('sensor.flo_water_temperature',v,{device_class:'temperature',unit_of_measurement:'°F'}),pressure=v=>mk('sensor.flo_pressure',v,{device_class:'pressure',unit_of_measurement:'psi'}),valve=v=>mk('switch.flo_shutoff',v),bad=mk('binary_sensor.leak','on');
+ for(const [model,sku,width,length,union] of [['flo_moen_900_001','900-001',66,146,'polymer'],['flo_moen_900_006','900-006',66,218,'polymer'],['flo_moen_900_002','900-002',86,178,'brass']]){
+ const c=card('water-meter',{...cfg,model},[flow('1.8'),today('12.4'),temp('54'),pressure('52'),valve('on'),bad],'en'),s=()=>c.el.shadowRoot,svg=()=>s().querySelector('.wg-svg'),hw=()=>svg().querySelector('.flo-hardware'),state=()=>s().querySelector('ha-card').dataset.state,vs=()=>s().querySelector('ha-card').dataset.valve,txt=()=>s().querySelector('.wg-list').textContent;
+ const update=xs=>{c.el.hass=hassOf(xs,'en')};
+ ok('Moen Flo '+sku+' exact front dimensions, union and finish',hw().dataset.model===sku&&+hw().dataset.width===width&&+hw().dataset.length===length&&hw().dataset.union===union&&hw().dataset.finish==='navy-cyan-brass');
+ ok('Moen Flo '+sku+' actual flow/today/pressure and valve switch On',state()==='flowing'&&vs()==='on'&&txt().includes('1.8 gal/min')&&txt().includes('12.4 gal')&&txt().includes('52 psi')&&txt().includes('54 °F')&&txt().includes('On'),txt());
+ const art=hw().innerHTML;
+ update([flow('0'),today('15.1'),valve('on')]);ok('Moen Flo '+sku+' zero flow still independent of On switch',state()==='idle'&&vs()==='on'&&hw().innerHTML===art&&!svg().classList.contains('flowing'));
+ update([flow('0'),today('15.1'),valve('off')]);ok('Moen Flo '+sku+' Off raw switch not inferred closed',vs()==='off'&&txt().includes('Off')&&!txt().includes('Closed')&&hw().innerHTML===art);
+ update([flow('unknown'),today('19'),valve('off')]);ok('Moen Flo '+sku+' missing flow not inferred from today',state()==='unavailable'&&vs()==='off'&&!svg().classList.contains('flowing')&&txt().includes('—'));
+ update([flow('-3'),today('19'),valve('unavailable')]);ok('Moen Flo '+sku+' negative magnitude and unavailable switch rejected',state()==='unavailable'&&vs()==='unavailable'&&!svg().classList.contains('reverse'));
+ update([flow('5','garbage'),today('19'),valve('opening')]);ok('Moen Flo '+sku+' malformed unit and unsupported switch status',state()==='unavailable'&&vs()==='unavailable');
+ svg().dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true}));ok('Moen Flo '+sku+' no controls/leak/extra/actuator inference',!s().querySelector('button,.wm-flow,.wm-valve,.ac-xc')&&!c.el._c.title_tap_action&&!c.el._c.tap_action&&!c.el._c.extra_controls&&!c.el._c.entity_index&&!c.el._c.entity_voltage&&!txt().includes('Leak')&&c.h.calls.length===0);
+ const h=hassOf([flow('6'),today('18'),valve('on')],'en');h.entities={'sensor.flo_flow':{entity_id:'sensor.flo_flow',platform:'flo',device_id:'A',translation_key:'current_flow_rate'},'sensor.flo_today':{entity_id:'sensor.flo_today',platform:'flo',device_id:'A',translation_key:'daily_consumption'},'switch.flo_shutoff':{entity_id:'switch.flo_shutoff',platform:'flo',device_id:'A',translation_key:'shutoff_valve'}};h.devices={A:{id:'A',name:'Flo',manufacturer:'Moen',model:'Flo'}};
+ c.el.setConfig({model,device:'A'});c.el.hass=h;ok('Moen Flo '+sku+' exact sensor picker no auto actuator',c.el._c.entity_flow==='sensor.flo_flow'&&c.el._c.entity_today==='sensor.flo_today'&&!c.el._c.entity_valve&&state()==='flowing',JSON.stringify(c.el._c));
+ const h2={...h,entities:{...h.entities,'sensor.flo_flow':{...h.entities['sensor.flo_flow'],translation_key:'other_flow'},'switch.flo_shutoff':{...h.entities['switch.flo_shutoff'],translation_key:'other_switch'}}};
+ c.el.setConfig({model,...cfg});c.el.hass=h2;ok('Moen Flo '+sku+' different native entity keys rejected',state()==='unavailable'&&vs()==='unavailable');
+ c.el.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

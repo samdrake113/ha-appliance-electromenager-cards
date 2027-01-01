@@ -2289,7 +2289,9 @@
     "opening": "Otevírá se",
     "closing": "Zavírá se",
     "water_valve": "Vodní ventil",
-    "battery_voltage": "Baterie · Napětí"
+    "battery_voltage": "Baterie · Napětí",
+    "on": "Zapnuto",
+    "off": "Vypnuto"
   },
   "gas_meter": {
     "name": "Plynoměr",

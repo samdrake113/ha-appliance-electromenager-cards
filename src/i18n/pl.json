@@ -2289,7 +2289,9 @@
     "opening": "Otwieranie",
     "closing": "Zamykanie",
     "water_valve": "Zawór wody",
-    "battery_voltage": "Bateria · Napięcie"
+    "battery_voltage": "Bateria · Napięcie",
+    "on": "Włączone",
+    "off": "Wyłączone"
   },
   "gas_meter": {
     "name": "Gazomierz",

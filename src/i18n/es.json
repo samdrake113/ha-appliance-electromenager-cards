@@ -2289,7 +2289,9 @@
     "opening": "Abriendo",
     "closing": "Cerrando",
     "water_valve": "Válvula de agua",
-    "battery_voltage": "Batería · Tensión"
+    "battery_voltage": "Batería · Tensión",
+    "on": "Encendida",
+    "off": "Apagada"
   },
   "gas_meter": {
     "name": "Contador de gas",

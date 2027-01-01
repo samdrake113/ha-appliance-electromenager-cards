@@ -2289,7 +2289,9 @@
     "opening": "Apertura",
     "closing": "Chiusura",
     "water_valve": "Valvola motorizzata",
-    "battery_voltage": "Batteria · Tensione"
+    "battery_voltage": "Batteria · Tensione",
+    "on": "Acceso",
+    "off": "Spento"
   },
   "gas_meter": {
     "name": "Contatore del gas",

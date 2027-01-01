@@ -2289,7 +2289,9 @@
     "opening": "Öffnet",
     "closing": "Schließt",
     "water_valve": "Motorventil",
-    "battery_voltage": "Batterie · Spannung"
+    "battery_voltage": "Batterie · Spannung",
+    "on": "Ein",
+    "off": "Aus"
   },
   "gas_meter": {
     "name": "Gaszähler",

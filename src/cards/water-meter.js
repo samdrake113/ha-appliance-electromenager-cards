@@ -101,7 +101,14 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 
   // Watergate Sonic Valve 2.0 (UK-HDW-SON-2.0 / WA01A A-01).
   // Front drawing: static manual handle and LED. HA does not report their physical positions/colour.
-  const wgModel=c=>c?.model==='watergate_sonic_2';
+  const FLO_MODELS={
+    flo_moen_900_001:{name:'Moen Flo ¾″',sku:'900-001',bodyLength:146,bodyWidth:66,diameter:0.75,union:'polymer',width:47,height:104,tail:14},
+    flo_moen_900_006:{name:'Moen Flo 1″',sku:'900-006',bodyLength:218,bodyWidth:66,diameter:1,union:'polymer',width:47,height:104,tail:21},
+    flo_moen_900_002:{name:'Moen Flo 1¼″',sku:'900-002',bodyLength:178,bodyWidth:86,diameter:1.25,union:'brass',width:60,height:124,tail:15},
+  };
+  const floModel=c=>Object.hasOwn(FLO_MODELS,c?.model)?FLO_MODELS[c.model]:null;
+  const wgModel=c=>c?.model==='watergate_sonic_2'||!!floModel(c);
+  const WG_OPTIONS=()=>[{value:'watergate_sonic_2',label:'Watergate Sonic 2.0 (WA01A A-01)'},...Object.entries(FLO_MODELS).map(([value,m])=>({value,label:m.name+' ('+m.sku+')'}))];
   const WG_CSS=`
     :host{display:block;height:100%;container-type:inline-size}
     ha-card{height:100%;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:7px;min-width:0;overflow:hidden}
@@ -148,10 +155,50 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       <!-- Off-device abstract, measured signed flow; no claim of physical indicator/handle movement. -->
       <g class="wg-direction"><path class="wg-flow" d="M169 65l5 5 5-5"/><path class="wg-flow" d="M169 76l5 5 5-5"/><path class="wg-flow" d="M169 87l5 5 5-5"/></g>
     </svg>`;
+  // OEM handle-facing fronts rotated to vertical installation orientation. All hardware stays static.
+  // 3/4" and 1" share the documented 66 mm case; 1-1/4" uses wider 86 mm and brass union nuts.
+  const FLO_ART=m=>{
+    const x=115-m.width/2,y=88-m.height/2,w=m.width,h=m.height,b=y+h,mid=88,r=w*.36,tail=m.tail,poly=m.union==='polymer';
+    const port=(top)=>{
+      const yy=top?y-tail-4:b-3,hh=tail+6,nw=w*(poly?.79:.86),xx=115-nw/2;
+      return `<g>
+        <rect x="${115-nw*.38}" y="${yy}" width="${nw*.76}" height="${hh}" rx="1.3" fill="url(#flo-brass)" stroke="#82704a" stroke-width=".6"/>
+        <path d="M${xx} ${top?yy:yy+hh*.28}l3 -2 h${nw-6}l3 2v${hh*.62}l-3 2h-${nw-6}l-3-2Z" fill="url(#flo-brass)" stroke="#87744e" stroke-width=".7"/>
+        ${poly?`<rect x="${xx}" y="${top?yy+hh*.47:yy}" width="${nw}" height="${hh*.53}" rx="2" fill="url(#flo-union)" stroke="#151c23" stroke-width=".7"/>${Array.from({length:6},(_,i)=>`<path d="M${xx+3+i*(nw-6)/5} ${top?yy+hh*.49:yy+1}v${hh*.46}" stroke="#69747b" stroke-opacity=".6" stroke-width=".8"/>`).join('')}`:''}
+        </g>`;
+    };
+    return `<svg class="wg-svg" viewBox="65 0 125 176" role="img" aria-label="${esc(m.name+' ('+m.sku+') front view')}">
+    <defs>
+      <linearGradient id="flo-case" x2="1" y2="0"><stop offset="0" stop-color="#172331"/><stop offset=".1" stop-color="#344b61"/><stop offset=".19" stop-color="#233b53"/><stop offset=".82" stop-color="#23374a"/><stop offset="1" stop-color="#4a5b70"/></linearGradient>
+      <linearGradient id="flo-panel" x2=".8" y2="1"><stop offset="0" stop-color="#69798c"/><stop offset=".46" stop-color="#536277"/><stop offset="1" stop-color="#48586a"/></linearGradient>
+      <linearGradient id="flo-handle"><stop offset="0" stop-color="#65aac2"/><stop offset=".5" stop-color="#9adbed"/><stop offset="1" stop-color="#78c4d8"/></linearGradient>
+      <linearGradient id="flo-union"><stop offset="0" stop-color="#303a42"/><stop offset=".22" stop-color="#0e171e"/><stop offset=".76" stop-color="#252d34"/><stop offset="1" stop-color="#4e5659"/></linearGradient>
+      <linearGradient id="flo-brass"><stop offset="0" stop-color="#776647"/><stop offset=".16" stop-color="#a89060"/><stop offset=".47" stop-color="#ead9a7"/><stop offset=".68" stop-color="#c4ab72"/><stop offset="1" stop-color="#8e7748"/></linearGradient>
+    </defs>
+    <g class="wg-hardware flo-hardware" data-model="${m.sku}" data-finish="navy-cyan-brass" data-length="${m.bodyLength}" data-width="${m.bodyWidth}" data-diameter="${m.diameter}" data-union="${m.union}">
+    <ellipse cx="115" cy="170" rx="${w*.58}" ry="3" fill="#101418" opacity=".3"/>
+    ${port(true)}${port(false)}
+    <path d="M${x+5} ${y}H${x+w-5}q5 0 5 5v${h-w*.35}q0 ${w*.35} -${w/2} ${w*.35}T${x} ${b-w*.35}V${y+5}q0-5 5-5Z" fill="url(#flo-case)" stroke="#13212e" stroke-width=".9"/>
+    <path d="M${x+2} ${y+5}v${h-w*.38-5}q0 ${w*.34} ${w/2-2} ${w*.34}" fill="none" stroke="#6c8194" stroke-opacity=".5" stroke-width="1.1"/>
+    <rect x="${115-r*.4}" y="${y-3}" width="${r*.8}" height="5.3" rx="1" fill="#2b333a" stroke="#66717b" stroke-width=".5"/>
+    <path d="M${x+4} ${y+3}H${x+w-4}q2 0 2 3v${h*.23}q0 4 -3 3Q115 ${mid-r*.98} ${x+5} ${y+h*.30}q-3 1-3-3V${y+6}q0-3 2-3Z" fill="url(#flo-panel)" stroke="#35495c" stroke-width=".75"/>
+    <path d="M${x+4} ${b-h*.29}Q115 ${mid+r*.98} ${x+w-4} ${b-h*.29}q3-1 3 3v${h*.13}q0 ${w*.32} -${w/2-1} ${w*.32}T${x+1} ${b-w*.31}v-${h*.10}q0-3 3-3Z" fill="url(#flo-panel)" stroke="#35495c" stroke-width=".75"/>
+    <path d="M${x+7} ${y+h*.20}q6-4 12-4M${x+w-7} ${y+h*.20}q-6-4-12-4" stroke="#233b4b" stroke-width=".7" fill="none"/>
+    <circle cx="115" cy="${mid}" r="${r+2.2}" fill="#172b3c" stroke="#40566a" stroke-width=".8"/>
+    <circle cx="115" cy="${mid}" r="${r}" fill="url(#flo-handle)" stroke="#599eb7" stroke-width=".8"/>
+    <path d="M${115-r*.19} ${mid-r*.94}q${r*.39} -${r*.19} ${r*.58} 0v${r*1.88}q-${r*.39} ${r*.19} -${r*.58} 0Z" fill="#99dced" stroke="#7fc2d5" stroke-width=".5"/>
+    <path d="M115 ${mid-3.5}l3.1 1.75v3.5L115 ${mid+3.5}l-3.1-1.75v-3.5Z" fill="#4c7990" stroke="#c4e8ef" stroke-width=".55"/>
+    <path d="M115 ${mid-r*.62}v4m-2-2 2-2 2 2M115 ${mid+r*.62}v-4m-2 2 2 2 2-2" stroke="#5f9fb3" stroke-width=".85" fill="none"/>
+    <text x="115" y="${b-h*.15}" font-size="${w*.145}" font-weight="700" text-anchor="middle" fill="#f2f5f8" letter-spacing=".3">MOEN</text>
+    </g>
+    <g class="wg-direction"><path class="wg-flow" d="M169 65l5 5 5-5"/><path class="wg-flow" d="M169 76l5 5 5-5"/><path class="wg-flow" d="M169 87l5 5 5-5"/></g>
+    </svg>`;
+  };
   const wgConfig=c=>{
     if(!wgModel(c))return c;
     const out={...c};
-    for(const k of ['entity_today','entity_cost','entity_leak','extra_tiles','extra_controls','tap_action','hold_action','double_tap_action','title_tap_action','title_hold_action','title_double_tap_action','status_tap_action','status_hold_action','status_double_tap_action','image','hot_water','leak_minutes','freeze_threshold','flow_threshold'])delete out[k];
+    for(const k of [floModel(c)?'entity_index':'entity_today','entity_cost','entity_leak','extra_tiles','extra_controls','tap_action','hold_action','double_tap_action','title_tap_action','title_hold_action','title_double_tap_action','status_tap_action','status_hold_action','status_double_tap_action','image','hot_water','leak_minutes','freeze_threshold','flow_threshold'])delete out[k];
+    if(floModel(c))delete out.entity_voltage;
     return out;
   };
   const WG_FIELDS=[
@@ -161,6 +208,8 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     ['entity_pressure','pressure','pressure',['mbar','hpa','bar','kpa','pa','psi'],1],
     ['entity_voltage','battery_voltage','voltage',['v','mv'],2],
   ];
+  const FLO_FIELDS=[WG_FIELDS[0],['entity_today','today','water',['l','m³','m3','gal','ft³'],2],WG_FIELDS[2],WG_FIELDS[3]];
+  const FLO_KEYS={entity_flow:'current_flow_rate',entity_today:'daily_consumption',entity_temperature:'water_temperature',entity_pressure:'water_pressure',entity_valve:'shutoff_valve'};
   const TILES = [['flow', 'mdi:water-pump', 'show_flow'], ['today', 'mdi:water', 'show_today'], ['index', 'mdi:counter', 'show_index'], ['cost', 'mdi:cash', 'show_cost'],
     ['temperature', 'mdi:thermometer', 'show_temperature'], ['pressure', 'mdi:gauge', 'show_pressure']];
 
@@ -169,6 +218,7 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     static deviceRules(c) {
       if(wgModel(c)) {
         if(Array.isArray(c.device)&&c.device.length!==1)return {};
+        if(floModel(c))return {entity_flow:'flo.sensor@volume_flow_rate:current_flow_rate+one',entity_today:'flo.sensor@water:daily_consumption+one',entity_temperature:'flo.sensor@temperature:water_temperature+one',entity_pressure:'flo.sensor@pressure:water_pressure+one'};
         return {entity_flow:'watergate.sensor@volume_flow_rate+one',entity_index:'watergate.sensor@water:water_meter_volume!negative+one',entity_temperature:'watergate.sensor@temperature:water_temperature+one',entity_pressure:'watergate.sensor@pressure:water_pressure+one',entity_voltage:'watergate.sensor@voltage:battery_voltage+one'};
       }
       return {
@@ -284,31 +334,33 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
     }
 
     _renderWG() {
-      const c=this._c,h=this._hass||{};
+      const c=this._c,h=this._hass||{},flo=floModel(c);
       if(!this._built) {
         const root=this.shadowRoot||this.attachShadow({mode:'open'});
         root.innerHTML=`<style>${WG_CSS}</style><ha-card class="${c.animations===false?'wg-noanim':''}">
-        <div class="wg-title">${esc(c.name||'Watergate Sonic 2.0')}</div>
-        <div class="wg-art">${WG_ART()}</div><div class="wg-list" id="wg-fields"></div></ha-card>`;
+        <div class="wg-title">${esc(c.name||flo?.name||'Watergate Sonic 2.0')}</div>
+        <div class="wg-art">${flo?FLO_ART(flo):WG_ART()}</div><div class="wg-list" id="wg-fields"></div></ha-card>`;
         this._root=root;this._card=root.querySelector('ha-card');this._built=true;
       }
-      const valid=(id,dom,dc)=>{
+      const valid=(id,dom,dc,key)=>{
         if(typeof id!=='string'||!id.startsWith(dom+'.'))return null;
         const reg=h.entities?.[id],s=h.states?.[id];
-        if(reg && reg.platform!=='watergate')return null;
-        if(!s||s.attributes?.device_class!==dc)return null;
+        if(reg && (reg.platform!==(flo?'flo':'watergate') || (flo&&reg.translation_key&&FLO_KEYS[key]!==reg.translation_key)))return null;
+        if(!s||(dc&&s.attributes?.device_class!==dc))return null;
         // When selected device is available in registry, never mix another device's readings.
         const devices=Array.isArray(c.device)?c.device:c.device?[c.device]:[];
         if(reg&&devices.length&&!devices.includes(reg.device_id))return null;
         return s;
       };
-      const rows=WG_FIELDS.filter(([key])=>c[key]&&c['show_'+key.slice(7)]!==false).map(([key,label,dc,units,dec])=>{
-        const s=valid(c[key],'sensor',dc),u=String(s?.attributes?.unit_of_measurement??''),num=typeof s?.state==='string'&&s.state.trim()!==''?Number(s.state):NaN;
-        const n=Number.isFinite(num)&&units.includes(u.toLowerCase())?num:null;
+      const rows=(flo?FLO_FIELDS:WG_FIELDS).filter(([key])=>c[key]&&c['show_'+key.slice(7)]!==false).map(([key,label,dc,units,dec])=>{
+        const s=valid(c[key],'sensor',dc,key),u=String(s?.attributes?.unit_of_measurement??''),num=typeof s?.state==='string'&&s.state.trim()!==''?Number(s.state):NaN;
+        const n=Number.isFinite(num)&&units.includes(u.toLowerCase())&&(!flo||!['entity_flow','entity_today','entity_pressure'].includes(key)||num>=0)?num:null;
         return {key,label,n,u:n===null?'':u,dec};
       });
       const f=rows.find(r=>r.key==='entity_flow'),n=f?.n,flowState=n==null?'unavailable':n===0?'idle':'flowing';
-      const valveS=valid(c.entity_valve,'valve','water'),v=valveS?.state,valve=['open','closed','opening','closing'].includes(v)?v:'unavailable';
+      const valveS=valid(c.entity_valve,flo?'switch':'valve',flo?null:'water','entity_valve'),v=valveS?.state;
+      // Flo exposes a switch with on iff last-known state is open, not an exact physical valve status.
+      const valve=(flo?['on','off']:['open','closed','opening','closing']).includes(v)?v:'unavailable';
       const available=rows.some(r=>r.n!==null)||valve!=='unavailable';
       const svg=this._root.querySelector('.wg-svg');
       svg.setAttribute('class','wg-svg '+(available?flowState==='unavailable'?'unknown':flowState:'unavailable')+(n<0?' reverse':''));
@@ -408,14 +460,14 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
       this._form.data = { ...this._c, entity_leak: asList(this._c && this._c.entity_leak) }; // le form attend un array
       this._form.schema = wgModel(this._c)?[
         {name:'device',selector:{device:{multiple:false}}},{name:'name',selector:{text:{}}},
-        {name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('model_drawing',this._hass)},{value:'watergate_sonic_2',label:'Watergate Sonic 2.0 (WA01A A-01)'}]}}},
-        ent('entity_flow','sensor',{device_class:'volume_flow_rate'}),ent('entity_index','sensor',{device_class:'water'}),
-        ent('entity_temperature','sensor',{device_class:'temperature'}),ent('entity_pressure','sensor',{device_class:'pressure'}),ent('entity_voltage','sensor',{device_class:'voltage'}),ent('entity_valve','valve',{device_class:'water'}),
+        {name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:window.applianceEditorLabel('model_drawing',this._hass)},...WG_OPTIONS()]}}},
+        ent('entity_flow','sensor',{device_class:'volume_flow_rate'}),ent(floModel(this._c)?'entity_today':'entity_index','sensor',{device_class:'water'}),
+        ent('entity_temperature','sensor',{device_class:'temperature'}),ent('entity_pressure','sensor',{device_class:'pressure'}),...(floModel(this._c)?[ent('entity_valve','switch')]:[ent('entity_voltage','sensor',{device_class:'voltage'}),ent('entity_valve','valve',{device_class:'water'})]),
         bool('animations'),window.applianceLanguageField(T),
       ]:[
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode:'dropdown', options:[{value:'',label:window.applianceEditorLabel('model_drawing', this._hass)},{value:'watergate_sonic_2',label:'Watergate Sonic 2.0 (WA01A A-01)'}] } } },
+        { name: 'model', selector: { select: { mode:'dropdown', options:[{value:'',label:window.applianceEditorLabel('model_drawing', this._hass)},...WG_OPTIONS()] } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },

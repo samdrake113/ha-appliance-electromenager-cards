@@ -2289,7 +2289,9 @@
     "opening": "Opent",
     "closing": "Sluit",
     "water_valve": "Motorafsluiter",
-    "battery_voltage": "Batterij · Spanning"
+    "battery_voltage": "Batterij · Spanning",
+    "on": "Aan",
+    "off": "Uit"
   },
   "gas_meter": {
     "name": "Gasmeter",

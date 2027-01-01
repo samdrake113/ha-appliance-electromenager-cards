@@ -2289,7 +2289,9 @@
     "opening": "Ouverture",
     "closing": "Fermeture",
     "water_valve": "Vanne motorisée",
-    "battery_voltage": "Pile · Tension"
+    "battery_voltage": "Pile · Tension",
+    "on": "Marche",
+    "off": "Arrêt"
   },
   "gas_meter": {
     "name": "Compteur de gaz",

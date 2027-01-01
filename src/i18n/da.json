@@ -2289,7 +2289,9 @@
     "opening": "Åbner",
     "closing": "Lukker",
     "water_valve": "Vandventil",
-    "battery_voltage": "Batteri · Spænding"
+    "battery_voltage": "Batteri · Spænding",
+    "on": "Tændt",
+    "off": "Slukket"
   },
   "gas_meter": {
     "name": "Gasmåler",

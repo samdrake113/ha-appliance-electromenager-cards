@@ -1260,7 +1260,9 @@
     "opening": "Nyitás",
     "closing": "Zárás",
     "water_valve": "Vízszelep",
-    "battery_voltage": "Akkumulátor · Feszültség"
+    "battery_voltage": "Akkumulátor · Feszültség",
+    "on": "Be",
+    "off": "Ki"
   },
   "gas_meter": {
     "name": "Gázóra",

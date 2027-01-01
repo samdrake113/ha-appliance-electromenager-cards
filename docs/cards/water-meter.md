@@ -49,3 +49,7 @@ entity_valve: valve.main_water              # optional
 ### Watergate Sonic Valve 2.0
 
 A brand-specific read-only front view, with native reported sensor/valve status, is available using `model: watergate_sonic_2`. See [Watergate Sonic model and mapping](watergate-sonic-models.md).
+
+### Moen Flo monitor and shutoff
+
+Three read-only native Flo models are available: 900-001, 900-006, 900-002. See [Moen Flo front views and native mapping](moen-flo-models.md).

@@ -2289,7 +2289,9 @@
     "opening": "Opening",
     "closing": "Closing",
     "water_valve": "Water valve",
-    "battery_voltage": "Battery · Voltage"
+    "battery_voltage": "Battery · Voltage",
+    "on": "On",
+    "off": "Off"
   },
   "gas_meter": {
     "name": "Gas meter",

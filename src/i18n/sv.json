@@ -2289,7 +2289,9 @@
     "opening": "Öppnar",
     "closing": "Stänger",
     "water_valve": "Vattenventil",
-    "battery_voltage": "Batteri · Spänning"
+    "battery_voltage": "Batteri · Spänning",
+    "on": "På",
+    "off": "Av"
   },
   "gas_meter": {
     "name": "Gasmätare",

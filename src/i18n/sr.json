@@ -2289,7 +2289,9 @@
     "opening": "Отвара се",
     "closing": "Затвара се",
     "water_valve": "Вентил за воду",
-    "battery_voltage": "Батерија · Напон"
+    "battery_voltage": "Батерија · Напон",
+    "on": "Укључено",
+    "off": "Искључено"
   },
   "gas_meter": {
     "name": "Гасомер",

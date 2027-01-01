@@ -2289,7 +2289,9 @@
     "opening": "Açılıyor",
     "closing": "Kapanıyor",
     "water_valve": "Su vanası",
-    "battery_voltage": "Pil · Gerilim"
+    "battery_voltage": "Pil · Gerilim",
+    "on": "Açık",
+    "off": "Kapalı"
   },
   "gas_meter": {
     "name": "Doğalgaz sayacı",
