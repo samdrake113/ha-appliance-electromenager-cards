@@ -9,6 +9,7 @@
   if (customElements.get(TAG)) return;
 
   const T = /*@i18n bbq_thermometer*/{};
+  /*@part inkbird*/
 
   // états d'une sonde, du moins au plus urgent ; couleur de la LED
   const ORDER = ['off', 'measure', 'cooking', 'almost', 'ready', 'over'];
@@ -184,6 +185,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
+      c=inkSafeConfig(c,inkModel(c.model,'bbq'));
       this._c = { almost_margin: 10, over_margin: 8, battery_low: 20, graph_hours: 2, ...Object.fromEntries(TILE_OPTS.map(([, , o]) => [o, true])), ...c };
       this._built = false;
       if (this._hass) this._render();
@@ -298,6 +300,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
 
     _render() {
+      const ink=inkModel(this._c.model,'bbq');if(ink)return inkRender(this,ink);
       const c = this._c, { probes, st } = this._compute();
       if (!this._built || this._n !== probes.length) this._build(probes.length);
       const r = this._root, card = this._card;
@@ -407,7 +410,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'model', default: 'default', selector: { select: { mode: 'dropdown', options: [
-          { value: 'default', label: tr.name }, ...Array.from(MODELS, ([value, m]) => ({ value, label: m.label })),
+          { value: 'default', label: tr.name }, ...Array.from(MODELS, ([value, m]) => ({ value, label: m.label })), ...inkOptions('bbq'),
         ] } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
@@ -421,6 +424,9 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('compact', false), bool('show_status'), ...TILE_OPTS.map(([, , o]) => bool(o)), bool('animations')] },
+      ];
+      if(inkModel(this._c.model,'bbq'))this._form.schema=[
+        ...this._form.schema.filter(f=>['device','name','model','illustration_size','transparent','entity','probes'].includes(f.name)),bool('animations'),window.applianceLanguageField(T)
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);

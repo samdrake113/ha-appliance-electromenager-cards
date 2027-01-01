@@ -1,5 +1,7 @@
 # Room climate
 
+See the [INKBIRD native BLE sensor front models](inkbird.md) for the read-only model-specific options.
+
 `custom:appliance-room-climate-card`: a compact card for one room's temperature and humidity. The thermometer's mercury rises to the temperature, water ripples in the drop up to the humidity level, a coloured halo breathes with the comfort state and the last 24 hours are drawn under the values. **Click the card** to open the history pop-up.
 
 **14 styles** (`variant`, chosen in the editor; the older name `style` still works, except inside a `picture-elements` card where `style` is the element's CSS), all animated, with the same features and the same pop-up:

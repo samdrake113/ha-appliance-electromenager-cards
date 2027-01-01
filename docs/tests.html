@@ -3868,8 +3868,43 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  editor.hass=hassOf([],'en');
  editor.setConfig({});
  const form=editor.querySelector('ha-form'),field=form.schema.find(f=>f.name==='model');
- ok('bbq-thermometer model choices',field.default==='default'&&field.selector.select.options.map(o=>o.value).join(',')==='default,meater_plus,meater_2_plus');
+ ok('bbq-thermometer model choices',field.default==='default'&&field.selector.select.options.map(o=>o.value).join(',')==='default,meater_plus,meater_2_plus,inkbird_ibt_2x,inkbird_ibt_4xs,inkbird_ibt_6xs_black,inkbird_ibt_6xs_red');
  ok('bbq-thermometer model label',form.computeLabel(field)==='Model',form.computeLabel(field));
+}
+// INKBIRD exact native BLE sensor fronts, read-only telemetry and no fabricated cooking states.
+{
+ const models=[
+ ['room-climate','inkbird_ibs_th1','IBS-TH1',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ibs_th2','IBS-TH2',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ibs_p01b','IBS-P01B',['temperature','battery']],
+ ['room-climate','inkbird_ith_12s','ITH-12S',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ith_11_b','ITH-11-B',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ith_13_b','ITH-13-B',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ith_21_b','ITH-21-B',['temperature','humidity','battery']],
+ ['air-quality','inkbird_iam_t1','IAM-T1',['co2','temperature','humidity','pressure']],
+ ['air-quality','inkbird_iam_t2','IAM-T2',['co2','temperature','humidity']],
+ ['bbq-thermometer','inkbird_ibt_2x','IBT-2X',['probe1','probe2']],
+ ['bbq-thermometer','inkbird_ibt_4xs','IBT-4XS',['probe1','probe2','probe3','probe4']],
+ ['bbq-thermometer','inkbird_ibt_6xs_black','IBT-6XS',['probe1','probe2','probe3','probe4','probe5','probe6']],
+ ['bbq-thermometer','inkbird_ibt_6xs_red','IBT-6XS',['probe1','probe2','probe3','probe4','probe5','probe6']]
+ ];
+ const spec={temperature:[23.4,'°C','temperature'],humidity:[57,'%','humidity'],battery:[70,'%','battery'],co2:[875,'ppm','carbon_dioxide'],pressure:[1012,'hPa','pressure']};
+ const states=(keys,variant)=>keys.map((k,i)=>{let [v,u,dc]=spec[k]||[48+i,'°C','temperature'];if(variant==='zero'&&['humidity','battery'].includes(k))v=0;else if(variant==='zero'&&dc==='temperature')v=-5;else if(variant==='unavailable')v='unavailable';else if(variant==='invalid')u='W';return mk('sensor.ink_'+k,v,{unit_of_measurement:u,device_class:dc});});
+ for(const [kind,model,label,keys] of models){
+  const config={model,variant:model,animations:false,entity:'sensor.fake',entity_temperature:'sensor.ink_temperature',entity_humidity:'sensor.ink_humidity',entity_battery:'sensor.ink_battery',entity_co2:'sensor.ink_co2',entity_pressure:'sensor.ink_pressure',entity_climate:'climate.bad',extra_controls:[{entity:'switch.bad'}],target:70,probes:keys.filter(k=>k.startsWith('probe')).map(k=>({entity:'sensor.ink_'+k,target:'number.bad'}))};
+  const a=card(kind,config,states(keys,'normal'),'en');
+  const front=a.sr.querySelector('.ink-front'),rows=Array.from(a.sr.querySelectorAll('.ink-row'));
+  ok('INKBIRD front '+model,front?.dataset.model===label&&front.dataset.view==='front'&&rows.length===keys.length&&rows.every((r,i)=>r.dataset.key===keys[i]&&r.dataset.known==='true'&&!/^f_|^entity_|^undefined$/.test(r.querySelector('span').textContent))&&!a.sr.querySelector('.flame,.coal,.meat,.toggle,.controls,.cmodes,.tb')&&a.h.calls.length===0);
+  ok('INKBIRD still when animations disabled '+model,!a.sr.querySelector('.ink-change')&&a.sr.querySelector('ha-card').classList.contains('noanim'));
+  for(const variant of ['zero','unavailable','invalid','normal']){
+   a.el.hass=hassOf(states(keys,variant),'en');const actual=Array.from(a.sr.querySelectorAll('.ink-row'));
+   ok('INKBIRD telemetry '+model+' '+variant,actual.every(r=>r.dataset.known===String(variant==='zero'||variant==='normal'))&&((variant==='invalid'||variant==='unavailable')?actual.every(r=>r.querySelector('b').textContent==='—'):actual.every(r=>r.querySelector('b').textContent!=='—'))&&!(a.el._hass.calls||[]).length);
+  }
+  a.el.remove();
+  const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(config);const fs=ed.querySelector('ha-form').schema;
+  const field=fs.find(x=>x.name===(kind==='room-climate'?'variant':'model'));
+  ok('INKBIRD editor exact readonly '+model,field?.selector.select.options.some(o=>o.value===model)&&!fs.some(f=>['target','target_controls','extra_controls','entity_climate','thresholds'].includes(f.name)));
+ }
 }
 // Wireless thermometers share the original probe state machine and units.
 {

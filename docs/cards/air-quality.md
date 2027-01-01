@@ -1,5 +1,7 @@
 # Air quality
 
+See the [INKBIRD native BLE sensor front models](inkbird.md) for the read-only model-specific options.
+
 `custom:appliance-air-quality-card`
 
 <p align="center"><img src="../air-quality.gif" width="360" alt="Air quality card"></p>

@@ -13,6 +13,7 @@
   if (customElements.get(TAG)) return;
 
   const T = /*@i18n air_quality*/{};
+  /*@part inkbird*/
 
   /*@part unifi-sense*/
   const NF_CACHE = new Map();
@@ -150,6 +151,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       if (!(c.device && c.device.length) && !ORDER.some((k) => c[METRICS[k].opt])) throw new Error('At least one sensor is required (entity_co2, entity_pm25, entity_pm10, entity_voc, entity_nox, entity_co, ...)');
+      c=inkSafeConfig(c,inkModel(c.model,'air'));
       this._c = { show_status: true, show_chart: true, show_sparklines: true, ...c };
       this._built = false; this._hist = null; this._histAt = 0; this._live = {}; this._spkCache = {};
       if (this._hass) this._render();
@@ -292,6 +294,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
     }
 
     _render() {
+      const ink=inkModel(this._c.model,'air');if(ink)return inkRender(this,ink);
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       if (c.show_chart !== false || c.show_sparklines !== false) this._loadHist();
@@ -424,7 +427,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr.model_face }, ...USP.options('unifi_air_quality')] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr.model_face }, ...USP.options('unifi_air_quality'),...inkOptions('air')] } } },
         ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
         ...PRIMARY_ED.map((k) => ent(METRICS[k].opt)),
         { type: 'expandable', name: '', title: moreTitle, flatten: true, schema: EXTRA_ED.map((k) => ent(METRICS[k].opt)) },
@@ -438,6 +441,11 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_sparklines'), bool('show_chart'), bool('animations')] },
+      ];
+      const ink=inkModel(this._c.model,'air');
+      if(ink)this._form.schema=[
+        ...this._form.schema.filter(f=>['device','name','model','illustration_size','transparent'].includes(f.name)),
+        ...ink.keys.map(k=>ent('entity_'+k)),bool('animations'),window.applianceLanguageField(T)
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
