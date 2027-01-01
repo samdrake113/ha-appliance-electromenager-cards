@@ -816,6 +816,10 @@
     "charger_image": "Зображення зарядної станції (URL або файл /local/, вигляд спереду, прозорий фон)"
   },
   "robot_vacuum": {
+    "shark_dock": "Станція Shark (ілюстрація)",
+    "shark_dock_none": "Лише робот",
+    "shark_dock_standard": "Стандартна станція",
+    "shark_dock_autoempty": "Станція з автоматичним спорожненням",
     "unknown": "Невідомо",
     "unavailable": "Недоступно",
     "name": "Робот-пилосос",

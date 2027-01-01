@@ -221,6 +221,108 @@ function dbState(state, status) {
   return ['idle', 'cleaning', 'docked', 'returning', 'paused', 'charging', 'error', 'unavailable'].includes(state) ? state : 'unknown';
 }
 
+// The exact UK Matrix Plus RV2620WKUK in black; dock choices are compatible physical accessories, not telemetry.
+const SHARKS = new Map([['shark_matrix_rv2620wkuk_black', 'Shark Matrix Plus RV2620WKUK Black']]);
+const sharkSelected = c => SHARKS.has(c.model);
+const sharkModel = c => !String(c.image || '').trim() && sharkSelected(c) ? c.model : null;
+const SHARK_DOCKS = new Map([
+  ['none', 'shark_dock_none'], ['standard', 'shark_dock_standard'], ['autoempty', 'shark_dock_autoempty'],
+]);
+const sharkStates = new Set(['idle','cleaning','paused','returning','docked','charging','error','unavailable','unknown']);
+function sharkState(e) { return sharkStates.has(e.state) ? e.state : 'unknown'; }
+function sharkBattery(e, sensor) {
+  if (['unknown','unavailable'].includes(sharkState(e))) return null;
+  const raw = sensor ? sensor.state : e.attributes?.battery_level;
+  if (typeof raw !== 'number' && (typeof raw !== 'string' || !/^\d+(?:\.\d+)?$/.test(raw.trim()))) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+}
+function sharkAction(e, action) {
+  const bit = { start: 8192, pause: 4, dock: 16 }[action];
+  // VacuumEntityFeature: START, PAUSE, RETURN_HOME. Never use START/STOP as a toggle.
+  return !!(e && bit && !['unknown','unavailable'].includes(sharkState(e)) &&
+    Number.isSafeInteger(e.attributes?.supported_features) && e.attributes.supported_features >= 0 && e.attributes.supported_features <= 0x7fffffff &&
+    (e.attributes.supported_features & bit));
+}
+function sharkArt(model, compact, chosenDock) {
+  const dock = SHARK_DOCKS.has(chosenDock) ? chosenDock : 'none', station = dock !== 'none';
+  const signs = {
+    cleaning:'M-5 0h10M0-5v10M-4-4l8 8M4-4l-8 8',
+    returning:'M-5 1h10l-4-4M5 1L1 5',
+    docked:'M-5 1v4H5V1M-2-5v3M2-5v3M-3-2h6',
+    charging:'M1-6l-5 7h4l-1 5 5-7H0z',
+    paused:'M-2-4v8M2-4v8', idle:'M-4 0h.1M0 0h.1M4 0h.1',
+    error:'M0-5v6M0 4v.2', unknown:'M-3-3a3 2.6 0 1 1 4 2.5L0 1M0 4v.2',
+    unavailable:'M-4-4l8 8M4-4l-8 8',
+  };
+  // Original vector artwork, frontal orthographic body; static highlights are material, not reported lamps.
+  return `<svg id="svg" viewBox="${compact ? '24 0 192 142' : '0 0 240 142'}" role="img" aria-label="${SHARKS.get(model)}">
+   <defs>
+    <linearGradient id="sh-shell" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#55575b"/><stop offset=".24" stop-color="#393b3e"/><stop offset=".74" stop-color="#212226"/><stop offset="1" stop-color="#37393d"/></linearGradient>
+    <linearGradient id="sh-top" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#515255"/><stop offset=".55" stop-color="#202123"/><stop offset="1" stop-color="#353739"/></linearGradient>
+    <linearGradient id="sh-dock" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#131417"/><stop offset=".1" stop-color="#383a3d"/><stop offset=".8" stop-color="#202124"/><stop offset="1" stop-color="#0c0d11"/></linearGradient>
+    <linearGradient id="sh-glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#22262c"/><stop offset=".45" stop-color="#0b0d10"/><stop offset="1" stop-color="#353a42"/></linearGradient>
+    <linearGradient id="sh-silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e0e1e2"/><stop offset=".5" stop-color="#77787c"/><stop offset="1" stop-color="#b4b5b9"/></linearGradient>
+   </defs>
+   <g class="sh-body">
+    ${dock === 'autoempty' ? `<g class="sh-station"><rect x="60" y="8" width="120" height="99" rx="6" fill="url(#sh-dock)" stroke="#53565b" stroke-width=".65"/>
+      <path d="M61 14Q61 8 70 7H170Q180 8 180 14" fill="none" stroke="#8d8e90" stroke-width="1.5"/>
+      <path d="M104 10h32q0 5-4 5h-24q-4 0-4-5" fill="url(#sh-silver)"/>
+      <path d="M151 25q0-8 8-8h16v52h-24z" fill="#242628" stroke="#131416"/>
+      <rect x="158" y="27" width="5" height="32" rx="2.5" fill="url(#sh-glass)" stroke="#68696b" stroke-width=".5"/>
+      <path d="M61 73H179V107H61z" fill="#0e1013"/><path d="M68 76H172L165 106H75Z" fill="url(#sh-glass)"/>
+      <path d="M61 72H179" stroke="#636467" stroke-dasharray="1 1.3" stroke-width="2"/></g>` :
+      dock === 'standard' ? `<g class="sh-station"><rect x="73" y="49" width="94" height="57" rx="4" fill="#151619" stroke="#55595d" stroke-width=".65"/><rect x="76" y="54" width="88" height="49" rx="2" fill="url(#sh-glass)"/><path d="M73 52H167V57H73z" fill="#4b4c50"/><path d="M73 105H167L174 111H66Z" fill="#27292c"/></g>` : ''}
+    <ellipse cx="120" cy="123" rx="83" ry="5" fill="#13151a" opacity=".22"/>
+    <g transform="translate(0 ${station ? 0 : -9})">
+     <path d="M40 91Q40 80 55 77Q73 74 120 74Q167 74 185 77Q200 80 200 91V108Q200 117 185 119Q120 124 55 119Q40 117 40 108Z" fill="url(#sh-shell)" stroke="#545961" stroke-width=".7"/>
+     <path d="M42 87Q42 75 58 72Q120 66 182 72Q198 75 198 87Q120 92 42 87Z" fill="url(#sh-top)" stroke="#505359" stroke-width=".7"/>
+     <path d="M47 89H193" stroke="#929499" stroke-width=".65"/>
+     <path d="M55 76Q120 70 185 76" stroke="#85888b" stroke-opacity=".35" stroke-width=".7" fill="none"/>
+     <path d="M42 90Q120 94 198 90V96Q120 100 42 96Z" fill="#282a2d" stroke="#101215" stroke-width=".5"/>
+     <path d="M44 100Q120 105 196 100" fill="none" stroke="#101216" stroke-width=".85"/>
+     <path d="M109 104h22v13h-22z" rx="2" fill="#08090b"/>
+     <path d="M112 108h16M112 111h16M112 114h16" stroke="#25272b" stroke-width=".8" stroke-linecap="round"/>
+     <path d="M43 89h8v4h-8zM189 89h8v4h-8z" fill="#92b8cb" opacity=".82"/>
+     <path d="M103 71V65q17-5 34 0v6q-17 4-34 0z" fill="#141517" stroke="#585a60"/>
+     <ellipse cx="120" cy="64.9" rx="17" ry="3.3" fill="#343638" stroke="#75777b" stroke-width=".5"/>
+     <path d="M102 69Q120 72 138 69" stroke="url(#sh-silver)" stroke-width="1"/>
+     <text x="120" y="66" font-family="system-ui,sans-serif" font-style="italic" font-weight="bold" font-size="4.2" text-anchor="middle" fill="#dfe0e0">Shark</text>
+     <path d="M103 83h34l5 3h-44z" fill="url(#sh-silver)"/>
+     <text x="120" y="85.5" font-family="system-ui,sans-serif" font-size="3" text-anchor="middle" fill="#444">2-in-1</text>
+    </g>
+   </g>
+   <g class="sh-sign" transform="translate(48 21)">
+    <circle r="10" stroke="#fff" stroke-width=".8"/>
+    <g fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${Object.entries(signs).map(([s,d])=>`<path class="sh-${s}" d="${d}"/>`).join('')}</g>
+   </g>
+   <g fill="none" stroke-linecap="round"><path class="sh-clean-track" d="M82 130h76" stroke="#18ad86" stroke-width="2" stroke-dasharray="8 8"/>
+     <path class="sh-return-track" d="M82 130h76" stroke="#3e9cea" stroke-width="2" stroke-dasharray="7 9"/>
+     <path id="sh-battery" d="M87 137h66" stroke-width="2.5" pathLength="100" style="display:none"/></g>
+  </svg>`;
+}
+const SHARK_CSS = `
+ .shark { --sh-cue:#657183; }
+ .shark.cleaning { --sh-cue:#138269; } .shark.returning { --sh-cue:#1478c2; }
+ .shark.docked { --sh-cue:#50699b; } .shark.charging { --sh-cue:#12814c; }
+ .shark.paused { --sh-cue:#aa690b; } .shark.error { --sh-cue:#ce3d48; }
+ .sh-sign circle { fill:var(--sh-cue); } .sh-sign path { display:none; }
+ .idle .sh-idle,.cleaning .sh-cleaning,.paused .sh-paused,.returning .sh-returning,.docked .sh-docked,.charging .sh-charging,.error .sh-error,.unknown .sh-unknown,.unavailable .sh-unavailable { display:inline; }
+ .shark.unknown .sh-body { opacity:.68; } .shark.unavailable .sh-body { opacity:.42; }
+ .sh-clean-track,.sh-return-track { visibility:hidden; }
+ .cleaning .sh-clean-track,.returning .sh-return-track { visibility:visible; }
+ @media (prefers-reduced-motion:no-preference) {
+  .shark.cleaning:not(.sh-static) .sh-clean-track { animation:sh-flow 1.35s linear infinite; }
+  .shark.returning:not(.sh-static) .sh-return-track { animation:sh-flow 1.9s linear infinite; }
+  .shark.charging:not(.sh-static) #sh-battery,.shark.error:not(.sh-static) .sh-sign circle { animation:sh-pulse 1.65s ease-in-out infinite; }
+ }
+ @keyframes sh-flow { to { stroke-dashoffset:-32; } }
+ @keyframes sh-pulse { 50% { opacity:.5; } }
+ .btn[hidden] { display:none!important; }
+ .btn:disabled { opacity:.45;cursor:default; }
+ @media (prefers-reduced-motion:reduce) { .badge { animation:none; } }
+`;
+
 // Logique commune (états, services, stats) — le dessin est dans la carte « seule » ci-dessous
 class ApplianceRobotVacuumCard extends HTMLElement {
   // option `device` (see core/device.js)
@@ -244,7 +346,9 @@ class ApplianceRobotVacuumCard extends HTMLElement {
           { value: 'default', label: window.applianceEditorLabel('bulb_model_drawing') },
           ...Array.from(ROBOROCK, ([value, label]) => ({ value, label })),
           ...Array.from(DEEBOTS, ([value, label]) => ({ value, label })),
+          ...Array.from(SHARKS, ([value, label]) => ({ value, label })),
         ] } } },
+        { name: 'shark_dock', selector: { select: { mode: 'dropdown', options: Array.from(SHARK_DOCKS, ([value, key]) => ({ value, label: (I18N_VAC[lang()] || I18N_VAC.en)[key] })) } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
@@ -277,7 +381,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
         window.applianceLanguageField(I18N_VAC),
       ],
       computeLabel: (s) => {
-        const own = { entity_charging: 'charging', entity_emptying: 'emptying', entity_mop: 'mop' }[s.name];
+        const own = { entity_charging: 'charging', entity_emptying: 'emptying', entity_mop: 'mop', shark_dock: 'shark_dock' }[s.name];
         return own ? (I18N_VAC[lang()] || I18N_VAC.en)[own] : window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name);
       },
     };
@@ -303,6 +407,7 @@ class ApplianceRobotVacuumCard extends HTMLElement {
 
   _call(action) {
     if (!this._hass) return;
+    if (sharkSelected(this._config) && (!this._config.show_buttons || !sharkAction(this._st(this._config.entity), action))) return;
     const svc = { start: 'start', pause: 'pause', dock: 'return_to_base' }[action];
     this._hass.callService('vacuum', svc, { entity_id: this._config.entity });
   }
@@ -332,8 +437,8 @@ class ApplianceRobotVacuumCard extends HTMLElement {
 
   _update() {
     if (!this._built || !this._hass) return;
-    const c = this._config, r = this.shadowRoot, rr = rrModel(c), db = dbModel(c);
-    const e = this._st(c.entity) || ((rr || db) && { state: 'unavailable' });
+    const c = this._config, r = this.shadowRoot, rr = rrModel(c), db = dbModel(c), sh = sharkSelected(c);
+    const e = this._st(c.entity) || ((rr || db || sh) && { state: 'unavailable' });
     if (!e) return;
     const a = e.attributes || {};
     const status = String((this._st(c.entity_status) || {}).state || a.status || '').toLowerCase();
@@ -341,7 +446,11 @@ class ApplianceRobotVacuumCard extends HTMLElement {
     if (st === 'docked' && /charg/.test(status)) st = 'charging';
     if (rr) st = rrState(e.state, status, this._st(c.entity_charging)?.state, this._st(c.entity_emptying)?.state);
     else if (db) st = dbState(e.state, status);
-    const emptying = !rr && !db && /empt|vidage|evacu|self.?clean/.test(status);
+    else if (sh) {
+      st = sharkState(e);
+      if (st === 'docked' && String(c.entity_charging || '').startsWith('binary_sensor.') && this._st(c.entity_charging)?.state === 'on') st = 'charging';
+    }
+    const emptying = !rr && !db && !sh && /empt|vidage|evacu|self.?clean/.test(status);
 
     // LG: the word of the appliance (or of Home Assistant) says more than the five states of the card
     const lgIds = this._lgOwn && st !== 'error' ? [c.entity_status, c.entity].filter((id) => this._txt(id) !== '—') : [], said = !this._lgOwn || st === 'error' ? this._t(emptying ? 'emptying' : st) : lgIds.length && e.state !== 'unavailable' ? this._txt(lgIds[0]) : this._state(e);
@@ -359,18 +468,26 @@ class ApplianceRobotVacuumCard extends HTMLElement {
         marker.dataset.lastState = next;
       }
     }
-    svg.setAttribute('class', rr ? `${st} roborock` : db ? `${st} deebot${!['unavailable', 'unknown'].includes(st) && this._st(c.entity_mop)?.state === 'on' ? ' mop-attached' : ''}` : `${st}${emptying ? ' emptying' : ''}${st === 'charging' ? ' docked' : ''}`);
+    svg.setAttribute('class', sh ? `${st} shark${c.animations === false ? ' sh-static' : ''}` : rr ? `${st} roborock` : db ? `${st} deebot${!['unavailable', 'unknown'].includes(st) && this._st(c.entity_mop)?.state === 'on' ? ' mop-attached' : ''}` : `${st}${emptying ? ' emptying' : ''}${st === 'charging' ? ' docked' : ''}`);
     r.getElementById('card').classList.toggle('error', st === 'error');
+    if (sh && c.animations === false) r.getElementById('err').style.animation = 'none';
     r.getElementById('err').textContent = st === 'error' ? (a.error || this._t('error')) : '';
     if (this._lgOwn) r.getElementById('err').style.cssText = c.layout === 'compact' ? 'display:none' : 'margin:-12px 0'; // LG: the card keeps its height, with a name or without
     this._lastSt = st;
 
     // Boutons : met en évidence l'action correspondant à l'état
     const active = { cleaning: 'start', paused: 'pause', returning: 'dock', docked: 'dock', charging: 'dock' }[st];
-    r.querySelectorAll('.btn').forEach((b) => b.classList.toggle('on', b.dataset.a === active));
+    r.querySelectorAll('.btn').forEach((b) => {
+      b.classList.toggle('on', b.dataset.a === active);
+      if (sh) { const allowed = sharkAction(e, b.dataset.a); b.hidden = !allowed; b.disabled = !allowed; }
+    });
     r.getElementById('btns').style.display = c.show_buttons ? '' : 'none';
 
-    const batt = this._num(c.entity_battery) ?? (a.battery_level ?? null);
+    const batt = sh ? sharkBattery(e, c.entity_battery ? this._st(c.entity_battery) || {state:'unavailable'} : null) : this._num(c.entity_battery) ?? (a.battery_level ?? null);
+    if (sh) { const bar = r.getElementById('sh-battery'); if (bar) {
+      bar.style.display = batt === null ? 'none' : ''; bar.setAttribute('stroke-dasharray', `${batt ?? 0} 100`);
+      bar.setAttribute('stroke', batt < 20 ? '#e53935' : batt < 50 ? '#e58b20' : '#20a477');
+    } }
     if (rr || db) {
       const ring = r.getElementById(rr ? 'rr-level' : 'db-level'), pct = Math.max(0, Math.min(100, Number(batt)));
       ring.style.display = batt === null || !Number.isFinite(pct) || ['unknown', 'unavailable'].includes(st) ? 'none' : '';
@@ -384,13 +501,13 @@ class ApplianceRobotVacuumCard extends HTMLElement {
       r.getElementById('cst').textContent = said;
     }
     if (c.show_battery) it.push([this._l('battery'), batt === null ? '—' : `${Math.round(batt)} %`, c.entity_battery || c.entity]);
-    if (c.show_status && !compact) it.push([this._l('status'), said, c.entity_status || c.entity]);
-    if (c.show_area) it.push([this._l('area'), area === null ? '—' : `${Math.round(area)} m²`, c.entity_area]);
-    if (c.show_time) it.push([this._l('time'), time === null ? '—' : `${Math.round(time)} min`, c.entity_time]);
+    if (c.show_status && !compact) it.push([this._l('status'), said, sh ? c.entity : c.entity_status || c.entity]);
+    if (c.show_area && (!sh || area !== null && !['unknown','unavailable'].includes(st))) it.push([this._l('area'), area === null ? '—' : `${Math.round(area)} m²`, c.entity_area]);
+    if (c.show_time && (!sh || time !== null && !['unknown','unavailable'].includes(st))) it.push([this._l('time'), time === null ? '—' : `${Math.round(time)} min`, c.entity_time]);
     // aspiration : entity_fan (select, number, capteur) remplace la vitesse globale du robot ; un clic ouvre cette entité, ou son menu dans la tuile pour un select (#1067)
-    if (c.show_fan && c.entity_fan) it.push([this._l('fan'), this._txt(c.entity_fan), c.entity_fan]);
-    else if (c.show_fan && a.fan_speed) it.push([this._l('fan'), String(a.fan_speed), c.entity]);
-    if (c.show_consumables) {
+    if (c.show_fan && c.entity_fan && (!sh || !['unknown','unavailable'].includes(st))) it.push([this._l('fan'), this._txt(c.entity_fan), c.entity_fan]);
+    else if (c.show_fan && a.fan_speed && (!sh || !['unknown','unavailable'].includes(st))) it.push([this._l('fan'), String(a.fan_speed), c.entity]);
+    if (c.show_consumables && (!sh || !['unknown','unavailable'].includes(st))) {
       const fl = this._num(c.entity_filter), br = this._num(c.entity_brush);
       if (fl !== null) it.push([this._l('filter'), `${Math.round(fl)} %`, c.entity_filter]);
       if (br !== null) it.push([this._l('brush'), `${Math.round(br)} %`, c.entity_brush]);
@@ -464,8 +581,8 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
       `<circle class="dust" cx="${70 + (i * 37) % 100}" cy="${132 + (i % 3) * 3}" r="${1.2 + (i % 3) * .5}" style="animation-delay:${(i * .17) % 1.4}s"/>`).join('');
     const compact = this._config.layout === 'compact', img = String(this._config.image || '').trim();
     // option image : la photo de l'utilisateur remplace le dessin (mêmes classes d'état pour l'atténuer à l'arrêt)
-    const rr = rrModel(this._config), db = dbModel(this._config);
-    const art = rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
+    const rr = rrModel(this._config), db = dbModel(this._config), sh = sharkModel(this._config);
+    const art = sh ? sharkArt(sh, compact, this._config.shark_dock) : rr ? rrArt(rr, compact) : db ? dbArt(db, compact) : img ? `<svg viewBox="${compact ? '0 0 120 140' : '0 0 240 142'}" id="svg"><image class="uimg" href="${esc(img)}" width="${compact ? 120 : 240}" height="${compact ? 140 : 142}" preserveAspectRatio="xMidYMid meet"/></svg>` : `
       <svg viewBox="${compact ? '28 4 196 136' : '0 0 240 142'}" id="svg">
         <defs>
           <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3d8dd"/></linearGradient>
@@ -492,7 +609,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
       </svg>`;
     const btns = `<div class="btns" id="btns">${['start', 'pause', 'dock'].map((a) => `<button class="btn" data-a="${a}"><svg viewBox="0 0 24 24">${ICONS_VAC[a]}</svg>${this._t(a)}</button>`).join('')}</div>`;
     this.shadowRoot.innerHTML = `
-    <style>${COMMON_CSS_VAC}${rr ? RR_CSS : db ? DB_CSS : ''}
+    <style>${COMMON_CSS_VAC}${sharkSelected(this._config) ? SHARK_CSS : rr ? RR_CSS : db ? DB_CSS : ''}
       .bot { transform-origin:120px 100px; }
       .cleaning .bot { animation:wiggle 2.4s ease-in-out infinite; }
       .returning .bot { animation:wiggle 1.6s ease-in-out infinite; }
@@ -536,7 +653,7 @@ class ApplianceRobotVacuumSoloCard extends ApplianceRobotVacuumCard {
     super._update();
     if (!this._built || !this._hass) return;
     const e = this._st(this._config.entity); if (!e) return;
-    if (rrModel(this._config) || dbModel(this._config)) return;
+    if (rrModel(this._config) || dbModel(this._config) || sharkSelected(this._config)) return;
     // Anneau lumineux = niveau de batterie
     const b = this._num(this._config.entity_battery) ?? (e.attributes.battery_level ?? null);
     const pct = b === null ? 100 : Math.max(0, Math.min(100, b));

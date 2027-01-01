@@ -816,6 +816,10 @@
     "charger_image": "Charger image (URL or /local/ file, front view, transparent background)"
   },
   "robot_vacuum": {
+    "shark_dock": "Shark dock (drawing)",
+    "shark_dock_none": "Robot only",
+    "shark_dock_standard": "Standard dock",
+    "shark_dock_autoempty": "Auto-empty dock",
     "unknown": "Unknown",
     "unavailable": "Unavailable",
     "name": "Robot vacuum",

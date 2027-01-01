@@ -816,6 +816,10 @@
     "charger_image": "Laddarbild (URL eller /local/-fil, framifrån, genomskinlig bakgrund)"
   },
   "robot_vacuum": {
+    "shark_dock": "Shark-docka (illustration)",
+    "shark_dock_none": "Endast robot",
+    "shark_dock_standard": "Standarddocka",
+    "shark_dock_autoempty": "Självtömmande docka",
     "unknown": "Okänd",
     "unavailable": "Otillgänglig",
     "name": "Robotdammsugare",

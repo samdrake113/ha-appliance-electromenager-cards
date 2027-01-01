@@ -816,6 +816,10 @@
     "charger_image": "Imagen del cargador (URL o archivo /local/, vista frontal, fondo transparente)"
   },
   "robot_vacuum": {
+    "shark_dock": "Base Shark (dibujo)",
+    "shark_dock_none": "Solo robot",
+    "shark_dock_standard": "Base estándar",
+    "shark_dock_autoempty": "Base de vaciado automático",
     "unknown": "Desconocido",
     "unavailable": "No disponible",
     "name": "Robot aspirador",

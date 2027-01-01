@@ -816,6 +816,10 @@
     "charger_image": "Şarj cihazı görseli (URL veya /local/ dosyası, ön görünüm, saydam arka plan)"
   },
   "robot_vacuum": {
+    "shark_dock": "Shark istasyonu (çizim)",
+    "shark_dock_none": "Yalnız robot",
+    "shark_dock_standard": "Standart istasyon",
+    "shark_dock_autoempty": "Otomatik boşaltma istasyonu",
     "unknown": "Bilinmiyor",
     "unavailable": "Kullanılamıyor",
     "name": "Robot süpürge",

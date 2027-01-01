@@ -87,6 +87,23 @@ entity_mop: binary_sensor.deebot_x1_omni_mop_attached
 
 The blue drop means the mop is attached. The outer arc shows the battery level when available. The side brushes turn while cleaning. When the robot is idle or docked, the station state can indicate dust emptying, mop washing or mop drying. A status of `charging` also shows a charging badge. Without that signal a docked vacuum shows as docked. The card only reads the station and mop entities.
 
+### Shark Matrix Plus (UK)
+
+Choose `shark_matrix_rv2620wkuk_black` for the black **RV2620WKUK**. This is an original front view rather than a generic top-view silhouette. The optional `shark_dock` selects robot only (`none`, default), `standard` or `autoempty` artwork. Select the physical dock you own: the drawing does not discover it, and a static station does not indicate dust emptying, mopping or charging.
+
+```yaml
+type: custom:appliance-robot-vacuum-solo-card
+entity: vacuum.shark_matrix
+model: shark_matrix_rv2620wkuk_black
+shark_dock: standard
+entity_battery: sensor.shark_matrix_battery
+entity_charging: binary_sensor.shark_matrix_charging
+```
+
+Replace entity IDs with those actually exposed by your installation. [Shark2MQTT](https://github.com/CamSoper/shark2mqtt/blob/main/CONFIRMED_MODELS.md) lists RV2620WKUK with Skegox in the UK; it is a community bridge, not a claim of native [Shark IQ](https://www.home-assistant.io/integrations/sharkiq/) support. Its [discovery implementation](https://github.com/CamSoper/shark2mqtt/blob/main/src/mqtt_client.py) publishes an MQTT vacuum and battery sensor, with an actual charging binary sensor. The card displays the vacuum state; a docked vacuum shows charging only with an explicitly mapped, ON charging binary sensor (or an explicit charging state). No station jobs, water level, active room, or mop state are deduced. The floor-motion stripes and badge are dashboard cues, not reported hardware lights. Battery is displayed only for valid 0–100% readings; Start/Pause/Return are individually available only with the corresponding advertised vacuum feature. Unknown or unavailable states suppress controls and stale battery. Existing custom images and manual entity mapping remain supported.
+
+Evidence: [Shark UK Matrix family quick-start guide](https://support.sharkninja.co.uk/article/RV2620WDUK-Series-Shark-Matrix-Plus-2-In-1-Robot-Quick-Start-Guide-uk), [exact black RV2620WKUK with both photographed dock styles](https://www.backmarket.co.uk/en-gb/p/shark-rv2620wkuk-vacuum-cleaner/6a26e088-5a0d-4c95-a7a7-5ef7abd9c14f), [OEM standard dock compatibility](https://www.sharkninja.co.uk/shark-matrix-2-in-1-standard-dock/XDKRV2600WDUK.html), [OEM auto-empty dock compatibility](https://www.sharkninja.co.uk/shark-matrix-2-in-1-60-day-auto-empty-dock/XDRV2600WDUK.html). Dock options are physical styles, not assumed bundled part numbers. The exact retail label and chassis finish were not established for other Shark2MQTT-reported PowerDetect/Navigator IDs; those are not selectable. Browser fixtures do not substitute for physical testing.
+
 **Robot mower**
 
 - `entity` (`lawn_mower.*` or `vacuum.*`, required)
