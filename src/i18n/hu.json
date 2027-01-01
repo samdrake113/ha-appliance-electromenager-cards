@@ -3,6 +3,11 @@
     "retry": "A betöltés sikertelen. Újra"
   },
   "common": {
+    "wp_mode_cool": "Hűtési mód",
+    "wp_mode_heat": "Fűtési mód",
+    "wp_mode_fan": "Csak ventilátor mód",
+    "wp_tank": "Mosószertartály",
+    "f_wp_tank": "Mosószertartály-érzékelő",
     "wm_weighing": "Ruhák mérése",
     "wm_detergent": "Mosószer adagolása",
     "wm_draining": "Vízleeresztés",

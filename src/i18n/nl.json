@@ -3,6 +3,11 @@
     "retry": "Laden mislukt. Opnieuw proberen"
   },
   "common": {
+    "wp_mode_cool": "Koelmodus",
+    "wp_mode_heat": "Verwarmingsmodus",
+    "wp_mode_fan": "Alleen ventilator",
+    "wp_tank": "Wasmiddelreservoir",
+    "f_wp_tank": "Wasmiddelreservoirsensor",
     "wm_weighing": "Lading wegen",
     "wm_detergent": "Wasmiddel afmeten",
     "wm_draining": "Afpompen",

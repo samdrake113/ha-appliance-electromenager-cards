@@ -43,3 +43,5 @@ Common options (`name`, `illustration_size`, `transparent`, `tap_action`, `hold_
 ⚠️ A hob is wired on a dedicated 20–32 A circuit, **never on a smart plug**: measure it with a DIN-rail energy meter or a CT clamp at the electrical panel.
 
 [← All cards](../../README.md#the-cards)
+
+For exact supported regional Whirlpool connected fronts, see [native Whirlpool models](whirlpool-native.md).

@@ -3,6 +3,11 @@
     "retry": "Ładowanie nie powiodło się. Spróbuj ponownie"
   },
   "common": {
+    "wp_mode_cool": "Tryb chłodzenia",
+    "wp_mode_heat": "Tryb ogrzewania",
+    "wp_mode_fan": "Tryb samego wentylatora",
+    "wp_tank": "Zbiornik detergentu",
+    "f_wp_tank": "Czujnik zbiornika detergentu",
     "wm_weighing": "Ważenie prania",
     "wm_detergent": "Odmierzanie detergentu",
     "wm_draining": "Odpompowywanie wody",

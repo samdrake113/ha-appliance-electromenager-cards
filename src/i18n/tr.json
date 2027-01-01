@@ -3,6 +3,11 @@
     "retry": "Yükleme başarısız. Tekrar dene"
   },
   "common": {
+    "wp_mode_cool": "Soğutma modu",
+    "wp_mode_heat": "Isıtma modu",
+    "wp_mode_fan": "Sadece fan modu",
+    "wp_tank": "Deterjan haznesi",
+    "f_wp_tank": "Deterjan haznesi sensörü",
     "wm_weighing": "Çamaşır tartılıyor",
     "wm_detergent": "Deterjan ölçülüyor",
     "wm_draining": "Su boşaltılıyor",

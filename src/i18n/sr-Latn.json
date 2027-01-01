@@ -3,6 +3,11 @@
     "retry": "Učitavanje nije uspelo. Pokušaj ponovo"
   },
   "common": {
+    "wp_mode_cool": "Režim hlađenja",
+    "wp_mode_heat": "Režim grejanja",
+    "wp_mode_fan": "Režim samo ventilatora",
+    "wp_tank": "Rezervoar deterdženta",
+    "f_wp_tank": "Senzor rezervoara deterdženta",
     "wm_weighing": "Merenje veša",
     "wm_detergent": "Odmeravanje deterdženta",
     "wm_draining": "Ispuštanje vode",

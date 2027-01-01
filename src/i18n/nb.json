@@ -3,6 +3,11 @@
     "retry": "Innlasting mislyktes. Prøv igjen"
   },
   "common": {
+    "wp_mode_cool": "Kjølemodus",
+    "wp_mode_heat": "Varmemodus",
+    "wp_mode_fan": "Bare viftemodus",
+    "wp_tank": "Vaskemiddelbeholder",
+    "f_wp_tank": "Sensor for vaskemiddelbeholder",
     "wm_weighing": "Veier tøyet",
     "wm_detergent": "Måler opp vaskemiddel",
     "wm_draining": "Tømmer ut vann",

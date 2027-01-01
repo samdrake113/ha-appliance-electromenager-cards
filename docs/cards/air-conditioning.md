@@ -101,3 +101,5 @@ lamps:
 
 
 [← All cards](../../README.md#the-cards)
+
+For exact supported regional Whirlpool connected fronts, see [native Whirlpool models](whirlpool-native.md).

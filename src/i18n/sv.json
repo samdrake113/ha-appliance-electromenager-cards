@@ -3,6 +3,11 @@
     "retry": "Det gick inte att ladda. Försök igen"
   },
   "common": {
+    "wp_mode_cool": "Kylläge",
+    "wp_mode_heat": "Värmeläge",
+    "wp_mode_fan": "Endast fläktläge",
+    "wp_tank": "Tvättmedelsbehållare",
+    "f_wp_tank": "Sensor för tvättmedelsbehållare",
     "wm_weighing": "Väger tvätten",
     "wm_detergent": "Mäter upp tvättmedel",
     "wm_draining": "Tömmer ut vatten",

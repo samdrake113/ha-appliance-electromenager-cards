@@ -3,6 +3,11 @@
     "retry": "Falha ao carregar. Tentar novamente"
   },
   "common": {
+    "wp_mode_cool": "Modo resfriamento",
+    "wp_mode_heat": "Modo aquecimento",
+    "wp_mode_fan": "Modo apenas ventilador",
+    "wp_tank": "Reservatório de detergente",
+    "f_wp_tank": "Sensor do reservatório de detergente",
     "wm_weighing": "Pesando a carga",
     "wm_detergent": "Medindo o detergente",
     "wm_draining": "Drenando",

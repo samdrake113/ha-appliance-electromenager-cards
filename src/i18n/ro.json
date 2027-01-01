@@ -3,6 +3,11 @@
     "retry": "Încărcarea a eșuat. Reîncearcă"
   },
   "common": {
+    "wp_mode_cool": "Mod răcire",
+    "wp_mode_heat": "Mod încălzire",
+    "wp_mode_fan": "Mod doar ventilator",
+    "wp_tank": "Rezervor detergent",
+    "f_wp_tank": "Senzor rezervor detergent",
     "wm_weighing": "Cântărirea rufelor",
     "wm_detergent": "Măsurarea detergentului",
     "wm_draining": "Evacuarea apei",

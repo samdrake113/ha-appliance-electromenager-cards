@@ -3,6 +3,11 @@
     "retry": "Načtení selhalo. Zkusit znovu"
   },
   "common": {
+    "wp_mode_cool": "Režim chlazení",
+    "wp_mode_heat": "Režim topení",
+    "wp_mode_fan": "Režim pouze ventilátoru",
+    "wp_tank": "Nádrž na prací prostředek",
+    "f_wp_tank": "Snímač nádrže na prací prostředek",
     "wm_weighing": "Vážení prádla",
     "wm_detergent": "Odměřování pracího prostředku",
     "wm_draining": "Vypouštění vody",

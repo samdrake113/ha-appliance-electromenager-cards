@@ -3,6 +3,11 @@
     "retry": "Loading failed. Retry"
   },
   "common": {
+    "wp_mode_cool": "Cooling mode",
+    "wp_mode_heat": "Heating mode",
+    "wp_mode_fan": "Fan-only mode",
+    "wp_tank": "Detergent tank",
+    "f_wp_tank": "Detergent tank status sensor",
     "wm_weighing": "Weighing the load",
     "wm_detergent": "Measuring detergent",
     "wm_draining": "Draining",

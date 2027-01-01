@@ -31,6 +31,49 @@ ok(`customCards = ${wanted.length}`,picked.length===wanted.length&&wanted.every(
 // config validation
 try{document.createElement('appliance-washer-card').setConfig({});ok('empty config throws',false)}catch(e){ok('empty config throws',/entity|power/.test(e.message),e.message)}
 
+// Whirlpool native regional exact fronts and read-only Core states.
+{
+ const range={washer:['wtw6120hw2','wtw8127lw1'],dryer:['wgd8127lw3','wed8127lw1'],oven:['wos72ec0hs01'],'ac-split':['spiw309a2wf','spiw312a2wf','spiw409a2wf']};
+ const cfg=(kind,model,extra={})=>({model:'whirlpool_'+model,entity:kind==='ac-split'?'climate.w':'sensor.st',temperature:'sensor.temp',target_temperature:'number.target',program:'select.mode',door:'binary_sensor.door',remaining:'sensor.end',wp_tank:'sensor.tank',switch:'switch.plug',unload_entity:'switch.unload',power:'sensor.p',...extra});
+ const data=(kind,state,attr={},door='off',tank='25')=>[mk(kind==='ac-split'?'climate.w':'sensor.st',state,attr),mk('sensor.temp',110,T),mk('number.target',180,T),mk('select.mode','bake'),mk('binary_sensor.door',door),mk('sensor.end',new Date(Date.now()+35*60000).toISOString(),{device_class:'timestamp'}),mk('sensor.tank',tank),mk('switch.plug','on'),mk('switch.unload','on'),mk('sensor.p',1600,W)];
+ const make=(kind,model,state,attr={},door='off',extra={})=>card(kind,cfg(kind,model,extra),data(kind,state,attr,door),'en');
+ const draw=(o)=>o.sr.querySelector('.whirlpool-native'),arc=(o)=>getComputedStyle(o.sr.querySelector('.wp-arc'));
+ for(const [kind,models] of Object.entries(range)){
+  const ac=kind==='ac-split',oven=kind==='oven';
+  const active=ac?'cool':oven?'preheating':'running_maincycle';
+  const inactive=ac?'off':'standby';
+  for(const model of models){
+   let o=make(kind,model,active,ac?{current_temperature:22,temperature:19,current_humidity:48,fan_mode:'high',swing_mode:'horizontal'}:{});
+   ok(`Whirlpool native ${model} exact front, reported activity/mode`,draw(o)?.dataset.model==='whirlpool_'+model&&arc(o).opacity==='1'&&!o.el._sw&&!o.el._unload&&!o.el._compute().phase&&!o.sr.querySelector('.drum,.water,.foam,.ac-air,.ac-waves,.shake,.heat'),o.wrap.className);
+   if(ac)ok(`Whirlpool native ${model} mode not action`,has(o,'wp-mode-cool')&&has(o,'st-idle')&&!has(o,'active')&&o.txt().includes('Cooling mode')&&o.el._compute().tempVal===22&&o.el._compute().targetVal===19,o.txt());
+   if(oven)ok(`Whirlpool native ${model} observed temperatures not guessed preheating progress`,o.el._compute().tempVal===110&&o.el._compute().targetVal===180&&o.sr.getElementById('bar').style.display==='none',o.txt());
+   if(kind==='washer')ok(`Whirlpool native ${model} actual end time and dispenser 25%`,o.el._compute().remaining>=34&&o.sr.getElementById('stats').textContent.includes('25 %'));
+   o.el.remove();o=make(kind,model,inactive);
+   ok(`Whirlpool native ${model} idle neither animates nor uses watts`,arc(o).opacity==='0'&&!has(o,'active')&&!o.el._compute().remaining,o.wrap.className);
+   o.el.remove();o=make(kind,model,active,{},'off',{animations:false,view:'side',finish:'red'});
+   ok(`Whirlpool native ${model} compulsory front and static requested`,!!draw(o)&&arc(o).animationName==='none'&&arc(o).opacity==='1');
+   o.el.remove();o=make(kind,model,'unavailable');
+   ok(`Whirlpool native ${model} unavailable never infers from power/door/target`,has(o,'st-unavailable')&&arc(o).opacity==='0'&&o.el._compute().tempVal===null&&o.el._compute().targetVal===null&&!o.el._compute().remaining&&!has(o,'alert'),o.wrap.className);
+   o.el.remove();
+  }
+  const f=customElements.get('appliance-'+kind+'-card').getConfigForm(),flat=(a)=>a.flatMap(x=>x.schema?flat(x.schema):[x]),fs=flat(f.schema);
+  ok(`Whirlpool native ${kind} editor exact models`,fs.find(x=>x.name==='model').selector.select.options.filter(o=>o.value.startsWith('whirlpool_')).length===models.length);
+  if(kind==='oven'){const f=fs.filter(x=>x.name==='model'),values=f[0].selector.select.options.map(o=>o.value);ok('Whirlpool native merged oven picker preserves LG, Bosch Siemens and NEFF choices',f.length===1&&values.includes('bosch_hbg7741b1b')&&values.includes('siemens_hb776g1b1b')&&values.includes('neff_b54cr71n0b')&&values.some(x=>x.startsWith('lg_')));}
+ }
+ const states=[['setting','ready','ready'],['delay_countdown','idle','delay'],['delay_paused','paused','paused'],['smart_delay','idle','delay'],['smart_grid_pause','paused','paused'],['pause','paused','paused'],['running_postcycle','running','running'],['exception','attention','alert'],['complete','finished','finished'],['power_failure','error','error'],['service_diagnostic_mode','idle','diagnostic'],['factory_diagnostic_mode','idle','diagnostic'],['life_test','idle','diagnostic'],['customer_focus_mode','idle','diagnostic'],['demo_mode','idle','diagnostic'],['hard_stop_or_error','error','error'],['system_initialize','idle','diagnostic'],['cycle_filling','running','running'],['cycle_rinsing','running','running'],['cycle_sensing','running','running'],['cycle_soaking','running','running'],['cycle_spinning','running','running'],['cycle_washing','running','running']];
+ for(const [raw,st,cls] of states){const o=make('washer','wtw6120hw2',raw);ok('Whirlpool native washer enum '+raw,has(o,'st-'+st)&&has(o,'wp-'+cls)&&arc(o).opacity===(st==='running'?'1':'0')&&!o.el._compute().phase,o.wrap.className);o.el.remove();}
+ let o=make('dryer','wed8127lw1','cycle_spinning');ok('Whirlpool native dryer no fabricated washer phase',has(o,'st-unavailable'));o.el.remove();o=make('dryer','wed8127lw1','cancelled');ok('Whirlpool native dryer cancelled stationary',has(o,'wp-cancelled')&&arc(o).opacity==='0');o.el.remove();
+ o=make('washer','wtw6120hw2','running_maincycle',{},'on');ok('Whirlpool native actual door open warns and suppresses contradictory activity animation',has(o,'wp-door-open')&&has(o,'wp-alert')&&has(o,'alert')&&arc(o).opacity==='0');o.el._toggleSw();ok('Whirlpool native no automatic switch or unload action',o.h.calls.length===0&&!o.el._unload);o.el.remove();
+ o=make('washer','wtw6120hw2','running_maincycle',{restored:true});ok('Whirlpool native restored state is unavailable',has(o,'st-unavailable')&&!has(o,'active'));o.el.remove();
+ o=make('ac-split','spiw309a2wf','heat',{hvac_action:'heating'});ok('Whirlpool native selected heat not claimed compressor heating',has(o,'wp-mode-heat')&&!has(o,'active')&&o.txt().includes('Heating mode'));o.el.remove();
+ o=make('ac-split','spiw409a2wf','fan_only');ok('Whirlpool native selected fan mode only',has(o,'wp-mode-fan')&&!has(o,'active'));o.el.remove();
+ o=make('oven','wos72ec0hs01','cooking');ok('Whirlpool native actual cavity cooking',has(o,'st-cooking')&&arc(o).opacity==='1'&&o.el._compute().program.state==='bake');o.el.remove();
+ o=make('oven','wos72ec0hs01','unknown');ok('Whirlpool native unknown cavity state never assumes heat',has(o,'st-unavailable')&&arc(o).opacity==='0');o.el.remove();
+ o=make('washer','wtw8127lw1','ready');ok('Whirlpool native unknown enum rejected',has(o,'st-unavailable'));o.el.remove();
+ o=make('washer','wtw8127lw1','running_maincycle');
+ o.el.hass={...o.h,states:{...o.h.states,'sensor.tank':mk('sensor.tank','50')}};
+ ok('Whirlpool native live dispenser update',o.sr.getElementById('stats').textContent.includes('50 %')&&o.el._ids().includes('sensor.tank'));o.el.remove();
+}
 // washer state matrix
 const wcases=[
  ['input_boolean off -> idle',{entity:'input_boolean.w'},[mk('input_boolean.w','off')],'st-idle','OFF'],

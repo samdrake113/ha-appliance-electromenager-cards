@@ -3,6 +3,11 @@
     "retry": "Échec du chargement. Réessayer"
   },
   "common": {
+    "wp_mode_cool": "Mode refroidissement",
+    "wp_mode_heat": "Mode chauffage",
+    "wp_mode_fan": "Mode ventilation seule",
+    "wp_tank": "Réservoir de lessive",
+    "f_wp_tank": "Capteur du réservoir de lessive",
     "wm_weighing": "Pesée du linge",
     "wm_detergent": "Dosage de la lessive",
     "wm_draining": "Vidange",

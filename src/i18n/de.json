@@ -3,6 +3,11 @@
     "retry": "Laden fehlgeschlagen. Erneut versuchen"
   },
   "common": {
+    "wp_mode_cool": "Kühlmodus",
+    "wp_mode_heat": "Heizmodus",
+    "wp_mode_fan": "Nur Lüfter",
+    "wp_tank": "Waschmitteltank",
+    "f_wp_tank": "Waschmitteltank-Sensor",
     "wm_weighing": "Beladung wird gewogen",
     "wm_detergent": "Waschmittel wird abgemessen",
     "wm_draining": "Abpumpen",

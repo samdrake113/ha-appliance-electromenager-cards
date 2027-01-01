@@ -3,6 +3,11 @@
     "retry": "Error de carga. Reintentar"
   },
   "common": {
+    "wp_mode_cool": "Modo refrigeración",
+    "wp_mode_heat": "Modo calefacción",
+    "wp_mode_fan": "Modo solo ventilador",
+    "wp_tank": "Depósito de detergente",
+    "f_wp_tank": "Sensor del depósito de detergente",
     "wm_weighing": "Pesando la carga",
     "wm_detergent": "Midiendo el detergente",
     "wm_draining": "Desaguando",

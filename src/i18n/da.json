@@ -3,6 +3,11 @@
     "retry": "Indlæsning mislykkedes. Prøv igen"
   },
   "common": {
+    "wp_mode_cool": "Køletilstand",
+    "wp_mode_heat": "Varmetilstand",
+    "wp_mode_fan": "Kun ventilatortilstand",
+    "wp_tank": "Vaskemiddelbeholder",
+    "f_wp_tank": "Sensor for vaskemiddelbeholder",
     "wm_weighing": "Vejer vasketøjet",
     "wm_detergent": "Doserer vaskemiddel",
     "wm_draining": "Tømmer vand ud",
