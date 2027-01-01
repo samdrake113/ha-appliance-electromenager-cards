@@ -87,7 +87,7 @@
 })();
 (() => {
 "use strict";
-const VERSION = "1.307.0";
+const VERSION = "1.308.0";
 
 /* ------------------------------------------------------------------ */
 /* i18n — strings live in src/i18n/<lang>.json, inlined by build.js    */
@@ -209,7 +209,7 @@ const juraCoffee = (c) => ["jura_s8_eb_piano_black", "jura_giga6_ea_aluminium", 
 // Exact Gaggenau UK Home Connect SKUs, each verified against its model-specific en-GB OEM specification.
 // The finish is attached to the SKU, not a free colour that might never exist. Shared fronts are deliberate
 // only where the specification photos have the same visible geometry.
-const GAG_MODELS = Object.fromEntries([
+const CF_GAG_MODELS = Object.fromEntries([
   ["CM450102", "coffee_maker", 400, "compact", "anthracite", "", "coffee"],
   ["CM450112", "coffee_maker", 400, "compact", "steel", "", "coffee"],
   ["CMP250102", "coffee_maker", 200, "compact", "anthracite", "", "coffee"],
@@ -217,24 +217,24 @@ const GAG_MODELS = Object.fromEntries([
   ["CMP250132", "coffee_maker", 200, "compact", "silver", "", "coffee"],
  ].map(([sku, kind, series, size, finish, hinge, layout]) =>
   ["gaggenau_" + sku.toLowerCase(), { sku, kind, series, size, finish, hinge, layout }]));
-const gagModel = (kind, c) => {
+const cfGagModel = (kind, c) => {
   const key = String(kind === "coffee_maker" ? c?.style : c?.model).toLowerCase();
-  return Object.hasOwn(GAG_MODELS, key) && GAG_MODELS[key].kind === kind ? GAG_MODELS[key] : null;
+  return Object.hasOwn(CF_GAG_MODELS, key) && CF_GAG_MODELS[key].kind === kind ? CF_GAG_MODELS[key] : null;
 };
-const GAG_FIELDS = ["gaggenau_connectivity", "gaggenau_local_control", "gaggenau_door", "gaggenau_progress", "gaggenau_finish_time", "gaggenau_temperature", "gaggenau_target"];
-const gagFields = kind => GAG_FIELDS.filter(k => k === "gaggenau_connectivity" ||
+const CF_GAG_FIELDS = ["gaggenau_connectivity", "gaggenau_local_control", "gaggenau_door", "gaggenau_progress", "gaggenau_finish_time", "gaggenau_temperature", "gaggenau_target"];
+const cfGagFields = kind => CF_GAG_FIELDS.filter(k => k === "gaggenau_connectivity" ||
   (kind === "hob" ? k === "gaggenau_local_control" : ["gaggenau_progress", "gaggenau_finish_time"].includes(k) ||
   (["oven","dishwasher"].includes(kind) && k === "gaggenau_door") ||
   (kind === "oven" && ["gaggenau_temperature","gaggenau_target"].includes(k))));
-const gagDomains = k => ["gaggenau_connectivity","gaggenau_local_control"].includes(k) ? ["binary_sensor"] :
+const cfGagDomains = k => ["gaggenau_connectivity","gaggenau_local_control"].includes(k) ? ["binary_sensor"] :
   k === "gaggenau_target" ? ["number","sensor"] : ["sensor"];
-const gagOptions = kind => Object.entries(GAG_MODELS).filter(([, m]) => m.kind === kind).map(([value, m]) => ({
+const cfGagOptions = kind => Object.entries(CF_GAG_MODELS).filter(([, m]) => m.kind === kind).map(([value, m]) => ({
   value, label: "Gaggenau " + m.sku + " · " + m.series + " · " +
     ({anthracite:"Anthracite",metallic:"Metallic",silver:"Silver",steel:"Stainless steel-backed glass",steel_frame:"Stainless frame",black_glass:"Black glass",panel:"Integrated (cabinet panel)"})[m.finish] +
     (m.hinge ? " · " + m.hinge + " hinge" : kind === "hob" ? " · " + m.size + " cm" : "")
 }));
-const gagConfig = (kind, c) => {
-  const fields = gagFields(kind);
+const cfGagConfig = (kind, c) => {
+  const fields = cfGagFields(kind);
   const keep = ["type","model","style","name","labels","state_labels","icons","language","entity",...fields,
     "layout","transparent","illustration_size","illustration_only","illustration_background","illustration_transparent","illustration_position","tiles_position",
     "tile_background","tile_color","tile_transparent","tile_order","tile_sort","tile_size","title_size","title_bold","title_layout",
@@ -243,7 +243,7 @@ const gagConfig = (kind, c) => {
   if (kind === "hob") delete cfg.entity;
   for (const k of ["entity",...fields]) {
     const id = cfg[k];
-    if (typeof id !== "string" || !gagDomains(k).some(d=>new RegExp("^"+d+"\\.[a-z0-9_]+$").test(id))) delete cfg[k];
+    if (typeof id !== "string" || !cfGagDomains(k).some(d=>new RegExp("^"+d+"\\.[a-z0-9_]+$").test(id))) delete cfg[k];
   }
   return cfg;
 };
@@ -7337,7 +7337,7 @@ ${slim ? `<g transform="${XS_VENT}"><ellipse class="xb-top" cx="17.2" cy="27.7" 
 /* Original, source-verified Gaggenau UK Home Connect fronts. The small stroke below the
    portrait represents reported operation/local-control state only, not a real status lamp.
    Physical glass/control panel stays neutral; no implied fan, heat, steam or coffee flow. */
-const gagDefs = m => {
+const cfGagDefs = m => {
   const pal = ({
     anthracite: ["#11161a","#4e565d","#20272c"], metallic:["#5b6368","#c2c6c8","#737b7f"],
     silver:["#abb0b3","#f1f3f3","#b8bec1"], steel:["#70777d","#e9ecec","#9ca3a6"],
@@ -7353,26 +7353,26 @@ const gagDefs = m => {
   <radialGradient id="ID-gg-knob"><stop stop-color="#f3f5f5"/><stop offset=".7" stop-color="#b4b9bc"/><stop offset=".84" stop-color="#f0f1ef"/><stop offset="1" stop-color="#62686d"/></radialGradient>
   </defs>`;
 };
-const gagPanel=(top=14)=>`<g transform="translate(0 ${top})">
+const cfGagPanel=(top=14)=>`<g transform="translate(0 ${top})">
   <rect x="46" y="0" width="28" height="26" rx=".3" fill="#252a2f" stroke="#5f666a" stroke-width=".65"/>
   <rect x="50" y="3.5" width="20" height="10.5" rx=".5" fill="#14191e" stroke="#515a5e" stroke-width=".5"/>
   <path d="M52 5.1h16" stroke="#6e777a" opacity=".35" stroke-width=".45"/>
   <circle cx="52" cy="20" r="4" fill="url(#ID-gg-knob)" stroke="#737a7e" stroke-width=".45"/>
   <circle cx="68" cy="20" r="4" fill="url(#ID-gg-knob)" stroke="#737a7e" stroke-width=".45"/>
   </g>`;
-const gagPortrait = m => {
+const cfGagPortrait = m => {
   const compact = m.size === "compact", wide = m.size === "wide", w=wide ? 112 : 102, h=compact ? 78 : wide ? 100 : 104;
   const x=(120-w)/2, y=(136-h)/2, bottom=y+h, panelY=y+1, cx=60;
   const isCoffee=m.kind==="coffee_maker", isSteam=m.layout==="steam", frame=m.series===400 && m.finish==="steel";
   const wx=frame ? x+13 : x+22, ww=120-2*wx, wy=panelY+30, wh=isCoffee?25:compact?30:53;
   const hx=m.hinge==="left"?x+w-4.2:x+4.2;
   const logo=m.finish==="anthracite"?"#90999f":"#50595e";
-  return `${gagDefs(m)}<g class="gaggenau-front" data-gg-sku="${m.sku}" data-gg-finish="${m.finish}" data-gg-hinge="${m.hinge}" data-gg-size="${m.size}">
+  return `${cfGagDefs(m)}<g class="gaggenau-front" data-gg-sku="${m.sku}" data-gg-finish="${m.finish}" data-gg-hinge="${m.hinge}" data-gg-size="${m.size}">
   <ellipse cx="60" cy="${bottom+2}" rx="${w*.47}" ry="2.7" fill="#11171c" opacity=".22"/>
   <rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".5" fill="url(#ID-gg-sur)" stroke="#555d62" stroke-width=".7"/>
   <path d="M${x+1} ${y+1}h${w-2} M${x+1} ${bottom-1}h${w-2}" stroke="#f3f4f4" opacity=".35" stroke-width=".45"/>
   ${m.series===200&&!isCoffee?`<rect x="${x}" y="${bottom-3}" width="${w}" height="2.7" fill="#242a2d"/><path d="M${x+3} ${bottom-2}h${w-6}" stroke="#697177" stroke-width=".4" stroke-dasharray="3 2"/>`:""}
-  ${gagPanel(panelY)}
+  ${cfGagPanel(panelY)}
   ${isCoffee ? `
    <rect x="${x+10}" y="${wy-1}" width="${w-20}" height="${wh+13}" rx="1.1" fill="${frame?"url(#ID-gg-steel)":"#10161b"}" stroke="#4b555c" stroke-width=".6"/>
    <path d="M${x+14} ${wy+1}h${w-28}v${wh+8}h-${w-28}z" fill="${frame?"url(#ID-gg-sur)":"url(#ID-gg-dark)"}"/>
@@ -7396,7 +7396,7 @@ const gagPortrait = m => {
   </g>`;
 };
 const GAG_COFFEE_PRIOR=SVG.coffee_maker;
-SVG.coffee_maker=c=>{const m=gagModel("coffee_maker",c);return m?gagPortrait(m):GAG_COFFEE_PRIOR(c);};
+SVG.coffee_maker=c=>{const m=cfGagModel("coffee_maker",c);return m?cfGagPortrait(m):GAG_COFFEE_PRIOR(c);};
 
 /* ------------------------------------------------------------------ */
 /* Appliance definitions                                               */
@@ -8324,8 +8324,8 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
-    const gag = gagModel(this.constructor.kind, config);
-    if (gag) config = gagConfig(this.constructor.kind, config);
+    const gag = cfGagModel(this.constructor.kind, config);
+    if (gag) config = cfGagConfig(this.constructor.kind, config);
     const sage = this.constructor.kind === "coffee_maker" && sageCoffeeStyle(config);
     if (sage) config = sageCoffeeConfig(config);
     // Jura Connect card is a read-only status display: never expose appliance start/heat/power controls.
@@ -8458,7 +8458,7 @@ class ApplianceCardBase extends HTMLElement {
       .concat(this._kind === "solar" && !c.sun_entity ? ["sun.sun"] : []).concat(priceEntity(c.price_per_kwh) ? [priceEntity(c.price_per_kwh)] : []).concat(typeof c.tank_volume === "string" ? [c.tank_volume] : []).filter(Boolean).concat(this._nozzles()).concat(this._amsIds()).concat(this._kind === "printer_3d" ? p3Ids(c) : []).concat(Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [])
       .concat(this._kind === "air_fryer" ? basketIds(c) : [])
       .concat(this._kind === "coffee_maker" && dlCoffeeModel(c) ? ["dl_connection", "dl_dispensing", "dl_descale", "dl_filter", "dl_counter"].map((k) => this._cfgIn[k]).filter((id) => typeof id === "string") : [])
-      .concat(gagModel(this._kind,c) ? gagFields(this._kind).map(k => c[k]).filter(Boolean) : [])
+      .concat(cfGagModel(this._kind,c) ? cfGagFields(this._kind).map(k => c[k]).filter(Boolean) : [])
       .concat(this._kind === "coffee_maker" && sageCoffeeStyle(c) ? SAGE_FIELDS.map(k => c[k]).filter(Boolean) : [])
       .concat(this._kind === "coffee_maker" && (juraCoffee(c)||neffCoffeeModel(c)||siemensCoffeeModel(c)||mieleCoffeeModel(c)) && domainOf(c.online) === "binary_sensor" ? [c.online] : []) // Native coffee live connectivity
       .concat(this._kind === "smart_speaker" ? ["connectivity", "announcing", "in_zone", "zone_broadcast", "admin_lock", "upgrade_status", "led_brightness", "led_color", "restart_button"].map((k) => c[k]).filter(Boolean) : []) // UniFi
@@ -9355,7 +9355,7 @@ const mieleCoffeeReport=(c,m,hass)=>{
 
 
 // Bosch reports must be actual decimal quantities; Number() alone accepts hexadecimal and generic num() accepts trailing junk.
-const boschDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
+const cfBoschDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -9377,7 +9377,7 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
-  if (gagModel(kind,c)) {
+  if (cfGagModel(kind,c)) {
     const conn = S(c.gaggenau_connectivity), local = S(c.gaggenau_local_control);
     const connected = !c.gaggenau_connectivity || conn?.state === "on";
     if (kind === "hob") {
@@ -10028,7 +10028,7 @@ ApplianceCardBase.prototype._compute = function () {
       if(sw&&String(sw.state).toLowerCase()==="off"&&m.status!=="unavailable")m.status="off";
       if(c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase())))m.status="unavailable";
       if(m.status==="error")m.alerts.push("error");if(m.status==="attention")m.alerts.push("attention");
-      const p=S(c.progress),u=String(p?.attributes?.unit_of_measurement||"").trim(),val=boschDecimal(p?.state);
+      const p=S(c.progress),u=String(p?.attributes?.unit_of_measurement||"").trim(),val=cfBoschDecimal(p?.state);
       m.progress=m.status==="running"&&p&&!BAD.includes(String(p.state).toLowerCase())&&String(p.state).trim()&&u==="%"&&val!==null&&val>=0&&val<=100?val:null;
       if(m.status!=="running"){m.remaining=null;m.program=null;}
     }else{
@@ -11420,7 +11420,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (lg) this._lgDraw(m, sr, $("wrap"));
 
   // name + status
-  const name = c.name || (gagModel(kind,c) ? "Gaggenau " + gagModel(kind,c).sku : null) || (kind === "coffee_maker" && sageCoffeeStyle(c) ? "Sage Oracle Dual Boiler" : null) || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
+  const name = c.name || (cfGagModel(kind,c) ? "Gaggenau " + cfGagModel(kind,c).sku : null) || (kind === "coffee_maker" && sageCoffeeStyle(c) ? "Sage Oracle Dual Boiler" : null) || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
@@ -11931,7 +11931,7 @@ ApplianceCardBase.prototype._render = function (m) {
     tiles.push(`<div class="tile ${cls}" ${k ? `data-k="${esc(k)}"` : ""} ${entity ? `data-entity="${esc(entity)}"` : ""}>
       <span class="val">${esc(value)}</span><span class="lbl"><ha-icon icon="${esc(ic)}"></ha-icon>${esc(label)}</span>${spk}</div>`);
   };
-  if (gagModel(kind,c)) for (const k of gagFields(kind)) {
+  if (cfGagModel(kind,c)) for (const k of cfGagFields(kind)) {
     if (!c[k]) continue;
     const st = hass.states[c[k]], raw = String(st?.state ?? "").trim(), unit = st?.attributes?.unit_of_measurement;
     const n = /^-?\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : NaN;
@@ -12781,7 +12781,7 @@ function buildForm(kind) {
           ] : []),
           ...(kind === "coffee_maker" ? [
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }, ...dlCoffeeOptions(), ...Object.entries(LM_PROFILES).map(([value,p])=>({value,label:p.label})), { value: "sage_oracle_dual_boiler_bss", label: "Sage Oracle Dual Boiler SES995BSS4GUK1 (Brushed Stainless Steel)" }, { value: "sage_oracle_dual_boiler_btr", label: "Sage Oracle Dual Boiler SES995BTR4GUK1 (Black Truffle)" }, { value: "jura_s8_eb_piano_black", label: "JURA S8 EB – Piano Black" }, { value: "jura_giga6_ea_aluminium", label: "JURA GIGA 6 EA – Aluminium" }, { value: "jura_giga10_ea_diamond_black", label: "JURA GIGA 10 EA – Diamond Black" }, { value:"bosch_ctl7181b0",label:"Bosch CTL7181B0 · Black" },{ value:"bosch_ctl636es6",label:"Bosch CTL636ES6 · Stainless steel" },...Object.entries(NEFF_COFFEE).map(([value,m])=>({value,label:"NEFF "+m[0]})),...Object.entries(SIEMENS_COFFEE).map(([value,m])=>({value,label:"Siemens "+m[0]})),...Object.entries(MIELE_COFFEE).map(([value,m])=>({value,label:"Miele "+m[0]+" · "+MIELE_COFFEE_FINISHES[m[2]]})),...gagOptions(kind)] } } },            { name: "dl_connection", selector: { entity: { domain: ["sensor", "device_tracker"] } } },
+              { value: "filtre", label: "Filtre / Drip" }, { value: "dosette", label: "Dosettes / Pods" }, { value: "expresso", label: "Expresso / Bean-to-cup" }, { value: "e61", label: "Porte-filtre E61 / Portafilter E61" }, { value: "latte", label: "Philips 5400 LatteGo (photo)" }, { value: "eletta_explore", label: "De'Longhi Eletta Explore (photo)" }, ...dlCoffeeOptions(), ...Object.entries(LM_PROFILES).map(([value,p])=>({value,label:p.label})), { value: "sage_oracle_dual_boiler_bss", label: "Sage Oracle Dual Boiler SES995BSS4GUK1 (Brushed Stainless Steel)" }, { value: "sage_oracle_dual_boiler_btr", label: "Sage Oracle Dual Boiler SES995BTR4GUK1 (Black Truffle)" }, { value: "jura_s8_eb_piano_black", label: "JURA S8 EB – Piano Black" }, { value: "jura_giga6_ea_aluminium", label: "JURA GIGA 6 EA – Aluminium" }, { value: "jura_giga10_ea_diamond_black", label: "JURA GIGA 10 EA – Diamond Black" }, { value:"bosch_ctl7181b0",label:"Bosch CTL7181B0 · Black" },{ value:"bosch_ctl636es6",label:"Bosch CTL636ES6 · Stainless steel" },...Object.entries(NEFF_COFFEE).map(([value,m])=>({value,label:"NEFF "+m[0]})),...Object.entries(SIEMENS_COFFEE).map(([value,m])=>({value,label:"Siemens "+m[0]})),...Object.entries(MIELE_COFFEE).map(([value,m])=>({value,label:"Miele "+m[0]+" · "+MIELE_COFFEE_FINISHES[m[2]]})),...cfGagOptions(kind)] } } },            { name: "dl_connection", selector: { entity: { domain: ["sensor", "device_tracker"] } } },
             { name: "dl_dispensing", selector: { entity: { domain: "binary_sensor" } } },
             { name: "dl_descale", selector: { entity: { domain: "binary_sensor" } } },
             { name: "dl_filter", selector: { entity: { domain: "binary_sensor" } } },
@@ -12789,7 +12789,7 @@ function buildForm(kind) {
             ...["lm_brew","lm_tank","lm_backflush","lm_steam"].map(name=>({name,selector:{entity:{domain:name==="lm_steam"?"switch":"binary_sensor"}}})),
             ...SAGE_FIELDS.map(name => ({ name, only: "sagecoffee", selector: { entity: { domain: name === "sage_water_fault" ? "binary_sensor" : "sensor" } } })),
             {name:"finish",selector:{select:{mode:"dropdown",options:[{value:"deep_black",label:"NEFF Flex: Deep Black"},{value:"anthracite_grey",label:"NEFF Flex: Anthracite Grey"},{value:"metallic_silver",label:"NEFF Flex: Metallic Silver"},{value:"brushed_bronze",label:"NEFF Flex: Brushed Bronze"}]}}},
-            ...gagFields(kind).map(name => ({ name, only:"home_connect", selector:{entity:{domain:gagDomains(name)}} })),
+            ...cfGagFields(kind).map(name => ({ name, only:"home_connect", selector:{entity:{domain:cfGagDomains(name)}} })),
             { name: "warm_threshold", selector: { number: { min: 0, max: 300, step: 1, mode: "box", unit_of_measurement: "W" } } },
           ] : []),
           ...(kind === "cookeo" ? [
@@ -15452,7 +15452,7 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
   // navigateur) ; en cas d'échec définitif, le résultat n'est pas gardé : le prochain appel (carte affichée, retour sur l'onglet, réseau revenu) réessaie.
   const importRetry = (rel) => {
     const delays = [0, 800, 2500, 6000];
-    const attempt = (i) => new Promise((r) => setTimeout(r, delays[i])).then(() => import(new URL(`${rel}?v=1.307.0${i ? "&r=" + i : ""}`, base).href))
+    const attempt = (i) => new Promise((r) => setTimeout(r, delays[i])).then(() => import(new URL(`${rel}?v=1.308.0${i ? "&r=" + i : ""}`, base).href))
       .catch((e) => { if (i + 1 < delays.length) return attempt(i + 1); throw e; });
     return attempt(0);
   };
@@ -15462,7 +15462,7 @@ console.info(`%c HA-APPLIANCE-CARDS %c v${VERSION} `,
     for (const d of [0, 800, 2500]) {
       if (w.__acHelpers === "f15e0f5fb26e") return;
       await new Promise((r) => setTimeout(r, d));
-      try { await import(new URL(`cards/card-helpers.js?v=1.307.0&t=${Date.now()}`, base).href); } catch (e) { /* essai suivant */ }
+      try { await import(new URL(`cards/card-helpers.js?v=1.308.0&t=${Date.now()}`, base).href); } catch (e) { /* essai suivant */ }
     }
     if (w.__acHelpers !== "f15e0f5fb26e") console.warn("ha-appliance-electromenager-cards: card-helpers.js is out of date, clear the browser cache");
   };

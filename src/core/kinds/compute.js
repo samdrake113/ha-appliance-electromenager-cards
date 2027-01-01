@@ -90,7 +90,7 @@ const mieleCoffeeReport=(c,m,hass)=>{
 
 
 // Bosch reports must be actual decimal quantities; Number() alone accepts hexadecimal and generic num() accepts trailing junk.
-const boschDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
+const cfBoschDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -112,7 +112,7 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
-  if (gagModel(kind,c)) {
+  if (cfGagModel(kind,c)) {
     const conn = S(c.gaggenau_connectivity), local = S(c.gaggenau_local_control);
     const connected = !c.gaggenau_connectivity || conn?.state === "on";
     if (kind === "hob") {
@@ -763,7 +763,7 @@ ApplianceCardBase.prototype._compute = function () {
       if(sw&&String(sw.state).toLowerCase()==="off"&&m.status!=="unavailable")m.status="off";
       if(c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase())))m.status="unavailable";
       if(m.status==="error")m.alerts.push("error");if(m.status==="attention")m.alerts.push("attention");
-      const p=S(c.progress),u=String(p?.attributes?.unit_of_measurement||"").trim(),val=boschDecimal(p?.state);
+      const p=S(c.progress),u=String(p?.attributes?.unit_of_measurement||"").trim(),val=cfBoschDecimal(p?.state);
       m.progress=m.status==="running"&&p&&!BAD.includes(String(p.state).toLowerCase())&&String(p.state).trim()&&u==="%"&&val!==null&&val>=0&&val<=100?val:null;
       if(m.status!=="running"){m.remaining=null;m.program=null;}
     }else{

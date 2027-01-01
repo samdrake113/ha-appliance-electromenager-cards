@@ -100,7 +100,7 @@ const juraCoffee = (c) => ["jura_s8_eb_piano_black", "jura_giga6_ea_aluminium", 
 // Exact Gaggenau UK Home Connect SKUs, each verified against its model-specific en-GB OEM specification.
 // The finish is attached to the SKU, not a free colour that might never exist. Shared fronts are deliberate
 // only where the specification photos have the same visible geometry.
-const GAG_MODELS = Object.fromEntries([
+const CF_GAG_MODELS = Object.fromEntries([
   ["CM450102", "coffee_maker", 400, "compact", "anthracite", "", "coffee"],
   ["CM450112", "coffee_maker", 400, "compact", "steel", "", "coffee"],
   ["CMP250102", "coffee_maker", 200, "compact", "anthracite", "", "coffee"],
@@ -108,24 +108,24 @@ const GAG_MODELS = Object.fromEntries([
   ["CMP250132", "coffee_maker", 200, "compact", "silver", "", "coffee"],
  ].map(([sku, kind, series, size, finish, hinge, layout]) =>
   ["gaggenau_" + sku.toLowerCase(), { sku, kind, series, size, finish, hinge, layout }]));
-const gagModel = (kind, c) => {
+const cfGagModel = (kind, c) => {
   const key = String(kind === "coffee_maker" ? c?.style : c?.model).toLowerCase();
-  return Object.hasOwn(GAG_MODELS, key) && GAG_MODELS[key].kind === kind ? GAG_MODELS[key] : null;
+  return Object.hasOwn(CF_GAG_MODELS, key) && CF_GAG_MODELS[key].kind === kind ? CF_GAG_MODELS[key] : null;
 };
-const GAG_FIELDS = ["gaggenau_connectivity", "gaggenau_local_control", "gaggenau_door", "gaggenau_progress", "gaggenau_finish_time", "gaggenau_temperature", "gaggenau_target"];
-const gagFields = kind => GAG_FIELDS.filter(k => k === "gaggenau_connectivity" ||
+const CF_GAG_FIELDS = ["gaggenau_connectivity", "gaggenau_local_control", "gaggenau_door", "gaggenau_progress", "gaggenau_finish_time", "gaggenau_temperature", "gaggenau_target"];
+const cfGagFields = kind => CF_GAG_FIELDS.filter(k => k === "gaggenau_connectivity" ||
   (kind === "hob" ? k === "gaggenau_local_control" : ["gaggenau_progress", "gaggenau_finish_time"].includes(k) ||
   (["oven","dishwasher"].includes(kind) && k === "gaggenau_door") ||
   (kind === "oven" && ["gaggenau_temperature","gaggenau_target"].includes(k))));
-const gagDomains = k => ["gaggenau_connectivity","gaggenau_local_control"].includes(k) ? ["binary_sensor"] :
+const cfGagDomains = k => ["gaggenau_connectivity","gaggenau_local_control"].includes(k) ? ["binary_sensor"] :
   k === "gaggenau_target" ? ["number","sensor"] : ["sensor"];
-const gagOptions = kind => Object.entries(GAG_MODELS).filter(([, m]) => m.kind === kind).map(([value, m]) => ({
+const cfGagOptions = kind => Object.entries(CF_GAG_MODELS).filter(([, m]) => m.kind === kind).map(([value, m]) => ({
   value, label: "Gaggenau " + m.sku + " · " + m.series + " · " +
     ({anthracite:"Anthracite",metallic:"Metallic",silver:"Silver",steel:"Stainless steel-backed glass",steel_frame:"Stainless frame",black_glass:"Black glass",panel:"Integrated (cabinet panel)"})[m.finish] +
     (m.hinge ? " · " + m.hinge + " hinge" : kind === "hob" ? " · " + m.size + " cm" : "")
 }));
-const gagConfig = (kind, c) => {
-  const fields = gagFields(kind);
+const cfGagConfig = (kind, c) => {
+  const fields = cfGagFields(kind);
   const keep = ["type","model","style","name","labels","state_labels","icons","language","entity",...fields,
     "layout","transparent","illustration_size","illustration_only","illustration_background","illustration_transparent","illustration_position","tiles_position",
     "tile_background","tile_color","tile_transparent","tile_order","tile_sort","tile_size","title_size","title_bold","title_layout",
@@ -134,7 +134,7 @@ const gagConfig = (kind, c) => {
   if (kind === "hob") delete cfg.entity;
   for (const k of ["entity",...fields]) {
     const id = cfg[k];
-    if (typeof id !== "string" || !gagDomains(k).some(d=>new RegExp("^"+d+"\\.[a-z0-9_]+$").test(id))) delete cfg[k];
+    if (typeof id !== "string" || !cfGagDomains(k).some(d=>new RegExp("^"+d+"\\.[a-z0-9_]+$").test(id))) delete cfg[k];
   }
   return cfg;
 };

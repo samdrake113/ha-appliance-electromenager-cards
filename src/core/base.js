@@ -90,8 +90,8 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
-    const gag = gagModel(this.constructor.kind, config);
-    if (gag) config = gagConfig(this.constructor.kind, config);
+    const gag = cfGagModel(this.constructor.kind, config);
+    if (gag) config = cfGagConfig(this.constructor.kind, config);
     const sage = this.constructor.kind === "coffee_maker" && sageCoffeeStyle(config);
     if (sage) config = sageCoffeeConfig(config);
     // Jura Connect card is a read-only status display: never expose appliance start/heat/power controls.
@@ -224,7 +224,7 @@ class ApplianceCardBase extends HTMLElement {
       .concat(this._kind === "solar" && !c.sun_entity ? ["sun.sun"] : []).concat(priceEntity(c.price_per_kwh) ? [priceEntity(c.price_per_kwh)] : []).concat(typeof c.tank_volume === "string" ? [c.tank_volume] : []).filter(Boolean).concat(this._nozzles()).concat(this._amsIds()).concat(this._kind === "printer_3d" ? p3Ids(c) : []).concat(Array.isArray(c.outlets) ? c.outlets.filter((i) => typeof i === "string" && i) : [])
       .concat(this._kind === "air_fryer" ? basketIds(c) : [])
       .concat(this._kind === "coffee_maker" && dlCoffeeModel(c) ? ["dl_connection", "dl_dispensing", "dl_descale", "dl_filter", "dl_counter"].map((k) => this._cfgIn[k]).filter((id) => typeof id === "string") : [])
-      .concat(gagModel(this._kind,c) ? gagFields(this._kind).map(k => c[k]).filter(Boolean) : [])
+      .concat(cfGagModel(this._kind,c) ? cfGagFields(this._kind).map(k => c[k]).filter(Boolean) : [])
       .concat(this._kind === "coffee_maker" && sageCoffeeStyle(c) ? SAGE_FIELDS.map(k => c[k]).filter(Boolean) : [])
       .concat(this._kind === "coffee_maker" && (juraCoffee(c)||neffCoffeeModel(c)||siemensCoffeeModel(c)||mieleCoffeeModel(c)) && domainOf(c.online) === "binary_sensor" ? [c.online] : []) // Native coffee live connectivity
       .concat(this._kind === "smart_speaker" ? ["connectivity", "announcing", "in_zone", "zone_broadcast", "admin_lock", "upgrade_status", "led_brightness", "led_color", "restart_button"].map((k) => c[k]).filter(Boolean) : []) // UniFi
