@@ -192,6 +192,284 @@ const feet = (xs, y) => xs.map((x) => `<rect x="${x}" y="${y}" width="10" height
 
 const cfStyle = (c) => ({ filtre: "filtre", filter: "filtre", drip: "filtre", dosette: "dosette", dosettes: "dosette", pod: "dosette", capsule: "dosette", capsules: "dosette", senseo: "dosette", nespresso: "dosette", expresso: "expresso", espresso: "expresso", grains: "expresso", bean: "expresso", beans: "expresso", e61: "e61", e_61: "e61", "e-61": "e61", isomac: "e61", portafilter: "e61", porte_filtre: "e61", latte: "latte", lattego: "latte", ep544x: "latte", philips: "latte", philips5400: "latte", photo: "latte",
   eletta_explore: "eletta_explore", "eletta-explore": "eletta_explore", "eletta explore": "eletta_explore", eletta: "eletta_explore", delonghi_eletta_explore: "eletta_explore", ecam450: "eletta_explore" }[String(c?.style || "filtre").toLowerCase()] || "filtre");
+// One fixed front profile for each verified UK Miele model/finish; models sharing identical cabinet/front details intentionally share geometry.
+const MIELE_LAUNDRY = {
+  "miele_wwr860wps_lotus_white": [
+    "washer",
+    "WWR860WPS",
+    "10994870",
+    "white_chrome",
+    "touch",
+    true,
+    true,
+    "white"
+  ],
+  "miele_wer865_lotus_white": [
+    "washer",
+    "WER865",
+    "11359360",
+    "chrome",
+    "touch",
+    false,
+    true,
+    "white"
+  ],
+  "miele_wwk360_lotus_white": [
+    "washer",
+    "WWK360",
+    "12392770",
+    "black_chrome",
+    "direct",
+    true,
+    false,
+    "chrome"
+  ],
+  "miele_wek365_lotus_white": [
+    "washer",
+    "WEK365",
+    "12392780",
+    "chrome",
+    "direct",
+    false,
+    false,
+    "chrome"
+  ],
+  "miele_wee385_lotus_white": [
+    "washer",
+    "WEE385",
+    "12721040",
+    "chrome",
+    "direct",
+    false,
+    false,
+    "chrome"
+  ],
+  "miele_wwb360_lotus_white": [
+    "washer",
+    "WWB360",
+    "12721170",
+    "white_ring",
+    "direct",
+    true,
+    false,
+    "white"
+  ],
+  "miele_web365_lotus_white": [
+    "washer",
+    "WEB365",
+    "12721210",
+    "graphite",
+    "direct",
+    false,
+    false,
+    "white"
+  ],
+  "miele_wwd380_lotus_white": [
+    "washer",
+    "WWD380",
+    "12721220",
+    "white_ring",
+    "direct",
+    true,
+    false,
+    "white"
+  ],
+  "miele_wwg880_lotus_white": [
+    "washer",
+    "WWG880",
+    "12721230",
+    "black_chrome",
+    "direct",
+    true,
+    true,
+    "chrome"
+  ],
+  "miele_wed385_lotus_white": [
+    "washer",
+    "WED385",
+    "12721260",
+    "graphite",
+    "direct",
+    false,
+    false,
+    "white"
+  ],
+  "miele_weg885_lotus_white": [
+    "washer",
+    "WEG885",
+    "12721270",
+    "chrome",
+    "direct",
+    false,
+    true,
+    "chrome"
+  ],
+  "miele_wwj880_lotus_white": [
+    "washer",
+    "WWJ880",
+    "12774950",
+    "black_chrome",
+    "comfort",
+    true,
+    true,
+    "chrome"
+  ],
+  "miele_wej885_lotus_white": [
+    "washer",
+    "WEJ885",
+    "12774970",
+    "chrome",
+    "comfort",
+    false,
+    true,
+    "chrome"
+  ],
+  "miele_wwe380_lotus_white": [
+    "washer",
+    "WWE380",
+    "12788190",
+    "black_chrome",
+    "direct",
+    true,
+    false,
+    "chrome"
+  ],
+  "miele_teh785wp_lotus_white": [
+    "dryer",
+    "TEH785WP",
+    "11871830",
+    "chrome",
+    "direct",
+    false,
+    false,
+    "chrome"
+  ],
+  "miele_twh780wp_lotus_white": [
+    "dryer",
+    "TWH780WP",
+    "11871880",
+    "black_chrome",
+    "direct",
+    true,
+    false,
+    "chrome"
+  ],
+  "miele_tcr780wp_lotus_white": [
+    "dryer",
+    "TCR780WP",
+    "11871890",
+    "chrome",
+    "touch",
+    false,
+    false,
+    "white"
+  ],
+  "miele_tel785wp_lotus_white": [
+    "dryer",
+    "TEL785WP",
+    "11871900",
+    "chrome",
+    "comfort",
+    false,
+    false,
+    "chrome"
+  ],
+  "miele_twl780wp_lotus_white": [
+    "dryer",
+    "TWL780WP",
+    "11871920",
+    "black_chrome",
+    "comfort",
+    true,
+    false,
+    "chrome"
+  ],
+  "miele_twr780wp_lotus_white": [
+    "dryer",
+    "TWR780WP",
+    "11871930",
+    "white_chrome",
+    "touch",
+    true,
+    false,
+    "white"
+  ],
+  "miele_twc640wp_lotus_white": [
+    "dryer",
+    "TWC640WP",
+    "12719120",
+    "white_ring",
+    "direct",
+    true,
+    false,
+    "white"
+  ],
+  "miele_tec645wp_lotus_white": [
+    "dryer",
+    "TEC645WP",
+    "12719160",
+    "graphite",
+    "direct",
+    false,
+    false,
+    "white"
+  ],
+  "miele_twd640wp_lotus_white": [
+    "dryer",
+    "TWD640WP",
+    "12719170",
+    "white_ring",
+    "direct",
+    true,
+    false,
+    "white"
+  ],
+  "miele_ted645wp_lotus_white": [
+    "dryer",
+    "TED645WP",
+    "12719190",
+    "graphite",
+    "direct",
+    false,
+    false,
+    "white"
+  ],
+  "miele_wtr860wpm_lotus_white": [
+    "washer_dryer",
+    "WTR860WPM",
+    "11576550",
+    "chrome",
+    "touch",
+    false,
+    true,
+    "white"
+  ],
+  "miele_wtd160_lotus_white": [
+    "washer_dryer",
+    "WTD160",
+    "11576570",
+    "graphite",
+    "direct",
+    false,
+    false,
+    "white"
+  ],
+  "miele_wtd165_lotus_white": [
+    "washer_dryer",
+    "WTD165",
+    "11576590",
+    "graphite",
+    "direct",
+    false,
+    false,
+    "white"
+  ]
+};
+const mieleLaundry = (kind, c) => {
+  const key = c?.model;
+  return Object.hasOwn(MIELE_LAUNDRY, key) && MIELE_LAUNDRY[key][0] === kind ? MIELE_LAUNDRY[key] : null;
+};
+const mieleLaundryOptions = kind => Object.entries(MIELE_LAUNDRY).filter(([,p]) => p[0] === kind).map(([value,p]) => ({ value, label: `Miele ${p[1]} — Lotus white` }));
 const SVG = {};
 
 SVG.ac_split = () => `
@@ -6854,6 +7132,68 @@ ${slim ? `<g transform="${XS_VENT}"><ellipse class="xb-top" cx="17.2" cy="27.7" 
 <g transform="translate(${slim ? 25 : 31} 31)"${k.o || k.l ? ` style="${k.o ? `--xo:${k.o};` : ""}${k.l ? `--xl:${k.l}` : ""}"` : ""}>${xsPad(k.pad)}${XB_MARK}</g>`;
 };
 
+/* Original front vectors of the UK W1/T1/WT1 cabinet profiles. Door trims,
+   panel, access flaps and dryer grilles follow exact product front photographs.
+   No invented actual display, drum rotation, water, laundry or heat.
+   A detached status badge shows explicitly reported activity. */
+const mieleLaundryDraw = (kind, c) => {
+  const p = mieleLaundry(kind,c), [,model,sku,trim,panel,tilted,twindos,knob] = p, dryer = kind === "dryer", combo = kind === "washer_dryer";
+  const finish = trim === "chrome" ? "url(#ID-ml-chrome)" : trim === "white_chrome" ? "url(#ID-ml-white)" : trim === "graphite" ? "url(#ID-ml-graphite)" : "url(#ID-ml-obsidian)";
+  const rim = trim === "white_ring" ? "#eef1f2" : trim === "graphite" ? "#595d61" : "url(#ID-ml-chrome)";
+  const handle = trim === "white_chrome" ? "#dfe3e5" : "#9c9fa1";
+  const right = 103, left = 17, bottom = 125, cx = 60, cy = 67, outer = 36, window = dryer ? 20.5 : combo ? 22 : 23;
+  const hatch = (x,w) => `<rect x="${x}" y="101" width="${w}" height="22" rx="1.8" fill="#f2f3f3" stroke="#c5c9cc" stroke-width=".65"/><path d="M${x+4} 104h${w-8}" stroke="#fff" opacity=".8" stroke-width=".75"/>`;
+  const dots = Array.from({length:3},(_,j)=>Array.from({length:16+j*4},(_,i)=>{
+    const a=i*2*Math.PI/(16+j*4),r=8+j*4.2;
+    return `<circle cx="${(cx+Math.cos(a)*r).toFixed(2)}" cy="${(cy+Math.sin(a)*r).toFixed(2)}" r=".42" fill="#30393e" opacity=".56"/>`;
+  }).join("")).join("");
+  const paddles = Array.from({length:3},(_,j)=>`<path d="M58 49q-6 9-5 15l5 3 5-3q1-6-3-15z" fill="url(#ID-ml-chrome)" stroke="#666e73" stroke-width=".45" transform="rotate(${j*120} ${cx} ${cy})"/>`).join("");
+  return `<defs>
+    <linearGradient id="ID-ml-white" x1="0" y1="0" x2="1" y2=".05"><stop stop-color="#d8dcdf"/><stop offset=".13" stop-color="#fefefe"/><stop offset=".83" stop-color="#f3f4f4"/><stop offset="1" stop-color="#c6cacf"/></linearGradient>
+    <linearGradient id="ID-ml-chrome" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#8b9299"/><stop offset=".17" stop-color="#f9fafb"/><stop offset=".35" stop-color="#b4bcc2"/><stop offset=".48" stop-color="#fff"/><stop offset=".62" stop-color="#4b5258"/><stop offset=".78" stop-color="#adb4ba"/><stop offset="1" stop-color="#f4f6f8"/></linearGradient>
+    <linearGradient id="ID-ml-obsidian" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#13191c"/><stop offset=".22" stop-color="#474c50"/><stop offset=".43" stop-color="#101517"/><stop offset=".69" stop-color="#52585b"/><stop offset=".81" stop-color="#171d20"/><stop offset="1" stop-color="#3f474b"/></linearGradient>
+    <linearGradient id="ID-ml-graphite" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#353c40"/><stop offset=".22" stop-color="#72797d"/><stop offset=".49" stop-color="#4a5155"/><stop offset=".82" stop-color="#83898d"/><stop offset="1" stop-color="#333a3e"/></linearGradient>
+    <radialGradient id="ID-ml-drum"><stop stop-color="#cad0d3"/><stop offset=".52" stop-color="#6a747a"/><stop offset=".8" stop-color="#303a41"/><stop offset="1" stop-color="#10191e"/></radialGradient>
+    <linearGradient id="ID-ml-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0f9ff" stop-opacity=".56"/><stop offset=".35" stop-color="#bcd3df" stop-opacity=".04"/><stop offset=".57" stop-color="#101820" stop-opacity=".47"/><stop offset=".84" stop-color="#b7cbd3" stop-opacity=".13"/><stop offset="1" stop-color="#030708" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="ID-ml-panel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#42494c"/><stop offset=".23" stop-color="#1a2228"/><stop offset="1" stop-color="#0b1013"/></linearGradient>
+    <clipPath id="ID-ml-window"><circle cx="${cx}" cy="${cy}" r="${window}"/></clipPath>
+  </defs><g class="miele-laundry" data-view="front" data-model="${model}" data-sku="${sku}" data-finish="lotus-white" data-trim="${trim}" data-panel="${panel}" data-kind="${kind}" data-profile="${p.slice(3).join('-')}">
+    <ellipse cx="60" cy="126" rx="43" ry="3" fill="#000" opacity=".16"/>
+    <rect x="${left}" y="3" width="${right-left}" height="${bottom-3}" rx="1.8" fill="url(#ID-ml-white)" stroke="#a8b1b7" stroke-width=".7"/>
+    <rect x="17.8" y="3.4" width="84.4" height="${tilted?20:26}" rx="1" fill="#f4f5f5" stroke="#ccd0d1" stroke-width=".45"/>
+    <path d="M19 ${tilted?23.8:29.3}h82" stroke="#b9c1c4" stroke-width=".65"/>
+    <text x="23" y="9.8" font-size="4.6" fill="#555f63" font-family="Arial,sans-serif" font-weight="bold">Miele</text>
+    <rect x="21.5" y="${tilted?11.5:15}" width="23" height="8.1" rx="1.1" fill="#f8f8f8" stroke="#d4d8da" stroke-width=".45"/>
+    <rect x="24" y="${tilted?15.4:19}" width="17.5" height="3.1" rx="1.55" fill="#939c9f" stroke="#bbc0c3" stroke-width=".4"/>
+    <rect x="48" y="${tilted?6.8:8.4}" width="${panel==='touch'?28:27}" height="${panel==='touch'?12:11}" rx="1" fill="url(#ID-ml-panel)" stroke="#343b3e" stroke-width=".6"/>
+    <path d="M49.5 ${tilted?8:9.6}h24" stroke="#aab8bd" stroke-width=".55" opacity=".22"/>
+    ${panel==='touch'? `<circle cx="87" cy="${tilted?12.8:15.1}" r="3.5" fill="#e7e9e9" stroke="#a7adb1" stroke-width=".6"/><path d="M87 ${tilted?10.7:13}v2.4" stroke="#848d92" stroke-width=".65"/>`: `<circle cx="87" cy="${tilted?12.8:15.1}" r="5.2" fill="${knob==='chrome'?'url(#ID-ml-chrome)':'#dfe3e5'}" stroke="#aeb4b6" stroke-width=".65"/><circle cx="87" cy="${tilted?12.8:15.1}" r="3.8" fill="#f6f7f7" stroke="#bdc2c4" stroke-width=".45"/><path d="M87 ${tilted?9.1:11.4}v2" stroke="#5f686c" stroke-width=".8"/><g stroke="#b6bdc1" stroke-width=".5">${[0,1,2,3].map(i=>`<path d="M94 ${(tilted?9:10)+i*2.6}h5"/>`).join("")}</g>`}
+    <circle cx="${cx}" cy="${cy+.8}" r="${outer+.3}" fill="#32383c" opacity=".23"/>
+    <circle cx="${cx}" cy="${cy}" r="${outer}" fill="${rim}" stroke="#7e858a" stroke-width=".7"/>
+    <circle cx="${cx}" cy="${cy}" r="${outer-2.2}" fill="${finish}" stroke="#777f84" stroke-width=".6"/>
+    <circle cx="${cx}" cy="${cy}" r="${window+2.8}" fill="#1b2226" stroke="#555e63" stroke-width=".75"/>
+    <circle cx="${cx}" cy="${cy}" r="${window}" fill="url(#ID-ml-drum)" stroke="#d3d9dc" stroke-width=".65"/>
+    <g clip-path="url(#ID-ml-window)">
+      ${dryer?`<circle cx="60" cy="67" r="16" fill="#8f999e" stroke="#c2c9cc" stroke-width=".8"/>${Array.from({length:16},(_,i)=>`<path d="M60 51v15" transform="rotate(${i*22.5} 60 67)" stroke="#39464d" opacity=".75" stroke-width=".65"/>`).join("")}<circle cx="60" cy="67" r="5.5" fill="#aab5b9" stroke="#323b40" stroke-width=".8"/><circle cx="60" cy="67" r="2" fill="#303a3f"/>`:`${dots}${paddles}<circle cx="60" cy="67" r="3.3" fill="#515c62" stroke="#afb9bf" stroke-width=".75"/>`}
+      ${combo?`<path d="M39 58q18 12 42 0v15q-20 8-42 0z" fill="#c9d2d5" opacity=".24"/><path d="M47 76h26" stroke="#e3ebef" stroke-width="1.3" opacity=".35"/>`:""}
+      <circle cx="60" cy="67" r="${window}" fill="url(#ID-ml-glass)"/>
+      <path d="M${cx-window+3} ${cy-6} q9 -14 26 -13" stroke="#fff" stroke-opacity=".34" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+    </g>
+    <path d="M${cx+outer-6} 60q2 7 0 14" fill="none" stroke="${handle}" stroke-width="1.5" stroke-linecap="round"/>
+    ${dryer? hatch(20,42)+`<rect x="63" y="101" width="37" height="22" rx="1" fill="#e1e4e4" stroke="#bfc5c7" stroke-width=".6"/>${Array.from({length:10},(_,i)=>`<path d="M66 ${104+i*1.7}h31" stroke="#a8b0b3" stroke-width=".54"/>`).join("")}`:hatch(20,27)+(twindos?hatch(57,43):"")}
+    <path d="M19 125h82" stroke="#5e676b" stroke-width="1.15"/>
+    <g class="ml-badge" transform="translate(60 133.5)">
+      <circle r="5.4" fill="#39444b" stroke="#a5b0b6" stroke-width=".7"/>
+      <circle class="ml-signal" r="3.3" fill="#9ca7ad"/>
+      <circle class="ml-activity-ring" r="5" fill="none" stroke="#45caff" stroke-width="1.25" stroke-linecap="round" stroke-dasharray="11 20.4"/>
+    </g>
+  </g>`;
+};
+for (const kind of ["washer","dryer","washer_dryer"]) {
+  const previous = SVG[kind];
+  SVG[kind] = c => mieleLaundry(kind,c) ? mieleLaundryDraw(kind,c) : previous(c);
+}
+
 /* ------------------------------------------------------------------ */
 /* Appliance definitions                                               */
 /* ------------------------------------------------------------------ */
@@ -7777,6 +8117,12 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
+    // Miele native model fronts are telemetry-only, with no remote start/heat/power or unload actuator.
+    if (mieleLaundry(this.constructor.kind, config)) {
+      config = { ...config, view: "front", switch: false, unload_entity: false, autonotify: false,
+        tap_action: { action: "more-info" }, hold_action: false, estimate: false, last_cycle: false, extra_controls: [],
+        extra_tiles: Array.isArray(config.extra_tiles) ? config.extra_tiles.map(x => typeof x === "object" && x ? { ...x, dropdown: false } : x) : config.extra_tiles };
+    }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
     // on applique le tout dès qu'il arrive (sinon la carte reste sans transparence ni disposition)
     const tok = (this._cfgTok = {});
@@ -8770,6 +9116,43 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (mieleLaundry(kind, c)) {
+    const raw = domainOf(c.entity) === "sensor" ? String(main?.state || "") : "";
+    const states = { off: "off", on: "idle", idle: "idle", in_use: "running", pause: "paused", rinse_hold: "paused",
+      programmed: "delayed", waiting_to_start: "delayed", reserved: "delayed", program_ended: "finished",
+      program_interrupted: "attention", failure: "error", service: "attention", locked: "attention", autocleaning: "running",
+      not_connected: "unavailable", default: "unavailable" };
+    m.status = Object.hasOwn(states, raw) ? states[raw] : "unavailable";
+    const stage = domainOf(c.phase) === "sensor" ? S(c.phase) : null, p = String(stage?.state || "");
+    const washer = ["pre_wash","soak","main_wash","rinse","rinse_hold","cleaning","cooling_down","drain","spin","anti_crease","finished","venting","starch_stop","freshen_up_and_moisten","steam_smoothing","hygiene","drying","disinfecting","flex_load_active","automatic_start","paused","cancelled"];
+    const dryer = ["program_running","drying","machine_iron","hand_iron_2","normal","normal_plus","cooling_down","hand_iron_1","anti_crease","finished","extra_dry","hand_iron","hygiene_drying","moisten","thermo_spin","timed_drying","warm_air","steam_smoothing","comfort_cooling","rinse_out_lint","rinses","smoothing","slightly_dry","safety_cooling","automatic_start","perfect_dry_active"];
+    const phaseSet = kind === "washer" ? washer : kind === "dryer" ? dryer : [...washer, ...dryer].filter(x=>!["flex_load_active","automatic_start","paused","cancelled","perfect_dry_active","hygiene_drying"].includes(x));
+    const running = raw === "in_use" || raw === "autocleaning";
+    const actual = raw === "in_use" && phaseSet.includes(p);
+    // An open door contact suppresses the motion cue, including contradictory stale activity reports.
+    m.door = m.status !== "unavailable" && domainOf(c.door) === "binary_sensor" ? S(c.door) : null;
+    const stopped = ["rinse_hold","starch_stop","finished","paused","cancelled","automatic_start","flex_load_active"].includes(p);
+    if (m.status !== "unavailable") m.phaseText = stateText(hass, main).replace(/_/g," ");
+    if (actual) {
+      m.phaseText += " · " + stateText(hass, stage).replace(/_/g," ");
+      if (["pre_wash","soak","main_wash","cleaning","hygiene","disinfecting"].includes(p)) m.phase = "wash";
+      if (["rinse","rinses","rinse_out_lint"].includes(p)) m.phase = "rinse";
+      if (["spin","thermo_spin"].includes(p)) m.phase = "spin";
+      if (["drying","timed_drying","machine_iron","hand_iron","hand_iron_1","hand_iron_2","normal","normal_plus","extra_dry","slightly_dry","hygiene_drying","warm_air","perfect_dry_active"].includes(p)) m.phase = "dry";
+      if (["cooling_down","comfort_cooling","safety_cooling"].includes(p)) m.phase = "cool";
+    }
+    m.wmCls = !isOn(m.door) && (raw === "autocleaning" || (actual && !stopped)) ? "miele-activity" : "";
+    if (isOn(m.door)) m.alerts.push("door_open");
+    if (m.status === "error") m.alerts.push("error");
+    const validProgram = domainOf(c.program) === "sensor" && m.program && !BAD.includes(String(m.program.state).toLowerCase());
+    if (!running || !validProgram) m.program = null;
+    // The official integration reports actual remaining time, not native percentage.
+    // Optional user-supplied real percent is accepted only in use, never inferred from power or elapsed time.
+    if (raw !== "in_use" || domainOf(c.remaining) !== "sensor" || !Number.isFinite(m.remaining) || m.remaining < 0) m.remaining = null;
+    if (raw !== "in_use" || domainOf(c.progress) !== "sensor" || !Number.isFinite(m.progress) || m.progress < 0 || m.progress > 100) m.progress = null;
+    m.sw = null;
+    return m;
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -11722,11 +12105,11 @@ function buildForm(kind) {
           ...(["washer", "dryer", "dishwasher", "oven", "fridge", "drawer_freezer", "wine_cooler"].includes(kind) ? [{ name: "view", selector: { select: { mode: "dropdown", options: [{ value: "front", label: "Vue de face / Front view" }, { value: "side", label: "Vue de côté / Side view" }] } } }] : []),
           // LG laundry range (src/lazy/lg): the colours not sold for a model fall back on its first one
           ...(kind === "washer" || kind === "washer_dryer" || kind === "dryer" ? [
-            { name: "model", selector: { select: { mode: "dropdown", options: {
+            { name: "model", selector: { select: { mode: "dropdown", options: ({
               washer: [{ value: "", label: tr(null, "printer_drawing") }, { value: "lg_series5", label: "LG Series 5 AI, white, black panel, ezDispense (drawing)" }, { value: "lg_series5_white", label: "LG Series 5 AI, white (drawing)" }, { value: "lg_series5_black", label: "LG Series 5 AI, matte black (drawing)" }, { value: "lg_16kg", label: "LG 16 kg (drawing)" }, { value: "lg_series9", label: "LG Series 9 (drawing)" }, { value: "lg_series7", label: "LG Series 7 (drawing)" }, { value: "lg_series4", label: "LG Series 4 (drawing)" }, { value: "lg_series3", label: "LG Series 3 (drawing)" }, { value: "lg_series2", label: "LG Series 2 (drawing)" }, { value: "lg_washtower", label: "LG WashTower (drawing)" }, { value: "lg_mini", label: "LG Mini (drawing)" }],
               washer_dryer: [{ value: "", label: tr(null, "printer_drawing") }, { value: "lg_series10", label: "LG Series 10 (drawing)" }, { value: "lg_series7", label: "LG Series 7 (drawing)" }, { value: "lg_series5_white", label: "LG Series 5, white (drawing)" }, { value: "lg_series5_black", label: "LG Series 5, matte black (drawing)" }, { value: "lg_series3", label: "LG Series 3 (drawing)" }, { value: "lg_series2", label: "LG Series 2 (drawing)" }, { value: "lg_washcombo", label: "LG WashCombo (drawing)" }],
               dryer: [{ value: "", label: tr(null, "printer_drawing") }, { value: "lg_series7", label: "LG Series 7 (drawing)" }, { value: "lg_series5", label: "LG Series 5 (drawing)" }, { value: "lg_series4", label: "LG Series 4 (drawing)" }, { value: "lg_series2", label: "LG Series 2 (drawing)" }, { value: "lg_washtower", label: "LG WashTower (drawing)" }, { value: "lg_styler", label: "LG Styler, 3 hangers (drawing)" }, { value: "lg_styler5", label: "LG Styler, 5 hangers (drawing)" }],
-            }[kind] } } },
+            }[kind]).concat(mieleLaundryOptions(kind)) } } },
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir mat / Matte black" }, { value: "onyx", label: "Noir / Onyx black" }, { value: "white", label: "Blanc / White" }, { value: "silver", label: "Argent / Silver" }, { value: "grey", label: "Gris / Grey" }, { value: "green", label: "Vert / Green" }, { value: "green_beige", label: "Vert et beige, 24 pouces / Green and beige, 24 in" }, { value: "white_24", label: "Blanc, 24 pouces / White, 24 in" }, { value: "black_steel", label: "Acier noir / Black steel" }, { value: "graphite_steel", label: "Acier graphite / Graphite steel" }, { value: "platinum_black", label: "Noir platine / Platinum black" }, { value: "white_ez", label: "Blanc, ezDispense / White, ezDispense" }, { value: "red", label: "Rouge / Red" }, { value: "mirror", label: "Miroir / Mirror" }, { value: "espresso", label: "Espresso" }, { value: "beige", label: "Beige" }]
               .filter((o) => ({ washer: ["black", "platinum_black", "silver", "onyx", "grey", "white", "white_ez", "white_24", "green_beige", "green", "graphite_steel", "black_steel", "red"], washer_dryer: ["black", "platinum_black", "white", "onyx", "black_steel", "graphite_steel"], dryer: ["black", "platinum_black", "onyx", "white", "grey", "white_24", "green_beige", "green", "black_steel", "graphite_steel", "red", "mirror", "espresso", "beige"] })[kind].includes(o.value)) } } },
           ] : []),
@@ -12592,6 +12975,19 @@ margin-top: 1.5px !important;
 .k-washer.st-error .shake, .k-washer.st-error .shake *, .k-washer_dryer.st-error .shake, .k-washer_dryer.st-error .shake * { animation-play-state: paused; }
 @keyframes wm-rock { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
 @keyframes wm-drain { 0%,10% { transform: translateY(0); } 80%,100% { transform: translateY(22px); } }
+.miele-laundry .ml-activity-ring { opacity: 0; transform-origin: 0 0; }
+.miele-activity .miele-laundry .ml-activity-ring { opacity: 1; animation: ml-activity 2s linear infinite; }
+.miele-activity.ph-spin .miele-laundry .ml-activity-ring { animation-duration: 1.15s; }
+.miele-activity.ph-dry .miele-laundry .ml-activity-ring { stroke: #f6b75e; }
+.miele-activity.ph-cool .miele-laundry .ml-activity-ring { stroke: #afcbff; }
+.miele-activity .miele-laundry .ml-signal { fill: #45caff; }
+.miele-activity.ph-dry .miele-laundry .ml-signal { fill:#f6b75e; }
+.miele-activity.ph-cool .miele-laundry .ml-signal { fill:#afcbff; }
+.st-finished .miele-laundry .ml-signal { fill:#3ddc84; }
+.st-paused .miele-laundry .ml-signal, .st-delayed .miele-laundry .ml-signal, .st-attention .miele-laundry .ml-signal, .door-open .miele-laundry .ml-signal { fill:#ffc15c; }
+.st-error .miele-laundry .ml-signal { fill:#ff625f; }
+.st-unavailable .miele-laundry .ml-signal, .st-off .miele-laundry .ml-signal { fill:#64717a; }
+@keyframes ml-activity { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .floorlight { fill: #ff3b30; opacity: 0; transition: opacity .6s; filter: blur(1.5px); }
 .k-dishwasher.active .floorlight { opacity: .85; }
 .wash-light { opacity: 0; transition: opacity .6s; }

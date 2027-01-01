@@ -50,6 +50,35 @@ const wcases=[
 ];
 for(const [n,cfg,st,cls,l] of wcases){try{const c=card('washer',cfg,st);if(cls)ok(`washer: ${n}`,has(c,cls),c.wrap.className);if(l)ok(`washer LCD: ${n}`,c.lcd()===l,c.lcd());if(!cls)ok(`washer: ${n}`,true)}catch(e){ok(`washer: ${n}`,false,e.message)}}
 
+// Miele W1/T1/WT1 exact UK front profiles, native HA status and phase.
+{
+  const models=[["washer","miele_wwr860wps_lotus_white","WWR860WPS","10994870","white_chrome","touch"],["washer","miele_wer865_lotus_white","WER865","11359360","chrome","touch"],["washer","miele_wwk360_lotus_white","WWK360","12392770","black_chrome","direct"],["washer","miele_wek365_lotus_white","WEK365","12392780","chrome","direct"],["washer","miele_wee385_lotus_white","WEE385","12721040","chrome","direct"],["washer","miele_wwb360_lotus_white","WWB360","12721170","white_ring","direct"],["washer","miele_web365_lotus_white","WEB365","12721210","graphite","direct"],["washer","miele_wwd380_lotus_white","WWD380","12721220","white_ring","direct"],["washer","miele_wwg880_lotus_white","WWG880","12721230","black_chrome","direct"],["washer","miele_wed385_lotus_white","WED385","12721260","graphite","direct"],["washer","miele_weg885_lotus_white","WEG885","12721270","chrome","direct"],["washer","miele_wwj880_lotus_white","WWJ880","12774950","black_chrome","comfort"],["washer","miele_wej885_lotus_white","WEJ885","12774970","chrome","comfort"],["washer","miele_wwe380_lotus_white","WWE380","12788190","black_chrome","direct"],["dryer","miele_teh785wp_lotus_white","TEH785WP","11871830","chrome","direct"],["dryer","miele_twh780wp_lotus_white","TWH780WP","11871880","black_chrome","direct"],["dryer","miele_tcr780wp_lotus_white","TCR780WP","11871890","chrome","touch"],["dryer","miele_tel785wp_lotus_white","TEL785WP","11871900","chrome","comfort"],["dryer","miele_twl780wp_lotus_white","TWL780WP","11871920","black_chrome","comfort"],["dryer","miele_twr780wp_lotus_white","TWR780WP","11871930","white_chrome","touch"],["dryer","miele_twc640wp_lotus_white","TWC640WP","12719120","white_ring","direct"],["dryer","miele_tec645wp_lotus_white","TEC645WP","12719160","graphite","direct"],["dryer","miele_twd640wp_lotus_white","TWD640WP","12719170","white_ring","direct"],["dryer","miele_ted645wp_lotus_white","TED645WP","12719190","graphite","direct"],["washer-dryer","miele_wtr860wpm_lotus_white","WTR860WPM","11576550","chrome","touch"],["washer-dryer","miele_wtd160_lotus_white","WTD160","11576570","graphite","direct"],["washer-dryer","miele_wtd165_lotus_white","WTD165","11576590","graphite","direct"]];
+  const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]);
+  const fields=k=>flatten(customElements.get('appliance-'+k+'-card').getConfigForm().schema);
+  const cfg={entity:'sensor.miele_status',phase:'sensor.miele_phase',program:'sensor.miele_program',remaining:'sensor.miele_remaining',progress:'sensor.miele_progress',door:'binary_sensor.miele_door',power:'sensor.p',switch:'switch.miele',unload_entity:'switch.unload',tap_action:{action:'perform-action',perform_action:'button.press'},hold_action:{action:'toggle'}};
+  for(const [kind,model,code,sku,trim,panel] of models){
+    const opts=fields(kind).find(f=>f.name==='model').selector.select.options;
+    ok('Miele laundry selector '+model,opts.some(x=>x.value===model));
+    const build=(status,phase,door='off',extra={})=>card(kind,{...cfg,model,...extra},[mk('sensor.miele_status',status),mk('sensor.miele_phase',phase),mk('sensor.miele_program','cottons'),mk('sensor.miele_remaining',40,{unit_of_measurement:'min'}),mk('sensor.miele_progress',42,{unit_of_measurement:'%'}),mk('binary_sensor.miele_door',door),mk('sensor.p',1600,W),mk('switch.miele','on'),mk('switch.unload','on')],'en');
+    const states=[['off','spin','off',false],['on','spin','idle',false],['idle','drying','idle',false],['in_use',kind==='dryer'?'drying':'main_wash','running',true],['in_use',kind==='dryer'?'thermo_spin':'spin','running',true],['in_use','not_running','running',false],['in_use','unknown','running',false],['pause','spin','paused',false],['rinse_hold','spin','paused',false],['waiting_to_start','spin','delayed',false],['program_ended','spin','finished',false],['program_interrupted','spin','attention',false],['failure','drying','error',false],['not_connected','spin','unavailable',false],['unavailable','spin','unavailable',false],['unknown','drying','unavailable',false],['autocleaning','not_running','running',true]];
+    for(const [status,phase,cls,motion] of states){
+      const e=build(status,phase),art=e.sr.querySelector('.miele-laundry'),anim=getComputedStyle(e.sr.querySelector('.ml-activity-ring')),computed=e.el._compute();
+      ok('Miele laundry '+model+' '+status+'/'+phase,has(e,'st-'+cls)&&art?.dataset.view==='front'&&art.dataset.model===code&&art.dataset.sku===sku&&art.dataset.finish==='lotus-white'&&art.dataset.trim===trim&&art.dataset.panel===panel,e.wrap.className);
+      ok('Miele laundry cue '+model+' '+status+'/'+phase,anim.animationName===(motion?'ml-activity':'none')&&!e.sr.querySelector('.water,.foam,.heat,.drum,.clothes,.shake'),anim.animationName);
+      ok('Miele laundry telemetry '+model+' '+status+'/'+phase,status==='in_use'?computed.progress===42&&computed.remaining===40&&computed.program?.state==='cottons':computed.progress===null&&computed.remaining===null&&(status==='autocleaning'||computed.program===null),JSON.stringify({progress:computed.progress,remaining:computed.remaining}));
+      e.el.remove();
+    }
+    const e=build('in_use',kind==='dryer'?'drying':'main_wash','on',{extra_controls:['switch.miele'],extra_tiles:[{entity:'switch.miele',dropdown:true}]});
+    ok('Miele laundry open door interlock '+model,has(e,'door-open')&&getComputedStyle(e.sr.querySelector('.ml-activity-ring')).animationName==='none');
+    let action=0; e.el.addEventListener('hass-action',()=>action++);e.sr.querySelector('.illus').click();
+    ok('Miele laundry read-only '+model,!e.el._sw&&e.h.calls.length===0&&action===0&&e.el._config.hold_action===false&&!e.el._config.unload_entity&&e.el._config.extra_controls.length===0&&e.el._config.extra_tiles[0].dropdown===false);
+    e.el.remove();
+    const f=build('in_use',kind==='dryer'?'drying':'main_wash','off',{animations:false,view:'side',finish:'black'});
+    ok('Miele laundry fixed front and finish / reduced motion '+model,getComputedStyle(f.sr.querySelector('.ml-activity-ring')).animationName==='none'&&f.sr.querySelector('.miele-laundry').dataset.finish==='lotus-white'&&f.sr.querySelector('.miele-laundry').dataset.view==='front');
+    f.el.remove();
+  }
+}
+
 // remaining formats
 const rcases=[['47 min',[mk('sensor.r',47,{unit_of_measurement:'min'})],'0:47','47 min'],['H:MM:SS',[mk('sensor.r','1:05:00')],'1:05','1 h 05'],['seconds',[mk('sensor.r',90,{unit_of_measurement:'s'})],'0:02','2 min'],
  ['timestamp',[mk('sensor.r',new Date(Date.now()+30*60000).toISOString(),{device_class:'timestamp'})],'0:30','30 min'],['hours',[mk('sensor.r',2,{unit_of_measurement:'h'})],'2:00','2 h']];
@@ -6853,6 +6882,8 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

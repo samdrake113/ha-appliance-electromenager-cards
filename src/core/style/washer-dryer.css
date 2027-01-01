@@ -58,3 +58,19 @@
 .k-washer.st-error .shake, .k-washer.st-error .shake *, .k-washer_dryer.st-error .shake, .k-washer_dryer.st-error .shake * { animation-play-state: paused; }
 @keyframes wm-rock { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
 @keyframes wm-drain { 0%,10% { transform: translateY(0); } 80%,100% { transform: translateY(22px); } }
+
+/* Detached symbolic activity/status cue for Miele's reported native phase.
+   The appliance and drum are always static; only this decorative cue rotates. */
+.miele-laundry .ml-activity-ring { opacity: 0; transform-origin: 0 0; }
+.miele-activity .miele-laundry .ml-activity-ring { opacity: 1; animation: ml-activity 2s linear infinite; }
+.miele-activity.ph-spin .miele-laundry .ml-activity-ring { animation-duration: 1.15s; }
+.miele-activity.ph-dry .miele-laundry .ml-activity-ring { stroke: #f6b75e; }
+.miele-activity.ph-cool .miele-laundry .ml-activity-ring { stroke: #afcbff; }
+.miele-activity .miele-laundry .ml-signal { fill: #45caff; }
+.miele-activity.ph-dry .miele-laundry .ml-signal { fill:#f6b75e; }
+.miele-activity.ph-cool .miele-laundry .ml-signal { fill:#afcbff; }
+.st-finished .miele-laundry .ml-signal { fill:#3ddc84; }
+.st-paused .miele-laundry .ml-signal, .st-delayed .miele-laundry .ml-signal, .st-attention .miele-laundry .ml-signal, .door-open .miele-laundry .ml-signal { fill:#ffc15c; }
+.st-error .miele-laundry .ml-signal { fill:#ff625f; }
+.st-unavailable .miele-laundry .ml-signal, .st-off .miele-laundry .ml-signal { fill:#64717a; }
+@keyframes ml-activity { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

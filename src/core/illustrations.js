@@ -83,4 +83,282 @@ const feet = (xs, y) => xs.map((x) => `<rect x="${x}" y="${y}" width="10" height
 
 const cfStyle = (c) => ({ filtre: "filtre", filter: "filtre", drip: "filtre", dosette: "dosette", dosettes: "dosette", pod: "dosette", capsule: "dosette", capsules: "dosette", senseo: "dosette", nespresso: "dosette", expresso: "expresso", espresso: "expresso", grains: "expresso", bean: "expresso", beans: "expresso", e61: "e61", e_61: "e61", "e-61": "e61", isomac: "e61", portafilter: "e61", porte_filtre: "e61", latte: "latte", lattego: "latte", ep544x: "latte", philips: "latte", philips5400: "latte", photo: "latte",
   eletta_explore: "eletta_explore", "eletta-explore": "eletta_explore", "eletta explore": "eletta_explore", eletta: "eletta_explore", delonghi_eletta_explore: "eletta_explore", ecam450: "eletta_explore" }[String(c?.style || "filtre").toLowerCase()] || "filtre");
+// One fixed front profile for each verified UK Miele model/finish; models sharing identical cabinet/front details intentionally share geometry.
+const MIELE_LAUNDRY = {
+  "miele_wwr860wps_lotus_white": [
+    "washer",
+    "WWR860WPS",
+    "10994870",
+    "white_chrome",
+    "touch",
+    true,
+    true,
+    "white"
+  ],
+  "miele_wer865_lotus_white": [
+    "washer",
+    "WER865",
+    "11359360",
+    "chrome",
+    "touch",
+    false,
+    true,
+    "white"
+  ],
+  "miele_wwk360_lotus_white": [
+    "washer",
+    "WWK360",
+    "12392770",
+    "black_chrome",
+    "direct",
+    true,
+    false,
+    "chrome"
+  ],
+  "miele_wek365_lotus_white": [
+    "washer",
+    "WEK365",
+    "12392780",
+    "chrome",
+    "direct",
+    false,
+    false,
+    "chrome"
+  ],
+  "miele_wee385_lotus_white": [
+    "washer",
+    "WEE385",
+    "12721040",
+    "chrome",
+    "direct",
+    false,
+    false,
+    "chrome"
+  ],
+  "miele_wwb360_lotus_white": [
+    "washer",
+    "WWB360",
+    "12721170",
+    "white_ring",
+    "direct",
+    true,
+    false,
+    "white"
+  ],
+  "miele_web365_lotus_white": [
+    "washer",
+    "WEB365",
+    "12721210",
+    "graphite",
+    "direct",
+    false,
+    false,
+    "white"
+  ],
+  "miele_wwd380_lotus_white": [
+    "washer",
+    "WWD380",
+    "12721220",
+    "white_ring",
+    "direct",
+    true,
+    false,
+    "white"
+  ],
+  "miele_wwg880_lotus_white": [
+    "washer",
+    "WWG880",
+    "12721230",
+    "black_chrome",
+    "direct",
+    true,
+    true,
+    "chrome"
+  ],
+  "miele_wed385_lotus_white": [
+    "washer",
+    "WED385",
+    "12721260",
+    "graphite",
+    "direct",
+    false,
+    false,
+    "white"
+  ],
+  "miele_weg885_lotus_white": [
+    "washer",
+    "WEG885",
+    "12721270",
+    "chrome",
+    "direct",
+    false,
+    true,
+    "chrome"
+  ],
+  "miele_wwj880_lotus_white": [
+    "washer",
+    "WWJ880",
+    "12774950",
+    "black_chrome",
+    "comfort",
+    true,
+    true,
+    "chrome"
+  ],
+  "miele_wej885_lotus_white": [
+    "washer",
+    "WEJ885",
+    "12774970",
+    "chrome",
+    "comfort",
+    false,
+    true,
+    "chrome"
+  ],
+  "miele_wwe380_lotus_white": [
+    "washer",
+    "WWE380",
+    "12788190",
+    "black_chrome",
+    "direct",
+    true,
+    false,
+    "chrome"
+  ],
+  "miele_teh785wp_lotus_white": [
+    "dryer",
+    "TEH785WP",
+    "11871830",
+    "chrome",
+    "direct",
+    false,
+    false,
+    "chrome"
+  ],
+  "miele_twh780wp_lotus_white": [
+    "dryer",
+    "TWH780WP",
+    "11871880",
+    "black_chrome",
+    "direct",
+    true,
+    false,
+    "chrome"
+  ],
+  "miele_tcr780wp_lotus_white": [
+    "dryer",
+    "TCR780WP",
+    "11871890",
+    "chrome",
+    "touch",
+    false,
+    false,
+    "white"
+  ],
+  "miele_tel785wp_lotus_white": [
+    "dryer",
+    "TEL785WP",
+    "11871900",
+    "chrome",
+    "comfort",
+    false,
+    false,
+    "chrome"
+  ],
+  "miele_twl780wp_lotus_white": [
+    "dryer",
+    "TWL780WP",
+    "11871920",
+    "black_chrome",
+    "comfort",
+    true,
+    false,
+    "chrome"
+  ],
+  "miele_twr780wp_lotus_white": [
+    "dryer",
+    "TWR780WP",
+    "11871930",
+    "white_chrome",
+    "touch",
+    true,
+    false,
+    "white"
+  ],
+  "miele_twc640wp_lotus_white": [
+    "dryer",
+    "TWC640WP",
+    "12719120",
+    "white_ring",
+    "direct",
+    true,
+    false,
+    "white"
+  ],
+  "miele_tec645wp_lotus_white": [
+    "dryer",
+    "TEC645WP",
+    "12719160",
+    "graphite",
+    "direct",
+    false,
+    false,
+    "white"
+  ],
+  "miele_twd640wp_lotus_white": [
+    "dryer",
+    "TWD640WP",
+    "12719170",
+    "white_ring",
+    "direct",
+    true,
+    false,
+    "white"
+  ],
+  "miele_ted645wp_lotus_white": [
+    "dryer",
+    "TED645WP",
+    "12719190",
+    "graphite",
+    "direct",
+    false,
+    false,
+    "white"
+  ],
+  "miele_wtr860wpm_lotus_white": [
+    "washer_dryer",
+    "WTR860WPM",
+    "11576550",
+    "chrome",
+    "touch",
+    false,
+    true,
+    "white"
+  ],
+  "miele_wtd160_lotus_white": [
+    "washer_dryer",
+    "WTD160",
+    "11576570",
+    "graphite",
+    "direct",
+    false,
+    false,
+    "white"
+  ],
+  "miele_wtd165_lotus_white": [
+    "washer_dryer",
+    "WTD165",
+    "11576590",
+    "graphite",
+    "direct",
+    false,
+    false,
+    "white"
+  ]
+};
+const mieleLaundry = (kind, c) => {
+  const key = c?.model;
+  return Object.hasOwn(MIELE_LAUNDRY, key) && MIELE_LAUNDRY[key][0] === kind ? MIELE_LAUNDRY[key] : null;
+};
+const mieleLaundryOptions = kind => Object.entries(MIELE_LAUNDRY).filter(([,p]) => p[0] === kind).map(([value,p]) => ({ value, label: `Miele ${p[1]} — Lotus white` }));
 const SVG = {};

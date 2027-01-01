@@ -403,3 +403,7 @@ remaining: sensor.washer_dryer_remaining_time
 ```
 
 All the options of the washer card apply (`threshold`, `heating_power`, `spin_power`, `remaining`, `program`, `last_cycle`, `estimate`…). With a smart plug only, the phase is guessed from the power: drying draws about as much as the heating of the wash, so give the card a `program` text sensor when your appliance exposes one.
+
+## Miele W1 / T1 / WT1 (native connected models)
+
+Use the [verified UK Miele laundry model list and native status configuration](miele-laundry.md) rather than the generic power-based cycle heuristic. The named Miele fronts are read-only and use reported native status and phase.

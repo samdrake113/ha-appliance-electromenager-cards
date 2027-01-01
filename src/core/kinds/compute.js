@@ -68,6 +68,43 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (mieleLaundry(kind, c)) {
+    const raw = domainOf(c.entity) === "sensor" ? String(main?.state || "") : "";
+    const states = { off: "off", on: "idle", idle: "idle", in_use: "running", pause: "paused", rinse_hold: "paused",
+      programmed: "delayed", waiting_to_start: "delayed", reserved: "delayed", program_ended: "finished",
+      program_interrupted: "attention", failure: "error", service: "attention", locked: "attention", autocleaning: "running",
+      not_connected: "unavailable", default: "unavailable" };
+    m.status = Object.hasOwn(states, raw) ? states[raw] : "unavailable";
+    const stage = domainOf(c.phase) === "sensor" ? S(c.phase) : null, p = String(stage?.state || "");
+    const washer = ["pre_wash","soak","main_wash","rinse","rinse_hold","cleaning","cooling_down","drain","spin","anti_crease","finished","venting","starch_stop","freshen_up_and_moisten","steam_smoothing","hygiene","drying","disinfecting","flex_load_active","automatic_start","paused","cancelled"];
+    const dryer = ["program_running","drying","machine_iron","hand_iron_2","normal","normal_plus","cooling_down","hand_iron_1","anti_crease","finished","extra_dry","hand_iron","hygiene_drying","moisten","thermo_spin","timed_drying","warm_air","steam_smoothing","comfort_cooling","rinse_out_lint","rinses","smoothing","slightly_dry","safety_cooling","automatic_start","perfect_dry_active"];
+    const phaseSet = kind === "washer" ? washer : kind === "dryer" ? dryer : [...washer, ...dryer].filter(x=>!["flex_load_active","automatic_start","paused","cancelled","perfect_dry_active","hygiene_drying"].includes(x));
+    const running = raw === "in_use" || raw === "autocleaning";
+    const actual = raw === "in_use" && phaseSet.includes(p);
+    // An open door contact suppresses the motion cue, including contradictory stale activity reports.
+    m.door = m.status !== "unavailable" && domainOf(c.door) === "binary_sensor" ? S(c.door) : null;
+    const stopped = ["rinse_hold","starch_stop","finished","paused","cancelled","automatic_start","flex_load_active"].includes(p);
+    if (m.status !== "unavailable") m.phaseText = stateText(hass, main).replace(/_/g," ");
+    if (actual) {
+      m.phaseText += " · " + stateText(hass, stage).replace(/_/g," ");
+      if (["pre_wash","soak","main_wash","cleaning","hygiene","disinfecting"].includes(p)) m.phase = "wash";
+      if (["rinse","rinses","rinse_out_lint"].includes(p)) m.phase = "rinse";
+      if (["spin","thermo_spin"].includes(p)) m.phase = "spin";
+      if (["drying","timed_drying","machine_iron","hand_iron","hand_iron_1","hand_iron_2","normal","normal_plus","extra_dry","slightly_dry","hygiene_drying","warm_air","perfect_dry_active"].includes(p)) m.phase = "dry";
+      if (["cooling_down","comfort_cooling","safety_cooling"].includes(p)) m.phase = "cool";
+    }
+    m.wmCls = !isOn(m.door) && (raw === "autocleaning" || (actual && !stopped)) ? "miele-activity" : "";
+    if (isOn(m.door)) m.alerts.push("door_open");
+    if (m.status === "error") m.alerts.push("error");
+    const validProgram = domainOf(c.program) === "sensor" && m.program && !BAD.includes(String(m.program.state).toLowerCase());
+    if (!running || !validProgram) m.program = null;
+    // The official integration reports actual remaining time, not native percentage.
+    // Optional user-supplied real percent is accepted only in use, never inferred from power or elapsed time.
+    if (raw !== "in_use" || domainOf(c.remaining) !== "sensor" || !Number.isFinite(m.remaining) || m.remaining < 0) m.remaining = null;
+    if (raw !== "in_use" || domainOf(c.progress) !== "sensor" || !Number.isFinite(m.progress) || m.progress < 0 || m.progress > 100) m.progress = null;
+    m.sw = null;
+    return m;
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;

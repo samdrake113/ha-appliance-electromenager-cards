@@ -90,6 +90,12 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
+    // Miele native model fronts are telemetry-only, with no remote start/heat/power or unload actuator.
+    if (mieleLaundry(this.constructor.kind, config)) {
+      config = { ...config, view: "front", switch: false, unload_entity: false, autonotify: false,
+        tap_action: { action: "more-info" }, hold_action: false, estimate: false, last_cycle: false, extra_controls: [],
+        extra_tiles: Array.isArray(config.extra_tiles) ? config.extra_tiles.map(x => typeof x === "object" && x ? { ...x, dropdown: false } : x) : config.extra_tiles };
+    }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
     // on applique le tout dès qu'il arrive (sinon la carte reste sans transparence ni disposition)
     const tok = (this._cfgTok = {});
