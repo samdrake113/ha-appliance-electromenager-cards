@@ -183,3 +183,7 @@ entity_chirp: select.back_door_chirp_tone     # optional
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
 
 The Retrofit Alarm Kit zones and the tilt sensors have the same entities: use the door, window or contact model that suits the opening.
+
+### SimpliSafe named models
+
+Read-only named SimpliSafe physical fronts use explicitly mapped native Home Assistant states and diagnostics. Only V3 accessory detection/battery states are available; the base panel supports reported V2 and V3 state. See [exact models, compatibility limitations and previews](../simplisafe-alarm-sensors-scope.md).

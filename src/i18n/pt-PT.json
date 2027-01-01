@@ -2545,7 +2545,8 @@
     "gas_alarm_at": "Gás detetado às {t}",
     "level": "Nível de gás",
     "open_valve": "Abrir válvula",
-    "close_valve": "Fechar válvula"
+    "close_valve": "Fechar válvula",
+    "combined_alarm": "Alarme"
   },
   "leak_detector": {
     "name": "Detetor de fugas",
@@ -5614,7 +5615,10 @@
     "backup_off": "Bateria de reserva desligada",
     "zone_fault": "Falha de zona",
     "offline": "Offline",
-    "battery_low": "Bateria fraca"
+    "battery_low": "Bateria fraca",
+    "battery_normal": "Bateria: OK",
+    "reported_clear": "Desligado",
+    "temperature": "Temperatura"
   },
   "door_access": {
     "name": "Acesso da porta",

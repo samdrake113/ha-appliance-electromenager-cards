@@ -2545,7 +2545,8 @@
     "gas_alarm_at": "Gas erkannt um {t}",
     "level": "Gaskonzentration",
     "open_valve": "Ventil öffnen",
-    "close_valve": "Ventil schließen"
+    "close_valve": "Ventil schließen",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Wassermelder",
@@ -5614,7 +5615,10 @@
     "backup_off": "Notstromakku getrennt",
     "zone_fault": "Zonenstörung",
     "offline": "Offline",
-    "battery_low": "Batterie schwach"
+    "battery_low": "Batterie schwach",
+    "battery_normal": "Batterie: OK",
+    "reported_clear": "Aus",
+    "temperature": "Temperatur"
   },
   "door_access": {
     "name": "Türzugang",

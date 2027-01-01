@@ -2545,7 +2545,8 @@
     "gas_alarm_at": "Gaz detectat la {t}",
     "level": "Nivel de gaz",
     "open_valve": "Deschide robinetul",
-    "close_valve": "Închide robinetul"
+    "close_valve": "Închide robinetul",
+    "combined_alarm": "Alarmă"
   },
   "leak_detector": {
     "name": "Detector de scurgeri",
@@ -5614,7 +5615,10 @@
     "backup_off": "Baterie de rezervă deconectată",
     "zone_fault": "Defect zonă",
     "offline": "Offline",
-    "battery_low": "Baterie slabă"
+    "battery_low": "Baterie slabă",
+    "battery_normal": "Baterie: OK",
+    "reported_clear": "Oprit",
+    "temperature": "Temperatură"
   },
   "door_access": {
     "name": "Acces la ușă",

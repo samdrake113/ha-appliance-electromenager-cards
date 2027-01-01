@@ -133,3 +133,7 @@ entity_info: sensor.landing_motion_info
 | `entity_chirp` | chirp tone of the base station: crossed out note (*Disabled*), or one sign for each of the ten tones. Alarm sensors only |
 
 An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+### SimpliSafe named models
+
+Read-only named SimpliSafe physical fronts use explicitly mapped native Home Assistant states and diagnostics. Only V3 accessory detection/battery states are available; the base panel supports reported V2 and V3 state. See [exact models, compatibility limitations and previews](../simplisafe-alarm-sensors-scope.md).

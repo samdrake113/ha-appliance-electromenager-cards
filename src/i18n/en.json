@@ -2545,7 +2545,8 @@
     "gas_alarm_at": "Gas detected at {t}",
     "level": "Gas level",
     "open_valve": "Open valve",
-    "close_valve": "Close valve"
+    "close_valve": "Close valve",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Leak detector",
@@ -5614,7 +5615,10 @@
     "backup_off": "Backup battery disconnected",
     "zone_fault": "Zone fault",
     "offline": "Offline",
-    "battery_low": "Low battery"
+    "battery_low": "Low battery",
+    "battery_normal": "Battery: OK",
+    "reported_clear": "Off",
+    "temperature": "Temperature"
   },
   "door_access": {
     "name": "Door access",

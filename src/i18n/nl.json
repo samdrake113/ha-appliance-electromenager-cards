@@ -2545,7 +2545,8 @@
     "gas_alarm_at": "Gas gedetecteerd om {t}",
     "level": "Gasniveau",
     "open_valve": "Klep openen",
-    "close_valve": "Klep sluiten"
+    "close_valve": "Klep sluiten",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Lekdetector",
@@ -5614,7 +5615,10 @@
     "backup_off": "Noodaccu losgekoppeld",
     "zone_fault": "Zonestoring",
     "offline": "Offline",
-    "battery_low": "Batterij bijna leeg"
+    "battery_low": "Batterij bijna leeg",
+    "battery_normal": "Batterij: OK",
+    "reported_clear": "Uit",
+    "temperature": "Temperatuur"
   },
   "door_access": {
     "name": "Deurtoegang",

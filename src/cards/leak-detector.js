@@ -11,6 +11,8 @@
   const T = /*@i18n leak_detector*/{};
 
   /*@part unifi-sense*/
+  /*@part simplisafe-front*/
+  const isSS = m => SS.has(m, "leak");
 
   // états reconnus : on / off des binary_sensor, et textes des capteurs (toutes langues des traductions)
   const WET_RE = /^(on|true|yes|1|wet|leak|leaking|detected|water|alarm|triggered)$/i;
@@ -189,6 +191,16 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
 
     _compute() {
       const c = this._c, probes = list(c.entity_leak);
+      if (isSS(c.model)) {
+        const usable = probes.filter(i => SS.binary(this._st(i), 'moisture'));
+        const wet = usable.filter(i => this._st(i).state === 'on');
+        const off = probes.filter(i => !usable.includes(i)), partial = usable.length > 0 && off.length > 0;
+        const bats = list(c.entity_battery).map(i => SS.battery(this._st(i))).filter(Boolean);
+        const binLow = bats.some(s => s.state === 'on'), bat = NaN, low = binLow;
+        const last = (wet.length ? wet : usable).map(i => this._st(i).last_changed).sort().pop();
+        const st = wet.length ? 'leak' : !usable.length || partial ? 'unavailable' : low ? 'low_battery' : 'dry';
+        return { st, freeze: false, probes, usable, wet, last, bat, low, binLow, batteryKnown: bats.length > 0, valveClosed: false, vS: null, temp: NaN, tc: null, off, partial };
+      }
       const usable = probes.filter((i) => this._ok(this._st(i)));
       const wet = probes.filter((i) => this._wet(this._st(i)));
       // dernier changement : la sonde mouillée la plus récente, sinon la sonde changée en dernier
@@ -211,21 +223,21 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       return { st, freeze, probes, usable, wet, last: pick, bat, low, binLow, valveClosed, vS, temp, tc, off, partial };
     }
 
-    _title() { return this._c.name || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
+    _title() { return this._c.name || (isSS(this._c.model) ? SS.name(this._c.model) : USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const ring = RINGS[this._c.model];
-      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}</style><ha-card>
+      root.innerHTML = `<style>${CSS}${ring ? RING_CSS : ''}${isSS(this._c.model) ? SS.css : ''}</style><ha-card>
         <div class="head"><div class="title" id="lktitle"></div><div class="badge" id="lkbadge"></div></div>
-        ${USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.name || this._t('name'), this._c.model)}
+        ${isSS(this._c.model) ? SS.svg(this._c.model) : USP.has(this._c.model) ? USP.svg(this._title()) : ring ? RK.svg(this._c.name || this._t('name'), ring, this._c.finish) : SVG(this._c.name || this._t('name'), this._c.model)}
         <div class="alert" id="lkalert"></div>
         <div class="ctl" id="lkctl"><button id="lkvalve"><ha-icon icon="mdi:valve"></ha-icon><span></span></button><button id="lksiren"><ha-icon icon="mdi:volume-off"></ha-icon><span></span></button></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => { const { wet, off, probes } = this._compute(); this._more(wet[0] || off[0] || probes[0]); });
       root.getElementById('lkvalve').addEventListener('click', () => {
-        const id = this._c.entity_valve; if (!this._hass || !id) return;
+        const id = this._c.entity_valve; if (!this._hass || !id || isSS(this._c.model)) return;
         const dom = id.split('.')[0];
         const run = () => this._hass && this._hass.callService(['switch', 'valve', 'input_boolean'].includes(dom) ? dom : 'homeassistant', 'toggle', { entity_id: id });
         // ouverture / fermeture de l'arrivée d'eau : confirmation (désactivable avec confirm_actions: false)
@@ -233,7 +245,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         else window.applianceConfirm(this, { action: 'toggle', confirmation: true }, run);
       });
       root.getElementById('lksiren').addEventListener('click', () => {
-        const id = this._c.entity_siren; if (!this._hass || !id) return;
+        const id = this._c.entity_siren; if (!this._hass || !id || isSS(this._c.model)) return;
         const dom = id.split('.')[0];
         const [d, s] = { button: ['button', 'press'], input_button: ['input_button', 'press'], script: ['script', 'turn_on'] }[dom] || [['siren', 'switch', 'input_boolean'].includes(dom) ? dom : 'homeassistant', 'turn_off'];
         this._hass.callService(d, s, { entity_id: id });
@@ -248,7 +260,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
-      const { st, freeze, probes, usable, wet, last, bat, low, binLow, valveClosed, vS, temp, tc, off, partial } = this._compute();
+      const { st, freeze, probes, usable, wet, last, bat, low, binLow, valveClosed, vS, temp, tc, off, partial, batteryKnown } = this._compute();
       const offline = st === 'unavailable' && off.length > 0;
       card.className = `${st}${offline ? ' offline' : ''}${offline && partial ? ' partial' : ''}${valveClosed ? ' valve_closed' : ''}${freeze ? ' ice' : ''}${c.animations === false ? ' noanim' : ''}`;
       if (RINGS[c.model]) window.applianceMarks(r.querySelector('.marks'), this._hass, [[usable.length ? 'drop' : 'link', off[0] || probes[0]], ['frost', c.entity_freeze], ['battery', list(c.entity_battery)[0], RK.battery(this._hass, c)], ['tamper', c.entity_tamper], ['comm', c.entity_info]]);
@@ -273,15 +285,15 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
       bv.disabled = !this._ok(vS);
       bs.classList.toggle('hide', !c.entity_siren || st !== 'leak');
       bs.querySelector('span').textContent = this._t('silence');
-      r.getElementById('lkctl').classList.toggle('hide', c.show_buttons === false || (bv.classList.contains('hide') && bs.classList.contains('hide')));
+      r.getElementById('lkctl').classList.toggle('hide', isSS(c.model) || c.show_buttons === false || (bv.classList.contains('hide') && bs.classList.contains('hide')));
 
       const hum = this._num(this._st(c.entity_humidity));
       const V = {
         since: [probes.length, last ? this._time(last) : '--', '', ''],
         probes: [probes.length > 1, `${wet.length}/${usable.length}`, '', wet.length ? 'bad' : ''],
-        battery: [list(c.entity_battery).length, isNaN(bat) ? (binLow ? this._t('low') : list(c.entity_battery).length ? this._t('ok') : '--') : String(Math.round(bat)), isNaN(bat) ? '' : '%', low ? 'warn' : ''],
-        temperature: [c.entity_temperature, isNaN(temp) ? '--' : (Math.round(temp * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), tc ? tc.unit : '°C', st === 'freeze' ? 'cold' : ''],
-        humidity: [c.entity_humidity, isNaN(hum) ? '--' : String(Math.round(hum)), '%', ''],
+        battery: [list(c.entity_battery).length, isNaN(bat) ? (binLow ? this._t('low') : (isSS(c.model) ? batteryKnown : list(c.entity_battery).length) ? this._t('ok') : '--') : String(Math.round(bat)), isNaN(bat) ? '' : '%', low ? 'warn' : ''],
+        temperature: [!isSS(c.model) && c.entity_temperature, isNaN(temp) ? '--' : (Math.round(temp * 10) / 10).toLocaleString(window.applianceLocale(this._c, this._hass)), tc ? tc.unit : '°C', st === 'freeze' ? 'cold' : ''],
+        humidity: [!isSS(c.model) && c.entity_humidity, isNaN(hum) ? '--' : String(Math.round(hum)), '%', ''],
       };
       TILES.forEach(([k, , opt]) => {
         const el = r.querySelector(`.tile[data-k="${k}"]`); const [show, val, unit, cls] = V[k];
@@ -324,7 +336,7 @@ svg{display:block;width:100%;max-width:calc(220px * var(--illus-scale,1));height
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        { name: 'model', default: 'puck', selector: { select: { mode: 'dropdown', options: [{ value: 'puck', label: 'Palet / Puck' }, { value: 'ikea', label: 'IKEA BADRING (E2202)' }, { value: 'sonoff', label: 'Sonoff SNZB-05P' }, ...USP.options('unifi_environmental', 'unifi_sense'), ...RK.models(RINGS)] } } },
+        { name: 'model', default: 'puck', selector: { select: { mode: 'dropdown', options: [{ value: 'puck', label: 'Palet / Puck' }, { value: 'ikea', label: 'IKEA BADRING (E2202)' }, { value: 'sonoff', label: 'Sonoff SNZB-05P' }, ...SS.options('leak'), ...USP.options('unifi_environmental', 'unifi_sense'), ...RK.models(RINGS)] } } },
         ent('entity_leak', ['binary_sensor', 'sensor', 'input_boolean'], true),
         ent('entity_freeze', ['binary_sensor', 'input_boolean']),
         ...(RINGS[this._c.model] ? RK.fields('tamper info') : []),

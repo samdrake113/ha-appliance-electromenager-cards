@@ -2545,7 +2545,8 @@
     "gas_alarm_at": "Газ виявлено о {t}",
     "level": "Рівень газу",
     "open_valve": "Відкрити кран",
-    "close_valve": "Закрити кран"
+    "close_valve": "Закрити кран",
+    "combined_alarm": "Сигналізація"
   },
   "leak_detector": {
     "name": "Датчик протікання",
@@ -5614,7 +5615,10 @@
     "backup_off": "Резервну батарею відключено",
     "zone_fault": "Несправність зони",
     "offline": "Немає зв’язку",
-    "battery_low": "Низький заряд"
+    "battery_low": "Низький заряд",
+    "battery_normal": "Батарея: ОК",
+    "reported_clear": "Вимк",
+    "temperature": "Температура"
   },
   "door_access": {
     "name": "Доступ через двері",

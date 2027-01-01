@@ -2545,7 +2545,8 @@
     "gas_alarm_at": "Газ обнаружен в {t}",
     "level": "Уровень газа",
     "open_valve": "Открыть клапан",
-    "close_valve": "Закрыть клапан"
+    "close_valve": "Закрыть клапан",
+    "combined_alarm": "Сигнализация"
   },
   "leak_detector": {
     "name": "Датчик протечки",
@@ -5614,7 +5615,10 @@
     "backup_off": "Резервная батарея отключена",
     "zone_fault": "Неисправность зоны",
     "offline": "Нет связи",
-    "battery_low": "Батарея разряжена"
+    "battery_low": "Батарея разряжена",
+    "battery_normal": "Батарея: Норма",
+    "reported_clear": "Выкл",
+    "temperature": "Температура"
   },
   "door_access": {
     "name": "Доступ через дверь",

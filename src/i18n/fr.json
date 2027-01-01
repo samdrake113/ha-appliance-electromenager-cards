@@ -2545,7 +2545,8 @@
     "gas_alarm_at": "Gaz détecté à {t}",
     "level": "Niveau de gaz",
     "open_valve": "Ouvrir la vanne",
-    "close_valve": "Fermer la vanne"
+    "close_valve": "Fermer la vanne",
+    "combined_alarm": "Alarme"
   },
   "leak_detector": {
     "name": "Détecteur de fuite",
@@ -5614,7 +5615,10 @@
     "backup_off": "Batterie de secours débranchée",
     "zone_fault": "Défaut de zone",
     "offline": "Hors ligne",
-    "battery_low": "Pile faible"
+    "battery_low": "Pile faible",
+    "battery_normal": "Batterie: OK",
+    "reported_clear": "Arrêt",
+    "temperature": "Température"
   },
   "door_access": {
     "name": "Accès de porte",

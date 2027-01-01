@@ -2545,7 +2545,8 @@
     "gas_alarm_at": "{t} saatinde gaz algılandı",
     "level": "Gaz seviyesi",
     "open_valve": "Vanayı aç",
-    "close_valve": "Vanayı kapat"
+    "close_valve": "Vanayı kapat",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Su kaçak dedektörü",
@@ -5614,7 +5615,10 @@
     "backup_off": "Yedek pil bağlı değil",
     "zone_fault": "Bölge arızası",
     "offline": "Çevrimdışı",
-    "battery_low": "Düşük pil"
+    "battery_low": "Düşük pil",
+    "battery_normal": "Pil: Tamam",
+    "reported_clear": "Kapalı",
+    "temperature": "Sıcaklık"
   },
   "door_access": {
     "name": "Kapı erişimi",

@@ -2545,7 +2545,8 @@
     "gas_alarm_at": "Plyn zjištěn v {t}",
     "level": "Koncentrace plynu",
     "open_valve": "Otevřít ventil",
-    "close_valve": "Zavřít ventil"
+    "close_valve": "Zavřít ventil",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Detektor úniku vody",
@@ -5614,7 +5615,10 @@
     "backup_off": "Záložní baterie odpojena",
     "zone_fault": "Porucha zóny",
     "offline": "Offline",
-    "battery_low": "Slabá baterie"
+    "battery_low": "Slabá baterie",
+    "battery_normal": "Baterie: OK",
+    "reported_clear": "Vypnuto",
+    "temperature": "Teplota"
   },
   "door_access": {
     "name": "Přístup dveřmi",

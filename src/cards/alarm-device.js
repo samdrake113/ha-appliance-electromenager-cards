@@ -9,6 +9,9 @@
   const T = /*@i18n alarm_device*/{};
 
   /*@part unifi-sense*/
+  /*@part simplisafe-front*/
+  const ssTypes = ["base2","base3","keypad","fob","panic","siren","bell","temp"];
+  const isSS = m => SS.has(m, ...ssTypes);
 
   const { at, esc, lost, stp, lg, U, DOWN, floor, both, num, word, ico, toggle, value, sw, plain, I } = USP.kit;
   const list = (v) => (Array.isArray(v) ? v : v == null || v === '' ? [] : String(v).split(',')).map((s) => String(s).trim()).filter(Boolean);
@@ -221,7 +224,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { event_seconds: 30, battery_low: 20, show_status: true, ...c };
-      if (!MODELS.includes(this._c.model)) this._c.model = MODELS[0];
+      if (!MODELS.includes(this._c.model) && !isSS(this._c.model)) this._c.model = MODELS[0];
       this._built = false;
       if (this._hass) this._render();
     }
@@ -234,7 +237,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _st(id) { return id && this._hass.states[id]; }
     _more(id) { if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
-    _title() { return this._c.name || USP.title(this._c.model); }
+    _title() { return this._c.name || (isSS(this._c.model) ? SS.name(this._c.model) : USP.title(this._c.model)); }
     // words of the integration itself, in the language of Home Assistant
     _say(s, attr) {
       const h = this._hass, raw = String((attr ? (s.attributes || {})[attr] : s.state) ?? '');
@@ -250,12 +253,12 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-      root.innerHTML = `<style>${CSS}</style><ha-card>
+      root.innerHTML = `<style>${CSS}${isSS(this._c.model) ? SS.css : ''}</style><ha-card>
         <div class="head"><div class="title" id="adtitle"></div><div class="badge" id="adbadge"></div></div>
-        ${USP.svg(this._title(), this._c.model)}
-        <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
+        ${isSS(this._c.model) ? SS.svg(this._c.model) : USP.svg(this._title(), this._c.model)}
+        <div class="tiles">${(isSS(this._c.model) && SS.type(this._c.model) === 'temp' ? [...TILES,['temperature','mdi:thermometer']] : TILES).map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
       </ha-card>`;
-      const c = this._c, main = () => list(c.entity_event)[0] || c.entity_status || c.entity_alarm || list(c.inputs)[0] || list(c.outputs)[0];
+      const c = this._c, main = () => isSS(c.model) ? (['base2','base3'].includes(SS.type(c.model)) ? c.entity_alarm : SS.type(c.model) === 'temp' ? c.entity_temperature : ['siren','bell'].includes(SS.type(c.model)) ? c.entity_status : c.entity_battery) : list(c.entity_event)[0] || c.entity_status || c.entity_alarm || list(c.inputs)[0] || list(c.outputs)[0];
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(main()));
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(el.dataset.id)));
       this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
@@ -270,8 +273,33 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
       return { type, fresh: left > 0, seen: !!type, at: Date.parse(s && s.state) || 0, input: Number(a.input) || 0 };
     }
 
+    _renderSS() {
+      clearTimeout(this._late);
+      const c = this._c, r = this._root, kind = SS.type(c.model), isBase = /^base/.test(kind), isSiren = ['siren','bell'].includes(kind), isTemp = kind === 'temp';
+      const battery = !isBase && SS.battery(this._st(c.entity_battery)), panel = isBase && SS.panel(this._st(c.entity_alarm));
+      const siren = isSiren && SS.binary(this._st(c.entity_status), 'safety'), ts = isTemp && this._st(c.entity_temperature), temp = SS.temperature(ts);
+      const lo = battery?.state === 'on', panelState = panel?.state;
+      const known = isBase ? !!panel : isSiren ? !!siren : isTemp ? Number.isFinite(temp) : !!battery;
+      let cls = !known ? 'ss-unavailable' : panelState === 'triggered' || siren?.state === 'on' ? 'ss-alarm' : ['arming','pending'].includes(panelState) ? 'ss-pending' : panelState === 'armed_away' || panelState === 'armed_home' ? 'ss-armed' : lo ? 'ss-low' : 'ss-clear';
+      const bv = battery ? (lo ? this._t('battery_low') : this._t('battery_normal')) : this._t('unavailable');
+      const val = !known ? this._t('unavailable') : isBase ? this._say(panel) : isSiren ? (siren.state === 'on' ? this._t('alarm') : this._t('reported_clear')) : isTemp ? String(Math.round(temp * 10) / 10) + ' ' + ts.attributes.unit_of_measurement : bv;
+      this._card.className = 'ss-device ' + cls + (cls === 'ss-alarm' ? ' alert' : cls === 'ss-low' || cls === 'ss-pending' ? ' warn' : '') + (c.compact ? ' compact' : '') + (c.animations === false ? ' noanim' : '');
+      r.getElementById('adtitle').textContent = this._title();
+      const badge = r.getElementById('adbadge'); badge.textContent = val; badge.style.display = c.show_status === false ? 'none' : '';
+      const V = {
+        battery: [!isBase && c.entity_battery, bv, '', lo],
+        temperature: [isTemp && c.entity_temperature, Number.isFinite(temp) ? String(Math.round(temp * 10) / 10) : '--', Number.isFinite(temp) ? ts.attributes.unit_of_measurement : '', false],
+      };
+      r.querySelectorAll('.tile[data-k]').forEach(el => {
+        const [id,v,u,l] = V[el.dataset.k] || [];
+        el.dataset.id = id || ''; el.classList.toggle('hide', !id || c['show_'+el.dataset.k] === false); el.classList.toggle('low', !!l);
+        el.querySelector('.lbl').textContent = this._t(el.dataset.k); const small = document.createElement('small'); small.textContent = u || ''; el.querySelector('.v').replaceChildren(v || '--',small);
+      });
+    }
+
     _render() {
       if (!this._built) this._build();
+      if (isSS(this._c.model)) { this._renderSS(); return; }
       const c = this._c, r = this._root, hub = c.model === 'unifi_alarm_hub', relay = c.model === 'unifi_relay', remote = REMOTE.test(c.model); this._due = [];
       const state = (id) => { const s = this._st(id); return s ? String(s.state) : 'unavailable'; }, events = list(c.entity_event), evs = events.map((id) => ({ id, s: this._st(id), ...this._event(id, this._st(id)) })), last = evs.reduce((a, b) => (b.at > (a ? a.at : 0) ? b : a), null);
       const inputs = list(c.inputs).map((id, i) => {
@@ -345,7 +373,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
         ...(window.applianceDeviceWrap ? [{ name: 'device', selector: { device: { multiple: true } } }] : []),
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
-        { name: 'model', default: MODELS[0], selector: { select: { mode: 'dropdown', options: USP.options(...MODELS) } } },
+        { name: 'model', default: MODELS[0], selector: { select: { mode: 'dropdown', options: [...USP.options(...MODELS), ...SS.options(...ssTypes)] } } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
@@ -353,7 +381,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
         ...(window.applianceControlFields || []),
         ent('entity_event', ['event'], true),
         { name: 'event_seconds', default: 30, selector: { number: { min: 1, max: 600, step: 1, mode: 'box', unit_of_measurement: 's' } } },
-        ent('entity_status', ['sensor']),
+        ent('entity_status', isSS(this._c.model) ? ['binary_sensor'] : ['sensor']),
+        ...(SS.type(this._c.model) === 'temp' ? [ent('entity_temperature', ['sensor'])] : []),
         ent('entity_alarm', ['alarm_control_panel']),
         ent('inputs', ['event', 'binary_sensor'], true),
         ent('outputs', ['switch', 'binary_sensor'], true),
@@ -362,7 +391,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}.compact .head{fl
         ent('indicators', null, true),
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('show_status'), ...TILES.map(([k]) => bool(`show_${k}`)), bool('compact', false), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('show_status'), ...TILES.map(([k]) => bool(`show_${k}`)), ...(SS.type(this._c.model) === 'temp' ? [bool('show_temperature')] : []), bool('compact', false), bool('animations')] },
       ];
       this._form.computeLabel = (s) => tr[`f_${s.name}`] ?? (s.name.startsWith('show_') ? tr[s.name.slice(5)] : undefined) ?? window.applianceEditorLabel(s.name, this._hass);
     }

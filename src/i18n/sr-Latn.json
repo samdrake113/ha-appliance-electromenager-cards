@@ -2545,7 +2545,8 @@
     "gas_alarm_at": "Gas otkriven u {t}",
     "level": "Nivo gasa",
     "open_valve": "Otvori ventil",
-    "close_valve": "Zatvori ventil"
+    "close_valve": "Zatvori ventil",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Detektor curenja",
@@ -5614,7 +5615,10 @@
     "backup_off": "Rezervna baterija isključena",
     "zone_fault": "Kvar zone",
     "offline": "Van mreže",
-    "battery_low": "Slaba baterija"
+    "battery_low": "Slaba baterija",
+    "battery_normal": "Baterija: OK",
+    "reported_clear": "Isključeno",
+    "temperature": "Temperatura"
   },
   "door_access": {
     "name": "Pristup vratima",

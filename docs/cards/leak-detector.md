@@ -108,3 +108,7 @@ entity_info: sensor.boiler_room_info
 | `entity_info` | *Info* sensor of ring-mqtt: radio waves in green, red and crossed out when the connection is lost |
 
 The light ring is off at rest, as on the real one. An entity that is `unknown` shows its sign with a question mark, an `unavailable` one with a red cross, and the device turns grey when its main entity gives nothing. The signs only show for the entities you set. The device never moves or changes size with a state.
+
+### SimpliSafe named models
+
+Read-only named SimpliSafe physical fronts use explicitly mapped native Home Assistant states and diagnostics. Only V3 accessory detection/battery states are available; the base panel supports reported V2 and V3 state. See [exact models, compatibility limitations and previews](../simplisafe-alarm-sensors-scope.md).

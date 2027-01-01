@@ -81,3 +81,7 @@ outputs:
 ```
 
 [← All cards](../../README.md#the-cards)
+
+### SimpliSafe named models
+
+Read-only named SimpliSafe physical fronts use explicitly mapped native Home Assistant states and diagnostics. Only V3 accessory detection/battery states are available; the base panel supports reported V2 and V3 state. See [exact models, compatibility limitations and previews](../simplisafe-alarm-sensors-scope.md).

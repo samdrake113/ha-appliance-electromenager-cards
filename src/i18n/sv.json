@@ -2545,7 +2545,8 @@
     "gas_alarm_at": "Gas upptäckt kl. {t}",
     "level": "Gasnivå",
     "open_valve": "Öppna ventilen",
-    "close_valve": "Stäng ventilen"
+    "close_valve": "Stäng ventilen",
+    "combined_alarm": "Larm"
   },
   "leak_detector": {
     "name": "Läckagedetektor",
@@ -5614,7 +5615,10 @@
     "backup_off": "Reservbatteri frånkopplat",
     "zone_fault": "Zonfel",
     "offline": "Offline",
-    "battery_low": "Lågt batteri"
+    "battery_low": "Lågt batteri",
+    "battery_normal": "Batteri: OK",
+    "reported_clear": "Av",
+    "temperature": "Temperatur"
   },
   "door_access": {
     "name": "Dörråtkomst",

@@ -2545,7 +2545,8 @@
     "gas_alarm_at": "Gass oppdaget kl. {t}",
     "level": "Gassnivå",
     "open_valve": "Åpne ventil",
-    "close_valve": "Lukk ventil"
+    "close_valve": "Lukk ventil",
+    "combined_alarm": "Alarm"
   },
   "leak_detector": {
     "name": "Lekkasjesensor",
@@ -5614,7 +5615,10 @@
     "backup_off": "Reservebatteri frakoblet",
     "zone_fault": "Sonefeil",
     "offline": "Frakoblet",
-    "battery_low": "Lavt batteri"
+    "battery_low": "Lavt batteri",
+    "battery_normal": "Batteri: OK",
+    "reported_clear": "Av",
+    "temperature": "Temperatur"
   },
   "door_access": {
     "name": "Døradgang",
