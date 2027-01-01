@@ -27,6 +27,20 @@ model: tahoma_switch
 entity_update: update.tahoma_switch_firmware
 ```
 
+## Sure Petcare Hub (native read-only)
+
+<img src="../sure-petcare-native.gif" width="600" alt="Actual rendered Sure Petcare hub connectivity states">
+
+`surepetcare_hub_white` is an original front illustration of the [UK Sure Petcare Hub](https://www.surepetcare.com/en-gb/internet-hub/hub) (90 mm wide × 69 mm high, white cat-ear housing).
+
+```yaml
+type: custom:appliance-gateway-card
+model: surepetcare_hub_white
+entity: binary_sensor.surepetcare_hub_connectivity
+```
+
+Map the exact Hub's native connectivity binary sensor manually. The [native HA Hub binary sensor](https://github.com/home-assistant/core/blob/dev/homeassistant/components/surepetcare/binary_sensor.py) is available when online and reports Unavailable when the Hub is not reachable; unavailable must not be interpreted as a proven offline event. The marker remains neutral/static in Unavailable. An explicitly mapped connectivity binary sensor that reports `off` instead can show Offline with a symbolic red pulse (static when reduced motion or animations disabled). Physical ear colours and actual gateway traffic are not inferred; the [official HA integration](https://www.home-assistant.io/integrations/surepetcare/) also reports attributes such as LED mode and pairing mode, but those are not translated into a physical light claim. Integration-wide guessed device counts, activity waves, firmware, restart and extra/custom actions are disabled for this model. Existing gateway models remain unchanged. Tested with actual card rendering, not live physical hardware.
+
 [← All cards](../../README.md#the-cards)
 
 ## Ring range extenders and lighting bridge

@@ -68,6 +68,7 @@
 .rk-sw,.rk-wl{fill:#b4bbc1}.rk-g2{opacity:0}.online .rk-sw{fill:#2fb557}.online .rk-wl,.offline .rk-wl{fill:#1f97f0}.online .rk-g2,.offline .rk-wl.rk-g2{opacity:.3}.offline .rk-wl{animation:rkpulse 2.4s infinite}
 .online .rk-halo{opacity:.3}.on_battery .rk-halo{opacity:.45}.rk-air{fill:none;stroke:var(--rk-c);stroke-width:2.6;stroke-linecap:round;opacity:0}.online .rk-air,.on_battery .rk-air,.offline .rk-air{opacity:.9}.online .rk-air path{animation:rkpulse 2.4s infinite}.rk-air .a2{animation-delay:.3s!important}.rk-air .a3{animation-delay:.6s!important}.on_battery .rk-air .a3{opacity:0}.offline .rk-air{stroke-dasharray:2.4 6}`;
   const ALIAS = { tahomaswitch: 'tahoma_switch', switch: 'tahoma_switch', somfy: 'tahoma_switch', tahomapremium: 'tahoma', hue: 'hue_bridge', huebridge: 'hue_bridge', philipshue: 'hue_bridge', legrand: 'legrand_control', control: 'legrand_control', legrandcontrol: 'legrand_control', netatmo: 'legrand_control', legrandmobile: 'legrand_control_mobile', controlmobile: 'legrand_control_mobile', bubendorff: 'idiamant', zwave: 'zwave_stick', zstick: 'zwave_stick', zstick7: 'zwave_stick', aeotec: 'zwave_stick', zwavejs: 'zwave_stick' };
+  MODELS.surepetcare_hub_white = { label: 'Sure Petcare Hub · White (native read-only)', native: true, color: '#9aa3ad' };
   const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k] || RINGS[k]) return k; return ALIAS[k.replace(/[^a-z0-9]/g, '')] || 'tahoma_switch'; };
 
   const CSS = `
@@ -103,6 +104,10 @@ svg{display:block;width:100%;max-width:calc(240px * var(--illus-scale,1));height
 @keyframes gwblink{0%,100%{opacity:1}50%{opacity:.25}}
 @keyframes gwflash{0%,100%{opacity:1}50%{opacity:.3}}
 .noanim *{animation:none!important;transition:none!important}
+.sp-hub-state{fill:#9aa3ad}.online .sp-hub-state{fill:var(--gw-ok)}.offline .sp-hub-state{fill:var(--gw-alert)}
+.sp-hub-warning{opacity:0}.offline .sp-hub-warning{opacity:1;animation:sp-hub-alert 1.6s ease-in-out infinite}
+@keyframes sp-hub-alert{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.sure-native *{animation:none!important;transition:none!important}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin-top:8px}
 .tile{box-sizing:border-box;display:flex;flex-direction:column;background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:5px 7px;min-width:0;overflow:hidden;text-align:center;cursor:pointer}
 :host([tile-order="value"]) .tile{flex-direction:column-reverse}:host([tile-order="value"]) .tile .v{margin:0 0 2px}
@@ -121,7 +126,18 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 `;
 
   // illustration : photo ajustée dans le viewBox 240 × 170 (zone 170 × 136 centrée) ; voyants, bande et anneau dans le repère de la photo
+  const sureHubSVG = (label) => `<svg class="sure-native" data-model="surepetcare_hub_white" data-view="front" viewBox="0 0 240 170" role="img" aria-label="${esc(label)}">
+    <defs><radialGradient id="sp-hub" cx=".38" cy=".26" r=".8"><stop stop-color="#fff"/><stop offset=".55" stop-color="#e9edef"/><stop offset="1" stop-color="#b4bfc4"/></radialGradient>
+      <linearGradient id="sp-ear" x2=".5" y2="1"><stop stop-color="#e1e7e9"/><stop offset="1" stop-color="#aebbc1"/></linearGradient></defs>
+    <ellipse cx="120" cy="137" rx="70" ry="5" fill="#000" opacity=".15"/>
+    <path d="M65 65 L69 21 Q70 17 75 20 L108 45Z M132 45 L165 20 Q170 17 171 21 L175 65Z" fill="url(#sp-ear)" stroke="#b2bfc4" stroke-width="1.2"/>
+    <path d="M72 26L73 50L94 43Z M168 26L167 50L146 43Z" fill="#c5d1d5" stroke="#e0e8eb"/>
+    <path d="M50 118 C50 81 73 40 120 31 C167 40 190 81 190 118 Q190 137 120 137 Q50 137 50 118Z" fill="url(#sp-hub)" stroke="#aebbc2" stroke-width=".9"/>
+    <path d="M56 122Q120 139 184 122" fill="none" stroke="#b4bfc3" stroke-width="1.2"/>
+    <g transform="translate(120 157)" aria-hidden="true"><circle r="9" fill="#263039"/><circle class="sp-hub-state" r="4"/><circle class="sp-hub-warning" r="7" fill="none" stroke="#db4437" stroke-width="1.4"/></g>
+  </svg>`;
   const SVG = (label, m) => {
+    if (m.native) return sureHubSVG(label);
     const k = Math.min(170 / m.pw, 136 / m.ph), w = m.pw * k, h = m.ph * k, x = (240 - w) / 2, y = 16 + (136 - h) / 2;
     const cx = 120, cy = y + h / 2, rx = Math.max(w, h) * 0.5;
     const leds = (m.leds || []).map(([lx, ly, r = 3, col], i) => `<circle class="led on${i === 0 ? ' err' : ''}" cx="${lx}" cy="${ly}" r="${r}"${col ? ` style="--led:${col}"` : ''}/>`).join('');
@@ -152,10 +168,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return { model };
     }
     setConfig(c) {
+      if (MODELS[modelKey(c?.model)]?.native) {
+        const input = this._dvIn || c;
+        c = { ...c, extra_controls: [], extra_tiles: [], tap_action: null, hold_action: null, double_tap_action: null, integration: false, entity_restart: false, entity_update: false, entity_devices: false, entity_version: false, show_controls: false, show_devices: false, entity: input?.entity };
+      }
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_devices: true, animations: true, ...c };
-      this._built = false; this._lastAct = null;
+      this._built = false; this._lastAct = null; this._txUntil = null; clearTimeout(this._txT);
       if (this._hass) this._render();
     }
     set hass(h) {
@@ -195,6 +215,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 
     _state(dev) {
       const c = this._c;
+      if (this._model().native) {
+        const v = /^binary_sensor\./.test(c.entity || '') ? this._st(c.entity)?.state : undefined;
+        return v === 'on' ? 'online' : v === 'off' ? 'offline' : 'unavailable';
+      }
       if (c.entity) {
         const s = this._st(c.entity);
         if (!s) return 'unavailable';
@@ -229,7 +253,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(tgt[el.dataset.k]())));
       root.querySelector('#gwctrls button').addEventListener('click', (e) => {
         e.stopPropagation(); const c = this._c;
-        if (!c.entity_restart || !this._hass) return;
+        if (this._model().native || !c.entity_restart || !this._hass) return;
         const scr = c.entity_restart.split('.')[0] === 'script';
         window.applianceConfirm(this, { action: 'toggle', confirmation: { text: this._t('restart_confirm') } }, () =>
           this._hass.callService(scr ? 'script' : 'button', scr ? 'turn_on' : 'press', { entity_id: c.entity_restart }));
