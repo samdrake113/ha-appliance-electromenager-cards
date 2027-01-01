@@ -47,6 +47,39 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+// Exact Home Connect operation enum (HA 2026.12.4). Read-only state model:
+// a plug, selected program, power draw or inferred cycle never proves operation.
+const BOSCH_OPERATION = Object.freeze({ inactive: "idle", ready: "standby", delayedstart: "delayed",
+  run: "running", pause: "paused", actionrequired: "attention", finished: "finished", error: "error", aborting: "paused" });
+const BOSCH_DISPLAY = Object.freeze({ inactive: "—", ready: "READY", delayedstart: "WAIT", run: "RUN",
+  pause: "PAUSE", actionrequired: "CHECK", finished: "END", error: "ERROR", aborting: "STOP" });
+function boschLaundryReport(m, c, S, hass) {
+  const raw = m.main && domainOf(c.entity) === "sensor" ? String(m.main.state).trim().toLowerCase() : "";
+  const known = Object.prototype.hasOwnProperty.call(BOSCH_OPERATION, raw);
+  m.boschRaw = known ? raw : null;
+  m.status = known ? BOSCH_OPERATION[raw] : "unavailable";
+  m.boschDisplay = known ? BOSCH_DISPLAY[raw] : "—";
+  if (raw === "error" || raw === "actionrequired") m.alerts.push("error");
+  const valid = (id,domains) => {
+    const st = S(id);
+    return st && domains.includes(domainOf(id)) && !BAD.includes(String(st.state).trim().toLowerCase()) && String(st.state).trim() !== "" ? st : null;
+  };
+  // Only currently running telemetry. Paused/finished/offline data may be stale.
+  const run = raw === "run";
+  m.program = run ? valid(c.program,["sensor","select"]) : null;
+  const time = run && valid(c.remaining,["sensor"]);
+  m.remaining = time ? parseRemaining(time) : null;
+  if (m.remaining != null && (!Number.isFinite(m.remaining) || m.remaining < 0)) m.remaining = null;
+  const progress = run && valid(c.progress,["sensor"]);
+  const pct = progress && /^\d+(?:\.\d+)?$/.test(String(progress.state).trim()) && String(progress.attributes?.unit_of_measurement||"") === "%" ? Number(progress.state) : NaN;
+  m.progress = Number.isFinite(pct) && pct>=0 && pct<=100 ? pct : null;
+  // Home Connect does not expose a standard laundry phase or door-contact here.
+  // Manual independent phase/door sources are read only, never inferred.
+  const phase = run && valid(c.phase,["sensor"]);
+  if (phase) m.boschPhase = stateText(hass, phase);
+  m.door = known ? valid(c.door,["binary_sensor"]) : null;
+  return m;
+}
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -68,6 +101,7 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (boschLaundryModel(kind,c)) return boschLaundryReport(m,c,S,hass);
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;

@@ -6853,6 +6853,37 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Bosch exact UK Home Connect connected laundry fronts and reported operation state.
+{
+ const M=[["bosch_wgb256a2gb","washer","WGB256A2GB","white","8washer",845],["bosch_wgb264a1gb","washer","WGB264A1GB","white","8washer",845],["bosch_wgb264a2gb","washer","WGB264A2GB","white","8washer",845],["bosch_wgh254a0gb","washer","WGH254A0GB","white","6washer",845],["bosch_wgh254argb","washer","WGH254ARGB","cast_iron_grey","6washer",845],["bosch_wgj25400gb","washer","WGJ25400GB","white","6white",845],["bosch_wnc25410gb","washer_dryer","WNC25410GB","white","combo",848],["bosch_wnc254argb","washer_dryer","WNC254ARGB","cast_iron_grey","combo",848],["bosch_wqb246c9gb","dryer","WQB246C9GB","white","8dryer",842],["bosch_wqh246d9gb","dryer","WQH246D9GB","white","6dryer",842],["bosch_wqh246drgb","dryer","WQH246DRGB","cast_iron_grey","6dryer",842],["bosch_wrb247c9gb","dryer","WRB247C9GB","white","8plain",842]];
+ const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]);
+ const H=(raw='run',pct='42',unit='%',remain='8',program='Cotton',phase='unknown',door='off')=>[mk('sensor.bosch_operation',raw,{device_class:'enum'}),mk('sensor.bosch_percent',pct,{unit_of_measurement:unit}),mk('sensor.bosch_finish',remain,{unit_of_measurement:'min'}),mk('select.bosch_active_program',program),mk('sensor.bosch_power',1100,{unit_of_measurement:'W'}),mk('sensor.bosch_phase',phase),mk('binary_sensor.bosch_door',door)];
+ const states=[['inactive','idle'],['ready','standby'],['delayedstart','delayed'],['run','running'],['pause','paused'],['actionrequired','attention'],['finished','finished'],['error','error'],['aborting','paused'],['unavailable','unavailable'],['unknown','unavailable'],['on','unavailable'],['running','unavailable'],['__proto__','unavailable']];
+ for(const [model,k,sku,finish,face,h] of M){
+  const kind=k.replace('_','-'),cl=customElements.get('appliance-'+kind+'-card'),opts=flatten(cl.getConfigForm().schema).find(x=>x.name==='model').selector.select.options;
+  ok(model+' exact model selector once',opts.filter(x=>x.value===model).length===1);
+  for(const layout of [undefined,'split']){
+   const cfg={model,layout,view:'side',finish:'green',entity:'sensor.bosch_operation',power:'sensor.bosch_power',progress:'sensor.bosch_percent',remaining:'sensor.bosch_finish',program:'select.bosch_active_program',phase:'sensor.bosch_phase',door:'binary_sensor.bosch_door',estimate:true,typical_duration:60},n=model+' '+(layout||'normal'),c=card(kind,cfg,H(),'en'),g=c.sr.querySelector('.bosch-laundry'),cue=g.querySelector('.bo-overlay');
+   ok(n+' exact front finish model',g.dataset.boschModel===sku&&g.dataset.boschFace===face&&g.dataset.boschFinish===finish&&g.dataset.boschView==='front');
+   const bb=g.getBBox();ok(n+' geometry bounded',bb.x>=0&&bb.y>=0&&bb.x+bb.width<=120&&bb.y+bb.height<=140);
+   for(const [raw,want] of states){
+    let hass=hassOf(H(raw),'en');c.el.hass=hass;let m=c.el._compute();const run=raw==='run',anim=getComputedStyle(cue).animationName;
+    ok(n+' operation '+raw,m.status===want&&!hass.calls.length,c.wrap.className);
+    ok(n+' only actual running cue '+raw,anim===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'bosch-laundry-operation':'none'),anim);
+    ok(n+' reported data-only '+raw,run?m.progress===42&&m.remaining===8&&m.program?.state==='Cotton':m.progress===null&&m.remaining===null&&m.program===null);
+    ok(n+' cannot infer heat/drum/phase '+raw,!m.phase&&!m.estimated&&!g.querySelector('.drum,.clothes,.heat,.water,.foam'));
+   }
+   c.el.hass=hassOf(H('run','42abc','%','bad','unavailable','Spin','on'),'en');let m=c.el._compute();
+   ok(n+' unavailable invalid data clear, real independent phase/door',m.progress===null&&m.remaining===null&&m.program===null&&m.boschPhase==='Spin'&&m.door?.state==='on'&&!m.phase);
+   const stamp=new Date(Date.now()+12*60000).toISOString(), hs=H('run');hs.find(x=>x.entity_id==='sensor.bosch_finish').state=stamp;hs.find(x=>x.entity_id==='sensor.bosch_finish').attributes={device_class:'timestamp'};
+   c.el.hass=hassOf(hs,'en');const mins=c.el._compute().remaining;ok(n+' actual Home Connect finish timestamp',mins>11.9&&mins<=12.1);
+   c.el.remove();
+   const still=card(kind,{...cfg,animations:false},H(),'en');ok(n+' explicitly disabled',getComputedStyle(still.sr.querySelector('.bo-overlay')).animationName==='none');still.el.remove();
+   const wrong=card(kind,{...cfg,entity:'switch.power'},[...H(),mk('switch.power','on')],'en');ok(n+' wrong domain never proves operation',wrong.el._compute().status==='unavailable'&&!wrong.h.calls.length);wrong.el.remove();
+  }
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

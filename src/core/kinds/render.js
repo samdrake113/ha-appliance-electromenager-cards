@@ -140,6 +140,8 @@ ApplianceCardBase.prototype._render = function (m) {
     this._tvPrev = m.status;
   }
   const sr = this.shadowRoot;
+  const boLcd = sr.querySelector(".bosch-laundry .bo-lcd");
+  if (boLcd) boLcd.textContent = m.remaining != null && m.remaining > 0 && m.boschRaw === "run" ? lcdDuration(m.remaining) : m.boschDisplay || "—";
   const lcdEl = sr.querySelector(".lcd");
   if (lcdEl) lcdEl.textContent = this._lcdText(m);
   const lg = this._lg && !this._lgWaits; // an LG drawing (src/lazy/lg) is on the card
@@ -370,6 +372,7 @@ ApplianceCardBase.prototype._render = function (m) {
   if (m.wm || m.wmText) statusTxt = m.wm && m.wm.txt ? tr(hass, m.wm.txt) : m.wmText || stateText(hass, m.main); // LG ThinQ washer
   if (m.kitExtra) statusTxt += ` · ${m.kitExtra}`;
   if (m.phaseText) statusTxt = m.phaseText; // capteur de phase (#1076) : son nom exact
+  if (m.boschRaw) statusTxt = stateText(hass,m.main) + (m.boschPhase ? " · " + m.boschPhase : "");
   if (m.offline && !m.phaseText) statusTxt = tr(hass, "printer_offline");
   // state_labels : texte perso par état (clé = état calculé, ou phase du cycle), prioritaire sur la traduction
   const sl = c.state_labels && typeof c.state_labels === "object" ? c.state_labels : null;

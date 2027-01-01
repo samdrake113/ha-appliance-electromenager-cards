@@ -58,3 +58,23 @@
 .k-washer.st-error .shake, .k-washer.st-error .shake *, .k-washer_dryer.st-error .shake, .k-washer_dryer.st-error .shake * { animation-play-state: paused; }
 @keyframes wm-rock { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
 @keyframes wm-drain { 0%,10% { transform: translateY(0); } 80%,100% { transform: translateY(22px); } }
+
+/* Bosch native operation-state cue, not a representation of drum rotation. */
+.bosch-laundry .bo-activity { opacity: .22; }
+.st-running .bosch-laundry .bo-activity { fill: #5cc8f0; opacity: .9; animation: bosch-laundry-operation 1.8s ease-in-out infinite; }
+.st-paused .bosch-laundry .bo-activity, .st-delayed .bosch-laundry .bo-activity { fill: #eead4f; opacity: 1; }
+.st-finished .bosch-laundry .bo-activity { fill: #67c68a; opacity: 1; }
+.st-error .bosch-laundry .bo-activity, .st-attention .bosch-laundry .bo-activity { fill: #ef6c65; opacity: 1; }
+.st-standby .bosch-laundry .bo-activity { opacity: .8; }
+.st-unavailable .bosch-laundry .bo-lcd { opacity: .45; }
+@keyframes bosch-laundry-operation { from { opacity: .75; stroke-dashoffset: 0; } 50% { opacity: 1; } to { opacity: .75; stroke-dashoffset: -27; } }
+.no-anim .bosch-laundry .bo-activity { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .bosch-laundry .bo-activity { animation: none !important; } }
+
+.bosch-laundry .bo-overlay { opacity: 0; stroke: #5cc8f0; }
+.st-running .bosch-laundry .bo-overlay { stroke-dasharray: 11 16; animation: bosch-laundry-operation 1.8s linear infinite; opacity: .9; }
+.st-paused .bosch-laundry .bo-overlay, .st-delayed .bosch-laundry .bo-overlay { stroke: #eead4f; opacity: .85; }
+.st-finished .bosch-laundry .bo-overlay { stroke: #67c68a; opacity: .9; }
+.st-error .bosch-laundry .bo-overlay, .st-attention .bosch-laundry .bo-overlay { stroke: #ef6c65; opacity: .95; }
+.no-anim .bosch-laundry .bo-overlay { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .bosch-laundry .bo-overlay { animation: none !important; } }
