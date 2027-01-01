@@ -1299,7 +1299,14 @@
     "avg": "Átlagos igény",
     "voltage": "Feszültség",
     "current": "Áram",
-    "battery": "Akkumulátorok"
+    "battery": "Akkumulátorok",
+    "breaker_output": "Kimenet",
+    "on": "Be",
+    "off": "Ki",
+    "unknown": "Ismeretlen",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról"
   },
   "trv": {
     "name": "Radiátorszelep",

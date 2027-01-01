@@ -2328,7 +2328,14 @@
     "avg": "Putere medie",
     "voltage": "Tensiune",
     "current": "Curent",
-    "battery": "Baterii"
+    "battery": "Baterii",
+    "breaker_output": "Ieșire",
+    "on": "Pornit",
+    "off": "Oprit",
+    "unknown": "Necunoscut",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral"
   },
   "trv": {
     "name": "Cap termostatic",

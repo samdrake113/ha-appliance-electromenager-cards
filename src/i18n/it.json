@@ -2328,7 +2328,14 @@
     "avg": "Potenza media",
     "voltage": "Tensione",
     "current": "Corrente",
-    "battery": "Batterie"
+    "battery": "Batterie",
+    "breaker_output": "Uscita",
+    "on": "Acceso",
+    "off": "Spento",
+    "unknown": "Sconosciuto",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato"
   },
   "trv": {
     "name": "Valvola termostatica",

@@ -2328,7 +2328,14 @@
     "avg": "Ortalama talep",
     "voltage": "Gerilim",
     "current": "Akım",
-    "battery": "Piller"
+    "battery": "Piller",
+    "breaker_output": "Çıkış",
+    "on": "Açık",
+    "off": "Kapalı",
+    "unknown": "Bilinmiyor",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan"
   },
   "trv": {
     "name": "Termostatik vana",

@@ -2328,7 +2328,14 @@
     "avg": "Durchschnittslast",
     "voltage": "Spannung",
     "current": "Strom",
-    "battery": "Batterien"
+    "battery": "Batterien",
+    "breaker_output": "Ausgang",
+    "on": "An",
+    "off": "Aus",
+    "unknown": "Unbekannt",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite"
   },
   "trv": {
     "name": "Heizkörperthermostat",

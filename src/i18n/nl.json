@@ -2328,7 +2328,14 @@
     "avg": "Gemiddelde vraag",
     "voltage": "Spanning",
     "current": "Stroom",
-    "battery": "Batterijen"
+    "battery": "Batterijen",
+    "breaker_output": "Uitgang",
+    "on": "Aan",
+    "off": "Uit",
+    "unknown": "Onbekend",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant"
   },
   "trv": {
     "name": "Radiatorkraan",

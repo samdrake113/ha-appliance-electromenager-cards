@@ -2328,7 +2328,14 @@
     "avg": "Średnie zapotrzebowanie",
     "voltage": "Napięcie",
     "current": "Prąd",
-    "battery": "Baterie"
+    "battery": "Baterie",
+    "breaker_output": "Wyjście",
+    "on": "Włączony",
+    "off": "Wyłączony",
+    "unknown": "Nieznany",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok"
   },
   "trv": {
     "name": "Zawór grzejnikowy",

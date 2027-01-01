@@ -2328,7 +2328,14 @@
     "avg": "Demanda media",
     "voltage": "Tensión",
     "current": "Corriente",
-    "battery": "Baterías"
+    "battery": "Baterías",
+    "breaker_output": "Salida",
+    "on": "Encendido",
+    "off": "Apagado",
+    "unknown": "Desconocido",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral"
   },
   "trv": {
     "name": "Válvula de radiador",
