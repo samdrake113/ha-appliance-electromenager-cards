@@ -789,6 +789,11 @@
     "health": "Health"
   },
   "ev_charger": {
+    "v2c_not_charging": "Not charging",
+    "v2c_unavailable": "Unavailable",
+    "v2c_unknown": "Unknown",
+    "v2c_conflict": "Conflicting sensor reports",
+    "v2c_current": "Measured current",
     "name": "EV charger",
     "power": "Power",
     "energy": "Session",
@@ -1294,6 +1299,9 @@
     "entity_return_temp": "Return temperature",
     "entity_runtime": "Runtime",
     "entity_scop": "SCOP",
+    "entity_v2c_charging": "V2C charging (binary sensor)",
+    "entity_v2c_connected": "V2C connected (binary sensor)",
+    "entity_v2c_current": "V2C measured current (optional sensor)",
     "entity_session_energy": "Session energy",
     "entity_soc": "State of charge",
     "entity_calibration": "Next calibration (date sensor)",

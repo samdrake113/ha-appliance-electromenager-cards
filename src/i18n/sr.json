@@ -789,6 +789,11 @@
     "health": "Здравље"
   },
   "ev_charger": {
+    "v2c_not_charging": "Не пуни се",
+    "v2c_unavailable": "Недоступно",
+    "v2c_unknown": "Непознато",
+    "v2c_conflict": "Противречна стања сензора",
+    "v2c_current": "Измерена струја",
     "name": "Пуњач за EV",
     "power": "Снага",
     "energy": "Сесија",
@@ -1294,6 +1299,9 @@
     "entity_return_temp": "Температура поврата",
     "entity_runtime": "Време рада",
     "entity_scop": "SCOP",
+    "entity_v2c_charging": "V2C пуњење (бинарни сензор)",
+    "entity_v2c_connected": "V2C повезан (бинарни сензор)",
+    "entity_v2c_current": "V2C измерена струја (опционални сензор)",
     "entity_session_energy": "Енергија сесије",
     "entity_soc": "Стање напуњености",
     "entity_calibration": "Следећа калибрација (сензор датума)",

@@ -789,6 +789,11 @@
     "health": "Состояние"
   },
   "ev_charger": {
+    "v2c_not_charging": "Не заряжается",
+    "v2c_unavailable": "Недоступно",
+    "v2c_unknown": "Неизвестно",
+    "v2c_conflict": "Противоречивые состояния датчиков",
+    "v2c_current": "Измеренный ток",
     "name": "Зарядка электромобиля",
     "power": "Мощность",
     "energy": "Сессия",
@@ -1294,6 +1299,9 @@
     "entity_return_temp": "Температура обратки",
     "entity_runtime": "Наработка",
     "entity_scop": "SCOP",
+    "entity_v2c_charging": "V2C зарядка (бинарный датчик)",
+    "entity_v2c_connected": "V2C подключено (бинарный датчик)",
+    "entity_v2c_current": "V2C измеренный ток (необязательный датчик)",
     "entity_session_energy": "Энергия сессии",
     "entity_soc": "Уровень заряда",
     "entity_calibration": "Следующая калибровка (сенсор даты)",

@@ -789,6 +789,11 @@
     "health": "Salud"
   },
   "ev_charger": {
+    "v2c_not_charging": "No está cargando",
+    "v2c_unavailable": "No disponible",
+    "v2c_unknown": "Desconocido",
+    "v2c_conflict": "Estados de sensores contradictorios",
+    "v2c_current": "Corriente medida",
     "name": "Cargador de coche eléctrico",
     "power": "Potencia",
     "energy": "Sesión",
@@ -1294,6 +1299,9 @@
     "entity_return_temp": "Temperatura de retorno",
     "entity_runtime": "Tiempo de marcha",
     "entity_scop": "SCOP",
+    "entity_v2c_charging": "V2C cargando (sensor binario)",
+    "entity_v2c_connected": "V2C conectado (sensor binario)",
+    "entity_v2c_current": "V2C corriente medida (sensor opcional)",
     "entity_session_energy": "Energía de la sesión",
     "entity_soc": "Estado de carga",
     "entity_calibration": "Próxima calibración (sensor de fecha)",

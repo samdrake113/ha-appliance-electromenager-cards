@@ -789,6 +789,11 @@
     "health": "Salute"
   },
   "ev_charger": {
+    "v2c_not_charging": "Non in carica",
+    "v2c_unavailable": "Non disponibile",
+    "v2c_unknown": "Sconosciuto",
+    "v2c_conflict": "Stati dei sensori contraddittori",
+    "v2c_current": "Corrente misurata",
     "name": "Colonnina di ricarica",
     "power": "Potenza",
     "energy": "Sessione",
@@ -1294,6 +1299,9 @@
     "entity_return_temp": "Temperatura di ritorno",
     "entity_runtime": "Tempo di funzionamento",
     "entity_scop": "SCOP",
+    "entity_v2c_charging": "V2C in carica (sensore binario)",
+    "entity_v2c_connected": "V2C connesso (sensore binario)",
+    "entity_v2c_current": "V2C corrente misurata (sensore facoltativo)",
     "entity_session_energy": "Energia della sessione",
     "entity_soc": "Stato di carica",
     "entity_calibration": "Prossima calibrazione (sensore data)",

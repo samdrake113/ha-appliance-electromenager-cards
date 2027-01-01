@@ -262,6 +262,34 @@ const EVX_CSS = `
       @media (prefers-reduced-motion: reduce) { .evxs, .evxs * { animation:none !important; transition:none !important; } }
 `;
 
+// V2C native local telemetry: the same physical front is used by ISO and conventional
+// families. Socket/tethered hardware is selected, never derived from connection state.
+const V2C_MODELS = Object.fromEntries([
+  ['trydan','Trydan',false], ['trydan_pro','Trydan Pro',true],
+  ['trydan_iso','Trydan ISO 15118-20',false], ['trydan_pro_iso','Trydan Pro ISO 15118-20',true],
+].flatMap(([id, label, pro]) => ['tethered','socket'].map(port => [
+  'v2c_'+id+'_'+port, {label:'V2C '+label+' — '+port+', black', pro, port}
+])));
+const v2cFront = (m) => `<svg class="v2c-portrait" viewBox="0 0 300 370" role="img" aria-label="${esc(m.label)}">
+  <defs>
+    <linearGradient id="v2c-rim" x2="1" y2="1"><stop stop-color="#73777a"/><stop offset=".22" stop-color="#33363a"/><stop offset=".6" stop-color="#131517"/><stop offset="1" stop-color="#54585a"/></linearGradient>
+    <linearGradient id="v2c-face" x2=".8" y2="1"><stop stop-color="#191d20"/><stop offset=".35" stop-color="#090b0d"/><stop offset=".7" stop-color="#08090b"/><stop offset="1" stop-color="#14171a"/></linearGradient>
+    <linearGradient id="v2c-screen" x2=".8" y2="1"><stop stop-color="#142631"/><stop offset="1" stop-color="#080e13"/></linearGradient>
+  </defs>
+  <ellipse cx="150" cy="345" rx="100" ry="10" fill="#10161c" opacity=".13"/>
+  ${m.port==='socket' ? '<path d="M115 320h70v12q-1 8-9 8h-52q-9 0-9-8z" fill="#202429" stroke="#61676c"/><path d="M122 332h56" stroke="#090b0d" stroke-width="2"/>' : '<path d="M138 320h24v23h-24z" fill="#1b1e21" stroke="#4d5154"/><path d="M138 329h24m-24 4h24m-24 4h24" stroke="#090a0b" stroke-width="2"/>'}
+  <rect x="40" y="14" width="220" height="306" rx="24" fill="url(#v2c-rim)" stroke="#33383b"/>
+  <rect x="44" y="18" width="212" height="298" rx="20" fill="url(#v2c-face)" stroke="#08090b"/>
+  <path d="M65 21h168q18 0 20 19M47 42q0-19 19-21" fill="none" stroke="#f4f7fa" stroke-opacity=".15" stroke-width="1.5"/>
+  <path d="M48 245v47q0 20 21 21h163" stroke="#727b80" stroke-opacity=".23" fill="none"/>
+  <path d="M49 45q0-20 20-22h162q17 0 20 19L49 209Z" fill="#fff" opacity=".018"/>
+  <g fill="#e5e7e8" aria-hidden="true"><text x="145" y="104" font-family="Arial,sans-serif" font-weight="700" font-size="31" text-anchor="middle" letter-spacing="-2">V2C</text><g fill="#15181b"><circle cx="170" cy="85" r="1.2"/><circle cx="174" cy="89" r="1.2"/><circle cx="170" cy="93" r="1.2"/><circle cx="174" cy="97" r="1.2"/></g></g>
+  <rect x="115" y="132" width="70" height="18" rx="2" fill="#080b0f" stroke="#252d34"/>
+  <rect x="118" y="135" width="64" height="12" rx="1" fill="url(#v2c-screen)"/>
+  ${m.pro?'<g fill="none" stroke="#b2b5b7" stroke-width="1.2"><rect x="138" y="177" width="24" height="16" rx="2"/><path d="M148 181q4 4 0 8m3-10q6 6 0 12m3-13q8 7 0 14"/></g>':''}
+  <!-- This exterior badge is card telemetry, not a physical V2C display or LED. -->
+  <g class="v2c-indicator" transform="translate(270 28)"><circle r="11" fill="#68757d" opacity=".18"/><circle class="v2c-pulse" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle r="3.6" fill="currentColor"/></g>
+</svg>`;
 class ApplianceEvChargerCard extends HTMLElement {
   // option `device` (see core/device.js)
   static get deviceRules() {
@@ -296,7 +324,11 @@ class ApplianceEvChargerCard extends HTMLElement {
         { name: 'entity_session_start', selector: { entity: { domain: ['sensor', 'input_datetime'] } } },
         { name: 'entity_charge_limit', selector: { entity: { domain: ['sensor', 'number', 'input_number'] } } },
         { name: 'car_model', selector: { select: { mode: 'dropdown', options: [{ value: 'generic', label: 'Voiture de profil (dessin) / Drawn car' }, { value: 'zoe', label: 'Renault Zoé (photo)' }, { value: 'id3', label: 'Volkswagen ID.3 (photo)' }, { value: 'scenic', label: 'Renault Scénic E-Tech (photo)' }, { value: 'puma', label: 'Ford Puma Gen-E jaune (photo)' }, { value: 'megane', label: 'Renault Mégane E-Tech (photo)' }, { value: 'tesla_y', label: 'Tesla Model Y blanche (photo) / White' }] } } },
-        { name: 'charger_model', selector: { select: { mode: 'dropdown', options: [{ value: 'green_up', label: "Legrand Green'up sur pied (photo) / Pedestal" }, { value: 'schneider', label: 'Schneider Charge murale (photo) / Wall box' }, { value: 'keba_p30', label: 'KEBA KeContact P30 PV Edition (photo) / Wall box' }, { value: 'green_up_wall', label: "Legrand Green'up prise murale (photo) / Wall socket" }, { value: 'green_up_home', label: "Legrand Green'up Home 7,4 kW (photo) / Wall box" }, { value: 'wallbox', label: 'Wallbox murale (dessin) / Drawn wallbox' }, ...Object.keys(CHARGERS).map((value) => ({ value, label: CHARGERS[value].label }))] } } },
+        { name: 'charger_model', selector: { select: { mode: 'dropdown', options: [{ value: 'green_up', label: "Legrand Green'up sur pied (photo) / Pedestal" }, { value: 'schneider', label: 'Schneider Charge murale (photo) / Wall box' }, { value: 'keba_p30', label: 'KEBA KeContact P30 PV Edition (photo) / Wall box' }, { value: 'green_up_wall', label: "Legrand Green'up prise murale (photo) / Wall socket" }, { value: 'green_up_home', label: "Legrand Green'up Home 7,4 kW (photo) / Wall box" }, { value: 'wallbox', label: 'Wallbox murale (dessin) / Drawn wallbox' }, ...Object.keys(CHARGERS).map((value) => ({ value, label: CHARGERS[value].label })), ...Object.entries(V2C_MODELS).map(([value,m])=>({value,label:m.label}))] } } },
+        { name: 'entity_session_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },
+        { name: 'entity_v2c_charging', selector: { entity: { domain: 'binary_sensor', device_class: 'battery_charging' } } },
+        { name: 'entity_v2c_connected', selector: { entity: { domain: 'binary_sensor', device_class: 'plug' } } },
+        { name: 'entity_v2c_current', selector: { entity: { domain: 'sensor', device_class: 'current' } } },
         { name: 'entity_plugged', selector: { entity: { domain: ['binary_sensor', 'switch', 'sensor'] } } },
         { name: 'entity_climate', selector: { entity: { domain: ['climate', 'binary_sensor', 'switch', 'sensor'] } } },
         { name: 'entity_doors', selector: { entity: { domain: ['binary_sensor', 'cover', 'sensor'], multiple: true } } },
@@ -336,11 +368,18 @@ class ApplianceEvChargerCard extends HTMLElement {
   }
 
   setConfig(config) {
+    // Select the explicit inputs from the user's config, rather than device discovery.
+    if (Object.hasOwn(V2C_MODELS, config.charger_model) && this._dvIn) config = this._dvIn;
     if (window.applianceSize) window.applianceSize(this, config);
     this._config = { show_power: true, show_energy: true, show_soc: true, show_status: true, show_duration: true, show_cost: true,
       max_power: 7400, price_per_kwh: 0.2, car_color: '#3d6fb6', show_climate: true, show_doors: true, show_miles: true,
            car_model: 'generic', show_miles: true, ...config };
+    if (Object.hasOwn(V2C_MODELS,this._config.charger_model)) {
+      // Native V2C is deliberately read-only, including opt-in generic controls/actions.
+      for (const k of ['extra_controls','extra_tiles','tap_action','hold_action','double_tap_action','title_tap_action','status_tap_action']) delete this._config[k];
+    }
     this._built = false; this._build();
+    if (this.isConnected) this._setupV2cVisibility();
   }
   set hass(h) {
     this._hass = h;
@@ -351,8 +390,15 @@ class ApplianceEvChargerCard extends HTMLElement {
   }
   getCardSize() { return 5; }
   getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
-  connectedCallback() { this._timer = setInterval(() => this._update(), 30000); } // rafraîchit la durée
-  disconnectedCallback() { clearInterval(this._timer); }
+  connectedCallback() { this._timer = setInterval(() => this._update(), 30000); this._setupV2cVisibility(); } // rafraîchit la durée
+  disconnectedCallback() { clearInterval(this._timer); this._v2cObserver?.disconnect(); this._v2cObserver=null; }
+  _setupV2cVisibility() {
+    this._v2cObserver?.disconnect(); this._v2cObserver=null; this.removeAttribute('offscreen');
+    if (Object.hasOwn(V2C_MODELS,this._config?.charger_model) && typeof IntersectionObserver!=='undefined') {
+      this._v2cObserver=new IntersectionObserver(entries=>{for(const e of entries)this.toggleAttribute('offscreen',!e.isIntersecting);});
+      this._v2cObserver.observe(this);
+    }
+  }
   _t(k) { return (I18N_EV[lang(this._hass, this._config)] || I18N_EV.en)[k] ?? I18N_EV.en[k] ?? k; }
   // libellé perso (option labels) sinon traduction
   _l(k) { const L = this._config && this._config.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
@@ -399,8 +445,56 @@ class ApplianceEvChargerCard extends HTMLElement {
     `;
   }
 
+  _buildV2c() {
+    const c=this._config, m=V2C_MODELS[c.charger_model];
+    this.shadowRoot.innerHTML=`<style>
+      :host{display:block;height:100%;container-type:inline-size}ha-card{box-sizing:border-box;height:100%;padding:10px;overflow:hidden}
+      .title{font-weight:600;font-size:1rem;text-align:center;overflow-wrap:anywhere;margin:0 0 5px}
+      .v2c-portrait{display:block;width:min(100%,220px);height:auto;margin:auto;max-width:calc(100% * var(--illus-scale,1))}
+      .v2c-indicator{color:#889399}.v2c-indicator[data-state="charging"]{color:#20a5d9}.v2c-indicator[data-state="plugged"]{color:#35b783}
+      .v2c-indicator[data-state="conflict"]{color:#db9241}.v2c-indicator[data-active="true"] .v2c-pulse{animation:v2c-pulse 1.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+      @keyframes v2c-pulse{50%{opacity:.3;transform:scale(1.24)}}
+      :host([offscreen]) .v2c-pulse,:host([no-animation]) .v2c-pulse{animation:none!important}
+      @media(prefers-reduced-motion:reduce){.v2c-pulse{animation:none!important}}
+      .v2c-status{text-align:center;font-size:.85rem;font-weight:600;margin:2px 0 8px;overflow-wrap:anywhere}
+      .v2c-stats[hidden]{display:none}.v2c-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,75px),1fr));gap:5px}
+      .v2c-tile{background:var(--ac-tile-bg,rgba(127,127,127,.09));padding:5px 2px;border-radius:8px;text-align:center;min-width:0;overflow-wrap:anywhere}
+      .v2c-tile b{display:block;font-size:.9rem}.v2c-tile span{font-size:.72rem;opacity:.75}
+      @container(max-width:180px){ha-card{padding:5px}.title{font-size:.82rem}.v2c-status{font-size:.75rem}.v2c-tile b{font-size:.8rem}}
+    </style><ha-card><div class="title">${esc(c.name||m.label)}</div>${v2cFront(m)}<div class="v2c-status" role="status"></div><div class="v2c-stats"></div></ha-card>`;
+    this._built=true;
+    this._updateV2c();
+  }
+
+  _updateV2c() {
+    if (!this._built || !this._hass) return;
+    const c=this._config,r=this.shadowRoot,S=this._hass.states||{};
+    const flag=id=>typeof id==='string'&&id.startsWith('binary_sensor.') ? ({on:true,off:false})[S[id]?.state] : undefined;
+    const measure=(id,units)=>{
+      if(typeof id!=='string'||!id.startsWith('sensor.'))return null;
+      const s=S[id];if(!s||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(String(s.state??'').trim())||!Object.hasOwn(units,s.attributes?.unit_of_measurement))return null;
+      const v=Number(s.state)*units[s.attributes.unit_of_measurement];return Number.isFinite(v)&&v>=0?v:null;
+    };
+    const charging=flag(c.entity_v2c_charging),connected=flag(c.entity_v2c_connected);
+    const power=measure(c.entity_power,{W:1,kW:1000}),energy=measure(c.entity_session_energy,{Wh:.001,kWh:1}),current=measure(c.entity_v2c_current,{A:1,mA:.001});
+    const conflict=charging===true&&connected===false;
+    const mapped=[c.entity_v2c_charging,c.entity_v2c_connected].filter(Boolean);
+    const unavailable=mapped.length>0&&mapped.every(id=>S[id]?.state==='unavailable');
+    const status=unavailable?'v2c_unavailable':conflict?'conflict':charging===true?'charging':connected===true?'plugged':connected===false?'disconnected':charging===false?'v2c_not_charging':'v2c_unknown';
+    const ind=r.querySelector('.v2c-indicator');ind.dataset.state=status;
+    ind.dataset.active=String(status==='charging'&&(!c.entity_power||power!==null&&power>0));
+    const t=r.querySelector('.v2c-status');t.textContent=this._t(status==='conflict'?'v2c_conflict':status);t.hidden=c.show_status===false;
+    const tiles=[];
+    if(c.show_power!==false&&c.entity_power)tiles.push([this._l('power'),power===null?'—':power>=1000?(power/1000).toFixed(2)+' kW':Math.round(power)+' W']);
+    if(c.show_energy!==false&&c.entity_session_energy)tiles.push([this._l('energy'),energy===null?'—':energy.toFixed(2)+' kWh']);
+    if(c.entity_v2c_current)tiles.push([this._t('v2c_current'),current===null?'—':current.toFixed(1)+' A']);
+    r.querySelector('.v2c-stats').hidden=c.show_tiles===false;
+    r.querySelector('.v2c-stats').innerHTML=tiles.map(([l,v])=>`<div class="v2c-tile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  }
+
   _build() {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    if (Object.hasOwn(V2C_MODELS, this._config.charger_model)) return this._buildV2c();
     if (PHOTO[this._config.car_model]) return this._buildPhoto();
     const car = esc(this._config.car_color);
     // charger_model (photo intégrée de la borne) aussi avec la voiture dessinée ou car_image ; charger_image reste prioritaire
@@ -716,6 +810,7 @@ class ApplianceEvChargerCard extends HTMLElement {
 
   _update() {
     if (!this._built || !this._hass) return;
+    if (Object.hasOwn(V2C_MODELS, this._config.charger_model)) return this._updateV2c();
     const c = this._config, r = this.shadowRoot;
     // plusieurs véhicules sur la même borne : l'image suit l'état de car_image_entity (car_images)
     const ci = r.getElementById('carimgc');

@@ -789,6 +789,11 @@
     "health": "Zustand"
   },
   "ev_charger": {
+    "v2c_not_charging": "Lädt nicht",
+    "v2c_unavailable": "Nicht verfügbar",
+    "v2c_unknown": "Unbekannt",
+    "v2c_conflict": "Widersprüchliche Sensormeldungen",
+    "v2c_current": "Gemessener Strom",
     "name": "Wallbox",
     "power": "Leistung",
     "energy": "Ladevorgang",
@@ -1294,6 +1299,9 @@
     "entity_return_temp": "Rücklauftemperatur",
     "entity_runtime": "Laufzeit",
     "entity_scop": "SCOP",
+    "entity_v2c_charging": "V2C lädt (Binärsensor)",
+    "entity_v2c_connected": "V2C verbunden (Binärsensor)",
+    "entity_v2c_current": "V2C gemessener Strom (optionaler Sensor)",
     "entity_session_energy": "Energie der Sitzung",
     "entity_soc": "Ladezustand",
     "entity_calibration": "Nächste Kalibrierung (Datumssensor)",

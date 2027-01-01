@@ -789,6 +789,11 @@
     "health": "Gezondheid"
   },
   "ev_charger": {
+    "v2c_not_charging": "Laadt niet op",
+    "v2c_unavailable": "Niet beschikbaar",
+    "v2c_unknown": "Onbekend",
+    "v2c_conflict": "Tegenstrijdige sensormeldingen",
+    "v2c_current": "Gemeten stroom",
     "name": "Laadpaal",
     "power": "Vermogen",
     "energy": "Sessie",
@@ -1294,6 +1299,9 @@
     "entity_return_temp": "Retourtemperatuur",
     "entity_runtime": "Looptijd",
     "entity_scop": "SCOP",
+    "entity_v2c_charging": "V2C laadt op (binaire sensor)",
+    "entity_v2c_connected": "V2C aangesloten (binaire sensor)",
+    "entity_v2c_current": "V2C gemeten stroom (optionele sensor)",
     "entity_session_energy": "Sessie-energie",
     "entity_soc": "Laadtoestand",
     "entity_calibration": "Volgende kalibratie (datumsensor)",

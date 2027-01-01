@@ -789,6 +789,11 @@
     "health": "Santé"
   },
   "ev_charger": {
+    "v2c_not_charging": "Ne charge pas",
+    "v2c_unavailable": "Indisponible",
+    "v2c_unknown": "Inconnu",
+    "v2c_conflict": "États de capteurs contradictoires",
+    "v2c_current": "Courant mesuré",
     "name": "Borne de recharge",
     "power": "Puissance",
     "energy": "Session",
@@ -1294,6 +1299,9 @@
     "entity_return_temp": "Température de retour",
     "entity_runtime": "Durée de fonctionnement",
     "entity_scop": "SCOP",
+    "entity_v2c_charging": "V2C en charge (capteur binaire)",
+    "entity_v2c_connected": "V2C connecté (capteur binaire)",
+    "entity_v2c_current": "V2C courant mesuré (capteur facultatif)",
     "entity_session_energy": "Énergie de la session",
     "entity_soc": "Niveau de charge",
     "entity_calibration": "Prochaine calibration (capteur de date)",

@@ -789,6 +789,11 @@
     "health": "Sundhed"
   },
   "ev_charger": {
+    "v2c_not_charging": "Oplader ikke",
+    "v2c_unavailable": "Utilgængelig",
+    "v2c_unknown": "Ukendt",
+    "v2c_conflict": "Modstridende sensortilstande",
+    "v2c_current": "Målt strøm",
     "name": "Elbillader",
     "power": "Effekt",
     "energy": "Session",
@@ -1294,6 +1299,9 @@
     "entity_return_temp": "Returtemperatur",
     "entity_runtime": "Driftstid",
     "entity_scop": "SCOP",
+    "entity_v2c_charging": "V2C oplader (binær sensor)",
+    "entity_v2c_connected": "V2C tilsluttet (binær sensor)",
+    "entity_v2c_current": "V2C målt strøm (valgfri sensor)",
     "entity_session_energy": "Energi for session",
     "entity_soc": "Opladningsniveau",
     "entity_calibration": "Næste kalibrering (datosensor)",

@@ -789,6 +789,11 @@
     "health": "Sănătate"
   },
   "ev_charger": {
+    "v2c_not_charging": "Nu se încarcă",
+    "v2c_unavailable": "Indisponibil",
+    "v2c_unknown": "Necunoscut",
+    "v2c_conflict": "Stări contradictorii ale senzorilor",
+    "v2c_current": "Curent măsurat",
     "name": "Stație de încărcare",
     "power": "Putere",
     "energy": "Sesiune",
@@ -1294,6 +1299,9 @@
     "entity_return_temp": "Temperatură retur",
     "entity_runtime": "Timp de funcționare",
     "entity_scop": "SCOP",
+    "entity_v2c_charging": "V2C încarcă (senzor binar)",
+    "entity_v2c_connected": "V2C conectat (senzor binar)",
+    "entity_v2c_current": "V2C curent măsurat (senzor opțional)",
     "entity_session_energy": "Energia sesiunii",
     "entity_soc": "Nivel de încărcare",
     "entity_calibration": "Următoarea calibrare (senzor de dată)",

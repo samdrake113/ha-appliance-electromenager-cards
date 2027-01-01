@@ -789,6 +789,11 @@
     "health": "Стан"
   },
   "ev_charger": {
+    "v2c_not_charging": "Не заряджається",
+    "v2c_unavailable": "Недоступно",
+    "v2c_unknown": "Невідомо",
+    "v2c_conflict": "Суперечливі стани датчиків",
+    "v2c_current": "Виміряний струм",
     "name": "Зарядна станція для EV",
     "power": "Потужність",
     "energy": "Сесія",
@@ -1294,6 +1299,9 @@
     "entity_return_temp": "Температура зворотної лінії",
     "entity_runtime": "Час роботи",
     "entity_scop": "SCOP",
+    "entity_v2c_charging": "V2C заряджання (бінарний датчик)",
+    "entity_v2c_connected": "V2C підключено (бінарний датчик)",
+    "entity_v2c_current": "V2C виміряний струм (необов’язковий датчик)",
     "entity_session_energy": "Енергія сесії",
     "entity_soc": "Рівень заряду",
     "entity_calibration": "Наступне калібрування (датчик дати)",

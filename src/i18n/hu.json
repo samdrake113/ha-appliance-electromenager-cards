@@ -789,6 +789,11 @@
     "health": "Állapot"
   },
   "ev_charger": {
+    "v2c_not_charging": "Nem tölt",
+    "v2c_unavailable": "Nem elérhető",
+    "v2c_unknown": "Ismeretlen",
+    "v2c_conflict": "Ellentmondó érzékelőállapotok",
+    "v2c_current": "Mért áram",
     "name": "EV töltő",
     "power": "Teljesítmény",
     "energy": "Munkamenet",
@@ -2157,6 +2162,9 @@
     "entity_return_temp": "Visszatérő hőmérséklet",
     "entity_runtime": "Futási idő",
     "entity_scop": "SCOP",
+    "entity_v2c_charging": "V2C töltés (bináris érzékelő)",
+    "entity_v2c_connected": "V2C csatlakoztatva (bináris érzékelő)",
+    "entity_v2c_current": "V2C mért áram (opcionális érzékelő)",
     "entity_session_energy": "Munkamenet energia",
     "entity_soc": "Töltöttség",
     "entity_calibration": "Következő kalibrálás (dátum érzékelő)",
