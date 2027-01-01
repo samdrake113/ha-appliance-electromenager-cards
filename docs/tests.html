@@ -6869,6 +6869,41 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Awair/uHoo exact sensor fronts, actual data, native units and truthful unavailable state.
+{
+ const M=[["awair_2nd_edition", "Awair 2nd Edition", "Awair Rev2", "walnut_white", "awair", ["co2", "pm25", "voc", "humidity", "temperature"]], ["awair_element", "Awair Element", "Awair Element", "white", "awair", ["co2", "pm25", "voc", "humidity", "temperature"]], ["uhoo_smart_air_monitor", "uHoo Smart Air Monitor", "Smart Air Monitor", "white", "cylinder", ["co2", "pm25", "voc", "humidity", "temperature", "co", "no2", "o3", "pressure"]], ["uhoo_caeli", "uHoo Caeli", "Caeli", "white_grey", "caeli", ["co2", "pm25", "voc", "humidity", "temperature", "co", "no2", "o3", "pressure"]]];
+ const U={co2:['ppm','carbon_dioxide',930],voc:['ppb','volatile_organic_compounds_parts',235],humidity:['%','humidity',42],temperature:['°C','temperature',21],pm25:['µg/m³','pm25',18],co:['ppm','carbon_monoxide',3],no2:['ppb','',40],o3:['ppb','',30],pressure:['hPa','pressure',1012],pm03:['particles/dL','',15]};
+ const H=(keys,mode='ready')=>keys.map((k,i)=>{const [unit,cls,v]=U[k];let state=mode==='missing'?'unavailable':mode==='unknown'?'unknown':mode==='partial'&&i===0?'unavailable':mode==='wrongunit'?'22':mode==='badnumber'?'23xyz':mode==='wrongclass'?'18':v;return mk('sensor.au_'+k,state,{device_class:mode==='wrongclass'?'battery':cls,unit_of_measurement:mode==='wrongunit'?'garbage':unit});});
+ const ed=document.createElement('appliance-air-quality-card-editor');ed.hass=hassOf([],'en');ed.setConfig({});const opts=ed.querySelector('ha-form').schema.find(x=>x.name==='model').selector.select.options;
+ for(const [model,name,code,finish,shape,keys] of M){
+   ok(model+' selector exactly once',opts.filter(x=>x.value===model).length===1);
+   for(const width of [329,160]){
+    const extra=Object.keys(U).find(k=>!keys.includes(k)),cfg={model,show_chart:false,show_sparklines:false,language:'en',...Object.fromEntries(keys.concat(extra?[extra]:[]).map(k=>['entity_'+k,'sensor.au_'+k]))},label=model+' '+width;
+    let c=document.createElement('appliance-air-quality-card');c.style.width=width+'px';c.setConfig(cfg);document.getElementById('g').appendChild(c);c.hass=hassOf(H(keys.concat(extra?[extra]:[])),'en');let r=c.shadowRoot,g=r.querySelector('.awair-uhoo-front'),cue=g.querySelector('.au-cue'),bb=g.getBBox();
+    ok(label+' exact front code finish shape',g.dataset.auCode===code&&g.dataset.auFinish===finish&&g.dataset.auShape===shape&&g.dataset.auView==='front');
+    ok(label+' bounded profile',bb.x>=-90&&bb.y>=-80&&bb.x+bb.width<=90&&bb.y+bb.height<=80);
+    ok(label+' only model-supported configured tiles',Array.from(r.querySelectorAll('.tile:not(.hide)')).map(x=>x.dataset.k).sort().join(',')===keys.slice().sort().join(','));
+    for(const [mode,want] of [['ready','ready'],['partial','partial'],['missing','missing'],['unknown','missing'],['wrongunit','missing'],['wrongclass','missing'],['badnumber','missing']]){
+      const h=hassOf(H(keys,mode),'en');c.hass=h;const badge=r.getElementById('aqbadge').textContent;
+      const active=want!=='missing';
+      ok(label+' '+mode+' exact data availability',g.dataset.auReport===want&&badge===(want==='ready'?keys.length+'/'+keys.length:want==='partial'?(keys.length-1)+'/'+keys.length:'Unavailable')&&!h.calls.length,badge);
+      ok(label+' '+mode+' neutral UI cue',getComputedStyle(cue).animationName===(active&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'au-data-sweep':'none'));
+      ok(label+' '+mode+' no fabricated physical alarm/LED/battery/occupied data',!g.querySelector('.ring,.battery,.dust,.spark,.occupied,.alert')&&g.querySelector('.au-body').textContent.indexOf('160')===-1);
+      if(want==='missing')ok(label+' '+mode+' all values missing',Array.from(r.querySelectorAll('.tile:not(.hide) .v')).every(x=>x.textContent==='--'));
+      if(want==='ready')for(const k of keys)ok(label+' actual '+k+' units rendered',r.querySelector('.tile[data-k="'+k+'"] .v').textContent.includes(U[k][0]||'index'),r.querySelector('.tile[data-k="'+k+'"] .v').textContent);
+    }
+    c.remove();
+    c=document.createElement('appliance-air-quality-card');c.setConfig({...cfg,animations:false});document.getElementById('g').appendChild(c);c.hass=hassOf(H(keys),'en');ok(label+' explicit disabled',getComputedStyle(c.shadowRoot.querySelector('.au-cue')).animationName==='none');c.remove();
+   }
+ }
+
+
+ const el=document.createElement('appliance-air-quality-card');el.setConfig({model:'uhoo_caeli',entity_voc:'sensor.voc',entity_no2:'sensor.no2',entity_o3:'sensor.o3',entity_pressure:'sensor.pressure',entity_temperature:'sensor.dew_point',entity_humidity:'sensor.h',show_chart:false,show_sparklines:false,language:'en'});document.getElementById('g').appendChild(el);
+ el.hass=hassOf([mk('sensor.voc',0,{unit_of_measurement:'ppb',device_class:'volatile_organic_compounds_parts'}),mk('sensor.no2',22,{unit_of_measurement:'ppb'}),mk('sensor.o3',40,{unit_of_measurement:'ppb'}),mk('sensor.pressure',1010,{unit_of_measurement:'hPa',device_class:'pressure'}),mk('sensor.dew_point',11,{unit_of_measurement:'°C',device_class:'temperature'}),mk('sensor.h',0,{unit_of_measurement:'%',device_class:'humidity'})],'en');
+ ok('Awair/uHoo true zero, native ppb, dew point rejected and converted gas threshold',el.shadowRoot.querySelector('[data-k="humidity"] .v').textContent==='0%'&&el.shadowRoot.querySelector('[data-k="voc"] .v').textContent==='0ppb'&&el.shadowRoot.querySelector('[data-k="temperature"] .v').textContent==='--'&&el.shadowRoot.querySelector('[data-k="no2"]').style.getPropertyValue('--tc')==='var(--aq-c1)'&&el.shadowRoot.querySelector('.awair-uhoo-front').dataset.auReport==='partial');
+ el.hass=hassOf([mk('sensor.voc',23,{unit_of_measurement:'index'}),mk('sensor.no2',501,{unit_of_measurement:'µg/m³'}),mk('sensor.o3',22,{unit_of_measurement:'ppm'}),mk('sensor.pressure',0,{unit_of_measurement:'hPa'}),mk('sensor.dew_point',20,{unit_of_measurement:'°C'}),mk('sensor.h','120',{unit_of_measurement:'%',device_class:'humidity'})],'en');ok('Awair/uHoo wrong units, invalid pressure and humidity rejected',el.shadowRoot.querySelector('.awair-uhoo-front').dataset.auReport==='missing');el.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

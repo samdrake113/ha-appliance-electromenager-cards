@@ -425,6 +425,12 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
 .spark{fill:#fff;opacity:0;animation:aqspark 2.6s ease-in-out var(--w,0s) infinite;transform-box:fill-box;transform-origin:center}
 .lv1 .spark,.lv2 .spark,.lv3 .spark{display:none}
 .lv3 .face-all{animation:aqshake 1.1s ease-in-out infinite}
+.awair-uhoo-front .au-cue{opacity:0}
+.awair-uhoo-front[data-au-report="ready"] .au-cue{opacity:1;stroke-dasharray:10 30;animation:au-data-sweep 1.6s linear infinite}
+.awair-uhoo-front[data-au-report="partial"] .au-cue{opacity:.7;stroke:#889aa4;stroke-dasharray:7 33;animation:au-data-sweep 1.6s linear infinite}
+@keyframes au-data-sweep{from{stroke-dashoffset:0}to{stroke-dashoffset:-40}}
+@media(prefers-reduced-motion:reduce){.awair-uhoo-front .au-cue{animation:none!important}}
+ha-card.awair-uhoo{--aq-c:#617a8b!important}
 .noanim *{animation:none!important;transition:none!important}
 .noanim .dust circle{opacity:.5}.noanim .spark{opacity:.8}
 @container (min-width:440px){
@@ -457,6 +463,55 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       <g class="dust">${dust}</g>${spk}</svg>`;
   };
 
+  // Named fronts, manually mapped native Awair/uHoo sensor entities only.
+  // The separate availability cue is not the physical display/LED or alarm.
+  const AWAIR_METRICS=['co2','pm25','voc','humidity','temperature'];
+  const UHOO_METRICS=[...AWAIR_METRICS,'co','no2','o3','pressure'];
+  const AWAIR_UHOO=Object.freeze({
+    awair_2nd_edition:{name:'Awair 2nd Edition',code:'Awair Rev2',shape:'awair',finish:'walnut_white',metrics:AWAIR_METRICS},
+    awair_element:{name:'Awair Element',code:'Awair Element',shape:'awair',finish:'white',metrics:AWAIR_METRICS},
+    uhoo_smart_air_monitor:{name:'uHoo Smart Air Monitor',code:'Smart Air Monitor',shape:'cylinder',finish:'white',metrics:UHOO_METRICS},
+    uhoo_caeli:{name:'uHoo Caeli',code:'Caeli',shape:'caeli',finish:'white_grey',metrics:UHOO_METRICS}
+  });
+  const auProfile=c=>Object.prototype.hasOwnProperty.call(AWAIR_UHOO,String(c?.model||''))?AWAIR_UHOO[c.model]:null;
+  const auOptions=()=>Object.entries(AWAIR_UHOO).map(([value,p])=>({value,label:p.name}));
+  const AU_UNITS={co2:/^ppm$/i,co:/^ppm$/i,pm25:/^[µμu]g\/m[³3]$/i,voc:/^ppb$/i,no2:/^ppb$/i,o3:/^ppb$/i,humidity:/^%$/,temperature:/^(°[cf]|c|f)$/i,pressure:/^(hpa|mbar|kpa|pa|inhg|mmhg)$/i};
+  const AU_CLASSES={co2:['carbon_dioxide'],co:['carbon_monoxide'],pm25:['pm25'],voc:['volatile_organic_compounds_parts'],no2:['nitrogen_dioxide'],o3:['ozone'],humidity:['humidity'],temperature:['temperature'],pressure:['atmospheric_pressure','pressure']};
+  const auNumber=v=>/^-?\d+(?:[.,]\d+)?(?:e[+-]?\d+)?$/i.test(String(v).trim())?Number(String(v).replace(',','.')):NaN;
+  const auMeasurement=(k,id,s,registry)=>{
+    if(!String(id||'').startsWith('sensor.')||!s||!AU_UNITS[k]?.test(String(s.attributes?.unit_of_measurement||'').replace(/\s/g,'')))return NaN;
+    const dc=s.attributes?.device_class;if(dc&&!AU_CLASSES[k]?.includes(dc))return NaN;
+    const tk=registry?.[id]?.translation_key||'';
+    if(/(?:^|[_.])(?:raw|dew_point|absolute_humidity)(?:[_.]|$)/i.test(id)||/^(raw_|dew_point$|absolute_humidity$)/i.test(tk))return NaN;
+    const n=auNumber(s.state);if(!Number.isFinite(n)||(k!=='temperature'&&n<0)||(k==='humidity'&&n>100)||(k==='pressure'&&n<=0))return NaN;
+    return n;
+  };
+  const auFront=(p,name)=>{
+    const emblem=(x,y,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})" fill="#aeb5ba"><path d="M-1.6-6Q-10 0-7 4Q-4 7-1.6 6Z"/><path d="M1.6-6Q10 0 7 4Q4 7 1.6 6Z"/></g>`;
+    let b='';
+    if(p.shape==='awair'){
+      const wood=p.finish==='walnut_white';const perforation=[];
+      for(let y=-30;y<=30;y+=2.3)for(let x=-20;x<62;x+=2.5){const xx=x+((Math.round((y+30)/2.3)&1)*1.25);if(xx<63)perforation.push(`<circle cx="${xx.toFixed(2)}" cy="${y.toFixed(2)}" r=".46" fill="#787f83" opacity=".77"/>`);}
+      const grain=wood?Array.from({length:12},(_,i)=>`<path d="M-77 ${-36+i*.62}Q-35 ${-38+i*.75} 0 ${-36+i*.62}T77 ${-36+i*.62}M-77 ${34+i*.6}Q-24 ${32+i*.7} 12 ${34+i*.6}T77 ${34+i*.6}" stroke="#352219" stroke-width=".26" opacity=".36" fill="none"/>`).join(''):'';
+      b=`<rect x="-80" y="-38" width="160" height="80" rx="${wood?1:13}" fill="#000" opacity=".12" transform="translate(0 2)"/><rect x="-80" y="-40" width="160" height="80" rx="${wood?1:13}" fill="${wood?'url(#au-wood)':'url(#au-frame)'}" stroke="${wood?'#6b4531':'#bbc2c5'}" stroke-width=".7"/>${grain}<rect x="-70" y="-32.5" width="140" height="65" rx="${wood?.5:7}" fill="url(#au-white)" stroke="${wood?'#5b4237':'#c3c9cb'}" stroke-width=".7"/>${perforation.join('')}<circle cx="-47" cy="0" r="4.4" fill="#2b3031" stroke="#8f9598" stroke-width=".5"/><rect x="-49.4" y="-.6" width="4.8" height="1.2" rx=".6" fill="#15181a"/><circle cx="59.5" cy="-24.8" r="1.65" fill="#aeb6b8" stroke="#848b8e" stroke-width=".3"/>`;
+    }else if(p.shape==='cylinder'){
+      b=`<ellipse cy="55" rx="30" ry="3" fill="#000" opacity=".12"/>
+        <path d="M-30-49Q0-53 30-49L25-42Q0-40-25-42Z" fill="#bac1c4"/><ellipse cy="-49" rx="30" ry="3.7" fill="#eceded" stroke="#d8dedf" stroke-width=".6"/>
+        <path d="M-29-40Q-21-7-24 20L-27 51Q0 56 27 51L24 20Q21-7 29-40Z" fill="url(#au-white)" stroke="#c1c6c9" stroke-width=".6"/>
+        <path d="M-27 50Q0 54 27 50L27 53Q0 57-27 53Z" fill="#a3aaaf" stroke="#a8b0b3" stroke-width=".4"/>
+        <path d="M-20 46Q0 48 20 46" fill="none" stroke="#7d8689" stroke-width="4" stroke-linecap="round"/><path d="M-20 46Q0 48 20 46" stroke="#252c30" stroke-width="2.4" stroke-linecap="round" fill="none"/>${emblem(0,33,.8)}`;
+    }else{
+      b=`<ellipse cy="56" rx="28" ry="3" fill="#000" opacity=".13"/><path d="M-30-56Q-27-52-27-45V49Q-27 53-31 55Q0 59 31 55Q27 53 27 49V-45Q27-52 30-56Z" fill="#aeb6bd" stroke="#9da6ab" stroke-width=".7"/>
+        <path d="M-27-55Q-24-51-24-44V49Q-24 53-28 55Q0 57 28 55Q24 53 24 49V-44Q24-51 27-55Z" fill="url(#au-white)" stroke="#dce0e1" stroke-width=".6"/><path d="M-28-55Q0-57 28-55" stroke="#fff" stroke-width="1" fill="none"/>
+        ${emblem(0,39,.8)}<rect x="-13" y="48" width="26" height="3.5" rx="1.6" fill="#2b3034" stroke="#a0a7aa" stroke-width=".55"/><path d="M-28 55Q0 58 28 55" stroke="#9ba3a8" stroke-width="1" fill="none"/>`;
+    }
+    return `<svg class="face awair-uhoo-front" viewBox="-90 -80 180 160" role="img" aria-label="${esc(name)}" data-au-code="${p.code}" data-au-finish="${p.finish}" data-au-shape="${p.shape}" data-au-view="front" data-au-report="missing"><defs>
+      <linearGradient id="au-wood" x2="1" y2="1"><stop stop-color="#8c6750"/><stop offset=".45" stop-color="#5a3e2f"/><stop offset="1" stop-color="#825a42"/></linearGradient>
+      <linearGradient id="au-frame" x2="0" y2="1"><stop stop-color="#f3f4f4"/><stop offset="1" stop-color="#bcc4c8"/></linearGradient>
+      <linearGradient id="au-white" x2="1" y2="0"><stop stop-color="#d1d8da"/><stop offset=".15" stop-color="#f2f4f4"/><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#cdd3d5"/></linearGradient>
+      </defs><g class="au-body">${b}</g><g transform="translate(0 68)"><path d="M-20 0h40" stroke="#8b949d" stroke-width="1.6" opacity=".4"/><path class="au-cue" d="M-20 0h40" stroke="#37a5bf" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg>`;
+  };
+
   class ApplianceAirQualityCard extends HTMLElement {
     // option `device` (see core/device.js)
     static get deviceRules() {
@@ -483,6 +538,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       if (!(c.device && c.device.length) && !ORDER.some((k) => c[METRICS[k].opt])) throw new Error('At least one sensor is required (entity_co2, entity_pm25, entity_pm10, entity_voc, entity_nox, entity_co, ...)');
       this._c = { show_status: true, show_chart: true, show_sparklines: true, ...c };
+      const ap=auProfile(c); this._auMapped=ap?ap.metrics.filter(k=>typeof c[METRICS[k].opt]==='string'&&c[METRICS[k].opt]):null;
       this._built = false; this._hist = null; this._histAt = 0; this._live = {}; this._spkCache = {};
       if (this._hass) this._render();
     }
@@ -497,6 +553,8 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
     _st(id) { return id && this._hass.states[id]; }
     _ok(s) { return !!s && !/^(unavailable|unknown)$/i.test(String(s.state)); }
     _num(s) { if (!this._ok(s)) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
+    _auKeys(){return this._auMapped||ORDER;}
+    _auValue(k,id,s){return auProfile(this._c)?auMeasurement(k,id,s,this._hass?.entities):this._num(s);}
     _more(id) { if (window.applianceMore) window.applianceMore(this, id); else if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
     _fmt(v, d) {
       const loc = this._locale(), key = `${loc}|${d}`;
@@ -549,24 +607,24 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
 
     // historique 24 h du recorder (toutes les entités en un appel, rafraîchi toutes les 10 min) + valeurs vues en direct
     _loadHist() {
-      const h = this._hass, ids = ORDER.map((k) => this._c[METRICS[k].opt]).filter(Boolean);
+      const h = this._hass, ids = this._auKeys().map((k) => this._c[METRICS[k].opt]).filter(Boolean);
       if (!ids.length || this._histBusy || Date.now() - this._histAt < 10 * 60000 || !h || typeof h.callWS !== 'function') return;
       this._histBusy = true; this._histAt = Date.now();
       const end = Date.now(), start = end - 24 * 3600e3;
       h.callWS({ type: 'history/history_during_period', start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(), entity_ids: ids, minimal_response: true, no_attributes: true, significant_changes_only: false })
         .then((r) => {
           const out = {};
-          ids.forEach((id) => { out[id] = ((r && r[id]) || []).map((p) => ({ t: (p.lu ?? p.lc) * 1000, v: parseFloat(p.s) })).filter((p) => isFinite(p.v) && isFinite(p.t)); });
+          ids.forEach((id) => { out[id] = ((r && r[id]) || []).map((p) => ({ t: (p.lu ?? p.lc) * 1000, v: auProfile(this._c)?auNumber(p.s):parseFloat(p.s) })).filter((p) => isFinite(p.v) && isFinite(p.t)); });
           this._hist = out;
         }).catch(() => { this._hist = null; })
         // l'historique vient d'arriver : les courbes des tuiles, dessinées vides en attendant, sont à refaire (#1051)
         .finally(() => { this._histBusy = false; this._spkCache = {}; if (this._hass) this._render(); });
     }
     _series(id) {
-      const now = Date.now(), cur = this._num(this._st(id)), L = (this._live[id] = this._live[id] || []);
+      const now = Date.now(), k=this._auKeys().find(k=>this._c[METRICS[k].opt]===id), cur = this._auValue(k,id,this._st(id)), L = (this._live[id] = this._live[id] || []);
       if (isFinite(cur) && (!L.length || now - L[L.length - 1].t > 60000)) L.push({ t: now, v: cur });
       while (L.length && L[0].t < now - 24 * 3600e3) L.shift();
-      const H = ((this._hist && this._hist[id]) || []).filter((p) => p.t >= now - 24 * 3600e3);
+      const H = (auProfile(this._c)&&!Number.isFinite(cur)?[]:((this._hist && this._hist[id]) || [])).filter((p) => p.t >= now - 24 * 3600e3);
       const lastH = H.length ? H[H.length - 1].t : 0;
       const pts = [...H, ...L.filter((p) => p.t > lastH)];
       if (isFinite(cur)) pts.push({ t: now, v: cur });
@@ -601,14 +659,14 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       this._ro.observe(this._card);
     }
 
-    _title() { return this._c.name || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
+    _title() { const ap=auProfile(this._c); return this._c.name || (ap?ap.name:USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const tileHtml = (k) => `<div class="tile hide" data-k="${k}" role="button" tabindex="0"><div class="l"><ha-icon icon="${METRICS[k].icon}"></ha-icon><span></span></div><div class="v"></div><svg viewBox="0 0 100 22" preserveAspectRatio="none"></svg></div>`;
       root.innerHTML = `<style>${CSS}</style><ha-card><div class="aq-wrap">
         <div class="head"><div class="title" id="aqtitle"></div><div class="badge" id="aqbadge"></div></div>
-        <div class="hero">${USP.has(this._c.model) ? USP.svg(this._title()) : face(this._title())}<div class="sub" id="aqsub"></div><div class="hero-extra">${tileHtml('illuminance')}</div></div>
+        <div class="hero">${auProfile(this._c)?auFront(auProfile(this._c),this._title()):USP.has(this._c.model) ? USP.svg(this._title()) : face(this._title())}<div class="sub" id="aqsub"></div><div class="hero-extra">${tileHtml('illuminance')}</div></div>
         <div class="tiles">${ORDER.filter((k) => k !== 'illuminance').map(tileHtml).join('')}</div>
         <div class="chart hide" id="aqchart"><div class="ct"><b id="aqct"></b><span class="cv" id="aqcv"></span></div><div id="aqcc"></div></div>
       </div></ha-card>`;
@@ -627,8 +685,9 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       if (c.show_chart !== false || c.show_sparklines !== false) this._loadHist();
-      const rows = ORDER.filter((k) => c[METRICS[k].opt]).map((k) => {
-        const id = c[METRICS[k].opt], s = this._st(id), v = this._num(s), lv = this._level(k, v, s);
+      const ap=auProfile(c);
+      const rows = this._auKeys().filter((k) => c[METRICS[k].opt]).map((k) => {
+        const id = c[METRICS[k].opt], s = this._st(id), v = this._auValue(k,id,s), lv = this._level(k, v, s);
         const u = s && s.attributes && s.attributes.unit_of_measurement;
         return { k, id, s, v, lv, M: METRICS[k], unit: u || (k === 'voc' && s ? 'index' : METRICS[k].unit) };
       });
@@ -638,14 +697,15 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       const worst = pol.reduce((a, x) => (!a || x.lv > a.lv ? x : a), null);
       const level = !live.length ? -1 : worst ? worst.lv : Math.max(...live.map((x) => x.lv));
       const lvC = Math.max(0, level);
-      card.className = `${level < 0 ? 'unavailable' : 'lv' + lvC}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${level < 0 ? 'unavailable' : 'lv' + lvC}${c.animations === false ? ' noanim' : ''}${ap?' awair-uhoo':''}`;
       r.getElementById('aqtitle').textContent = this._title();
-      const badge = r.getElementById('aqbadge'); badge.textContent = level < 0 ? this._t('unavailable') : this._t(LEVELS[lvC]); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('aqbadge'); badge.textContent = ap?(live.length?`${live.length}/${rows.length}`:this._t('unavailable')):level < 0 ? this._t('unavailable') : this._t(LEVELS[lvC]); badge.style.display = c.show_status === false ? 'none' : '';
       // anneau : remplissage = niveau (¼ → plein), visage et bouche
-      if (USP.has(c.model)) USP.draw(this, (Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id]), level < 0 && rows.some((x) => x.s && x.s.state === 'unknown') && !rows.some((x) => !x.s || x.s.state === 'unavailable') ? -2 : level);
+      if(ap)r.querySelector('.awair-uhoo-front').dataset.auReport=live.length===0?'missing':live.length<rows.length?'partial':'ready';
+      else if (USP.has(c.model)) USP.draw(this, (Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id]), level < 0 && rows.some((x) => x.s && x.s.state === 'unknown') && !rows.some((x) => !x.s || x.s.state === 'unavailable') ? -2 : level);
       else r.getElementById('aqring').setAttribute('stroke-dasharray', `${(level < 0 ? 0 : (lvC + 1) / 4 * 414.7).toFixed(1)} 415`), r.getElementById('aqmouth').setAttribute('d', MOUTH[lvC]);
-      if (!USP.has(c.model)) r.getElementById('aqextra').innerHTML = lvC === 3 ? '<path d="M-26 -22 L-10 -17M26 -22 L10 -17" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>' : lvC === 2 ? '<path d="M30 -2 q4 7 0 11 q-4 -4 0 -11Z" fill="#6ab7ff"/>' : '';
-      r.getElementById('aqsub').textContent = level < 0 ? '' : lvC === 0 || !worst ? this._t('all_good') : `${this._t('main')} : ${this._l(worst.k)} ${this._fmt(worst.v, dec(worst.k, worst.v))} ${worst.unit}`;
+      if (!ap&&!USP.has(c.model)) r.getElementById('aqextra').innerHTML = lvC === 3 ? '<path d="M-26 -22 L-10 -17M26 -22 L10 -17" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>' : lvC === 2 ? '<path d="M30 -2 q4 7 0 11 q-4 -4 0 -11Z" fill="#6ab7ff"/>' : '';
+      r.getElementById('aqsub').textContent = ap?'':level < 0 ? '' : lvC === 0 || !worst ? this._t('all_good') : `${this._t('main')} : ${this._l(worst.k)} ${this._fmt(worst.v, dec(worst.k, worst.v))} ${worst.unit}`;
 
       // choix de la mesure du graphique : celle cliquée, sinon la pire, sinon la première
       if (!this._sel || !rows.find((x) => x.k === this._sel) || !this._userSel) this._sel = (worst || rows[0] || {}).k;
@@ -756,7 +816,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr.model_face }, ...USP.options('unifi_air_quality')] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr.model_face }, ...USP.options('unifi_air_quality'),...auOptions()] } } },
         ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
         ...PRIMARY_ED.map((k) => ent(METRICS[k].opt)),
         { type: 'expandable', name: '', title: moreTitle, flatten: true, schema: EXTRA_ED.map((k) => ent(METRICS[k].opt)) },

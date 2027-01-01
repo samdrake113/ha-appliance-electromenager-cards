@@ -87,3 +87,36 @@ indicators:
 Options: `model`, `indicators`, `name`, `thresholds`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_sparklines`, `show_chart`, `animations`.
 
 [← All cards](../../README.md#the-cards)
+
+### Awair and uHoo connected monitors
+
+<p align="center"><img src="../roadmap-awair-uhoo-motion.gif" width="600" alt="Awair and uHoo monitors with a separate animated Home Assistant data cue"></p>
+
+Select one of these original front illustrations and manually map actual native sensor entities. The moving line below the device shows card data availability and is not the physical LED, screen, connectivity, occupancy, alarm or safety state. The badge counts valid mapped sensor readings; the tiles use the existing configurable thresholds. Reduced-motion preferences and the animations switch stop movement.
+
+| Model option | Physical finish and compatibility |
+| --- | --- |
+| `awair_2nd_edition` | Awair 2nd Edition (Rev2), North American walnut with white front. Existing, correctly configured native Local API installations only; OEM says firmware updating and re-onboarding after resetting are no longer available. |
+| `awair_element` | Awair Element, white plastic case; native Awair Local API. |
+| `uhoo_smart_air_monitor` | uHoo Smart Air Monitor, white; native uHoo cloud integration, Premium API access needed. |
+| `uhoo_caeli` | uHoo Caeli, white front/grey back; native uHoo cloud integration, Stacked or Command membership and API access needed. |
+
+Awair V1 (1st Edition), Baby, Glow and Glow C are **not** included: Awair ended integrations/cloud access and their models never supported the Local API. Do not reset legacy hardware. Select the exact artwork manually: uHoo integration may label different physical monitors with a common model designation. No actual hardware or subscription testing is claimed.
+
+Supported measured entities from [Awair](https://www.home-assistant.io/integrations/awair/) and [uHoo](https://www.home-assistant.io/integrations/uhoo/): CO₂ (ppm), PM2.5 (µg/m³), VOC (ppb), temperature (°C/°F), humidity (%), plus uHoo CO (ppm), NO₂ and ozone (ppb), pressure (hPa or supported converted pressure units). NO₂ and ozone are actual concentration values, not a NOx index; the existing card converts its default mass-density thresholds to ppb. Invalid units, unparseable or missing states display unavailable rather than being invented. Awair scores, uHoo health indices, legacy dust aliases, dew point, diagnostics, physical LEDs and fan motion are not represented. The card is not a safety monitor.
+
+```yaml
+type: custom:appliance-air-quality-card
+model: uhoo_caeli
+entity_co2: sensor.my_uhoo_carbon_dioxide
+entity_pm25: sensor.my_uhoo_pm25
+entity_voc: sensor.my_uhoo_volatile_organic_compounds
+entity_temperature: sensor.my_uhoo_temperature
+entity_humidity: sensor.my_uhoo_humidity
+entity_co: sensor.my_uhoo_carbon_monoxide
+entity_no2: sensor.my_uhoo_nitrogen_dioxide
+entity_o3: sensor.my_uhoo_ozone
+entity_pressure: sensor.my_uhoo_pressure
+```
+
+Replace example IDs with your own reported entities. For Awair, choose the Awair model and map the applicable five sensors only. See OEM [Awair model comparison](https://support.getawair.com/hc/en-us/articles/360039240233-Awair-Element-vs-Awair-2nd-Edition), [legacy model status](https://support.getawair.com/hc/en-us/articles/9948422782999-How-to-identify-device-models-and-features-that-will-close-by-Nov-30-2022), [Awair Element](https://www.getawair.com/products/element), [uHoo Smart Air Monitor specification](https://getuhoo.com/wp-content/themes/new-woocommerce-theme/assets/pdf/uHoo_SAM_Tech_Specs.pdf) and [Caeli manual](https://getuhoo.com/wp-content/themes/new-woocommerce-theme/assets/pdf/uHoo_Caeli_User_Manual.pdf). No OEM images are embedded.
