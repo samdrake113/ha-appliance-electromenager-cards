@@ -2904,7 +2904,14 @@
     "glass_break": "Cam kırıldı!",
     "glass_recent": "Yakın zamanda cam kırılması",
     "glass_quiet": "Cam kırılması yok",
-    "glass_break_unifi": "Cam kırılması"
+    "glass_break_unifi": "Cam kırılması",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "objects": "Nesneler",
+    "presence_detected": "Varlık",
+    "presence_clear": "Varlık algılanmadı",
+    "reported_unknown": "Bilinmiyor"
   },
   "air_quality": {
     "name": "Hava kalitesi",

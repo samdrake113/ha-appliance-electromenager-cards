@@ -4118,7 +4118,14 @@
     "glass_break": "Glasbreuk!",
     "glass_recent": "Recente glasbreuk",
     "glass_quiet": "Geen glasbreuk",
-    "glass_break_unifi": "Glasbreuk"
+    "glass_break_unifi": "Glasbreuk",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "objects": "Objecten",
+    "presence_detected": "Aanwezigheid",
+    "presence_clear": "Geen aanwezigheid",
+    "reported_unknown": "Onbekend"
   },
   "air_quality": {
     "name": "Luchtkwaliteit",

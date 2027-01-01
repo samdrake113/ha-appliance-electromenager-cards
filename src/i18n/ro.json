@@ -3866,7 +3866,14 @@
     "glass_break": "Geam spart!",
     "glass_recent": "Geam spart recent",
     "glass_quiet": "Niciun geam spart",
-    "glass_break_unifi": "Geam spart"
+    "glass_break_unifi": "Geam spart",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "objects": "Obiecte",
+    "presence_detected": "Prezență",
+    "presence_clear": "Fără prezență",
+    "reported_unknown": "Necunoscut"
   },
   "air_quality": {
     "name": "Calitatea aerului",

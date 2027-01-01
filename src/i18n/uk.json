@@ -2830,7 +2830,14 @@
     "glass_break": "Розбито скло!",
     "glass_recent": "Нещодавно розбито скло",
     "glass_quiet": "Скло ціле",
-    "glass_break_unifi": "Розбиття скла"
+    "glass_break_unifi": "Розбиття скла",
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "objects": "Об’єкти",
+    "presence_detected": "Присутність",
+    "presence_clear": "Присутності немає",
+    "reported_unknown": "Невідомо"
   },
   "air_quality": {
     "name": "Якість повітря",

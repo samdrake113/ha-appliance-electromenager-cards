@@ -2876,7 +2876,14 @@
     "glass_break": "Quebra de vidro!",
     "glass_recent": "Quebra de vidro recente",
     "glass_quiet": "Sem quebra de vidro",
-    "glass_break_unifi": "Quebra de vidro"
+    "glass_break_unifi": "Quebra de vidro",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lado",
+    "objects": "Objetos",
+    "presence_detected": "Presença",
+    "presence_clear": "Sem presença",
+    "reported_unknown": "Desconhecido"
   },
   "air_quality": {
     "name": "Qualidade do ar",

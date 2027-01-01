@@ -2904,7 +2904,14 @@
     "glass_break": "Bris de vitre !",
     "glass_recent": "Bris de vitre récent",
     "glass_quiet": "Aucun bris de vitre",
-    "glass_break_unifi": "Bris de verre"
+    "glass_break_unifi": "Bris de verre",
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "objects": "Objets",
+    "presence_detected": "Présence",
+    "presence_clear": "Aucune présence",
+    "reported_unknown": "Inconnu"
   },
   "air_quality": {
     "name": "Qualité de l'air",

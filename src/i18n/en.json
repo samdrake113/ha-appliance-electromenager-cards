@@ -2904,7 +2904,14 @@
     "glass_break": "Glass break!",
     "glass_recent": "Recent glass break",
     "glass_quiet": "No glass break",
-    "glass_break_unifi": "Glass break"
+    "glass_break_unifi": "Glass break",
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "objects": "Objects",
+    "presence_detected": "Presence",
+    "presence_clear": "No presence",
+    "reported_unknown": "Unknown"
   },
   "air_quality": {
     "name": "Air quality",

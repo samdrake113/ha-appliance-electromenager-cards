@@ -3843,7 +3843,14 @@
     "glass_break": "Stłuczenie szyby!",
     "glass_recent": "Niedawne stłuczenie szyby",
     "glass_quiet": "Brak stłuczenia szyby",
-    "glass_break_unifi": "Tłuczone szkło"
+    "glass_break_unifi": "Tłuczone szkło",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "objects": "Obiekty",
+    "presence_detected": "Obecność",
+    "presence_clear": "Brak obecności",
+    "reported_unknown": "Nieznany"
   },
   "air_quality": {
     "name": "Jakość powietrza",

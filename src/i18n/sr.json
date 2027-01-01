@@ -2904,7 +2904,14 @@
     "glass_break": "Лом стакла!",
     "glass_recent": "Недавни лом стакла",
     "glass_quiet": "Нема лома стакла",
-    "glass_break_unifi": "Лом стакла"
+    "glass_break_unifi": "Лом стакла",
+    "view": "Поглед",
+    "v_front": "Спреда",
+    "v_side": "Са стране",
+    "objects": "Објекти",
+    "presence_detected": "Присуство",
+    "presence_clear": "Нема присуства",
+    "reported_unknown": "Непознато"
   },
   "air_quality": {
     "name": "Квалитет ваздуха",

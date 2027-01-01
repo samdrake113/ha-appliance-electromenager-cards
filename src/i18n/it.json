@@ -4090,7 +4090,14 @@
     "glass_break": "Rottura vetro!",
     "glass_recent": "Rottura vetro recente",
     "glass_quiet": "Nessuna rottura vetro",
-    "glass_break_unifi": "Rottura vetro"
+    "glass_break_unifi": "Rottura vetro",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "objects": "Oggetti",
+    "presence_detected": "Presenza",
+    "presence_clear": "Nessuna presenza",
+    "reported_unknown": "Sconosciuto"
   },
   "air_quality": {
     "name": "Qualità dell'aria",

@@ -4696,7 +4696,14 @@
     "glass_break": "Glasbruch!",
     "glass_recent": "Kürzlicher Glasbruch",
     "glass_quiet": "Kein Glasbruch",
-    "glass_break_unifi": "Glasbruch"
+    "glass_break_unifi": "Glasbruch",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "objects": "Objekte",
+    "presence_detected": "Anwesenheit",
+    "presence_clear": "Keine Anwesenheit",
+    "reported_unknown": "Unbekannt"
   },
   "air_quality": {
     "name": "Luftqualität",

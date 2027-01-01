@@ -3949,7 +3949,14 @@
     "glass_break": "Üvegtörés!",
     "glass_recent": "Nemrégi üvegtörés",
     "glass_quiet": "Nincs üvegtörés",
-    "glass_break_unifi": "Üvegtörés"
+    "glass_break_unifi": "Üvegtörés",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "objects": "Objektumok",
+    "presence_detected": "Jelenlét",
+    "presence_clear": "Nincs jelenlét",
+    "reported_unknown": "Ismeretlen"
   },
   "air_quality": {
     "name": "Levegőminőség",

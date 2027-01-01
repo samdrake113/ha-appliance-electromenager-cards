@@ -2904,7 +2904,14 @@
     "glass_break": "¡Rotura de cristal!",
     "glass_recent": "Rotura de cristal reciente",
     "glass_quiet": "Sin rotura de cristal",
-    "glass_break_unifi": "Rotura de cristal"
+    "glass_break_unifi": "Rotura de cristal",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "objects": "Objetos",
+    "presence_detected": "Presencia",
+    "presence_clear": "Sin presencia",
+    "reported_unknown": "Desconocido"
   },
   "air_quality": {
     "name": "Calidad del aire",

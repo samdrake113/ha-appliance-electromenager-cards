@@ -3755,7 +3755,14 @@
     "glass_break": "Rozbití skla!",
     "glass_recent": "Nedávné rozbití skla",
     "glass_quiet": "Sklo v pořádku",
-    "glass_break_unifi": "Rozbití skla"
+    "glass_break_unifi": "Rozbití skla",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "objects": "Objekty",
+    "presence_detected": "Přítomnost",
+    "presence_clear": "Bez přítomnosti",
+    "reported_unknown": "Neznámé"
   },
   "air_quality": {
     "name": "Kvalita vzduchu",

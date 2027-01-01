@@ -2904,7 +2904,14 @@
     "glass_break": "Glaskross!",
     "glass_recent": "Nyligen glaskross",
     "glass_quiet": "Ingen glaskross",
-    "glass_break_unifi": "Glaskross"
+    "glass_break_unifi": "Glaskross",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "objects": "Objekt",
+    "presence_detected": "Närvaro",
+    "presence_clear": "Ingen närvaro",
+    "reported_unknown": "Okänd"
   },
   "air_quality": {
     "name": "Luftkvalitet",

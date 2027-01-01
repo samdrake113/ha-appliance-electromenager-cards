@@ -4064,7 +4064,14 @@
     "glass_break": "Glasbrud!",
     "glass_recent": "Nyligt glasbrud",
     "glass_quiet": "Intet glasbrud",
-    "glass_break_unifi": "Glasbrud"
+    "glass_break_unifi": "Glasbrud",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "objects": "Objekter",
+    "presence_detected": "Tilstedeværelse",
+    "presence_clear": "Ingen tilstedeværelse",
+    "reported_unknown": "Ukendt"
   },
   "air_quality": {
     "name": "Luftkvalitet",

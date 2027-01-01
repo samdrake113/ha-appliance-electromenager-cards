@@ -2904,7 +2904,14 @@
     "glass_break": "Lom stakla!",
     "glass_recent": "Nedavni lom stakla",
     "glass_quiet": "Nema loma stakla",
-    "glass_break_unifi": "Lom stakla"
+    "glass_break_unifi": "Lom stakla",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "objects": "Objekti",
+    "presence_detected": "Prisustvo",
+    "presence_clear": "Nema prisustva",
+    "reported_unknown": "Nepoznato"
   },
   "air_quality": {
     "name": "Kvalitet vazduha",
