@@ -3546,6 +3546,13 @@
     "f_auto_entities": "Găsește ceilalți senzori ai dispozitivului"
   },
   "gateway": {
+    "pe_ready": "Pregătit",
+    "pe_sync": "Sincronizare",
+    "pe_service": "Mod service",
+    "pe_controller_state": "Stare raportată de controler",
+    "f_entity_pe_state": "Senzor de stare al controlerului Pentair",
+    "pe_unknown": "Necunoscut",
+    "pe_unavailable": "Indisponibil",
     "name": "Gateway casă inteligentă",
     "online": "Online",
     "offline": "Offline",

@@ -3435,6 +3435,13 @@
     "f_auto_entities": "Najít ostatní senzory zařízení"
   },
   "gateway": {
+    "pe_ready": "Připraveno",
+    "pe_sync": "Synchronizace",
+    "pe_service": "Servisní režim",
+    "pe_controller_state": "Stav hlášený řadičem",
+    "f_entity_pe_state": "Senzor stavu řadiče Pentair",
+    "pe_unknown": "Neznámé",
+    "pe_unavailable": "Nedostupné",
     "name": "Brána chytré domácnosti",
     "online": "Online",
     "offline": "Offline",

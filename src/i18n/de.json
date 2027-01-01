@@ -4569,6 +4569,13 @@
     "f_auto_entities": "Andere Sensoren des Geräts finden"
   },
   "gateway": {
+    "pe_ready": "Bereit",
+    "pe_sync": "Synchronisierung",
+    "pe_service": "Servicemodus",
+    "pe_controller_state": "Gemeldeter Controllerstatus",
+    "f_entity_pe_state": "Pentair-Controllerstatussensor",
+    "pe_unknown": "Unbekannt",
+    "pe_unavailable": "Nicht verfügbar",
     "name": "Smart-Home-Gateway",
     "online": "Online",
     "offline": "Offline",

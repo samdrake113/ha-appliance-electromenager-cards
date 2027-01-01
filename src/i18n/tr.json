@@ -5342,6 +5342,13 @@
     "f_auto_entities": "Cihazın diğer sensörlerini bul"
   },
   "gateway": {
+    "pe_ready": "Hazır",
+    "pe_sync": "Eşitleniyor",
+    "pe_service": "Servis modu",
+    "pe_controller_state": "Kontrolörün bildirdiği durum",
+    "f_entity_pe_state": "Pentair kontrolör durum sensörü",
+    "pe_unknown": "Bilinmiyor",
+    "pe_unavailable": "Kullanılamıyor",
     "name": "Akıllı ev ağ geçidi",
     "online": "Çevrimiçi",
     "offline": "Çevrimdışı",

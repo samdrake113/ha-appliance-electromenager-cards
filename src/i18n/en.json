@@ -5342,6 +5342,13 @@
     "f_auto_entities": "Find the other sensors of the device"
   },
   "gateway": {
+    "pe_ready": "Ready",
+    "pe_sync": "Synchronizing",
+    "pe_service": "Service mode",
+    "pe_controller_state": "Controller-reported state",
+    "f_entity_pe_state": "Pentair controller state sensor",
+    "pe_unknown": "Unknown",
+    "pe_unavailable": "Unavailable",
     "name": "Home automation gateway",
     "online": "Online",
     "offline": "Offline",

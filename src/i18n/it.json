@@ -3889,6 +3889,13 @@
     "f_auto_entities": "Trova gli altri sensori del dispositivo"
   },
   "gateway": {
+    "pe_ready": "Pronto",
+    "pe_sync": "Sincronizzazione",
+    "pe_service": "Modalità servizio",
+    "pe_controller_state": "Stato segnalato dal controller",
+    "f_entity_pe_state": "Sensore di stato del controller Pentair",
+    "pe_unknown": "Sconosciuto",
+    "pe_unavailable": "Non disponibile",
     "name": "Gateway domotico",
     "online": "Online",
     "offline": "Offline",

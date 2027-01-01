@@ -3523,6 +3523,13 @@
     "f_auto_entities": "Znajdź pozostałe czujniki urządzenia"
   },
   "gateway": {
+    "pe_ready": "Gotowy",
+    "pe_sync": "Synchronizacja",
+    "pe_service": "Tryb serwisowy",
+    "pe_controller_state": "Stan zgłoszony przez sterownik",
+    "f_entity_pe_state": "Czujnik stanu sterownika Pentair",
+    "pe_unknown": "Nieznany",
+    "pe_unavailable": "Niedostępny",
     "name": "Bramka inteligentnego domu",
     "online": "Online",
     "offline": "Offline",

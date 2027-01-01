@@ -67,8 +67,54 @@
   const RING_CSS = RK.css + `.online{--rk-c:#35b4ff}.on_battery{--rk-c:#ff9f1c}.offline{--rk-c:var(--gw-alert)}.on_battery .badge{background:color-mix(in srgb,var(--gw-warn) 22%,transparent);color:var(--gw-warn)}.rk-lr,.rk-lg{fill:none;stroke:#35b35a;stroke-width:1.7;opacity:0}.rk-lg{stroke-width:5}.blue .rk-lr,.blue .rk-lg{stroke:#1f97f0}.online .rk-lr{opacity:1}.online .rk-lg{opacity:.3}.on_battery .rk-lr,.offline .rk-lr{stroke:var(--rk-c);opacity:1;animation:rkpulse 1s infinite}.on_battery .rk-lg,.offline .rk-lg{stroke:var(--rk-c);opacity:.35;animation:rkpulse 1s infinite}
 .rk-sw,.rk-wl{fill:#b4bbc1}.rk-g2{opacity:0}.online .rk-sw{fill:#2fb557}.online .rk-wl,.offline .rk-wl{fill:#1f97f0}.online .rk-g2,.offline .rk-wl.rk-g2{opacity:.3}.offline .rk-wl{animation:rkpulse 2.4s infinite}
 .online .rk-halo{opacity:.3}.on_battery .rk-halo{opacity:.45}.rk-air{fill:none;stroke:var(--rk-c);stroke-width:2.6;stroke-linecap:round;opacity:0}.online .rk-air,.on_battery .rk-air,.offline .rk-air{opacity:.9}.online .rk-air path{animation:rkpulse 2.4s infinite}.rk-air .a2{animation-delay:.3s!important}.rk-air .a3{animation-delay:.6s!important}.on_battery .rk-air .a3{opacity:0}.offline .rk-air{stroke-dasharray:2.4 6}`;
+  // Pentair outdoor control-panel fronts. Exact controller model comes from ScreenLogic,
+  // not the protocol adapter or the state of unrelated pool circuits.
+  const PE_MODELS={
+    pentair_easytouch2_8:{label:'Pentair EasyTouch2 8',family:'easy',aux:7,mark:'8'},
+    pentair_easytouch2_8p:{label:'Pentair EasyTouch2 8P',family:'easy',aux:7,mark:'8P'},
+    pentair_easytouch2_4:{label:'Pentair EasyTouch2 4',family:'easy',aux:3,mark:'4'},
+    pentair_easytouch2_4p:{label:'Pentair EasyTouch2 4P',family:'easy',aux:3,mark:'4P'},
+    pentair_easytouch2_pl4:{label:'Pentair EasyTouch2 PL4',family:'pl',aux:3,mark:'PL4'},
+    pentair_easytouch2_psl4:{label:'Pentair EasyTouch2 PSL4',family:'pl',aux:3,mark:'PSL4'},
+    pentair_intellitouch_i5_3s:{label:'Pentair IntelliTouch i5+3S',family:'intelli',aux:4,mark:'i5+3S'},
+    pentair_intellitouch_i7_3:{label:'Pentair IntelliTouch i7+3',family:'intelli',aux:6,mark:'i7+3'},
+    pentair_intellitouch_i9_3:{label:'Pentair IntelliTouch i9+3',family:'intelli',aux:8,mark:'i9+3'},
+    pentair_intellitouch_i9_3s:{label:'Pentair IntelliTouch i9+3S',family:'intelli',aux:8,mark:'i9+3S'},
+    pentair_intellitouch_i10_3d:{label:'Pentair IntelliTouch i10+3D',family:'dual',aux:10,mark:'i10+3D'},
+  };
+  const pePanel=m=>{
+    const pl=m.family==='pl',intel=['intelli','dual'].includes(m.family),dual=m.family==='dual',ink=pl?'#e0e6e9':'#485046',button=pl?'#acb1ba':'#294891';
+    const key=(x,y,label,w=13)=>{
+      const glyph={'▲':'M-3 2L0 -3L3 2Z','▼':'M-3 -2L0 3L3 -2Z','◀':'M2 -3L-3 0L2 3Z','▶':'M-2 -3L3 0L-2 3Z'}[label];
+      return `<g><rect x="${x}" y="${y}" width="${w}" height="13" rx="1.7" fill="${button}" stroke="${pl?'#d0d3d8':'#6682b6'}" stroke-width=".7"/><path d="M${x+1.5} ${y+1.4}h${w-3}" stroke="#fff" opacity=".25"/>${glyph?`<path d="${glyph}" transform="translate(${x+w/2} ${y+6.5})" fill="${pl?'#414853':'#f1f4fa'}"/>`:`<text x="${x+w/2}" y="${y+9.7}" font-size="7.5" font-weight="700" font-family="Arial,sans-serif" text-anchor="middle" fill="${pl?'#414853':'#f1f4fa'}">${label}</text>`}</g>`;
+    };
+
+    const top=intel? (dual?['S','P',...Array.from({length:10},(_,i)=>String(i+1))]:['V','F',...Array.from({length:8},(_,i)=>String(i+1))]):['F',...Array.from({length:pl?3:7},(_,i)=>String(i+1))];
+    const start=intel?105:161,step=intel?(dual?17.5:19):17.8;
+    return `<svg class="pe-portrait" viewBox="0 0 440 210" role="img" aria-label="${esc(m.label)}">
+     <defs><linearGradient id="pe-case" x2="1" y2="1"><stop stop-color="#e9e6d7"/><stop offset=".3" stop-color="#c3c1aa"/><stop offset="1" stop-color="#d8d5c2"/></linearGradient>
+     <linearGradient id="pe-face" x2="1" y2="1"><stop stop-color="${pl?'#697080':'#dce0b9'}"/><stop offset=".6" stop-color="${pl?'#4f5666':'#c8cdb0'}"/><stop offset="1" stop-color="${pl?'#454c5b':'#c0c6a9'}"/></linearGradient>
+     <linearGradient id="pe-lcd" x2="1" y2="1"><stop stop-color="#657a64"/><stop offset="1" stop-color="#3a4b3e"/></linearGradient></defs>
+     <ellipse cx="220" cy="174" rx="190" ry="8" fill="#1c2528" opacity=".16"/>
+     <rect x="17" y="37" width="406" height="132" rx="4" fill="url(#pe-case)" stroke="#a6a48e" stroke-width="1.2"/>
+     <rect x="23" y="43" width="394" height="113" rx="14" fill="url(#pe-face)" stroke="#888c78" stroke-width="1"/>
+     <path d="M30 44h380" stroke="#fff" opacity=".45" stroke-width="1.6"/>
+     ${[26,414].flatMap(x=>[42,164].map(y=>`<g transform="translate(${x} ${y})"><circle r="3.2" fill="#8f9390" stroke="#ebeadc"/><path d="M-1.8 0h3.6M0-1.8v3.6" stroke="#e1e1d7" stroke-width=".7"/></g>`)).join('')}
+     ${intel?`<text x="38" y="57" font-size="7" font-weight="700" fill="${ink}">SYSTEM CONTROL</text>${['AUTO','SERVICE','TIME OUT'].map((t,i)=>`<g transform="translate(42 ${70+i*11})"><circle r="1.9" fill="#59685a"/><text x="5" y="2.2" font-size="5.5" fill="${ink}">${t}</text></g>`).join('')}${key(77,72,'M',12)}<path d="M36 103h53M36 109h45M36 115h51M36 121h42M36 127h48M36 133h45" stroke="${ink}" stroke-width=".9" opacity=".47"/>`:`<rect x="51" y="61" width="77" height="37" rx="1.5" fill="#222b26" stroke="#657667"/><rect x="54" y="64" width="71" height="31" rx="1" fill="url(#pe-lcd)"/><path d="M57 67h65" stroke="#c7d2bc" opacity=".25"/>${key(137,60,'▲',12)}${key(137,78,'▼',12)}${key(55,112,'◀',12)}${key(77,112,'↶',12)}${key(99,112,'▶',12)}<text x="48" y="55" font-size="6.2" font-weight="700" fill="${ink}">PENTAIR WATER</text>` }
+     <g>${top.map((mark,i)=>`<g><rect x="${start+i*step}" y="53" width="14" height="10" rx="1.3" fill="none" stroke="${ink}" stroke-width=".55"/><text x="${start+i*step+7}" y="60" font-size="4.7" fill="${ink}" text-anchor="middle">${mark==='F'?'FILTER':mark==='V'?'VALVE':/^\d+$/.test(mark)?'AUX '+mark:mark}</text><rect x="${start+i*step+5}" y="66" width="4" height="1.9" rx=".8" fill="#59655a"/>${key(start+i*step,70,mark,14)}</g>`).join('')}</g>
+     ${!intel?`<g>${key(161,89,'M',13)}${key(180,89,'V',13)}${key(218,89,'H',13)}${key(238,89,'S',13)}<text x="200" y="112" font-size="5.8" fill="${ink}">VALVES     HEATER / SOLAR</text></g>`:''}
+     ${!intel&&!pl&&m.aux===3?'<path d="M230 86v4h61v-4" fill="none" stroke="#676d60" stroke-width=".6"/><text x="260" y="96" font-size="5.7" fill="#596451" text-anchor="middle">8 ONLY</text>':''}
+     <rect x="360" y="59" width="38" height="48" rx="2.5" fill="#b8b8a1" stroke="#73766d" stroke-width=".9"/>
+     ${[0,1].flatMap(y=>[0,1].map(x=>`<rect x="${364+x*15}" y="${62+y*16}" width="11.5" height="12" rx="1.2" fill="#303637" stroke="#92978d"/>`)).join('')}
+     <text x="380" y="113" font-size="5.2" text-anchor="middle" fill="${ink}">LOW VOLTAGE</text>
+     ${intel?`<text x="207" y="134" font-family="Georgia,serif" font-size="18" font-style="italic" fill="#234a75" text-anchor="middle">IntelliTouch</text><rect x="284" y="119" width="64" height="17" rx="2" fill="none" stroke="#677d73"/><text x="316" y="130" font-size="8" fill="#335f5f" text-anchor="middle">SYSTEM ${m.mark}</text>`:`<text x="316" y="136" font-family="Georgia,serif" font-size="17" font-style="italic" fill="${pl?'#e7ece8':'#235d54'}" text-anchor="middle">EasyTouch</text>${pl?`<text x="316" y="145" font-size="7.5" fill="#d8ddd9" text-anchor="middle">PL4 / PSL4</text>`:''}`}
+     <text x="49" y="144" font-family="Arial,sans-serif" font-weight="700" font-size="8.2" fill="${pl?'#e9efe8':'#27507a'}">PENTAIR</text>
+     <!-- Separate card-only diagnostic marker, not an actual panel LED or circuit status. -->
+     <g class="pe-indicator" transform="translate(410 23)"><circle r="11" fill="#829095" opacity=".18"/><circle class="pe-pulse" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle r="3.5" fill="currentColor"/></g>
+    </svg>`;
+  };
   const ALIAS = { tahomaswitch: 'tahoma_switch', switch: 'tahoma_switch', somfy: 'tahoma_switch', tahomapremium: 'tahoma', hue: 'hue_bridge', huebridge: 'hue_bridge', philipshue: 'hue_bridge', legrand: 'legrand_control', control: 'legrand_control', legrandcontrol: 'legrand_control', netatmo: 'legrand_control', legrandmobile: 'legrand_control_mobile', controlmobile: 'legrand_control_mobile', bubendorff: 'idiamant', zwave: 'zwave_stick', zstick: 'zwave_stick', zstick7: 'zwave_stick', aeotec: 'zwave_stick', zwavejs: 'zwave_stick' };
-  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k] || RINGS[k]) return k; return ALIAS[k.replace(/[^a-z0-9]/g, '')] || 'tahoma_switch'; };
+  const modelKey = (m) => { const k = String(m || '').toLowerCase(); if (MODELS[k] || RINGS[k] || PE_MODELS[k]) return k; return ALIAS[k.replace(/[^a-z0-9]/g, '')] || 'tahoma_switch'; };
 
   const CSS = `
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box}
@@ -155,15 +201,28 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_devices: true, animations: true, ...c };
+      if(Object.hasOwn(PE_MODELS,this._c.model)) {
+        for(const k of ['extra_controls','extra_tiles','tap_action','hold_action','double_tap_action','title_tap_action','status_tap_action','entity_restart'])delete this._c[k];
+      }
       this._built = false; this._lastAct = null;
       if (this._hass) this._render();
+      if(this.isConnected)this._setupPeVisibility();
     }
     set hass(h) {
       const ch = this._c && window.applianceChanged(this, h, this._c);
+      if(Object.hasOwn(PE_MODELS,this._c?.model)){this._hass=h;if(ch)this._render();return;}
       const ids = this._intIds(h), prev = this._hass;
       const moved = !!prev && ids.some((i) => prev.states[i] !== h.states[i]);
       this._hass = h;
       if (ch || moved) this._render();
+    }
+    connectedCallback(){this._setupPeVisibility();}
+    disconnectedCallback(){this._peObserver?.disconnect();this._peObserver=null;}
+    _setupPeVisibility(){
+      this._peObserver?.disconnect();this._peObserver=null;this.removeAttribute('offscreen');
+      if(Object.hasOwn(PE_MODELS,this._c?.model)&&typeof IntersectionObserver!=='undefined'){
+        this._peObserver=new IntersectionObserver(entries=>{for(const e of entries)this.toggleAttribute('offscreen',!e.isIntersecting);});this._peObserver.observe(this);
+      }
     }
     getCardSize() { return 4; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
@@ -174,7 +233,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _st(id) { return id && this._hass && this._hass.states[id]; }
     _ok(s) { return !!s && !/^(unavailable|unknown)$/i.test(String(s.state)); }
     _more(id) { if (id && window.applianceMore) window.applianceMore(this, id); }
-    _model() { const k = modelKey(this._c.model); return MODELS[k] || { label: 'Ring ' + RINGS[k].n, integration: '' }; }
+    _model() { const k = modelKey(this._c.model); return MODELS[k] || PE_MODELS[k] || { label: 'Ring ' + RINGS[k].n, integration: '' }; }
     _integration() { const v = this._c.integration; return v === false || v === 'none' ? '' : String(v || this._model().integration || ''); }
 
     // entités de l'intégration (registre hass.entities), mises en cache tant que le registre ne change pas
@@ -208,6 +267,32 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return dev.ids.some((i) => this._ok(this._hass.states[i])) ? 'online' : 'offline';
     }
 
+    _buildPe(){
+      const c=this._c,m=PE_MODELS[c.model],root=this.shadowRoot||this.attachShadow({mode:'open'});
+      root.innerHTML=`<style>
+        :host{display:block;height:100%;container-type:inline-size}ha-card{box-sizing:border-box;height:100%;padding:10px;overflow:hidden}
+        .title{font-size:1rem;font-weight:600;text-align:center;overflow-wrap:anywhere;margin:0 0 4px}
+        .pe-portrait{display:block;width:min(100%,360px);height:auto;margin:auto;max-width:calc(100% * var(--illus-scale,1))}
+        .pe-indicator{color:#89949a}.pe-indicator[data-state="ready"]{color:#32a982}.pe-indicator[data-state="sync"]{color:#2197cf}.pe-indicator[data-state="service"]{color:#d69a38}
+        .pe-indicator[data-state="sync"] .pe-pulse{animation:pe-pulse 1.3s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+        @keyframes pe-pulse {50%{opacity:.3;transform:scale(1.23)}}
+        :host([offscreen]) .pe-pulse,:host([no-animation]) .pe-pulse,ha-card.noanim .pe-pulse{animation:none!important}
+        @media(prefers-reduced-motion:reduce){.pe-pulse{animation:none!important}}
+        .pe-status{text-align:center;font-size:.85rem;font-weight:600;margin:2px 0 5px;overflow-wrap:anywhere}
+        .pe-caption{text-align:center;font-size:.72rem;opacity:.75;overflow-wrap:anywhere}
+        @container(max-width:180px){ha-card{padding:5px}.title{font-size:.82rem}.pe-status{font-size:.75rem}}
+      </style><ha-card><div class="title">${esc(c.name||m.label)}</div>${pePanel(m)}<div class="pe-status" role="status"></div><div class="pe-caption"></div></ha-card>`;
+      this._root=root;this._card=root.querySelector('ha-card');this._mk=c.model;this._built=true;
+    }
+    _renderPe(){
+      const c=this._c;if(!this._built||this._mk!==c.model)this._buildPe();
+      const r=this._root,id=c.entity_pe_state,s=typeof id==='string'&&id.startsWith('sensor.')?this._hass.states[id]:undefined;
+      const st=['ready','sync','service'].includes(s?.state)?s.state:s?.state==='unavailable'?'unavailable':'unknown';
+      r.querySelector('.pe-indicator').dataset.state=st;this._card.classList.toggle('noanim',c.animations===false);
+      const status=r.querySelector('.pe-status');status.textContent=this._t('pe_'+st);status.hidden=c.show_status===false;
+      const caption=r.querySelector('.pe-caption');caption.textContent=this._t('pe_controller_state');caption.hidden=c.show_status===false;
+    }
+
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const m = this._model();
@@ -238,6 +323,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     }
 
     _render() {
+      if(Object.hasOwn(PE_MODELS,this._c.model))return this._renderPe();
       if (!this._built || this._mk !== modelKey(this._c.model)) this._build();
       const c = this._c, r = this._root, card = this._card, m = this._model();
       const dev = this._devices(), st = this._state(dev);
@@ -297,7 +383,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
     _draw() {
       if (!this._form) {
         this._form = document.createElement('ha-form');
-        this._form.addEventListener('value-changed', (e) => { this._c = e.detail.value; this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
+        this._form.addEventListener('value-changed', (e) => { const previous=this._c?.model; this._c = e.detail.value; if(previous!==this._c.model&&(Object.hasOwn(PE_MODELS,this._c.model)||Object.hasOwn(PE_MODELS,previous)))this._draw(); this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true })); });
         this.appendChild(this._form);
       }
       const ent = (name, domain) => ({ name, selector: { entity: domain ? { domain } : {} } });
@@ -305,7 +391,8 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.hass = this._hass; this._form.data = { ...this._c };
       this._form.schema = [
         { name: 'name', selector: { text: {} } }, { name: 'labels', selector: { object: {} } },
-        { name: 'model', default: 'tahoma_switch', selector: { select: { mode: 'dropdown', options: [...Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })), ...RK.models(RINGS)] } } },
+        { name: 'model', default: 'tahoma_switch', selector: { select: { mode: 'dropdown', options: [...Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })), ...RK.models(RINGS), ...Object.entries(PE_MODELS).map(([value,m])=>({value,label:m.label}))] } } },
+        ...(Object.hasOwn(PE_MODELS,this._c.model)?[{name:'entity_pe_state',selector:{entity:{domain:'sensor',device_class:'enum'}}}]:[]),
         ent('entity'), { name: 'integration', selector: { text: {} } },
         ent('entity_update', 'update'), ent('entity_version', 'sensor'), ent('entity_devices', 'sensor'), ent('entity_restart'),
         ...(RINGS[this._c.model] ? [{ name: 'entity_battery', selector: { entity: { domain: ['sensor', 'binary_sensor'] } } }, ...RK.fields('tamper info')] : []),
@@ -319,6 +406,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_devices'), bool('compact', false), bool('show_controls'), bool('animations')] },
       ];
+      if(Object.hasOwn(PE_MODELS,this._c.model)) {
+        const allow=new Set(['name','model','entity_pe_state','illustration_size','transparent','language']);
+        this._form.schema=this._form.schema.filter(x=>allow.has(x.name)).concat([{type:'grid',name:'',schema:[bool('show_status'),bool('animations')]}]);
+      }
       this._form.computeLabel = (s) => { const l = window.applianceLang(T, this._c, this._hass); return T[l][`f_${s.name}`] ?? T.en[`f_${s.name}`] ?? window.applianceEditorLabel(RK.label(s.name, 1), this._hass); };
     }
   }

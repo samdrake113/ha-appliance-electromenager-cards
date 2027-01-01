@@ -3863,6 +3863,13 @@
     "f_auto_entities": "Find enhedens andre sensorer"
   },
   "gateway": {
+    "pe_ready": "Klar",
+    "pe_sync": "Synkroniserer",
+    "pe_service": "Servicetilstand",
+    "pe_controller_state": "Controllerens rapporterede tilstand",
+    "f_entity_pe_state": "Pentair controller-tilstandssensor",
+    "pe_unknown": "Ukendt",
+    "pe_unavailable": "Utilgængelig",
     "name": "Smart home-gateway",
     "online": "Online",
     "offline": "Offline",

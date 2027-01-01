@@ -5269,6 +5269,13 @@
     "f_auto_entities": "Hitta enhetens andra sensorer"
   },
   "gateway": {
+    "pe_ready": "Redo",
+    "pe_sync": "Synkroniserar",
+    "pe_service": "Serviceläge",
+    "pe_controller_state": "Styrenhetens rapporterade tillstånd",
+    "f_entity_pe_state": "Pentair-styrenhetens tillståndssensor",
+    "pe_unknown": "Okänd",
+    "pe_unavailable": "Otillgänglig",
     "name": "Hemautomationsgateway",
     "online": "Online",
     "offline": "Offline",
