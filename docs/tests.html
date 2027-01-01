@@ -1306,6 +1306,29 @@ c=card('beer-tap',{entity:'switch.b',power:'sensor.p'},[mk('switch.b','off'),mk(
   a.el.remove();
  }
 }
+// Pioneer / Integra native AV receiver portraits (Onkyo eISCP; real power state, no inferred audio output)
+{
+ const models=['pioneer_vsx_lx305_black','pioneer_vsx_lx305_silver','pioneer_vsx_lx505_black','pioneer_vsx_lx505_silver','integra_drx_34','integra_drx_54'];
+ for(const model of models){
+  const cfg={model,entity:'media_player.pi',power:'sensor.w',switch:'switch.plug',show_controls:true};
+  const a=card('av-receiver',cfg,[mk(cfg.entity,'on',{volume_level:.45,source:'TV',sound_mode:'Stereo',supported_features:65535}),mk('sensor.w',650,W)]);
+  const face=a.sr.querySelector('.pi-front');
+  ok(model+' native on is powered, not playing',face?.dataset.model===model&&has(a,'st-powered')&&!has(a,'st-playing')&&a.lcd()==='TV'&&/45 %/.test(a.txt())&&/Stereo/.test(a.sr.getElementById('stats').textContent),a.txt());
+  ok(model+' no fabricated channel meter or rotary position',!face.querySelector('.av-eq,.av-ring,.av-knob')&&!a.sr.querySelector('.av-waves,.av-notes'));
+  ok(model+' read only even with controls requested',!a.sr.querySelector('.sp-btn,.av-vol,.toggle')&&a.h.calls.length===0);
+  for(const [st,attrs,expected,lcd] of [['on',{is_volume_muted:true},'muted','MUTE'],['playing',{source:'NET'},'playing','NET'],['buffering',{},'buffering','ON'],['paused',{},'paused','PAUSE'],['idle',{},'idle','ON'],['standby',{source:'TV',volume_level:.6},'standby',''],['off',{source:'TV',volume_level:.6},'off',''],['unavailable',{source:'TV',volume_level:.6},'unavailable','- - -'],['unknown',{},'unavailable','- - -'],['constructor',{},'unavailable','- - -']]){
+   a.el.hass=hassOf([mk(cfg.entity,st,attrs),mk('sensor.w',999,W)]);
+   ok(model+' '+st+' '+expected,has(a,'st-'+expected)&&a.lcd()===lcd,a.wrap.className+' '+a.lcd());
+  }
+  a.el.hass=hassOf([mk(cfg.entity,'on',{volume_level:'0.8',source:'unknown',is_volume_muted:'false'})]);
+  ok(model+' invalid attributes not fabricated',has(a,'st-powered')&&a.lcd()==='ON'&&!/80 %/.test(a.txt()));
+  a.el.hass=hassOf([mk('sensor.w',999,W)]);
+  ok(model+' missing source entity unavailable not plug inference',has(a,'st-unavailable')&&a.lcd()==='- - -');
+  a.el.setConfig({...cfg,model:'constructor'});
+  ok(model+' unknown model keeps legacy receiver',!a.sr.querySelector('.pi-front')&&a.sr.querySelector('.av-waves'));
+  a.el.remove();
+ }
+}
 // av receiver
 c=card('av-receiver',{entity:'media_player.avr'},[mk('media_player.avr','on',{volume_level:0.45,source:'TV'})]); ok('avr playing + source + vol',has(c,'st-playing')&&c.lcd()==='TV'&&/Vol 45 %/.test(c.txt()),c.lcd()+' '+c.txt());
 c=card('avr'==='x'?'':'av-receiver',{entity:'media_player.avr'},[mk('media_player.avr','on',{volume_level:0.3,is_volume_muted:true})]); ok('avr muted',has(c,'st-muted')&&c.lcd()==='MUTE',c.lcd());

@@ -24,7 +24,7 @@ ApplianceCardBase.prototype._render = function (m) {
   // illustration dynamic parts
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.
-    const marker = $("wrap").querySelector(".denon .av-lcd");
+    const marker = $("wrap").querySelector(".denon .av-lcd, .pi-front .pi-cue");
     if (marker) {
       const next = m.status;
       if (marker.dataset.lastState && marker.dataset.lastState !== next && c.animations !== false &&
@@ -383,8 +383,8 @@ ApplianceCardBase.prototype._render = function (m) {
   const hc = this.shadowRoot.querySelector("ha-card"); if (hc) hc.classList.toggle("ac-unload", unload);
   if ((kind === "radiator" || kind === "towel_dryer") && m.radMode && m.radMode !== "off" && m.status !== "off" && m.status !== "unavailable") statusTxt += ` · ${tr(hass, m.radMode === "none" ? "mode_none" : m.radMode)}`;
   if ((kind === "fan" || kind === "ceiling_fan" || kind === "air_purifier") && m.pct != null && /^fan_/.test(m.status)) statusTxt += ` · ${Math.round(m.pct)} %`;
-  if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
-  if (kind === "av_receiver" && m.source && ["playing", "paused", "muted"].includes(m.status)) statusTxt += ` · ${m.source}`;
+  if (kind === "av_receiver" && m.vol != null && (piAvModel(c) ? !["off","standby","unavailable"].includes(m.status) : ["playing", "paused"].includes(m.status))) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
+  if (kind === "av_receiver" && m.source && (piAvModel(c) ? !["off","standby","unavailable"].includes(m.status) : ["playing", "paused", "muted"].includes(m.status))) statusTxt += ` · ${m.source}`;
   if (kind === "tv" && c.show_media !== false && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player") {
     const a = m.main.attributes || {}, what = m.tv ? m.tv.src : a.app_name || a.media_title || a.source;
     if (what) statusTxt += ` · ${what}`;
@@ -464,7 +464,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = (kind === "av_receiver" && piAvModel(c) ? null : c.switch) || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
@@ -683,7 +683,7 @@ ApplianceCardBase.prototype._render = function (m) {
     modesEl.innerHTML = btns.map(([k, inner, lbl, act, dis]) =>
       `<button class="mode-btn sp-btn ${act ? "on" : ""}" data-fan="${k}" title="${esc(lbl)}" aria-label="${esc(lbl)}" aria-pressed="${!!act}"${unav || dis ? " disabled" : ""}>${inner}</button>`).join("");
     modesEl.querySelectorAll("button").forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); this._fanCmd(b.dataset.fan); }; });
-  } else if (kind === "av_receiver" && c.show_controls !== false && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
+  } else if (kind === "av_receiver" && !piAvModel(c) && c.show_controls !== false && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
     // ampli : pochette et morceau en cours, curseur de volume, puis marche / arrêt, sourdine, volume −, volume +, piste précédente / suivante, source suivante, mode audio suivant (selon les fonctions annoncées par l'entité)
     const a = hass.states[c.entity].attributes || {}, sf = Number(a.supported_features);
     // MediaPlayerEntityFeature : PAUSE 1, VOLUME_SET 4, VOLUME_MUTE 8, PREVIOUS_TRACK 16, NEXT_TRACK 32, TURN_ON 128, TURN_OFF 256, VOLUME_STEP 1024, SELECT_SOURCE 2048, PLAY 16384
@@ -972,8 +972,9 @@ ApplianceCardBase.prototype._render = function (m) {
   } else if (kind === "av_receiver") {
     // ampli : source active et mode audio actuel (attributs `source` et `sound_mode` du media_player)
     const a = m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : {}, up = !["off", "standby", "unavailable"].includes(m.status);
-    if (up && a.source && c.show_source !== false) tile("mdi:import", String(a.source), lb("source_active"), c.entity);
-    if (up && a.sound_mode && c.show_sound_mode !== false) tile("mdi:surround-sound", String(a.sound_mode), lb("sound_mode"), c.entity);
+    if (piAvModel(c) && up && m.vol != null) tile("mdi:volume-high", `${Math.round(m.vol*100)} %`, lb("volume"), c.entity);
+    if (up && (piAvModel(c) ? m.source : a.source) && c.show_source !== false) tile("mdi:import", String(a.source), lb("source_active"), c.entity);
+    if (up && a.sound_mode && (!piAvModel(c) || (typeof a.sound_mode === "string" && !BAD.includes(a.sound_mode.toLowerCase()))) && c.show_sound_mode !== false) tile("mdi:surround-sound", String(a.sound_mode), lb("sound_mode"), c.entity);
   } else if (kind === "smart_speaker") {
     const vol = m.vol != null && !["off", "standby", "unavailable"].includes(m.status);
     if (vol || UNIFI_SPK[spkModel(c)]) tile(m.muted ? "mdi:volume-off" : "mdi:volume-high", vol ? `${Math.round(m.vol * 100)} %` : "–", lb("volume"), c.entity, m.muted ? "warn" : "");

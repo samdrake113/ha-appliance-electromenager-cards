@@ -1,3 +1,52 @@
+// Source-backed Pioneer / Integra fronts. Onkyo reports receiver power, not audio level.
+const piAvModels = {
+  pioneer_vsx_lx305_black: ["Pioneer", "VSX-LX305", false, 173],
+  pioneer_vsx_lx305_silver: ["Pioneer", "VSX-LX305", true, 173],
+  pioneer_vsx_lx505_black: ["Pioneer", "VSX-LX505", false, 185],
+  pioneer_vsx_lx505_silver: ["Pioneer", "VSX-LX505", true, 185],
+  integra_drx_34: ["Integra", "DRX-3.4", false, 174],
+  integra_drx_54: ["Integra", "DRX-5.4", false, 198],
+};
+const piAvModel = (c) => Object.hasOwn(piAvModels, c?.model) ? piAvModels[c.model] : null;
+const piAvView = (c) => {
+  const model = piAvModel(c);
+  if (!model) return "";
+  const [brand, name, silver, mm] = model, inte = brand === "Integra";
+  const h = mm / 435 * 114 - 3.8, y = 76-h/2, b = y+h;
+  const fg = silver ? "#303438" : "#c3c4c4", dial = (x, cy, r, metallic = silver) => `<circle cx="${x}" cy="${cy}" r="${r+.5}" fill="#08090a" stroke="${fg}" stroke-opacity=".5" stroke-width=".2"/><circle cx="${x}" cy="${cy}" r="${r-.3}" fill="url(#ID-${metallic ? "pi-silver" : "pi-dark"})"/><circle cx="${x}" cy="${cy}" r="${r-1.3}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".25"/>`;
+  const buttons = (n,x,cy,step,r=.65) => Array.from({length:n},(_,i)=>`<circle cx="${x+i*step}" cy="${cy}" r="${r}" fill="url(#ID-pi-dark)" stroke="${fg}" stroke-opacity=".45" stroke-width=".2"/>`).join("");
+  const port = (x,cy,r=1.15) => `<circle cx="${x}" cy="${cy}" r="${r}" fill="#0a0a0b" stroke="#9c8c63" stroke-width=".34"/>`;
+  return `<defs>${DEFS}
+    <linearGradient id="ID-pi-body" x2="0" y2="1"><stop stop-color="${silver?"#e0e1e2":"#35383a"}"/><stop offset=".12" stop-color="${silver?"#b4b5b6":"#202224"}"/><stop offset=".7" stop-color="${silver?"#d2d2d3":"#282a2b"}"/><stop offset="1" stop-color="${silver?"#95979a":"#111214"}"/></linearGradient>
+    <linearGradient id="ID-pi-dark" x1="0" y1="1" x2=".85" y2="0"><stop stop-color="#0a0b0c"/><stop offset=".32" stop-color="#53575b"/><stop offset=".48" stop-color="#25282b"/><stop offset=".72" stop-color="#101315"/><stop offset="1" stop-color="#676a6d"/></linearGradient>
+    <linearGradient id="ID-pi-silver" x1="0" y1="1" x2=".85" y2="0"><stop stop-color="#777c80"/><stop offset=".21" stop-color="#f0f0ef"/><stop offset=".44" stop-color="#a3a7aa"/><stop offset=".64" stop-color="#d8d9d9"/><stop offset="1" stop-color="#777a7e"/></linearGradient>
+    <pattern id="ID-pi-brush" width="3" height=".6" patternUnits="userSpaceOnUse"><path d="M0 .2H3" stroke="${fg}" stroke-opacity=".12" stroke-width=".16"/></pattern>
+   </defs><g class="pi-front" data-model="${c.model}">
+    <ellipse cx="60" cy="${b+4.1}" rx="59" ry="3.4" fill="url(#ID-shadow)"/>
+    <rect x="9" y="${b-1}" width="12" height="4" rx="1" fill="url(#ID-pi-dark)"/><rect x="99" y="${b-1}" width="12" height="4" rx="1" fill="url(#ID-pi-dark)"/>
+    <rect x="3" y="${y}" width="114" height="${h}" rx="1.1" fill="url(#ID-pi-body)" stroke="#151619" stroke-width=".45"/><rect x="4" y="${y+.8}" width="112" height="${h-1.6}" fill="url(#ID-pi-brush)" rx=".5"/>
+    <path d="M4 ${y+1}H116" stroke="#fff" stroke-opacity=".24" stroke-width=".4"/>
+    <text x="7.5" y="${y+4.7}" font-size="2.6" font-weight="600" fill="${fg}">${brand}</text>
+    <text x="112" y="${y+4.7}" font-size="1.65" fill="${fg}" text-anchor="end">${name}</text>
+    ${inte ? `<path d="M4 ${y+7}H116M4 ${b-8}H116" stroke="#0a0a0a" stroke-width=".7" opacity=".7"/><rect x="29" y="${y+7}" width="52" height="12" rx=".5" fill="#06080a"/><text class="lcd" x="53.5" y="${y+14.6}" text-anchor="middle" font-size="3.5"></text>
+      ${dial(88,y+13,4.3,false)}${dial(105,y+14,7.6,true)}
+      ${dial(11,y+12,2.6,true)}<circle cx="11" cy="${y+12}" r="1.6" fill="#555" class="pi-ind"/>
+      ${buttons(9,27,y+23,5.2,.62)}<path d="M42 ${y+21.5}h28" stroke="${fg}" stroke-width=".6" opacity=".35"/>
+      ${buttons(12,23,b-11,5.5,1.05)}${port(11,b-8,1.55)}
+      <path d="M8 ${y+18}h6m-6 3h6${name==="DRX-5.4"?"m-6 5h6":""}" stroke="#07080a" stroke-width="1.3"/>
+      ${name==="DRX-3.4" ? `<rect x="16" y="${b-9.7}" width="6" height="3" rx=".4" fill="#08090a" stroke="#777" stroke-width=".2"/>${port(94,b-8)}${port(98,b-8)}${port(102,b-8)}${port(107,b-8,.85)}` : `${port(18,b-8,.85)}<rect x="89" y="${b-9.7}" width="6" height="3" rx=".4" fill="#08090a" stroke="#777" stroke-width=".2"/>`}`
+    : `<rect x="29" y="${y+6}" width="62" height="12.8" rx=".4" fill="#07090a"/><path d="M30 ${y+7}h60" stroke="#6c7072" stroke-opacity=".5" stroke-width=".35"/>
+      <text class="lcd" x="60" y="${y+14.1}" text-anchor="middle" font-size="3.6"></text>
+      ${dial(16,y+17,8.8)}${dial(103,y+17,8.8)}
+      <text x="14" y="${y+28}" font-size="1.6" text-anchor="middle" fill="${fg}">INPUT</text><text x="103" y="${y+29}" font-size="1.6" text-anchor="middle" fill="${fg}">VOLUME</text>
+      ${name.endsWith("505") ? `<rect x="29" y="${y+19.2}" width="62" height="${h-19.4}" rx=".3" fill="url(#ID-pi-body)" stroke="#73777a" stroke-opacity=".6" stroke-width=".32"/><path d="M29 ${y+19.8}H91" stroke="#ddd" stroke-opacity=".4" stroke-width=".4"/>` :
+      `<path d="M29 ${y+19}H91v${h-20}M29 ${y+19}v${h-20}" fill="none" stroke="${fg}" stroke-opacity=".55" stroke-width=".35"/>${buttons(5,47,y+23.7,5.9,.73)}
+      <rect x="96" y="${b-9}" width="17" height="3.8" rx=".4" fill="#161719" stroke="#777" stroke-width=".25"/><rect x="97" y="${b-8.3}" width="4" height="2" fill="#08090a" stroke="#777" stroke-width=".2"/>${port(104,b-7.3,.8)}<rect x="108" y="${b-8.3}" width="4" height="2" rx=".3" fill="#08090a" stroke="#777" stroke-width=".2"/>`}
+      <circle cx="11" cy="${b-7}" r="2.5" fill="url(#ID-pi-dark)" stroke="#828589" stroke-width=".4"/><circle cx="11" cy="${b-7}" r="1.75" class="pi-ind" fill="#555"/>${name.endsWith("305") ? `${port(19,b-6.8,1.45)}${port(24,b-6.8,.9)}`:""}`}
+    <text class="pi-cue" x="60" y="${y-4}" text-anchor="middle" font-size="3.2">●</text>
+   </g>`;
+};
+
 // Vue de face. Les barres représentent l'activité audio, pas les niveaux de chaque canal.
 const denonView = (model) => {
   const index = ["denon_avr_x1800h", "denon_avr_x2800h", "denon_avr_x3800h"].indexOf(model);
@@ -36,7 +85,7 @@ const denonView = (model) => {
   </g>`;
 };
 
-SVG.av_receiver = (c) => denonView(c?.model) || `
+SVG.av_receiver = (c) => piAvView(c) || denonView(c?.model) || `
 <defs>${DEFS}
 <linearGradient id="ID-avb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4048"/><stop offset=".15" stop-color="#1d2126"/><stop offset="1" stop-color="#0d0f12"/></linearGradient>
 <radialGradient id="ID-ring" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="#38d9ff" stop-opacity="0"/><stop offset=".85" stop-color="#38d9ff" stop-opacity=".9"/><stop offset="1" stop-color="#38d9ff" stop-opacity="0"/></radialGradient></defs>
