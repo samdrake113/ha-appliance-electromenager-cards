@@ -87,3 +87,5 @@ indicators:
 Options: `model`, `indicators`, `name`, `thresholds`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_sparklines`, `show_chart`, `animations`.
 
 [← All cards](../../README.md#the-cards)
+
+[Exact Airthings connected radon and air quality monitors](airthings.md) use the existing card with explicitly mapped native measurements, a neutral data-availability cue and fixed front finishes.

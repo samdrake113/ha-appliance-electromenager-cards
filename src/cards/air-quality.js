@@ -107,7 +107,77 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
 @keyframes aqdust{0%{opacity:0;transform:translate(0,0)}15%{opacity:.7}85%{opacity:.55}100%{opacity:0;transform:translate(var(--dx,12px),var(--dy,-30px))}}
 @keyframes aqspark{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:.95;transform:scale(1)}}
 @keyframes aqshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1.2px)}75%{transform:translateX(1.2px)}}
+.airthings-front .at-cue{opacity:0}
+.airthings-front[data-at-report="ready"] .at-cue{opacity:1;stroke-dasharray:10 30;animation:at-data-sweep 1.6s linear infinite}
+.airthings-front[data-at-report="partial"] .at-cue{opacity:.7;stroke:#889aa4;stroke-dasharray:7 33;animation:at-data-sweep 1.6s linear infinite}
+.noanim .airthings-front .at-cue{animation:none!important}
+@media(prefers-reduced-motion:reduce){.airthings-front .at-cue{animation:none!important}}
+@keyframes at-data-sweep{from{stroke-dashoffset:0}to{stroke-dashoffset:-40}}
+ha-card.airthings{--aq-c:#617a8b!important}
 ` + USP.css;
+
+  // The exact named model is a read-only view of explicitly mapped supported
+  // measurements, not a representation of the physical LED/display or a safety alarm.
+  const AIRTHINGS = Object.freeze({
+    airthings_wave_gen1: { name:'Wave Gen 1 · 2900', code:'2900', finish:'white', shape:'gen1', metrics:['radon','radon_long_term','humidity','temperature'] },
+    airthings_wave_radon: { name:'Wave Radon · 2950', code:'2950', finish:'white', shape:'radon', metrics:['radon','radon_long_term','humidity','temperature'] },
+    airthings_wave_mini: { name:'Wave Mini · 2920', code:'2920', finish:'white', shape:'mini', metrics:['voc','humidity','temperature'] },
+    airthings_wave_plus_white: { name:'Wave Plus · 2930 White', code:'2930', finish:'white', shape:'plus', metrics:['radon','radon_long_term','co2','voc','humidity','temperature','pressure'] },
+    airthings_wave_plus_black: { name:'Wave Plus · 2930 Black', code:'2930', finish:'black', shape:'plus', metrics:['radon','radon_long_term','co2','voc','humidity','temperature','pressure'] },
+    airthings_wave_enhance_eu: { name:'Wave Enhance · 3210 EU', code:'3210', finish:'white', shape:'enhance', metrics:['co2','voc','humidity','temperature','pressure','noise','illuminance'] },
+    airthings_wave_enhance_us: { name:'Wave Enhance · 3220 NA', code:'3220', finish:'white', shape:'enhance', metrics:['co2','voc','humidity','temperature','pressure','noise','illuminance'] },
+    airthings_corentium_home2: { name:'Corentium Home 2 · 325', code:'325', finish:'grey_black', shape:'home2', metrics:['radon','radon_long_term','humidity','temperature'] },
+    airthings_view_plus: { name:'View Plus · 2960', code:'2960', finish:'white', shape:'view', metrics:['radon','co2','voc','pm1','pm25','humidity','temperature','pressure'] },
+    airthings_view_radon: { name:'View Radon · 2989', code:'2989', finish:'white', shape:'view', metrics:['radon','humidity','temperature'] },
+    airthings_view_pollution: { name:'View Pollution · 2980', code:'2980', finish:'white', shape:'view', metrics:['pm25','humidity','temperature'] },
+  });
+  const airthingsProfile = c => Object.prototype.hasOwnProperty.call(AIRTHINGS,String(c?.model||'')) ? AIRTHINGS[c.model] : null;
+  const airthingsOptions = () => Object.entries(AIRTHINGS).map(([value,p])=>({value,label:'Airthings '+p.name}));
+  const AIR_UNITS = {
+    radon:/^(bq\/m[³3]|pci\/l)$/i,radon_long_term:/^(bq\/m[³3]|pci\/l)$/i,co2:/^(ppm|%)$/i,
+    voc:/^(ppb|ppm|[µμu]g\/m[³3]|mg\/m[³3])$/i,pm1:/^[µμu]g\/m[³3]$/i,pm25:/^[µμu]g\/m[³3]$/i,
+    humidity:/^%$/,temperature:/^(°[cf]|c|f)$/i,pressure:/^(hpa|mbar|kpa|pa|inhg|mmhg)$/i,
+    noise:/^(db|dba|db\(a\))$/i,illuminance:/^(lx|lux)$/i
+  };
+  const AIR_CLASSES = { radon:['radon'],radon_long_term:['radon'],co2:['carbon_dioxide'],voc:['volatile_organic_compounds','volatile_organic_compounds_parts'],pm1:['pm1'],pm25:['pm25'],humidity:['humidity'],temperature:['temperature'],pressure:['atmospheric_pressure','pressure'],noise:['sound_pressure'],illuminance:['illuminance'] };
+  const strictAir = v => /^-?\d+(?:[.,]\d+)?(?:e[+-]?\d+)?$/i.test(String(v).trim()) ? Number(String(v).replace(',','.')) : NaN;
+  const airthingsMeasurement = (k,id,s) => {
+    if (!String(id||'').startsWith('sensor.') || !s || !AIR_UNITS[k]?.test(String(s.attributes?.unit_of_measurement||'').replace(/\s/g,''))) return NaN;
+    const dc=s.attributes?.device_class; if(dc&&!AIR_CLASSES[k]?.includes(dc)) return NaN;
+    const n=strictAir(s.state);
+    if (!Number.isFinite(n) || (k!=='temperature'&&n<0) || (k==='humidity'&&n>100)) return NaN;
+    return n;
+  };
+  const airthingsFront=(p,name)=>{
+    const black=p.finish==='black',faceHi=black?'#424548':'#fff',faceLo=black?'#25282c':'#d5d9dc',edge=black?'#15191d':'#a9b0b5';
+    const dots=(r,inner,step)=>{let a=[];for(let y=-r;y<=r;y+=step)for(let x=-r;x<=r;x+=step){let xx=x+((Math.round(y/step)&1)*step/2);const d=Math.hypot(xx,y); if(d<=r&&d>=inner&&!(Math.abs(xx)<8&&y>r-8))a.push(`<circle cx="${xx}" cy="${y}" r=".75" fill="${black?'#121517':'#9ba4a9'}" opacity="${black?.66:.53}"/>`)}return a.join('')};
+    let body='';
+    if(['gen1','radon','plus'].includes(p.shape)){
+      body=`<circle r="56" cy="2" fill="#000" opacity=".13"/><circle r="55" fill="${edge}"/><circle r="53.6" fill="url(#at-shell)" stroke="${black?'#55595b':'#e7e9e9'}" stroke-width=".65"/>
+      ${dots(48,17,4.3)}<circle r="15.2" fill="${black?'#383a3b':'#eef0f1'}" stroke="${edge}" stroke-width=".65"/><circle r="11.9" fill="none" stroke="${black?'#626466':'#c5cbd0'}" stroke-width="2.9"/><g fill="none" stroke="${black?'#777a7b':'#b7bfc2'}" stroke-width="1.05"><circle r="6.7"/><path d="M-3.1 3L0 -3.8 3.1 3M-1.5 .5h3"/></g>
+      <circle cx="-14" cy="46" r="1.1" fill="${black?'#191c20':'#788287'}"/><circle cx="14" cy="46" r="1.1" fill="${black?'#191c20':'#788287'}"/>
+      ${p.shape==='gen1'?'<circle r="1" cy="-9" fill="#879095"/>':''}`;
+    }else if(p.shape==='mini'||p.shape==='enhance'){
+      body=`<circle r="38" cy="1.7" fill="#000" opacity=".12"/><circle r="37.8" fill="#b7bdc1"/><circle r="36.3" fill="url(#at-shell)" stroke="#e9ebeb" stroke-width=".7"/>
+      ${p.shape==='mini'?'<circle cx="0" cy="-3" r="2.3" fill="#d7dddf" stroke="#c2c9cd" stroke-width=".4"/><circle cx="-9" cy="24" r=".85" fill="#a9b0b4"/><circle cx="9" cy="24" r=".85" fill="#a9b0b4"/>':'<g fill="none" stroke="#c1c7c9" stroke-width=".7"><circle r="4.6" cy="18"/><path d="M-2 20 0 15.7 2 20M-1 18.3h2"/></g><circle cx="0" cy="-13" r="1.3" fill="#c7cdcf"/><path d="M-8 29h16" stroke="#c0c6c7" stroke-width=".6" stroke-dasharray="1 2"/>'}`;
+    }else if(p.shape==='view'){
+      body=`<rect x="-75" y="-39" width="150" height="79" rx="39.2" fill="#000" opacity=".13" transform="translate(0 2)"/><rect x="-75" y="-39" width="150" height="79" rx="39.2" fill="url(#at-shell)" stroke="#b7bfc4" stroke-width=".75"/>
+      <rect x="-30.2" y="-13.1" width="60.4" height="25.2" rx="12.4" fill="#cbd0cc" stroke="#b6bcb8" stroke-width=".65"/><rect x="-28.6" y="-11.5" width="57.2" height="22.1" rx="10.8" fill="#e2e4dd"/>
+      <circle cx="-7.2" cy="-21" r="1" fill="#747e82"/><circle cx="0" cy="-21" r="2" fill="#c7cdcf"/><circle cx="7.2" cy="-21" r="1" fill="#747e82"/>
+      <g fill="none" stroke="#939b9e" stroke-width=".9"><circle r="5.2" cy="23.1"/><path d="M-2.5 25.4 0 20.2 2.5 25.4M-1.2 23.4h2.4"/></g>`;
+    }else{
+      body=`<rect x="-28.5" y="-52.7" width="57" height="105.4" rx="8.9" fill="#171b21" stroke="#555b63" stroke-width=".8"/><rect x="-27.4" y="-51.5" width="54.8" height="103" rx="8" fill="url(#at-home)" stroke="#8b939b" stroke-width=".5"/>
+      <rect x="-25.6" y="-49.6" width="51.2" height="54.3" rx="9" fill="#14191f" stroke="#555d63" stroke-width=".9"/><rect x="-21.2" y="-38.6" width="42.4" height="38" rx="4.1" fill="#b9c4b0" stroke="#687363" stroke-width=".75"/>
+      <text x="0" y="-43.5" fill="#c9ced0" text-anchor="middle" font-size="3.2" font-weight="600">AIRTHINGS</text><path d="M-14 -41.6h6m4 0h6m4 0h6" stroke="#555b60" stroke-width="1.4" stroke-linecap="round"/>
+      <text x="0" y="2.1" fill="#aab2b5" text-anchor="middle" font-size="2.5">CORENTIUM HOME 2</text><g fill="none" stroke="#c4c8cb" stroke-width=".85"><circle r="6" cy="24"/><path d="M-3 26.2 0 20.9 3 26.2M-1.4 24h2.8"/></g>`;
+    }
+    return `<svg class="face airthings-front" viewBox="-90 -80 180 160" role="img" aria-label="${esc(name)}" data-at-code="${p.code}" data-at-finish="${p.finish}" data-at-shape="${p.shape}" data-at-view="front" data-at-report="missing">
+    <defs><radialGradient id="at-shell" cx=".28" cy=".18" r=".88"><stop stop-color="${faceHi}"/><stop offset=".72" stop-color="${black?'#303337':'#ecedef'}"/><stop offset="1" stop-color="${faceLo}"/></radialGradient><linearGradient id="at-home" x2="1" y2="1"><stop stop-color="#9da1a8"/><stop offset="1" stop-color="#686e77"/></linearGradient></defs>
+    <g class="at-body">${body}</g>
+    <!-- Separate symbolic HA data cue; not a physical lamp or hazard indicator. -->
+    <g class="at-ui" transform="translate(0 68)"><path d="M-20 0h40" stroke="#8b949d" stroke-width="1.6" opacity=".4"/><path class="at-cue" d="M-20 0h40" stroke="#37a5bf" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </svg>`;
+  };
 
   // visage : bouche selon le niveau (0 bon … 3 mauvais)
   const MOUTH = ['M-15 8 Q0 24 15 8', 'M-13 11 Q0 18 13 11', 'M-12 15 H12', 'M-14 19 Q0 4 14 19'];
@@ -151,6 +221,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       if (!(c.device && c.device.length) && !ORDER.some((k) => c[METRICS[k].opt])) throw new Error('At least one sensor is required (entity_co2, entity_pm25, entity_pm10, entity_voc, entity_nox, entity_co, ...)');
       this._c = { show_status: true, show_chart: true, show_sparklines: true, ...c };
+      const ap=airthingsProfile(c); this._airMapped=ap?ap.metrics.filter(k=>typeof c[METRICS[k].opt]==="string"&&c[METRICS[k].opt]):null;
       this._built = false; this._hist = null; this._histAt = 0; this._live = {}; this._spkCache = {};
       if (this._hass) this._render();
     }
@@ -163,6 +234,9 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
     _t(k) { return (T[this._lang()] || {})[k] ?? T.en[k] ?? k; }
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _st(id) { return id && this._hass.states[id]; }
+    _metricKeys() { return this._airMapped || ORDER; }
+    _airValue(k,id,s) { return airthingsProfile(this._c)?airthingsMeasurement(k,id,s):this._num(s); }
+    _dec(k,v,unit) { return airthingsProfile(this._c)&&["radon","radon_long_term"].includes(k)&&/^pci/i.test(String(unit))?2:dec(k,v); }
     _ok(s) { return !!s && !/^(unavailable|unknown)$/i.test(String(s.state)); }
     _num(s) { if (!this._ok(s)) return NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
     _more(id) { if (window.applianceMore) window.applianceMore(this, id); else if (id) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: id }, bubbles: true, composed: true })); }
@@ -217,21 +291,21 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
 
     // historique 24 h du recorder (toutes les entités en un appel, rafraîchi toutes les 10 min) + valeurs vues en direct
     _loadHist() {
-      const h = this._hass, ids = ORDER.map((k) => this._c[METRICS[k].opt]).filter(Boolean);
+      const h = this._hass, ids = this._metricKeys().map((k) => this._c[METRICS[k].opt]).filter(Boolean);
       if (!ids.length || this._histBusy || Date.now() - this._histAt < 10 * 60000 || !h || typeof h.callWS !== 'function') return;
       this._histBusy = true; this._histAt = Date.now();
       const end = Date.now(), start = end - 24 * 3600e3;
       h.callWS({ type: 'history/history_during_period', start_time: new Date(start).toISOString(), end_time: new Date(end).toISOString(), entity_ids: ids, minimal_response: true, no_attributes: true, significant_changes_only: false })
         .then((r) => {
           const out = {};
-          ids.forEach((id) => { out[id] = ((r && r[id]) || []).map((p) => ({ t: (p.lu ?? p.lc) * 1000, v: parseFloat(p.s) })).filter((p) => isFinite(p.v) && isFinite(p.t)); });
+          ids.forEach((id) => { out[id] = ((r && r[id]) || []).map((p) => ({ t: (p.lu ?? p.lc) * 1000, v: airthingsProfile(this._c)?strictAir(p.s):parseFloat(p.s) })).filter((p) => isFinite(p.v) && isFinite(p.t)); });
           this._hist = out;
         }).catch(() => { this._hist = null; })
         // l'historique vient d'arriver : les courbes des tuiles, dessinées vides en attendant, sont à refaire (#1051)
         .finally(() => { this._histBusy = false; this._spkCache = {}; if (this._hass) this._render(); });
     }
     _series(id) {
-      const now = Date.now(), cur = this._num(this._st(id)), L = (this._live[id] = this._live[id] || []);
+      const now = Date.now(), k=this._metricKeys().find(k=>this._c[METRICS[k].opt]===id),cur = this._airValue(k,id,this._st(id)), L = (this._live[id] = this._live[id] || []);
       if (isFinite(cur) && (!L.length || now - L[L.length - 1].t > 60000)) L.push({ t: now, v: cur });
       while (L.length && L[0].t < now - 24 * 3600e3) L.shift();
       const H = ((this._hist && this._hist[id]) || []).filter((p) => p.t >= now - 24 * 3600e3);
@@ -269,14 +343,14 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       this._ro.observe(this._card);
     }
 
-    _title() { return this._c.name || (USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
+    _title() { const ap=airthingsProfile(this._c); return this._c.name || (ap?'Airthings '+ap.name:USP.has(this._c.model) ? USP.title(this._c.model) : this._t('name')); }
 
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const tileHtml = (k) => `<div class="tile hide" data-k="${k}" role="button" tabindex="0"><div class="l"><ha-icon icon="${METRICS[k].icon}"></ha-icon><span></span></div><div class="v"></div><svg viewBox="0 0 100 22" preserveAspectRatio="none"></svg></div>`;
       root.innerHTML = `<style>${CSS}</style><ha-card><div class="aq-wrap">
         <div class="head"><div class="title" id="aqtitle"></div><div class="badge" id="aqbadge"></div></div>
-        <div class="hero">${USP.has(this._c.model) ? USP.svg(this._title()) : face(this._title())}<div class="sub" id="aqsub"></div><div class="hero-extra">${tileHtml('illuminance')}</div></div>
+        <div class="hero">${airthingsProfile(this._c)?airthingsFront(airthingsProfile(this._c),this._title()):USP.has(this._c.model) ? USP.svg(this._title()) : face(this._title())}<div class="sub" id="aqsub"></div><div class="hero-extra">${tileHtml('illuminance')}</div></div>
         <div class="tiles">${ORDER.filter((k) => k !== 'illuminance').map(tileHtml).join('')}</div>
         <div class="chart hide" id="aqchart"><div class="ct"><b id="aqct"></b><span class="cv" id="aqcv"></span></div><div id="aqcc"></div></div>
       </div></ha-card>`;
@@ -295,8 +369,9 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       if (c.show_chart !== false || c.show_sparklines !== false) this._loadHist();
-      const rows = ORDER.filter((k) => c[METRICS[k].opt]).map((k) => {
-        const id = c[METRICS[k].opt], s = this._st(id), v = this._num(s), lv = this._level(k, v, s);
+      const ap=airthingsProfile(c);
+      const rows = this._metricKeys().filter((k) => c[METRICS[k].opt]).map((k) => {
+        const id = c[METRICS[k].opt], s = this._st(id), v = this._airValue(k,id,s), lv = this._level(k, v, s);
         const u = s && s.attributes && s.attributes.unit_of_measurement;
         return { k, id, s, v, lv, M: METRICS[k], unit: u || (k === 'voc' && s ? 'index' : METRICS[k].unit) };
       });
@@ -306,14 +381,15 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       const worst = pol.reduce((a, x) => (!a || x.lv > a.lv ? x : a), null);
       const level = !live.length ? -1 : worst ? worst.lv : Math.max(...live.map((x) => x.lv));
       const lvC = Math.max(0, level);
-      card.className = `${level < 0 ? 'unavailable' : 'lv' + lvC}${c.animations === false ? ' noanim' : ''}`;
+      card.className = `${level < 0 ? 'unavailable' : 'lv' + lvC}${c.animations === false ? ' noanim' : ''}${ap?' airthings':''}`;
       r.getElementById('aqtitle').textContent = this._title();
-      const badge = r.getElementById('aqbadge'); badge.textContent = level < 0 ? this._t('unavailable') : this._t(LEVELS[lvC]); badge.style.display = c.show_status === false ? 'none' : '';
+      const badge = r.getElementById('aqbadge'); badge.textContent = ap ? (live.length ? `${live.length}/${rows.length}` : this._t('unavailable')) : level < 0 ? this._t('unavailable') : this._t(LEVELS[lvC]); badge.style.display = c.show_status === false ? 'none' : '';
       // anneau : remplissage = niveau (¼ → plein), visage et bouche
-      if (USP.has(c.model)) USP.draw(this, (Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id]), level < 0 && rows.some((x) => x.s && x.s.state === 'unknown') && !rows.some((x) => !x.s || x.s.state === 'unavailable') ? -2 : level);
+      if (ap) r.querySelector(".airthings-front").dataset.atReport=live.length===0?"missing":live.length<rows.length?"partial":"ready";
+      else if (USP.has(c.model)) USP.draw(this, (Array.isArray(c.indicators) ? c.indicators : []).map((id) => [id]), level < 0 && rows.some((x) => x.s && x.s.state === 'unknown') && !rows.some((x) => !x.s || x.s.state === 'unavailable') ? -2 : level);
       else r.getElementById('aqring').setAttribute('stroke-dasharray', `${(level < 0 ? 0 : (lvC + 1) / 4 * 414.7).toFixed(1)} 415`), r.getElementById('aqmouth').setAttribute('d', MOUTH[lvC]);
-      if (!USP.has(c.model)) r.getElementById('aqextra').innerHTML = lvC === 3 ? '<path d="M-26 -22 L-10 -17M26 -22 L10 -17" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>' : lvC === 2 ? '<path d="M30 -2 q4 7 0 11 q-4 -4 0 -11Z" fill="#6ab7ff"/>' : '';
-      r.getElementById('aqsub').textContent = level < 0 ? '' : lvC === 0 || !worst ? this._t('all_good') : `${this._t('main')} : ${this._l(worst.k)} ${this._fmt(worst.v, dec(worst.k, worst.v))} ${worst.unit}`;
+      if (!ap && !USP.has(c.model)) r.getElementById('aqextra').innerHTML = lvC === 3 ? '<path d="M-26 -22 L-10 -17M26 -22 L10 -17" stroke="#2b2f36" stroke-width="3" stroke-linecap="round"/>' : lvC === 2 ? '<path d="M30 -2 q4 7 0 11 q-4 -4 0 -11Z" fill="#6ab7ff"/>' : '';
+      r.getElementById('aqsub').textContent = ap ? '' : level < 0 ? '' : lvC === 0 || !worst ? this._t('all_good') : `${this._t('main')} : ${this._l(worst.k)} ${this._fmt(worst.v, dec(worst.k, worst.v))} ${worst.unit}`;
 
       // choix de la mesure du graphique : celle cliquée, sinon la pire, sinon la première
       if (!this._sel || !rows.find((x) => x.k === this._sel) || !this._userSel) this._sel = (worst || rows[0] || {}).k;
@@ -322,12 +398,12 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
         const el = r.querySelector(`.tile[data-k="${k}"]`), x = rows.find((y) => y.k === k);
         el.classList.toggle('hide', !x);
         if (!x) return;
-        el.style.setProperty('--tc', x.lv < 0 ? '#8a929a' : COL[x.lv]);
+        el.style.setProperty('--tc', x.lv < 0 ? '#8a929a' : ap&&k==='illuminance'&&!this._th(k,x.s)?'#617a8b':COL[x.lv]);
         el.classList.toggle('sel', this._sel === k && c.show_chart !== false);
         const ic = window.applianceIcon ? window.applianceIcon(c, k, METRICS[k].icon) : METRICS[k].icon;
         const ico = el.querySelector('.l ha-icon'); if (ico && ico.getAttribute('icon') !== ic) ico.setAttribute('icon', ic);
         el.querySelector('.l span').textContent = this._l(k);
-        const d = dec(k, x.v), small = document.createElement('small'); small.textContent = isFinite(x.v) ? x.unit : '';
+        const d = this._dec(k, x.v, x.unit), small = document.createElement('small'); small.textContent = isFinite(x.v) ? x.unit : '';
         el.querySelector('.v').replaceChildren(isFinite(x.v) ? this._fmt(x.v, d) : '--', small);
         const sv = el.querySelector('svg'); sv.style.display = c.show_sparklines === false ? 'none' : '';
         if (c.show_sparklines !== false) {
@@ -354,7 +430,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       if (!x || c.show_chart === false) return;
       const COL = ['var(--aq-c0)', 'var(--aq-c1)', 'var(--aq-c2)', 'var(--aq-c3)'];
       r.getElementById('aqct').textContent = `${this._l(x.k)} · ${this._t('last24')}`;
-      const cv = r.getElementById('aqcv'); cv.textContent = isFinite(x.v) ? `${this._fmt(x.v, dec(x.k, x.v))} ${x.unit}` : ''; box.style.setProperty('--tc', x.lv < 0 ? '#8a929a' : COL[x.lv]);
+      const cv = r.getElementById('aqcv'); cv.textContent = isFinite(x.v) ? `${this._fmt(x.v, this._dec(x.k, x.v, x.unit))} ${x.unit}` : ''; box.style.setProperty('--tc', x.lv < 0 ? '#8a929a' : airthingsProfile(c)&&x.k==='illuminance'&&!this._th(x.k,x.s)?'#617a8b':COL[x.lv]);
       const cc = r.getElementById('aqcc'), pts = this._series(x.id).filter((p) => isFinite(p.v));
       this._lastW = Math.round((this._card && this._card.clientWidth) || 0);
       if (USP.has(c.model)) { const w = cc.clientWidth || 320; box.classList.add('usp-chart'); box.style.setProperty('--uh', `${Math.round(115 * Math.min(1, w / 320))}px`); }
@@ -378,7 +454,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       }
       // axe du bas : -24 h, -12 h, maintenant
       [[0, '-24 h'], [.5, '-12 h'], [1, this._t('now')]].forEach(([f, lab]) => { g += `<text x="${(L + f * iw).toFixed(1)}" y="${H - 5}" text-anchor="${f === 0 ? 'start' : f === 1 ? 'end' : 'middle'}" font-size="9" fill="var(--secondary-text-color)">${esc(lab)}</text>`; });
-      [lo, hi].forEach((v) => { if (!th) g += `<text x="${L - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--secondary-text-color)">${this._fmt(v, hi - lo < 5 ? Math.max(1, dec(x.k, v)) : dec(x.k, v))}</text>`; });
+      [lo, hi].forEach((v) => { if (!th) g += `<text x="${L - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--secondary-text-color)">${this._fmt(v, hi - lo < 5 ? Math.max(1, this._dec(x.k, v, x.unit)) : this._dec(x.k, v, x.unit))}</text>`; });
       const path = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.t).toFixed(1)} ${Y(p.v).toFixed(1)}`).join('');
       const col = x.lv < 0 ? '#8a929a' : COL[x.lv];
       g += `<path d="${path}L${X(pts[pts.length - 1].t).toFixed(1)} ${Y(lo).toFixed(1)}L${X(pts[0].t).toFixed(1)} ${Y(lo).toFixed(1)}Z" fill="${col}" opacity=".16"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -392,7 +468,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
         let best = pts[0]; for (const p of pts) if (Math.abs(p.t - t) < Math.abs(best.t - t)) best = p;
         cur.style.display = ''; cur.setAttribute('transform', `translate(${X(best.t).toFixed(1)} 0)`); cur.querySelector('circle').setAttribute('cy', Y(best.v).toFixed(1));
         const hhmm = window.applianceClock(this._hass, new Date(best.t), this._locale(true));
-        vEl.textContent = `${this._fmt(best.v, dec(x.k, best.v))} ${x.unit} · ${hhmm}`;
+        vEl.textContent = `${this._fmt(best.v, this._dec(x.k, best.v, x.unit))} ${x.unit} · ${hhmm}`;
       };
       const leave = () => { cur.style.display = 'none'; vEl.textContent = base; };
       hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move); hit.addEventListener('pointerleave', leave);
@@ -424,7 +500,7 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr.model_face }, ...USP.options('unifi_air_quality')] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr.model_face }, ...USP.options('unifi_air_quality'), ...airthingsOptions()] } } },
         ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
         ...PRIMARY_ED.map((k) => ent(METRICS[k].opt)),
         { type: 'expandable', name: '', title: moreTitle, flatten: true, schema: EXTRA_ED.map((k) => ent(METRICS[k].opt)) },
