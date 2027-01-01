@@ -74,6 +74,114 @@ svg.tb{display:block;flex:none;height:calc(210px * var(--illus-scale,1));width:a
 @keyframes tbwave{0%{opacity:.9;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
 `;
 
+  // Explicit cosmetic choices: BLE reports a family identifier, never the finish.
+  // Fronts are original vector renderings of OEM product photography (see docs).
+  const NT = {"en":{"name":"Cat flap","mode_unlocked":"Open","mode_locked_all":"Locked","mode_locked_in":"In only","mode_locked_out":"Out only","mode_curfew":"Curfew","mode_unknown":"Unknown","mode_unavailable":"Unavailable","curfew":"Curfew","inside":"Inside","outside":"Outside","unknown":"Unknown","went_in":"{n} came in","went_out":"{n} went out","intruder_detail":"Unknown animal at the flap","battery_low":"Low battery: replace the batteries","battery":"Battery","since":"Last pass","on":"On","off":"Off","low":"Low","ok":"OK"},"cs":{"name":"Kočičí dvířka","mode_unlocked":"Otevřeno","mode_locked_all":"Zamčeno","mode_locked_in":"Pouze dovnitř","mode_locked_out":"Pouze ven","mode_curfew":"Zákaz vycházení","mode_unknown":"Neznámé","mode_unavailable":"Nedostupné","curfew":"Zákaz vycházení","inside":"Uvnitř","outside":"Venku","unknown":"Neznámé","went_in":"{n} vstoupil(a)","went_out":"{n} vyšel(a)","intruder_detail":"Neznámé zvíře u dvířek","battery_low":"Slabá baterie: vyměňte baterie","battery":"Baterie","since":"Poslední průchod","on":"Zapnuto","off":"Vypnuto","low":"Slabá","ok":"OK"},"da":{"name":"Kattelem","mode_unlocked":"Åben","mode_locked_all":"Låst","mode_locked_in":"Kun ind","mode_locked_out":"Kun ud","mode_curfew":"Udgangsforbud","mode_unknown":"Ukendt","mode_unavailable":"Utilgængelig","curfew":"Udgangsforbud","inside":"Inde","outside":"Ude","unknown":"Ukendt","went_in":"{n} kom ind","went_out":"{n} gik ud","intruder_detail":"Ukendt dyr ved lemmen","battery_low":"Lavt batteri: skift batterierne","battery":"Batteri","since":"Seneste passage","on":"Til","off":"Fra","low":"Lav","ok":"OK"},"de":{"name":"Katzenklappe","mode_unlocked":"Offen","mode_locked_all":"Gesperrt","mode_locked_in":"Nur rein","mode_locked_out":"Nur raus","mode_curfew":"Ausgangssperre","mode_unknown":"Unbekannt","mode_unavailable":"Nicht verfügbar","curfew":"Ausgangssperre","inside":"Drinnen","outside":"Draußen","unknown":"Unbekannt","went_in":"{n} ist reingekommen","went_out":"{n} ist rausgegangen","intruder_detail":"Fremdes Tier an der Klappe","battery_low":"Batterie schwach: bitte wechseln","battery":"Batterie","since":"Letzter Durchgang","on":"An","off":"Aus","low":"Schwach","ok":"OK"},"es":{"name":"Gatera","mode_unlocked":"Abierta","mode_locked_all":"Bloqueada","mode_locked_in":"Solo entrada","mode_locked_out":"Solo salida","mode_curfew":"Toque de queda","mode_unknown":"Desconocido","mode_unavailable":"No disponible","curfew":"Toque de queda","inside":"Dentro","outside":"Fuera","unknown":"Desconocido","went_in":"{n} ha entrado","went_out":"{n} ha salido","intruder_detail":"Animal desconocido en la gatera","battery_low":"Batería baja: cambia las pilas","battery":"Batería","since":"Último paso","on":"Activado","off":"Desactivado","low":"Baja","ok":"OK"},"fr":{"name":"Chatière","mode_unlocked":"Ouverte","mode_locked_all":"Verrouillée","mode_locked_in":"Entrée seule","mode_locked_out":"Sortie seule","mode_curfew":"Couvre-feu","mode_unknown":"Inconnu","mode_unavailable":"Indisponible","curfew":"Couvre-feu","inside":"Dedans","outside":"Dehors","unknown":"Inconnu","went_in":"{n} est rentré","went_out":"{n} est sorti","intruder_detail":"Animal inconnu devant la chatière","battery_low":"Piles faibles : à remplacer","battery":"Piles","since":"Dernier passage","on":"Actif","off":"Inactif","low":"Faible","ok":"OK"},"hu":{"name":"Macskaajtó","mode_unlocked":"Nyitva","mode_locked_all":"Zárva","mode_locked_in":"Csak be","mode_locked_out":"Csak ki","mode_curfew":"Éjszakai zárás","mode_unknown":"Ismeretlen","mode_unavailable":"Nem elérhető","curfew":"Éjszakai zárás","inside":"Bent","outside":"Kint","unknown":"Ismeretlen","went_in":"{n} bejött","went_out":"{n} kiment","intruder_detail":"Ismeretlen állat az ajtónál","battery_low":"Alacsony akkuszint: cseréld az elemeket","battery":"Akkumulátor","since":"Utolsó átjárás","on":"Be","off":"Ki","low":"Alacsony","ok":"OK"},"it":{"name":"Gattaiola","mode_unlocked":"Aperta","mode_locked_all":"Bloccata","mode_locked_in":"Solo entrata","mode_locked_out":"Solo uscita","mode_curfew":"Coprifuoco","mode_unknown":"Sconosciuto","mode_unavailable":"Non disponibile","curfew":"Coprifuoco","inside":"Dentro","outside":"Fuori","unknown":"Sconosciuto","went_in":"{n} è rientrato","went_out":"{n} è uscito","intruder_detail":"Animale sconosciuto alla gattaiola","battery_low":"Batterie scariche: sostituirle","battery":"Batterie","since":"Ultimo passaggio","on":"Attivo","off":"Spento","low":"Scarica","ok":"OK"},"nb":{"name":"Katteluke","mode_unlocked":"Åpen","mode_locked_all":"Låst","mode_locked_in":"Bare inn","mode_locked_out":"Bare ut","mode_curfew":"Portforbud","mode_unknown":"Ukjent","mode_unavailable":"Utilgjengelig","curfew":"Portforbud","inside":"Inne","outside":"Ute","unknown":"Ukjent","went_in":"{n} kom inn","went_out":"{n} gikk ut","intruder_detail":"Ukjent dyr ved luken","battery_low":"Lavt batteri: bytt batteriene","battery":"Batteri","since":"Siste passering","on":"På","off":"Av","low":"Lav","ok":"OK"},"nl":{"name":"Kattenluik","mode_unlocked":"Open","mode_locked_all":"Vergrendeld","mode_locked_in":"Alleen in","mode_locked_out":"Alleen uit","mode_curfew":"Avondklok","mode_unknown":"Onbekend","mode_unavailable":"Niet beschikbaar","curfew":"Avondklok","inside":"Binnen","outside":"Buiten","unknown":"Onbekend","went_in":"{n} is binnengekomen","went_out":"{n} is naar buiten gegaan","intruder_detail":"Onbekend dier bij het luik","battery_low":"Batterij bijna leeg: vervangen","battery":"Batterij","since":"Laatste doorgang","on":"Aan","off":"Uit","low":"Laag","ok":"OK"},"pl":{"name":"Klapka dla kota","mode_unlocked":"Otwarta","mode_locked_all":"Zamknięty","mode_locked_in":"Tylko wejście","mode_locked_out":"Tylko wyjście","mode_curfew":"Godzina policyjna","mode_unknown":"Nieznany","mode_unavailable":"Niedostępny","curfew":"Godzina policyjna","inside":"W środku","outside":"Na zewnątrz","unknown":"Nieznany","went_in":"{n} wszedł","went_out":"{n} wyszedł","intruder_detail":"Nieznane zwierzę przy klapce","battery_low":"Niski poziom baterii: wymień baterie","battery":"Bateria","since":"Ostatnie przejście","on":"Wł.","off":"Wył.","low":"Niski","ok":"OK"},"pt-BR":{"name":"Portinhola para gatos","mode_unlocked":"Aberta","mode_locked_all":"Trancada","mode_locked_in":"Só entrada","mode_locked_out":"Só saída","mode_curfew":"Horário de recolher","mode_unknown":"Desconhecido","mode_unavailable":"Indisponível","curfew":"Horário de recolher","inside":"Dentro de casa","outside":"Fora de casa","unknown":"Desconhecido","went_in":"{n} entrou","went_out":"{n} saiu","intruder_detail":"Animal desconhecido na portinhola","battery_low":"Bateria fraca: substitua as pilhas","battery":"Bateria","since":"Última passagem","on":"Ligado","off":"Desligado","low":"Baixo","ok":"OK"},"pt-PT":{"name":"Portinhola para gatos","mode_unlocked":"Aberta","mode_locked_all":"Trancada","mode_locked_in":"Só entrada","mode_locked_out":"Só saída","mode_curfew":"Horário de recolher","mode_unknown":"Desconhecido","mode_unavailable":"Indisponível","curfew":"Horário de recolher","inside":"No interior","outside":"Exterior","unknown":"Desconhecido","went_in":"{n} entrou","went_out":"{n} saiu","intruder_detail":"Animal desconhecido na portinhola","battery_low":"Bateria fraca: substitua as pilhas","battery":"Bateria","since":"Última passagem","on":"Ligado","off":"Desligado","low":"Baixo","ok":"OK"},"ro":{"name":"Ușiță pentru pisici","mode_unlocked":"Deschis","mode_locked_all":"Blocat","mode_locked_in":"Doar intrare","mode_locked_out":"Doar ieșire","mode_curfew":"Restricție orară","mode_unknown":"Necunoscut","mode_unavailable":"Indisponibil","curfew":"Restricție orară","inside":"Înăuntru","outside":"Afară","unknown":"Necunoscut","went_in":"{n} a intrat","went_out":"{n} a ieșit","intruder_detail":"Animal necunoscut la ușiță","battery_low":"Baterie descărcată: schimbă bateriile","battery":"Baterie","since":"Ultima trecere","on":"Pornit","off":"Oprit","low":"Scăzută","ok":"OK"},"ru":{"name":"Дверца для кошки","mode_unlocked":"Открыта","mode_locked_all":"Заблокирована","mode_locked_in":"Только вход","mode_locked_out":"Только выход","mode_curfew":"Ночной режим","mode_unknown":"Неизвестно","mode_unavailable":"Недоступно","curfew":"Ночной режим","inside":"Внутри","outside":"Снаружи","unknown":"Неизвестно","went_in":"{n} вошёл","went_out":"{n} вышел","intruder_detail":"Чужое животное у дверцы","battery_low":"Батарея разряжена: замените батарейки","battery":"Батарея","since":"Последний проход","on":"Вкл","off":"Выкл","low":"Низкий","ok":"ОК"},"sr":{"name":"Вратанца за мачке","mode_unlocked":"Отворено","mode_locked_all":"Закључано","mode_locked_in":"Само улаз","mode_locked_out":"Само излаз","mode_curfew":"Забрана изласка","mode_unknown":"Непознато","mode_unavailable":"Недоступно","curfew":"Забрана изласка","inside":"Унутра","outside":"Напољу","unknown":"Непознато","went_in":"{n}: улазак","went_out":"{n}: излазак","intruder_detail":"Непозната животиња код вратанаца","battery_low":"Слаба батерија: замените батерије","battery":"Батерија","since":"Последњи пролазак","on":"Укључено","off":"Искључено","low":"Слабо","ok":"OK"},"sr-Latn":{"name":"Vratanca za mačke","mode_unlocked":"Otvoreno","mode_locked_all":"Zaključano","mode_locked_in":"Samo ulaz","mode_locked_out":"Samo izlaz","mode_curfew":"Zabrana izlaska","mode_unknown":"Nepoznato","mode_unavailable":"Nedostupno","curfew":"Zabrana izlaska","inside":"Unutra","outside":"Napolju","unknown":"Nepoznato","went_in":"{n}: ulazak","went_out":"{n}: izlazak","intruder_detail":"Nepoznata životinja kod vratanaca","battery_low":"Slaba baterija: zamenite baterije","battery":"Baterija","since":"Poslednji prolazak","on":"Uključeno","off":"Isključeno","low":"Slabo","ok":"OK"},"sv":{"name":"Kattlucka","mode_unlocked":"Öppen","mode_locked_all":"Låst","mode_locked_in":"Endast in","mode_locked_out":"Endast ut","mode_curfew":"Utegångsförbud","mode_unknown":"Okänd","mode_unavailable":"Otillgänglig","curfew":"Utegångsförbud","inside":"Inne","outside":"Ute","unknown":"Okänd","went_in":"{n} kom in","went_out":"{n} gick ut","intruder_detail":"Okänt djur vid luckan","battery_low":"Lågt batteri: byt batterierna","battery":"Batteri","since":"Senaste passage","on":"På","off":"Av","low":"Låg","ok":"OK"},"tr":{"name":"Kedi kapısı","mode_unlocked":"Açık","mode_locked_all":"Kilitli","mode_locked_in":"Sadece içeri","mode_locked_out":"Sadece dışarı","mode_curfew":"Gece sınırı","mode_unknown":"Bilinmiyor","mode_unavailable":"Kullanılamıyor","curfew":"Gece sınırı","inside":"İçeride","outside":"Dışarıda","unknown":"Bilinmiyor","went_in":"{n} içeri girdi","went_out":"{n} dışarı çıktı","intruder_detail":"Kapıda bilinmeyen hayvan","battery_low":"Düşük pil: pilleri değiştirin","battery":"Pil","since":"Son geçiş","on":"Açık","off":"Kapalı","low":"Düşük","ok":"Tamam"},"uk":{"name":"Котячий лаз","mode_unlocked":"Відчинено","mode_locked_all":"Зачинено","mode_locked_in":"Лише всередину","mode_locked_out":"Лише назовні","mode_curfew":"Комендантська година","mode_unknown":"Невідомо","mode_unavailable":"Недоступно","curfew":"Комендантська година","inside":"Всередині","outside":"Надворі","unknown":"Невідомо","went_in":"{n} зайшов","went_out":"{n} вийшов","intruder_detail":"Невідома тварина біля лазу","battery_low":"Низький заряд: замініть батарейки","battery":"Батарея","since":"Останній прохід","on":"Увімк.","off":"Вимк.","low":"Низький","ok":"ОК"}};
+  const NATIVE = Object.freeze(Object.assign(Object.create(null), Object.fromEntries([
+    ['io4','iO Series 4',[
+      ['matte_black','Matte Black','#343a40','#777e84','#161a20','dark'],
+      ['matte_white','Matte White','#f0f1f0','#fff','#aeb5b9','light'],
+      ['light_blue','Light Blue','#adbfd0','#e8eff9','#6a859e','light'],
+      ['lavender','Lavender','#c4b6d5','#f4ebff','#9687aa','light']]],
+    ['io5','iO Series 5',[
+      ['matte_black','Matte Black','#303337','#6e7379','#171b20','dark'],
+      ['white','White','#f1f1ef','#fff','#aeb5b9','light'],
+      ['grayish_blue','Grayish Blue','#849ab2','#c7d8ea','#536e89','dark'],
+      ['pink','Pink','#e1b7c1','#ffe6ee','#b78095','dark']]],
+    ['io6','iO Series 6',[
+      ['black_lava','Black Lava','#25292d','#71787c','#121519','dark'],
+      ['grey_opal','Grey Opal','#c1c3c5','#f0f1f1','#88919a','light'],
+      ['pink_sand','Pink Sand','#d5b7b4','#fbe5e1','#a98587','light']]],
+    ['io7','iO Series 7',[
+      ['black_onyx','Black Onyx','#24282c','#70767c','#101215','dark'],
+      ['white_alabaster','White Alabaster','#e6e7e4','#fff','#adb2b3','light']]],
+    ['io8','iO Series 8',[
+      ['black_onyx','Black Onyx','#24282c','#6b727a','#101215','dark'],
+      ['white_alabaster','White Alabaster','#e6e7e4','#fff','#adb2b3','light'],
+      ['violet_ametrine','Violet Ametrine','#80708d','#c9b5d4','#51425f','dark']]],
+    ['io9','iO Series 9',[
+      ['black_onyx','Black Onyx','#24282c','#6b737a','#101215','dark'],
+      ['white_alabaster','White Alabaster','#e6e7e4','#fff','#adb2b3','light'],
+      ['rose_quartz','Rose Quartz','#b77e87','#eec1c7','#81525e','light'],
+      ['aqua_marine','Aqua Marine','#409b9f','#9bd5d7','#28696f','dark'],
+      ['sapphire_blue','Sapphire Blue','#314b73','#7895bc','#192d4d','dark']]],
+    ['io10','iO Series 10',[
+      ['cosmic_black','Cosmic Black','#292e33','#747c84','#11151a','dark','speckle'],
+      ['stardust_white','Stardust White','#eceeea','#fff','#afb5b6','light','speckle'],
+      ['lunar_gold','Lunar Gold','#c4ad89','#f6e4bd','#88734f','dark','metal'],
+      ['eclipse_gold','Eclipse Gold','#c1ac86','#ffeece','#8c7555','light','metal']]],
+    ['genius_8000','Genius 8000',[
+      ['white','White','#ebefed','#fff','#a7b0b0','light']]],
+    ['genius_9000','Genius 9000',[
+      ['black','Black','#252a2f','#72777e','#11151a','dark'],
+      ['white','White','#ebefed','#fff','#a7b0b0','light'],
+      ['rose_gold','Rose Gold','#ebefed','#fff','#a7b0b0','light','rose-panel']]],
+    ['genius_x','Genius X',[
+      ['black','Black','#252a2f','#72777e','#11151a','dark'],
+      ['white','White','#ebefed','#fff','#a7b0b0','light']]],
+  ].flatMap(([series, label, finishes]) => finishes.map(([finish, colour, body, light, edge, head, texture]) => [
+    'oralb_' + series + '_' + finish, { series, label: 'Oral-B ' + label + ' · ' + colour, finish, colour, body, light, edge, head, texture }
+  ])))));
+  const NENT = ['entity_state','entity_battery','entity_time'];
+  const NTILES = TILES.slice(0,2);
+  const NATIVE_CSS = `
+ha-card.tb-native{container-type:inline-size;padding:12px;--tb-status:var(--secondary-text-color,#82929f)}
+.tb-native.brushing{--tb-status:var(--appliance-ok-color,#27a75d)}
+.tb-native.charging{--tb-status:var(--appliance-cold-color,#238edf)}
+.tb-native .badge{background:color-mix(in srgb,var(--tb-status) 13%,transparent);color:var(--tb-status);max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.tb-native .title{font-size:13px;min-width:min(100%,8em);-webkit-line-clamp:3}
+.tb-native .body{display:grid;grid-template-columns:minmax(66px,37%) minmax(0,1fr);gap:4px 10px;margin-top:8px;align-items:center}
+.tb-native svg.tb{height:calc(228px * var(--illus-scale,1));width:100%;max-width:100%;overflow:visible;cursor:default}
+.tb-native .native-metrics{display:grid;gap:8px;min-width:0}
+.tb-native .native-tile{background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:11px;padding:9px 8px;min-width:0;cursor:pointer}
+.tb-native .native-label{font-size:11px;color:var(--secondary-text-color);white-space:normal;overflow-wrap:anywhere}
+.tb-native .native-value{font-size:22px;font-weight:650;line-height:1.4;color:var(--primary-text-color);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tb-native .native-track{height:5px;border-radius:4px;background:var(--secondary-background-color,rgba(127,127,127,.2));overflow:hidden;margin-top:5px}
+.tb-native .native-track i{display:block;height:100%;border-radius:4px;background:var(--tb-status)}
+.tb-native .native-mark{fill:var(--tb-status);stroke:var(--tb-status)}
+.tb-native .native-pulse{fill:none;stroke:var(--tb-status);stroke-width:1.5;opacity:.25;transform-box:fill-box;transform-origin:center}
+.tb-native.brushing .native-pulse,.tb-native.charging .native-pulse{animation:tbNativePulse 1.8s ease-in-out infinite}
+.tb-native .native-detail{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--secondary-text-color);min-width:0}
+.tb-native .native-detail span{overflow-wrap:anywhere}
+.tb-native [hidden]{display:none!important}
+@container(max-width:170px){.tb-native .body{grid-template-columns:1fr;gap:6px}.tb-native svg.tb{height:calc(180px * var(--illus-scale,1))}.tb-native .native-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.tb-native .native-tile{padding:6px 4px}.tb-native .native-value{font-size:16px}.tb-native .native-label{font-size:10px}}
+@keyframes tbNativePulse{0%,100%{transform:scale(.85);opacity:.2}50%{transform:scale(1.55);opacity:.7}}
+@media(prefers-reduced-motion:reduce){.tb-native *{animation:none!important;transition:none!important}}
+`;
+  // OEM handle geometry: iO4 elongated pale control insert; iO5 isolated mode indicator
+  // stack; iO6–10 screen capsule (kept dark, since HA does not report screen contents).
+  // Genius X has a broader handle, physical two-button insert and vertical LEDs.
+  const nativeSVG = (key, m) => {
+    const esc = window.applianceEsc, isG = m.series.startsWith('genius_'), is4 = m.series === 'io4', is5 = m.series === 'io5', bright = m.head === 'light';
+    const headBase = bright ? '#e9efed' : '#333b40', headEdge = bright ? '#a9b5ba' : '#192029';
+    const bodyPath = isG ? 'M38 108 Q35 114 34 134 L33 266 Q33 282 45 285 H65 Q77 282 77 266 L76 134 Q75 114 72 108 Z' : 'M43 111 Q37 118 36 139 L37 263 Q37 283 47 287 Q55 290 65 286 Q74 282 74 263 L75 139 Q74 119 67 111 Z';
+    const speckles = m.texture === 'speckle' ? Array.from({length:44},(_,i)=>`<circle cx="${42+(i*17)%29}" cy="${126+(i*41)%151}" r="${.18+(i%4)*.18}" fill="${bright?'#87939b':'#c1c9cf'}" opacity="${.13+(i%3)*.10}"/>`).join('') : '';
+    const panel = isG ? `${m.texture==='rose-panel'?'<rect x="41" y="120" width="28" height="142" rx="14" fill="#c18575" stroke="#9f6156" stroke-width=".65"/>':`<rect x="39.5" y="118" width="31" height="147" rx="15" fill="${bright?'#e0e5e5':'#292d32'}" stroke="${m.edge}" stroke-width=".65"/>`}<rect x="43" y="121" width="24" height="74" rx="12" fill="${bright?'#d1d6d8':'#161b21'}" stroke="${m.edge}" stroke-width=".6"/><circle cx="55" cy="142" r="8" fill="none" stroke="${bright?'#869398':'#6a737c'}" stroke-width="1"/><circle cx="55" cy="176" r="7" fill="none" stroke="${bright?'#869398':'#6a737c'}" stroke-width="1"/>` :
+      is4 ? '<rect x="48" y="130" width="14" height="61" rx="7" fill="#e5e8e8" stroke="#9ca4a7" stroke-width=".5"/><circle cx="55" cy="143" r="4.2" fill="#f9fbfb" stroke="#9fa7a9" stroke-width=".45"/><circle cx="55" cy="178" r="3.5" fill="#cfd6d8"/>' :
+      is5 ? `<rect x="48" y="130" width="14" height="83" rx="7" fill="#22272c" stroke="${m.edge}" stroke-width=".5"/><circle cx="55" cy="141" r="5.5" fill="none" stroke="#a3a9af" stroke-width="1"/><circle cx="55" cy="202" r="4" fill="none" stroke="#a3a9af" stroke-width=".8"/>` :
+      '<rect x="46" y="127" width="18" height="83" rx="9" fill="#11151a" stroke="#49515b" stroke-width=".65"/><rect x="49" y="156" width="12" height="27" rx="4" fill="#161c24"/><circle cx="55" cy="140" r="5.5" fill="none" stroke="#626c75" stroke-width="1"/><circle cx="55" cy="197" r="4" fill="none" stroke="#626c75" stroke-width=".8"/>';
+    const icons = isG ? [205,216,227,238,249] : is5 ? [157,165,173,181,189] : [];
+    const powerY = isG?142:is4?143: is5?141:140;
+    const bristles = Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<ellipse cx="${(55+7.8*Math.cos(a)).toFixed(2)}" cy="${(23+8.3*Math.sin(a)).toFixed(2)}" rx="2.35" ry="2.9" transform="rotate(${i*30} ${(55+7.8*Math.cos(a)).toFixed(2)} ${(23+8.3*Math.sin(a)).toFixed(2)})" fill="${i%3===0?'#4ba8a2':i%3===1?'#dce9ee':'#3974a5'}"/>`;}).join('');
+    return `<svg class="tb" data-model="${esc(key)}" data-view="front" data-finish="${esc(m.finish)}" viewBox="0 0 110 310" role="img" aria-label="${esc(m.label)}">
+      <defs><linearGradient id="tbn-body"><stop stop-color="${m.edge}"/><stop offset=".20" stop-color="${m.body}"/><stop offset=".48" stop-color="${m.light}"/><stop offset=".69" stop-color="${m.body}"/><stop offset="1" stop-color="${m.edge}"/></linearGradient>
+      <linearGradient id="tbn-neck"><stop stop-color="${headEdge}"/><stop offset=".46" stop-color="${headBase}"/><stop offset="1" stop-color="${headEdge}"/></linearGradient>
+      <radialGradient id="tbn-shadow"><stop stop-color="#1f2937" stop-opacity=".24"/><stop offset="1" stop-color="#1f2937" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="55" cy="293" rx="30" ry="6" fill="url(#tbn-shadow)"/>
+      <path d="M48 30 Q49 52 48 69 L44 101 Q43 107 40 112 L70 112 Q67 107 66 101 L62 69 Q61 52 62 30 Z" fill="url(#tbn-neck)" stroke="${headEdge}" stroke-width=".6"/>
+      <path d="M50 42 L50 70 L47 98" stroke="#ffffff" stroke-opacity=".2" stroke-width="1.5" fill="none"/>
+      <ellipse cx="55" cy="23" rx="11.7" ry="12.3" fill="${headBase}" stroke="${headEdge}" stroke-width=".7"/><ellipse cx="55" cy="23" rx="10.1" ry="10.8" fill="#a9d0d9"/>${bristles}<ellipse cx="55" cy="23" rx="3.1" ry="4" fill="#e7f0ec"/><circle cx="55" cy="23" r="1.9" fill="#417eab"/>
+      <path d="${bodyPath}" fill="url(#tbn-body)" stroke="${m.edge}" stroke-width=".8"/><path d="M41 141 L42 258 Q42 277 47 281" fill="none" stroke="#ffffff" stroke-opacity=".20" stroke-width=".8"/>
+      ${speckles}<rect x="40.5" y="108" width="29" height="5" rx="2.1" fill="${m.texture==='metal'?'#b9a478':'#c8cdcd'}" stroke="${m.edge}" stroke-width=".45"/>
+      ${panel}<path d="M55 ${powerY-3} V${powerY} M52.7 ${powerY-1.8} A3 3 0 1 0 57.3 ${powerY-1.8}" stroke="${is4?'#838e91':'#a4afb5'}" fill="none" stroke-width=".65" stroke-linecap="round"/>
+      ${icons.map((y,i)=>`<circle cx="55" cy="${y}" r="1.7" fill="none" stroke="#8a999f" stroke-opacity=".7" stroke-width=".7"/><path d="M53.2 ${y}h3.6" stroke="#a1adb2" stroke-width=".5"/>`).join('')}
+      <ellipse cx="55" cy="263" rx="7.1" ry="2.8" fill="none" stroke="${bright?'#869397':'#c3c7c9'}" stroke-width=".6"/><text x="55" y="264.2" font-size="3.2" text-anchor="middle" fill="${bright?'#68777c':'#c3c7c9'}">Oral-B</text>
+      ${isG?'':`<text x="55" y="274" font-size="6" font-weight="600" text-anchor="middle" fill="${bright?'#788589':'#c0c7cc'}">iO</text>`}
+      <path d="M45 284 Q55 286 65 284" fill="none" stroke="${m.edge}" stroke-width=".6"/>
+      <g aria-hidden="true"><circle class="native-pulse" cx="55" cy="303" r="4.1"/><circle class="native-mark" cx="55" cy="303" r="2.3"/></g>
+    </svg>`;
+  };
+
   // dessin de la brosse et du socle (viewBox 230 × 1054)
   const DRAW = `<ellipse class="d-ch" cx="115" cy="1018" rx="106" ry="32"/><rect class="d-ch" x="9" y="980" width="212" height="40" stroke="none"/>
     <ellipse class="d-ch2" cx="115" cy="980" rx="106" ry="26"/>
@@ -116,6 +224,10 @@ svg.tb{display:block;flex:none;height:calc(210px * var(--illus-scale,1));width:a
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       if (window.applianceSize) window.applianceSize(this, c);
       this._c = { target_seconds: 120, show_status: true, ...Object.fromEntries(TILES.map(([k, , , o]) => [o, k !== 'signal'])), ...c };
+      if (NATIVE[this._c.model]) {
+        // The model-specific cards are read-only. Legacy generic configuration is preserved.
+        this._c = {...this._c, extra_controls: [], extra_tiles: [], tap_action: undefined, hold_action: undefined, double_tap_action: undefined};
+      }
       this._built = false; this._reg = null; this._ids = null;
       if (this._hass) this._render();
     }
@@ -134,6 +246,7 @@ svg.tb{display:block;flex:none;height:calc(210px * var(--illus-scale,1));width:a
 
     /* Entités : celles de la config, complétées par celles du même appareil Oral-B */
     _resolve() {
+      if (NATIVE[this._c.model]) return this._resolveNative();
       const h = this._hass, reg = h.entities || {};
       if (this._ids && this._reg === reg) return;
       this._reg = reg;
@@ -154,6 +267,82 @@ svg.tb{display:block;flex:none;height:calc(210px * var(--illus-scale,1));width:a
       this._ids = ids;
       this._watch = { ...ids };
     }
+    _resolveNative() {
+      const h = this._hass, c = this._c, reg = h.entities || {};
+      const all = Object.values(reg).filter(e=>e.platform === PLATFORM && e.device_id && e.entity_id?.startsWith('sensor.'));
+      const explicit = NENT.filter(k=>typeof c[k]==='string' && c[k].startsWith('sensor.')).map(k=>c[k]);
+      const devices = new Set(explicit.map(id=>all.find(e=>e.entity_id===id)?.device_id).filter(Boolean));
+      let dev = c.device || (devices.size===1 ? [...devices][0] : undefined);
+      if (!dev && !explicit.length && !NENT.some(k=>Object.prototype.hasOwnProperty.call(c,k))) {
+        const candidates = [...new Set(all.filter(e=>e.translation_key===KEYS.entity_state).map(e=>e.device_id))];
+        if (candidates.length===1) dev=candidates[0];
+      }
+      const scoped = all.filter(e=>e.device_id===dev);
+      const findUnique = f=>{const matches=scoped.filter(f);return matches.length===1?matches[0].entity_id:undefined;};
+      const ids = {};
+      for (const k of NENT) {
+        if (Object.prototype.hasOwnProperty.call(c,k)) { ids[k] = typeof c[k]==='string' && c[k].startsWith('sensor.') ? c[k] : undefined; continue; }
+        if (k==='entity_state') ids[k]=findUnique(e=>e.translation_key===KEYS.entity_state);
+        if (k==='entity_battery') ids[k]=findUnique(e=>h.states[e.entity_id]?.attributes?.device_class==='battery');
+        if (k==='entity_time') ids[k]=findUnique(e=>e.translation_key==='time') || findUnique(e=>h.states[e.entity_id]?.attributes?.device_class==='duration');
+      }
+      if (!this._ids || NENT.some(k=>this._ids[k]!==ids[k])) {this._ids=ids;this._watch={...ids};}
+      this._reg=reg;
+    }
+    _nativeStatus() {
+      const s=this._s('entity_state'), v=this._v('entity_state').toLowerCase();
+      const t=(key)=>NT[this._lang(NT)]?.[key] ?? NT.en[key] ?? key;
+      if (s?.attributes?.assumed_state === true || !s || !v || v==='unknown') {
+        return ['unknown',v==='unavailable' || s?.state==='unavailable' ? t('mode_unavailable') : t('mode_unknown')];
+      }
+      if (v==='running') return ['brushing', this._l('brushing')];
+      if (v==='charging') return ['charging', this._l('charging')];
+      if (v==='idle') return ['idle',this._l('idle')];
+      if (v==='off') return ['off',this._l('off')];
+      if (v==='sleeping' || v==='transport') return ['standby',this._l('standby')];
+      return ['other',this._txt('entity_state') || t('mode_unknown')];
+    }
+    _nativeValue(k) {
+      const s=this._s(k), v=this._v(k);
+      if (!s || s.attributes?.assumed_state===true || !/^-?[0-9]+(?:[.][0-9]+)?$/.test(v)) return NaN;
+      const n=Number(v), unit=s.attributes?.unit_of_measurement;
+      if (!Number.isFinite(n) || n<0) return NaN;
+      if (k==='entity_battery') return n<=100 && unit==='%' ? n : NaN;
+      const factor={s:1,min:60,h:3600}[unit];
+      const seconds=factor*n;
+      return Number.isSafeInteger(Math.round(seconds))?seconds:NaN;
+    }
+    _buildNative(m) {
+      const c=this._c, root=this.shadowRoot || this.attachShadow({mode:'open'});
+      root.innerHTML=`<style>${CSS}${NATIVE_CSS}</style><ha-card class="tb-native">
+        <div class="head"><div class="title" id="tbtitle"></div><div id="tbbadge" class="badge"></div></div>
+        <div class="body">${nativeSVG(c.model,m)}<div class="native-metrics">
+          ${NTILES.map(([k,ic,e])=>`<div class="native-tile" data-k="${k}" data-e="${e}" role="button" tabindex="0"><div class="native-label" id="tbn-${k}-label"></div><div class="native-value" id="tbn-${k}-value"></div>${k==='battery'?'<div class="native-track"><i id="tbn-battery-bar"></i></div>':''}</div>`).join('')}
+        </div></div></ha-card>`;
+      root.querySelectorAll('.native-tile').forEach(el=>{
+        const more=()=>{const id=this._ids[el.dataset.e];if(id)this._more(id);};
+        el.addEventListener('click',more);
+        el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();more();}});
+      });
+      this._root=root; this._card=root.querySelector('ha-card');this._built=true;this._lng=this._lang(T);
+    }
+    _renderNative(m) {
+      if (!this._built || this._lng!==this._lang(T)) this._buildNative(m);
+      const c=this._c,r=this._root,[status,label]=this._nativeStatus(),bat=this._nativeValue('entity_battery'),time=this._nativeValue('entity_time');
+      this._card.className=`tb-native ${status}${c.animations===false || c.show_status===false?' noanim':''}`;
+      r.getElementById('tbtitle').textContent=c.name || m.label;
+      const badge=r.getElementById('tbbadge');badge.textContent=label;badge.hidden=c.show_status===false;
+      r.querySelector('.native-mark').parentElement.style.display=c.show_status===false?'none':'';
+      for (const [key,,,opt] of NTILES) {
+        const el=r.querySelector(`.native-tile[data-k="${key}"]`), val=key==='battery'?bat:time, id=this._ids[el.dataset.e];
+        el.hidden=c[opt]===false;
+        el.setAttribute('aria-disabled',id?'false':'true');el.tabIndex=id?0:-1;
+        r.getElementById(`tbn-${key}-label`).textContent=this._l(key==='battery'?'battery':'brushing_time');
+        r.getElementById(`tbn-${key}-value`).textContent=Number.isFinite(val)?(key==='battery'?`${this._fmt(val,1)}%`:this._clock(val)):'--';
+      }
+      r.getElementById('tbn-battery-bar').style.width=Number.isFinite(bat)?bat+'%':'0%';
+    }
+
     _s(k) { const id = this._ids[k]; return id ? this._st(id) : undefined; }
     _v(k) { const s = this._s(k); return this._ok(s) ? String(s.state).trim() : ''; }
     _n(k) { const v = parseFloat(this._v(k).replace(',', '.')); return isFinite(v) ? v : NaN; }
@@ -194,6 +383,8 @@ svg.tb{display:block;flex:none;height:calc(210px * var(--illus-scale,1));width:a
 
     _render() {
       this._resolve();
+      const native=NATIVE[this._c.model];
+      if(native)return this._renderNative(native);
       if (!this._built || this._lng !== this._lang(T) || this._n0 !== this._sectors()) this._build();
       const c = this._c, r = this._root, st = this._state(), pr = this._press();
       const bat = this._n('entity_battery'), time = this._n('entity_time'), sec = this._sector(), n = this._n0, goal = Math.max(10, Number(c.target_seconds) || 120);
@@ -251,7 +442,8 @@ svg.tb{display:block;flex:none;height:calc(210px * var(--illus-scale,1));width:a
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const before=this._c?.model; this._c = e.detail.value;
+          if (before!==this._c.model) this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -260,8 +452,19 @@ svg.tb{display:block;flex:none;height:calc(210px * var(--illus-scale,1));width:a
       const ent = (name, domain) => ({ name, selector: { entity: { domain } } });
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       this._form.hass = this._hass; this._form.data = { ...this._c };
-      this._form.schema = [
-        { name: 'device', selector: { device: { filter: [{ integration: PLATFORM }] } } },
+      const native=!!NATIVE[this._c?.model];
+      const modelSelect={name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:T[l]?.name ?? T.en.name},...Object.entries(NATIVE).map(([value,m])=>({value,label:m.label}))]}}};
+      this._form.schema = native ? [
+        modelSelect,
+        { name:'device', selector:{device:{filter:[{integration:PLATFORM}]}} },
+        { name:'name', selector:{text:{}} }, {name:'labels',selector:{object:{}}},
+        {name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        {name:'transparent',selector:{boolean:{}}},
+        ...NENT.map(k=>ent(k,'sensor')), window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('show_status'),bool('show_battery'),bool('show_time'),bool('animations')]}
+      ] : [
+        modelSelect,
+        { name: 'device' , selector: { device: { filter: [{ integration: PLATFORM }] } } },
         { name: 'name', selector: { text: {} } },
         { name: 'labels', selector: { object: {} } },
         { name: 'icons', selector: { object: {} } },

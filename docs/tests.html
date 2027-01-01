@@ -567,6 +567,75 @@ c=card('dishwasher',{entity:'sensor.d'},[mk('sensor.d','running')]); ok('dishwas
  e2.hass=hassOf([mk('sensor.tb','idle'),mk('sensor.tbb',9,{unit_of_measurement:'%'}),mk('sensor.tb_time',131,{unit_of_measurement:'s'})],'fr');
  ok('toothbrush manual entities, no registry: English suffix, low battery, French (#974)',!e2.shadowRoot.querySelector('svg image')&&e2.shadowRoot.querySelector('.d-h')&&e2._ids.entity_time==='sensor.tb_time'&&e2.shadowRoot.getElementById('tbbar').classList.contains('crit')&&/Dernier brossage : 2:11/.test(e2.shadowRoot.getElementById('tbsub').textContent)&&/Au repos/.test(e2.shadowRoot.getElementById('tbbadge').textContent),e2.shadowRoot.getElementById('tbsub').textContent);
 }
+// Oral-B native fronts: real BLE status, read-only and exact cosmetic choices
+{
+ const models = {
+  io4:['matte_black','matte_white','light_blue','lavender'],io5:['matte_black','white','grayish_blue','pink'],io6:['black_lava','grey_opal','pink_sand'],
+  io7:['black_onyx','white_alabaster'],io8:['black_onyx','white_alabaster','violet_ametrine'],io9:['black_onyx','white_alabaster','rose_quartz','aqua_marine','sapphire_blue'],
+  io10:['cosmic_black','stardust_white','lunar_gold','eclipse_gold'],genius_8000:['white'],genius_9000:['black','white','rose_gold'],genius_x:['black','white']
+ };
+ const keys=Object.entries(models).flatMap(([model,finishes])=>finishes.map(f=>['oralb_'+model+'_'+f,f]));
+ const ids=['sensor.a_etat','sensor.a_batterie','sensor.a_duree','sensor.b_etat','sensor.b_batterie','sensor.b_duree'];
+ const mkReg=(id,dev,key)=>({entity_id:id,device_id:dev,platform:'oralb',translation_key:key});
+ const reg=Object.fromEntries(ids.map((id,i)=>[id,mkReg(id,i<3?'a':'b',i%3===0?'toothbrush_state':null)]));
+ const H=(state,bat,time,opt={})=>{let ha=hassOf([mk(ids[0],state,{...opt.state}),mk(ids[1],bat,{device_class:'battery',unit_of_measurement:'%',...opt.bat}),mk(ids[2],time,{device_class:'duration',unit_of_measurement:'s',...opt.time}),mk(ids[3],'charging'),mk(ids[4],99,{device_class:'battery',unit_of_measurement:'%'}),mk(ids[5],320,{device_class:'duration',unit_of_measurement:'s'}),mk('switch.test','off'),mk('sensor.other',71,{unit_of_measurement:'%'})],opt.lang||'en');ha.entities=reg;return ha;};
+ const make=(model,c={})=>{const el=document.createElement('appliance-toothbrush-card');el.setConfig({model,device:'a',...c});document.getElementById('g').appendChild(el);return el;};
+ const get=(el,id)=>el.shadowRoot.getElementById(id);
+ const cls=el=>el.shadowRoot.querySelector('ha-card').classList;
+ const active=el=>el.shadowRoot.getAnimations().some(a=>a.animationName==='tbNativePulse');
+ const metric=(el,k)=>get(el,'tbn-'+k+'-value')?.textContent;
+ const badge=el=>get(el,'tbbadge').textContent;
+ const finishArts=new Map();
+ for(const [model,finish] of keys){
+   const el=make(model);el.hass=H('running',73,47);
+   const svg=el.shadowRoot.querySelector('svg');
+   ok('Oral-B native front '+model,svg.dataset.model===model&&svg.dataset.finish===finish&&svg.dataset.view==='front'&&!svg.querySelector('image,.ring,.sec,.wave,.glow,.bolt')&&svg.querySelectorAll('path').length>=4);
+   ok('Oral-B native scoped elapsed and battery '+model,el._ids.entity_state===ids[0]&&el._ids.entity_battery===ids[1]&&el._ids.entity_time===ids[2]&&metric(el,'battery')==='73%'&&metric(el,'time')==='0:47');
+   ok('Oral-B native reported running '+model,cls(el).contains('brushing')&&badge(el)==='Brushing'&&active(el)&&!el.hass?.calls?.length);
+   // Within a model, distinct finishes must change actual drawing markup (not only data/name labels).
+   const series=Object.keys(models).find(m=>model==='oralb_'+m+'_'+finish), art=finishArts.get(series)||new Set();
+   ok('Oral-B native distinct finish artwork '+model,!art.has(svg.innerHTML));art.add(svg.innerHTML);finishArts.set(series,art);
+   el.hass=H('charging',88,139);
+   ok('Oral-B native reported charging '+model,cls(el).contains('charging')&&active(el)&&metric(el,'battery')==='88%'&&metric(el,'time')==='2:19');
+   el.hass=H('idle',88,139);
+   ok('Oral-B native idle is static '+model,cls(el).contains('idle')&&!active(el));
+   el.hass=H('running',88,139,{state:{assumed_state:true},bat:{assumed_state:true},time:{assumed_state:true}});
+   ok('Oral-B native assumed BLE does not claim live running or readings '+model,cls(el).contains('unknown')&&badge(el)==='Unknown'&&!active(el)&&metric(el,'battery')==='--'&&metric(el,'time')==='--');
+   el.remove();
+ }
+ const el=make(keys[0][0]);el.hass=H('sleeping',0,0);
+ ok('Oral-B native real zero and sleeping',cls(el).contains('standby')&&metric(el,'battery')==='0%'&&metric(el,'time')==='0:00'&&!active(el));
+ el.hass=H('off',100,1.5,{time:{unit_of_measurement:'min'}});
+ ok('Oral-B native off, native duration in minutes',cls(el).contains('off')&&metric(el,'time')==='1:30'&&!active(el));
+ el.hass=H('post_brushing_statistics',100,0.5,{time:{unit_of_measurement:'h'}});
+ ok('Oral-B native other enum is not falsely idle',cls(el).contains('other')&&badge(el)==='Post brushing statistics'&&metric(el,'time')==='30:00'&&!active(el),badge(el));
+ el.hass=H('unavailable','101','-1');
+ ok('Oral-B native unavailable and invalid ranges',badge(el)==='Unavailable'&&!active(el)&&metric(el,'battery')==='--'&&metric(el,'time')==='--');
+ el.hass=H('running','72abc','9x');
+ ok('Oral-B native rejects malformed numeric readings',metric(el,'battery')==='--'&&metric(el,'time')==='--');
+ el.hass=H('running','72','9',{bat:{unit_of_measurement:'V'},time:{unit_of_measurement:'W'}});
+ ok('Oral-B native rejects mismatched units',metric(el,'battery')==='--'&&metric(el,'time')==='--');
+ el.hass=H('running','72','9',{state:{assumed_state:true}});
+ ok('Oral-B native assumed state suppressed independently of valid readings',!active(el)&&metric(el,'battery')==='72%'&&metric(el,'time')==='0:09');
+ el.hass=H('unknown',80,60,{lang:'pt-BR'});
+ ok('Oral-B native locale unknown',badge(el)!=='Unknown'&&!active(el),badge(el));
+ const ambiguous=make(keys[0][0],{device:undefined});ambiguous.hass=H('running',80,60);
+ ok('Oral-B native multiple brushes do not cross-bind',!ambiguous._ids.entity_state&&!ambiguous._ids.entity_battery&&!ambiguous._ids.entity_time&&!active(ambiguous));
+ const manual=make(keys[0][0],{device:undefined,entity_state:ids[0],entity_battery:'sensor.other',entity_time:false,animations:false});
+ manual.hass=H('running',83,60);
+ ok('Oral-B native manual override, disabled time and animation',manual._ids.entity_battery==='sensor.other'&&!manual._ids.entity_time&&metric(manual,'battery')==='71%'&&metric(manual,'time')==='--'&&!active(manual));
+ const cross=make(keys[0][0],{device:undefined,entity_state:ids[0],entity_battery:ids[4]});cross.hass=H('idle',22,5);
+ ok('Oral-B native intentionally mapped across devices but no inferred timer',cross._ids.entity_state===ids[0]&&cross._ids.entity_battery===ids[4]&&!cross._ids.entity_time);
+ const blocked=make(keys[0][0],{extra_controls:[{entity:'switch.test'}],extra_tiles:[{entity:'switch.test'}],tap_action:{action:'toggle',entity:'switch.test'},hold_action:{action:'call-service',service:'switch.turn_on'},show_status:false});
+ let h=H('running',50,10);blocked.hass=h;await new Promise(r=>setTimeout(r,30));blocked.shadowRoot.querySelector('svg').dispatchEvent(new MouseEvent('click',{bubbles:true}));await new Promise(r=>setTimeout(r,10));
+ ok('Oral-B native no commands, extras or physical-state simulation',h.calls.length===0&&!blocked.shadowRoot.querySelector('.ac-extra-controls,.extra,.sec,.ring,.glow')&&!active(blocked)&&get(blocked,'tbbadge').hidden,JSON.stringify({calls:h.calls,extra:!!blocked.shadowRoot.querySelector('.ac-extra-controls,.extra,.sec,.ring,.glow'),active:active(blocked),hidden:get(blocked,'tbbadge').hidden}));
+ const editor=document.createElement('appliance-toothbrush-card-editor');document.getElementById('g').appendChild(editor);editor.hass=h;editor.setConfig({model:keys[0][0]});
+ const picker=editor._form.schema.find(x=>x.name==='model').selector.select.options;
+ ok('Oral-B native editor lists exact finish choices and no commands',picker.length===keys.length+1&&keys.every(([m])=>picker.some(o=>o.value===m))&&!editor._form.schema.some(x=>['extra_controls','tap_action','entity_pressure','target_seconds'].includes(x.name)));
+ editor.setConfig({});ok('Oral-B native legacy editor retains generic features',editor._form.schema.some(x=>x.name==='entity_pressure')&&editor._form.schema.some(x=>x.name==='target_seconds'));
+ for(const e of [el,ambiguous,manual,cross,blocked,editor])e.remove();
+}
+
  c=card('dishwasher',{power:'sensor.p',unload_entity:'binary_sensor.u',unload_label:'À vider !'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('binary_sensor.u','on')]);
  hc(c).click(); ok('dishwasher unload: custom label, binary_sensor not turned off (#967)',/À vider !/.test(c.txt())&&!c.h.calls.length,c.txt()+' '+JSON.stringify(c.h.calls));
  c=card('dryer',{power:'sensor.p',unload_entity:'switch.u'},[mk('sensor.p',1,{unit_of_measurement:'W'}),mk('switch.u','on')],'en');
