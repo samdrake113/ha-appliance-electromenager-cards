@@ -18,3 +18,7 @@ Original donor visuals: [Shelly meters group 1](../roadmap-shelly-meter-0.gif), 
 ![Actual combined electric-meter runtime states](../electric-meter-category-native-states.gif)
 
 Local validation on 1.308.0: 3,941 scoped native tests, six legacy meter checks, and 720 actual normal/compact/reduced visual observations over all 45 front models; no service calls, overflows or idle continuous animation. Reversible state transitions are sampled at 25 fps; readings are simulated Home Assistant entity states, not paired equipment. The original mixed PRs remain independently preserved until a maintainer-approved category replacement passes hosted CI.
+
+**Narrow compact layout refinement:** at ≤220px, the exact named compact modes stack the real front above readable telemetry rather than compressing the drawing in a side column. At an actual 160px width and auto-height, all 45 model footprints were measured, not merely tested for presence. Representative single-pole breaker physical artwork grew from 16×38 to 39×91 px, POWCT from 21×39 to 50×93 px, Wave PM Mini SVG from 57×54 to 136×130 px. Existing generic and larger layouts retain their prior behavior. The final source passed 3,992/3,992 scoped native/legacy/compact tests, 720 actual 329/160px normal/reduced observations, and build/20 locale/Portuguese checks.
+
+![Measured 160px compact front examples](../electric-meter-160px-fronts.png)

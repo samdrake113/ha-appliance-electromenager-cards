@@ -321,6 +321,15 @@ svg{display:block;width:100%;max-width:calc(230px * var(--illus-scale,1));height
 .measured.compact .tile{padding:4px 1px}
 .measured.compact .v{font-size:12px}
 .measured.compact .l ha-icon{display:none}
+/* Narrow, auto-height cards must retain readable physical front geometry. */
+:host{container-type:inline-size}
+@container(max-width:220px){
+ha-card.measured.compact{display:flex;flex-direction:column;align-content:normal;align-items:stretch;height:auto;gap:4px}
+ha-card.measured.compact svg{grid-area:auto;flex:none;align-self:center;width:100%;height:auto;max-height:none;min-height:0;margin:2px auto 0}
+ha-card.measured.compact .tiles{grid-area:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:100%;margin-top:4px}
+ha-card.measured.compact .tile{padding:4px 2px}
+}
+
 .measured.noanim .badge,.measured:not([data-state="reading"]) .badge{transition:none}
 @media(prefers-reduced-motion:reduce){.measured[data-output="on"] .badge{background:color-mix(in srgb,var(--appliance-ok-color,#43a047) 18%,transparent)}
 .measured .badge{transition:none}}
