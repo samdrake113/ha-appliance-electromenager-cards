@@ -373,6 +373,7 @@ function buildForm(kind) {
               { value: "denon_avr_x1800h", label: "Denon AVR-X1800H" },
               { value: "denon_avr_x2800h", label: "Denon AVR-X2800H" },
               { value: "denon_avr_x3800h", label: "Denon AVR-X3800H" },
+              ...Object.entries(MZ_PROFILES).map(([value,p])=>({value,label:p.label})),
             ] } } },
             { name: "max_power", selector: { number: { min: 50, max: 2000, step: 10, mode: "box", unit_of_measurement: "W" } } },
             { name: "show_controls", selector: { boolean: {} }, default: true },

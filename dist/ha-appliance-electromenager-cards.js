@@ -664,6 +664,95 @@ SVG.av_receiver = (c) => denonView(c?.model) || `
 <g class="av-knob"><circle cx="99" cy="66.5" r="1.1" fill="#2a2f35"/></g>
 <path d="M92 68a10 10 0 0 1 8-4" stroke="#fff" stroke-opacity=".7" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
 
+// Marantz UK HEOS-native face profiles, sourced from exact OEM front views and dimensions.
+// The dashboard cue is separate from the real porthole, LEDs, or channel meters.
+const MZ_PROFILES = Object.fromEntries([
+ ["cinema30","CINEMA 30",442,189,"flap"],
+ ["cinema40","CINEMA 40",440,185,"flap"],
+ ["cinema50","CINEMA 50",442,165,"flap"],
+ ["cinema60","CINEMA 60",442,165,"buttons"],
+ ["cinema70s","CINEMA 70s",442,109,"slim_buttons"],
+ ["model40n","MODEL 40n",443,130,"integrated"],
+ ["model60n","MODEL 60n",442,129,"integrated"],
+ ["stereo70s","STEREO 70s",442,109,"slim_integrated"],
+ ["modelm1","MODEL M1",217,84,"m1"],
+ ["modelm4","MODEL M4",442,106,"m4"]
+].flatMap(([id,label,w,h,panel])=>(id.startsWith("modelm")?["black"]:["black","silver_gold"]).map(f=>["marantz_"+id+"_"+f,{id,label:"Marantz "+label+" — "+(f==="black"?"Black":"Silver-Gold"),w,h,panel,finish:f}])));
+const mzModel=c=>Object.hasOwn(MZ_PROFILES,c.model) ? MZ_PROFILES[c.model] : null;
+const mzText=v=>typeof v==="string" && v.trim() && !["unknown","unavailable"].includes(v.trim().toLowerCase()) ? v.trim() : null;
+const mzVol=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=1?v:null;
+const MZ_STATES=new Set(["off","standby","idle","on","playing","paused","buffering"]);
+const mzEntity=(h,c)=>typeof c.entity==="string"&&c.entity.startsWith("media_player.") ? h.states[c.entity] : undefined;
+const mzRead=(h,c,m)=>{
+ const mp=mzEntity(h,c), s=mp?.state, a=mp?.attributes||{}, live=MZ_STATES.has(s), online=live&&!["off","standby"].includes(s);
+ m.status=!live?"unavailable":s==="on"?"powered":s;
+ if(online && a.is_volume_muted===true)m.status="muted";
+ m.main=mp;m.sw=null;m.vol=online?mzVol(a.volume_level):null;m.source=online?mzText(a.source):null;m.mz={state:s,online,mode:online?mzText(a.sound_mode):null};
+ m.amp=null;
+ return m;
+};
+// Return a service only if the currently selected native player explicitly advertises it.
+// No fallback from missing features, remembered playback, guessed source, or wattage.
+const mzCommand=(h,c,key,value)=>{
+ const st=mzEntity(h,c), state=st?.state, a=st?.attributes||{}, sf=a.supported_features;
+ if(!st||!MZ_STATES.has(state)||!Number.isSafeInteger(sf)||sf<0)return null;
+ const has=bit=>(sf&bit)!==0, online=!["off","standby"].includes(state), vol=mzVol(a.volume_level);
+ if(key==="power")return online?(has(256)?["turn_off",{}]:null):(has(128)?["turn_on",{}]:null);
+ if(!online)return null;
+ if(key==="play_pause")return state==="playing"&&has(1)?["media_pause",{}]:["paused","idle"].includes(state)&&has(16384)?["media_play",{}]:null;
+ if(key==="prev_track")return has(16)?["media_previous_track",{}]:null;
+ if(key==="next_track")return has(32)?["media_next_track",{}]:null;
+ if(key==="mute")return has(8)&&typeof a.is_volume_muted==="boolean"?["volume_mute",{is_volume_muted:!a.is_volume_muted}]:null;
+ if(key==="volume_set")return has(4)&&vol!==null&&(value===undefined||mzVol(value)!==null)?["volume_set",{volume_level:value??vol}]:null;
+ if(key==="vol_up"||key==="vol_down"){
+  const up=key==="vol_up",step=typeof c.volume_step==="number"&&c.volume_step>0&&c.volume_step<=1?c.volume_step:.05;
+  if(has(4)&&vol!==null)return ["volume_set",{volume_level:Math.round(Math.max(0,Math.min(1,vol+(up?step:-step)))*100)/100}];
+  return has(1024)?[up?"volume_up":"volume_down",{}]:null;
+ }
+ if(key==="source"||key==="sound_mode"){
+  const v=a[key],list=a[key+"_list"],idx=Array.isArray(list)?list.indexOf(v):-1,bit=key==="source"?2048:65536;
+  if(has(bit)&&idx>=0&&list.length>1&&list.every(x=>typeof x==="string"&&x.trim()))return [key==="source"?"select_source":"select_sound_mode",{[key]:list[(idx+1)%list.length]}];
+ }
+ return null;
+};
+const MZ_PREV=SVG.av_receiver;
+SVG.av_receiver=c=>{
+ const p=mzModel(c);if(!p)return MZ_PREV(c);
+ const silver=p.finish==="silver_gold",m1=p.panel==="m1",m4=p.panel==="m4",slim=p.panel.startsWith("slim"),integrated=p.panel.includes("integrated"),flap=p.panel==="flap",cinema=p.id.startsWith("cinema");
+ const w=112,h=Math.round(w*p.h/p.w),x=4,y=69-Math.round(h/2),b=y+h-3;
+ const base=silver?"#d1c9bb":"#2a2b2c",edge=silver?"#8f8a82":"#121415",ink=silver?"#b49a6b":"#a6a3a0";
+ const dial=(cx,cy,r)=>`<g><circle cx="${cx}" cy="${cy+.6}" r="${r+.45}" fill="#15191b" opacity=".8"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ID-mzdial)" stroke="${edge}" stroke-width=".45"/><path d="M${cx-r*.7} ${cy-r*.5}a${r*.8} ${r*.8} 0 0 1 ${r*1.25} -1" fill="none" stroke="#fff" opacity=".24" stroke-width=".55"/></g>`;
+ const port=(cy,r)=>`<circle cx="60" cy="${cy}" r="${r+.7}" fill="url(#ID-mzdial)" stroke="${edge}" stroke-width=".35"/><circle cx="60" cy="${cy}" r="${r}" fill="#080d12" stroke="#020508" stroke-width=".45"/><path d="M${60-r*.7} ${cy-r*.6}q${r*.6} -${r*.5} ${r} -${r*.25}" fill="none" stroke="#50585e" stroke-width=".4" opacity=".7"/>`;
+ const side=cinema?(slim?15:p.id==="cinema30"?15:14):integrated?15:15;
+ const cy=y+(flap?h*.28:integrated?h*.37:h*.43),r=slim?5.2:6,lower=b-5;
+ return `<defs>${DEFS}
+ <linearGradient id="ID-mzcase" x1="0" x2=".1" y1="0" y2="1"><stop stop-color="${silver?'#eee8df':'#454647'}"/><stop offset=".3" stop-color="${base}"/><stop offset="1" stop-color="${silver?'#bbb5ab':'#1a1b1d'}"/></linearGradient>
+ <linearGradient id="ID-mzdial" x1=".1" x2=".8" y1="0" y2="1"><stop stop-color="${silver?'#faf6ee':'#474849'}"/><stop offset=".45" stop-color="${base}"/><stop offset="1" stop-color="${silver?'#a7a19a':'#141516'}"/></linearGradient>
+ <pattern id="ID-mzdiamond" width="3.1" height="3.1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0h3.1v3.1H0Z" fill="${base}"/><path d="M0 0h3.1L0 3.1Z" fill="#fff" opacity="${silver?.16:.08}"/><path d="M3.1 0v3.1H0Z" fill="#000" opacity=".12"/></pattern></defs>
+ <g class="mz-front" data-model="${String(c.model)}" data-profile="${p.id}" data-finish="${p.finish}">
+  <ellipse cx="60" cy="${b+5}" rx="53" ry="3" fill="url(#ID-shadow)"/>
+  ${m1?`<rect x="4" y="${y}" width="112" height="${h-3}" rx="3" fill="url(#ID-mzcase)" stroke="#111416" stroke-width=".7"/><path d="M6 ${b}h108l-12 3H18Z" fill="#131516" stroke="#090c0e" stroke-width=".6"/><text x="60" y="${y+14}" font-size="5" font-weight="bold" text-anchor="middle" fill="#b8a17c">marantz</text><g stroke="#737775" stroke-width=".9" fill="none"><path d="M40 ${y+27}h3M78 ${y+27}h4m-2-2v4"/><path d="M57 ${y+25}l3 2-3 2zm5 0v4m2-4v4"/></g><path d="M58 ${b-1}h4" stroke="#424a4e" stroke-width=".65"/>`:
+  `<rect x="15" y="${b-1}" width="14" height="4.2" rx="1.4" fill="url(#ID-mzdial)" stroke="#171719" stroke-width=".6"/><rect x="91" y="${b-1}" width="14" height="4.2" rx="1.4" fill="url(#ID-mzdial)" stroke="#171719" stroke-width=".6"/>
+  <rect x="4" y="${y}" width="112" height="${h-3}" rx="2.1" fill="url(#ID-mzcase)" stroke="${edge}" stroke-width=".7"/>
+  <rect x="4.5" y="${y+.6}" width="${side}" height="${h-4.2}" rx="1.6" fill="url(#ID-mzdiamond)"/>
+  <rect x="${115.5-side}" y="${y+.6}" width="${side}" height="${h-4.2}" rx="1.6" fill="url(#ID-mzdiamond)"/>
+  <rect x="${4+side}" y="${y+.4}" width="${112-2*side}" height="${h-3.8}" rx="1.15" fill="url(#ID-mzcase)" stroke="${edge}" stroke-width=".25"/>
+  <path d="M${4+side+1} ${y+1.1}h${110-2*side}" stroke="#fff" opacity=".18" stroke-width=".6"/>
+  <circle cx="11" cy="${y+(h-3)/2}" r="1.8" fill="url(#ID-mzdial)" stroke="${edge}" stroke-width=".45"/><path d="M11 ${y+(h-3)/2-1}v1" stroke="${silver?'#65625d':'#767776'}" stroke-width=".45"/>
+  ${m4?`${port(y+(h-3)/2,6.8)}<text x="60" y="${y+(h-3)/2-3.3}" fill="#737778" font-size="1.6" text-anchor="middle">ZONE</text>${[55.5,58.5,61.5,64.5].map((d,i)=>`<text x="${d}" y="${y+(h-3)/2}" font-size="1.55" text-anchor="middle" fill="#777b7b">${i+1}</text><circle cx="${d}" cy="${y+(h-3)/2+1.5}" r=".48" fill="#3c4246"/>`).join("")}`:
+  `<circle cx="109" cy="${y+(h-3)/2}" r="1.6" fill="#101417" stroke="${edge}" stroke-width=".4"/><circle cx="109" cy="${y+(h-3)/2}" r="1" fill="#06090b"/>
+  <text x="60" y="${y+3.8}" font-size="${slim?2.3:2.8}" text-anchor="middle" fill="${ink}" font-weight="bold">marantz</text>
+  ${port(cy,slim?4.8:integrated?5.6:6.2)}
+  ${integrated?[28,42,54,66,78,92].map((cx,i)=>dial(cx,lower,i===0||i===5?3.65:2.75)).join(""):`${dial(29,cy,r)}${dial(91,cy,r)}`}
+  ${flap?`<path d="M${4+side+1} ${y+h*.54}H${115-side}" stroke="${edge}" stroke-width=".65"/><path d="M${4+side+1} ${y+h*.54+.9}H${115-side}" stroke="#fff" stroke-opacity=".2" stroke-width=".5"/>`:!integrated?`<circle cx="31" cy="${lower}" r=".9" fill="#11161b"/>${[38,43,48,53,67,72,77,82].map(cx=>`<circle cx="${cx}" cy="${lower}" r="1.15" fill="url(#ID-mzdial)" stroke="${edge}" stroke-width=".35"/>`).join("")}<rect x="87" y="${lower-.6}" width="3.2" height="1.3" rx=".2" fill="#171c20"/>`:''}`}`}
+ </g>
+ <!-- State display belongs to the card, not physical lamps or the real porthole. -->
+ <g class="mz-cue"><rect x="26" y="105" width="68" height="12" rx="6" fill="#1d2630" stroke="#61717c" stroke-width=".6"/>
+  <circle class="mz-dot" cx="33" cy="111" r="2" fill="#75828c"/><text class="mz-status" x="38" y="112.8" font-size="4.2" font-weight="600" fill="#e4edf3">—</text>
+  <text class="mz-vol" x="89" y="112.8" font-size="4.2" text-anchor="end" fill="#cbdce5"></text>
+ </g>`;
+};
+
 SVG.beer_tap = () => `
 <defs>${DEFS}<clipPath id="ID-gl"><path d="M85 80h26l-2.4 36q-.2 2-2.2 2h-17.2q-2 0-2.2-2z"/></clipPath><clipPath id="ID-kw"><rect x="26" y="70" width="40" height="34" rx="4"/></clipPath>
 <linearGradient id="ID-beer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c948"/><stop offset="1" stop-color="#d8891c"/></linearGradient>
@@ -7792,7 +7881,7 @@ class ApplianceCardBase extends HTMLElement {
     }
     this._clearConfirmation();
     this._cfgIn = { ...config };
-    this._dv = deviceFill(deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
+    this._dv = deviceFill(this.constructor.kind==="av_receiver" && mzModel(config) ? null : deviceRules(this.constructor.kind), this._cfgIn, this._hass || dvPage());
     this._config = autonotifyFill(this.constructor.kind, this._dv.cfg, this._hass, this._cfgIn);
     this._anSig = this._hass && this._hass.entities; this._anDev = this._hass && this._hass.devices;
     // options des lectures d'historique changées : on oublie ce qui a été lu (dernier cycle, durée de référence, période, durée d'utilisation)
@@ -7823,7 +7912,7 @@ class ApplianceCardBase extends HTMLElement {
     const stale = deviceStale(this._dv, hass);
     if (this._cfgIn && hass && (stale || hass.entities !== this._anSig || hass.devices !== this._anDev)) {
       this._anSig = hass.entities; this._anDev = hass.devices;
-      if (stale) this._dv = deviceFill(deviceRules(this._kind), this._cfgIn, hass);
+      if (stale) this._dv = deviceFill(this._kind==="av_receiver" && mzModel(this._cfgIn) ? null : deviceRules(this._kind), this._cfgIn, hass);
       const nc = autonotifyFill(this._kind, this._dv.cfg, hass, this._cfgIn);
       if (nc.entity !== this._config.entity || nc.unload_entity !== this._config.unload_entity || (stale && JSON.stringify(nc) !== JSON.stringify(this._config))) { this.setConfig(this._cfgIn); return; }
     }
@@ -8045,6 +8134,7 @@ class ApplianceCardBase extends HTMLElement {
     const type = typeof a === "string" ? a : a.action;
     const dflt = c.entity || c.power || c.switch || c.temperature || (Array.isArray(c.outlets) && c.outlets[0]);
     if (!type || type === "none") return;
+    if (this._kind==="av_receiver" && mzModel(c) && !["more-info","navigate","url"].includes(type)) return;
     if (type === "more-info") { const e = a.entity || dflt; if (e) this._moreInfo(e); return; }
     if (type === "toggle" && this._sw) { this._toggleSw(); return; }
     this.dispatchEvent(new CustomEvent("hass-action", { detail: { config: { entity: dflt, tap_action: typeof a === "string" ? { action: a } : a }, action: "tap" }, bubbles: true, composed: true }));
@@ -8350,7 +8440,7 @@ class ApplianceCardBase extends HTMLElement {
       if (s.last_updated) return `${s.state}|${s.last_updated}`;
       const a = s.attributes || {};
       return `${s.state}|${ATTRS.map((k) => (a[k] == null ? "" : String(a[k]))).join("|")}`;
-    }).join(";") + "|" + lang(hass) + "|" + numLoc(hass) + "|" + Math.floor(Date.now() / 30000);
+    }).join(";") + "|" + lang(hass) + "|" + numLoc(hass) + "|" + Math.floor(Date.now() / 30000) + (this._kind==="av_receiver" && mzModel(this._config) ? "|"+JSON.stringify(mzEntity(hass,this._cfgIn)?.attributes||{}) : "");
     if (!force && key === this._lastKey) return;
     this._lastKey = key;
     this._render(this._compute());
@@ -8545,6 +8635,7 @@ class ApplianceCardBase extends HTMLElement {
   _spkCmd(key) {
     const hass = this._hass, id = this._config.entity, st = id && hass.states[id];
     if (!st) return;
+    if(this._kind==="av_receiver" && mzModel(this._config)){const plan=mzCommand(hass,this._cfgIn,key);if(plan)hass.callService("media_player",plan[0],{entity_id:id,...plan[1]});return;}
     // pas de volume par défaut : 1 % pour un téléviseur (échelle 0-100 : Samsung, LG…), 5 % pour une enceinte ; volume_step le remplace
     const a = st.attributes || {}, sf = Number(a.supported_features), step = Number(this._config.volume_step) || (this._kind === "tv" ? 0.01 : 0.05);
     const call = (svc, data = {}) => hass.callService("media_player", svc, { entity_id: id, ...data });
@@ -8770,6 +8861,7 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (kind === "av_receiver" && mzModel(c)) return mzRead(hass,this._cfgIn,m);
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -10346,6 +10438,17 @@ ApplianceCardBase.prototype._render = function (m) {
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
+  if (kind === "av_receiver" && m.mz) {
+    const cue=$("wrap").querySelector(".mz-cue"), status=cue?.querySelector(".mz-status"), vol=cue?.querySelector(".mz-vol");
+    if(status) {
+      const next=m.status, changed=status.dataset.state && status.dataset.state!==next;
+      status.textContent=tr(hass,next);
+      if(changed && c.animations!==false && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+        cue.animate?.([{opacity:.45},{opacity:1}],{duration:300,easing:"ease-out",id:"mz-state-cue"});
+      status.dataset.state=next;
+    }
+    if(vol)vol.textContent=m.vol===null?"":Math.round(m.vol*100)+"%";
+  }
   // illustration dynamic parts
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.
@@ -10789,7 +10892,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = kind === "av_receiver" && mzModel(c) ? null : c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
@@ -11025,7 +11128,7 @@ ApplianceCardBase.prototype._render = function (m) {
       has(128) || has(256) ? ["power", "mdi:power", "toggle", !off] : null,
       has(2048) && Array.isArray(a.source_list) && a.source_list.length > 1 ? ["source", "mdi:import", "source_next", null] : null,
       Array.isArray(a.sound_mode_list) && a.sound_mode_list.length > 1 ? ["sound_mode", "mdi:surround-sound", "sound_mode_next", null] : null,
-    ].filter(Boolean);
+    ].filter(row=>row && (!m.mz || mzCommand(hass,this._cfgIn,row[0])));
     // pochette (entity_picture, relative à HA ou absolue), artiste et titre
     const pic = a.entity_picture_local || a.entity_picture;
     const cover = pic && /^(https?:\/\/|\/)/.test(pic) && !off && c.show_media !== false ? (/^https?:/.test(pic) ? pic : typeof hass.hassUrl === "function" ? hass.hassUrl(pic) : pic) : "";
@@ -11034,7 +11137,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ? `<div class="av-media">${cover ? `<img class="av-cover" src="${esc(cover)}" alt="" loading="lazy">` : ""}<div class="av-track"><div class="av-title">${esc(title)}</div><div class="av-artist">${esc(artist)}</div></div></div>` : "";
     // curseur de volume (volume_set) : pas = volume_step si défini, sinon 1 %
     const stepPct = Math.max(1, Math.round((Number(c.volume_step) || 0.01) * 100)), vp = m.vol != null ? Math.round(m.vol * 100) : 0;
-    const slider = has(4) && c.show_volume_slider !== false && a.volume_level != null
+    const slider = has(4) && c.show_volume_slider !== false && a.volume_level != null && (!m.mz || mzCommand(hass,this._cfgIn,"volume_set"))
       ? `<label class="av-vol-row"><ha-icon icon="mdi:volume-medium"></ha-icon><input class="av-vol" type="range" min="0" max="100" step="${stepPct}" value="${vp}" aria-label="${esc(tr(hass, "volume"))}"${off ? " disabled" : ""}><span class="av-vol-v">${vp} %</span></label>` : "";
     // pas de reconstruction pendant que le curseur est tenu (sinon il saute sous le doigt)
     if (!this._avDrag) {
@@ -11048,7 +11151,7 @@ ApplianceCardBase.prototype._render = function (m) {
         const lab = modesEl.querySelector(".av-vol-v");
         rg.onclick = (ev) => ev.stopPropagation();
         rg.oninput = () => { this._avDrag = true; lab.textContent = `${rg.value} %`; };
-        rg.onchange = () => { this._avDrag = false; hass.callService("media_player", "volume_set", { entity_id: c.entity, volume_level: Number(rg.value) / 100 }); };
+        rg.onchange = () => { this._avDrag = false; const v=Number(rg.value)/100;if(m.mz){const plan=mzCommand(this._hass,this._cfgIn,"volume_set",v);if(plan)this._hass.callService("media_player",plan[0],{entity_id:this._cfgIn.entity,...plan[1]});}else hass.callService("media_player","volume_set",{entity_id:c.entity,volume_level:v}); };
         rg.onblur = () => { this._avDrag = false; };
       }
     }
@@ -11297,8 +11400,8 @@ ApplianceCardBase.prototype._render = function (m) {
   } else if (kind === "av_receiver") {
     // ampli : source active et mode audio actuel (attributs `source` et `sound_mode` du media_player)
     const a = m.main && domainOf(c.entity) === "media_player" ? m.main.attributes || {} : {}, up = !["off", "standby", "unavailable"].includes(m.status);
-    if (up && a.source && c.show_source !== false) tile("mdi:import", String(a.source), lb("source_active"), c.entity);
-    if (up && a.sound_mode && c.show_sound_mode !== false) tile("mdi:surround-sound", String(a.sound_mode), lb("sound_mode"), c.entity);
+    if (up && (m.mz ? m.source : a.source) && c.show_source !== false) tile("mdi:import", String(m.mz?m.source:a.source), lb("source_active"), c.entity);
+    if (up && (m.mz ? m.mz.mode : a.sound_mode) && c.show_sound_mode !== false) tile("mdi:surround-sound", String(m.mz?m.mz.mode:a.sound_mode), lb("sound_mode"), c.entity);
   } else if (kind === "smart_speaker") {
     const vol = m.vol != null && !["off", "standby", "unavailable"].includes(m.status);
     if (vol || UNIFI_SPK[spkModel(c)]) tile(m.muted ? "mdi:volume-off" : "mdi:volume-high", vol ? `${Math.round(m.vol * 100)} %` : "–", lb("volume"), c.entity, m.muted ? "warn" : "");
@@ -11480,9 +11583,9 @@ ApplianceCardBase.prototype._render = function (m) {
     for (const [k, on] of [["humidity", hum || (dry && c.humidity)], ["target", hum || (dry && c.target_humidity)], ["tank", c.tank_full], ["pm25", c.pm25], ["fan_speed", c.fan_speed], ["filter", c.filter], ["battery", c.battery_level], ["mode", c.mode || (hum && this._lgaMode)]]) if (on && c[`show_${k}`] !== false && !tiles.some((t) => t.includes(`data-k="${k}"`))) tiles.push('<div class="tile keep" aria-hidden="true"><span class="val">&nbsp;</span><span class="lbl">&nbsp;</span></div>');
   }
   $("stats").innerHTML = tiles.join("");
-  if (window.applianceExtraTiles) window.applianceExtraTiles(this, $("stats"), c.extra_tiles, hass, c);
+  if (window.applianceExtraTiles) window.applianceExtraTiles(this, $("stats"), kind==="av_receiver" && mzModel(c) && Array.isArray(c.extra_tiles) ? c.extra_tiles.map(it=>typeof it==="object"&&it?{...it,dropdown:false}:it) : c.extra_tiles, hass, c);
   // extra_controls (#1027) : commandes sous les tuiles (card-helpers)
-  if (window.applianceExtraControls) window.applianceExtraControls(this, c, hass);
+  if (window.applianceExtraControls) window.applianceExtraControls(this, kind==="av_receiver" && mzModel(c) ? {...c,extra_controls:[]} : c, hass);
   if (window.applianceTileSort) window.applianceTileSort(this, Array.isArray(c.tile_sort) ? c.tile_sort : []);
   $("stats").style.display = (tiles.length || $("stats").children.length) ? "" : "none";
 };
@@ -11862,6 +11965,7 @@ function buildForm(kind) {
               { value: "denon_avr_x1800h", label: "Denon AVR-X1800H" },
               { value: "denon_avr_x2800h", label: "Denon AVR-X2800H" },
               { value: "denon_avr_x3800h", label: "Denon AVR-X3800H" },
+              ...Object.entries(MZ_PROFILES).map(([value,p])=>({value,label:p.label})),
             ] } } },
             { name: "max_power", selector: { number: { min: 50, max: 2000, step: 10, mode: "box", unit_of_measurement: "W" } } },
             { name: "show_controls", selector: { boolean: {} }, default: true },
@@ -13616,6 +13720,13 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .av-vol-row ha-icon { --mdc-icon-size: 18px; flex: none; }
 .av-vol { flex: 1; min-width: 0; accent-color: var(--c, #38d9ff); margin: 0; }
 .av-vol-v { flex: none; min-width: 3.2em; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+.mz-cue { opacity: 1; }
+.st-playing .mz-dot { fill:#39c9dc; }
+.st-powered .mz-dot,.st-idle .mz-dot { fill:#84b7ce; }
+.st-paused .mz-dot { fill:#e8b85e; }
+.st-muted .mz-dot { fill:#de7b77; }
+.st-buffering .mz-dot { fill:#a099d7; }
+.st-unavailable .mz-dot,.st-off .mz-dot,.st-standby .mz-dot { fill:#727c84; }
 .k-smart_speaker svg { overflow: visible; }
 .spk { --sp-wave: #2bb6f9; --sp-led: #1aa7ff; }
 .spk-nest { --sp-wave: #8ab4f8; }

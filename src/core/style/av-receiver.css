@@ -36,3 +36,12 @@
 .av-vol-row ha-icon { --mdc-icon-size: 18px; flex: none; }
 .av-vol { flex: 1; min-width: 0; accent-color: var(--c, #38d9ff); margin: 0; }
 .av-vol-v { flex: none; min-width: 3.2em; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* Marantz: card-only state cue. No audio level meter, physical LEDs or channel animation. */
+.mz-cue { opacity: 1; }
+.st-playing .mz-dot { fill:#39c9dc; }
+.st-powered .mz-dot,.st-idle .mz-dot { fill:#84b7ce; }
+.st-paused .mz-dot { fill:#e8b85e; }
+.st-muted .mz-dot { fill:#de7b77; }
+.st-buffering .mz-dot { fill:#a099d7; }
+.st-unavailable .mz-dot,.st-off .mz-dot,.st-standby .mz-dot { fill:#727c84; }

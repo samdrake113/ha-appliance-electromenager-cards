@@ -37,6 +37,8 @@ volume_step: 0.02                      # optional
 
 On `custom:appliance-av-receiver-card` use `entity` with the `media_player` from [Denon AVR Network Receivers](https://www.home-assistant.io/integrations/denonavr/). Set `model` to `denon_avr_x1800h`, `denon_avr_x2800h` or `denon_avr_x3800h`. The front panel shows the card's source or state, with a volume dial and illustrative activity bars. These bars are not channel measurements. Omit `model` for the original receiver.
 
+[Marantz connected AV model guide](marantz-av-receiver.md): verified CINEMA, connected MODEL and STEREO fronts with actual native media status.
+
 **LG**: `model` draws the LG HomeBrew (beer tap card), with every state of LG ThinQ: see [LG kitchen range](lg-kitchen.md).
 
 [← All cards](../../README.md#the-cards)
