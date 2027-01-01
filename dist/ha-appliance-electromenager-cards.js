@@ -192,6 +192,227 @@ const feet = (xs, y) => xs.map((x) => `<rect x="${x}" y="${y}" width="10" height
 
 const cfStyle = (c) => ({ filtre: "filtre", filter: "filtre", drip: "filtre", dosette: "dosette", dosettes: "dosette", pod: "dosette", capsule: "dosette", capsules: "dosette", senseo: "dosette", nespresso: "dosette", expresso: "expresso", espresso: "expresso", grains: "expresso", bean: "expresso", beans: "expresso", e61: "e61", e_61: "e61", "e-61": "e61", isomac: "e61", portafilter: "e61", porte_filtre: "e61", latte: "latte", lattego: "latte", ep544x: "latte", philips: "latte", philips5400: "latte", photo: "latte",
   eletta_explore: "eletta_explore", "eletta-explore": "eletta_explore", "eletta explore": "eletta_explore", eletta: "eletta_explore", delonghi_eletta_explore: "eletta_explore", ecam450: "eletta_explore" }[String(c?.style || "filtre").toLowerCase()] || "filtre");
+// Fixed manufacturer model and finish; OEM visually matching faces intentionally share their geometry.
+const ELX_LAUNDRY = {
+  "aeg_l6fbg841ca_white": [
+    "washer",
+    "AEG",
+    "L6FBG841CA",
+    "white",
+    "white",
+    "white",
+    "silver"
+  ],
+  "aeg_l7fenq96_white": [
+    "washer",
+    "AEG",
+    "L7FENQ96",
+    "white",
+    "silver",
+    "silver",
+    "white"
+  ],
+  "aeg_l7fbe941q_white": [
+    "washer",
+    "AEG",
+    "L7FBE941Q",
+    "white",
+    "white",
+    "white",
+    "white"
+  ],
+  "aeg_l8fec96qs_white": [
+    "washer",
+    "AEG",
+    "L8FEC96QS",
+    "white",
+    "silver",
+    "silver",
+    "silver"
+  ],
+  "aeg_l9wba61bc_white": [
+    "washer_dryer",
+    "AEG",
+    "L9WBA61BC",
+    "white",
+    "silver",
+    "black-textured",
+    "silver"
+  ],
+  "aeg_lr9w75490_white": [
+    "washer",
+    "AEG",
+    "LR9W75490",
+    "white",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "aeg_tr9dwp1699_white": [
+    "dryer",
+    "AEG",
+    "TR9DWP1699",
+    "white",
+    "black",
+    "black-gloss",
+    "silver"
+  ],
+  "aeg_lwr9w80600_white": [
+    "washer_dryer",
+    "AEG",
+    "LWR9W80600",
+    "white",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "electrolux_ew8f8669q8_white": [
+    "washer",
+    "Electrolux",
+    "EW8F8669Q8",
+    "white",
+    "black",
+    "black-gloss",
+    "black"
+  ],
+  "electrolux_ew9f149sp_white": [
+    "washer",
+    "Electrolux",
+    "EW9F149SP",
+    "white",
+    "black",
+    "black-gloss",
+    "black"
+  ],
+  "electrolux_ew9h283by_white": [
+    "dryer",
+    "Electrolux",
+    "EW9H283BY",
+    "white",
+    "white",
+    "black-gloss",
+    "black"
+  ],
+  "electrolux_ew9h869e9_white": [
+    "dryer",
+    "Electrolux",
+    "EW9H869E9",
+    "white",
+    "black",
+    "black-gloss",
+    "black"
+  ],
+  "electrolux_ew9h188spc_white": [
+    "dryer",
+    "Electrolux",
+    "EW9H188SPC",
+    "white",
+    "black",
+    "black-gloss",
+    "black"
+  ],
+  "electrolux_yh7w979p9_white": [
+    "dryer",
+    "Electrolux",
+    "YH7W979P9",
+    "white",
+    "white",
+    "black-gloss",
+    "black"
+  ],
+  "electrolux_ew9w161bc_white": [
+    "washer_dryer",
+    "Electrolux",
+    "EW9W161BC",
+    "white",
+    "black",
+    "black-gloss",
+    "silver"
+  ],
+  "electrolux_ew7f3816db_white": [
+    "washer",
+    "Electrolux",
+    "EW7F3816DB",
+    "white",
+    "white",
+    "black-gloss",
+    "white"
+  ],
+  "aeg_lfr94846ws_white": [
+    "washer",
+    "AEG",
+    "LFR94846WS",
+    "white",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "aeg_lfr94946ws_white": [
+    "washer",
+    "AEG",
+    "LFR94946WS",
+    "white",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "aeg_lfsr84146ud_white": [
+    "washer",
+    "AEG",
+    "LFSR84146UD",
+    "white",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "aeg_tr948v4bc_white": [
+    "dryer",
+    "AEG",
+    "TR948V4BC",
+    "white",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "aeg_tr959v6bc_white": [
+    "dryer",
+    "AEG",
+    "TR959V6BC",
+    "white",
+    "black",
+    "black-textured",
+    "silver"
+  ],
+  "aeg_lwr7416u6ud_dark_silver_239": [
+    "washer_dryer",
+    "AEG",
+    "LWR7416U6UD",
+    "dark-silver-239",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "aeg_lwr8516o5ud_white": [
+    "washer_dryer",
+    "AEG",
+    "LWR8516O5UD",
+    "white",
+    "black",
+    "black-textured",
+    "silver"
+  ],
+  "aeg_lwr8516l6ud_white": [
+    "washer_dryer",
+    "AEG",
+    "LWR8516L6UD",
+    "white",
+    "black",
+    "black-textured",
+    "silver"
+  ]
+};
+const elxLaundry = (kind, c) => Object.hasOwn(ELX_LAUNDRY,c?.model) && ELX_LAUNDRY[c.model][0] === kind ? ELX_LAUNDRY[c.model] : null;
+const elxLaundryOptions = kind => Object.entries(ELX_LAUNDRY).filter(([,p]) => p[0] === kind).map(([value,p]) => ({value,label:`${p[1]} ${p[2]} — ${p[3] === "dark-silver-239" ? "Dark Silver 239" : "White"}`}));
 const SVG = {};
 
 SVG.ac_split = () => `
@@ -6854,17 +7075,79 @@ ${slim ? `<g transform="${XS_VENT}"><ellipse class="xb-top" cx="17.2" cy="27.7" 
 <g transform="translate(${slim ? 25 : 31} 31)"${k.o || k.l ? ` style="${k.o ? `--xo:${k.o};` : ""}${k.l ? `--xl:${k.l}` : ""}"` : ""}>${xsPad(k.pad)}${XB_MARK}</g>`;
 };
 
+/* Independent original front vectors following verified AEG/Electrolux regional model packshots.
+   Static drum and neutral display. The state cue is outside the illustrated hardware. */
+const elxLaundryDraw = (kind,c) => {
+  const [,brand,model,finish,panel,trim,knob] = elxLaundry(kind,c), dryer = kind === "dryer", combo = kind === "washer_dryer";
+  const dark = finish === "dark-silver-239", modern = trim === "black-textured", fullPanel = panel === "black";
+  const plain = dark ? "#303438" : "#e8ecee", line = dark ? "#171d22" : "#bfc5c8";
+  const body = dark ? "url(#ID-elx-darkbody)" : "url(#ID-elx-white)";
+  const panelFill = panel === "silver" ? "url(#ID-elx-alloy)" : panel === "black" ? "url(#ID-elx-black)" : "url(#ID-elx-white)";
+  const doorFill = trim === "white" ? "url(#ID-elx-white)" : trim === "silver" ? "url(#ID-elx-alloy)" : "url(#ID-elx-black)";
+  const knobFill = knob === "silver" ? "url(#ID-elx-alloy)" : knob === "black" ? "url(#ID-elx-black)" : "url(#ID-elx-white)";
+  const cx=60,cy=66,outer=36.4,window=dryer?24:25.4;
+  const ribs = modern ? Array.from({length:120},(_,i)=>`<path d="M60 34v5.6" transform="rotate(${i*3} 60 66)" stroke="#777f85" stroke-width=".43" opacity=".48"/>`).join("") : "";
+  const holes = Array.from({length:4},(_,j)=>Array.from({length:12+j*7},(_,i)=>{
+    const a=i*2*Math.PI/(12+j*7),r=6+j*5;
+    return `<circle cx="${(cx+Math.cos(a)*r).toFixed(2)}" cy="${(cy+Math.sin(a)*r).toFixed(2)}" r=".55" fill="#252f33" opacity=".6"/>`;
+  }).join("")).join("");
+  const paddles = Array.from({length:3},(_,j)=>`<path d="M55 44q-9 12-5 18l10 6 8-9q-1-8-6-15z" fill="url(#ID-elx-alloy)" stroke="#545f65" stroke-width=".55" transform="rotate(${j*120} 60 66)"/>`).join("");
+  return `<defs>
+    <linearGradient id="ID-elx-white" x1="0" y1="0" x2="1" y2=".08"><stop stop-color="#d0d6da"/><stop offset=".12" stop-color="#fdfefe"/><stop offset=".81" stop-color="#f0f2f2"/><stop offset="1" stop-color="#c8cdd0"/></linearGradient>
+    <linearGradient id="ID-elx-darkbody" x1="0" y1="0" x2="1" y2=".12"><stop stop-color="#1a1f24"/><stop offset=".18" stop-color="#323a42"/><stop offset=".65" stop-color="#252c31"/><stop offset="1" stop-color="#11171d"/></linearGradient>
+    <linearGradient id="ID-elx-alloy" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#7c868c"/><stop offset=".19" stop-color="#dce1e4"/><stop offset=".4" stop-color="#b0b8bd"/><stop offset=".54" stop-color="#f7f9fa"/><stop offset=".72" stop-color="#6c767d"/><stop offset="1" stop-color="#cbd2d5"/></linearGradient>
+    <linearGradient id="ID-elx-black" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#14191e"/><stop offset=".18" stop-color="#424b51"/><stop offset=".42" stop-color="#10171d"/><stop offset=".68" stop-color="#454d53"/><stop offset="1" stop-color="#0d1418"/></linearGradient>
+    <radialGradient id="ID-elx-inner"><stop stop-color="#c7ced1"/><stop offset=".5" stop-color="#858f95"/><stop offset=".84" stop-color="#364249"/><stop offset="1" stop-color="#141c21"/></radialGradient>
+    <linearGradient id="ID-elx-glass" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#f4fbff" stop-opacity=".47"/><stop offset=".38" stop-color="#b2c7d3" stop-opacity=".08"/><stop offset=".59" stop-color="#131b23" stop-opacity=".54"/><stop offset=".82" stop-color="#b8c6d1" stop-opacity=".15"/><stop offset="1" stop-color="#020609" stop-opacity=".53"/></linearGradient>
+    <clipPath id="ID-elx-window"><circle cx="${cx}" cy="${cy}" r="${window}"/></clipPath>
+  </defs><g class="elx-laundry" data-view="front" data-model="${model}" data-finish="${finish}" data-panel="${panel}" data-trim="${trim}" data-kind="${kind}">
+    <ellipse cx="60" cy="127" rx="44" ry="3" fill="#000" opacity=".17"/>
+    <rect x="17" y="3" width="86" height="123" rx=".9" fill="${body}" stroke="${line}" stroke-width=".7"/>
+    <rect x="17.7" y="3.6" width="84.6" height="17.8" rx=".5" fill="${panelFill}" stroke="${line}" stroke-width=".5"/>
+    <line x1="18.5" x2="101.5" y1="21.4" y2="21.4" stroke="${line}" stroke-width=".7"/>
+    <text x="24" y="9.9" font-family="Arial,sans-serif" font-size="${brand==='AEG'?4.8:3.5}" font-weight="bold" fill="${fullPanel?'#d6dce0':'#4b5358'}">${brand}</text>
+    <rect x="19.5" y="12" width="30" height="7.3" rx=".45" fill="none" stroke="${fullPanel?'#465059':line}" stroke-width=".6"/>
+    <path d="M23 17h23" stroke="${fullPanel?'#78828b':'#a8afb3'}" stroke-width="1.25" stroke-linecap="round"/>
+    <rect x="64" y="4.6" width="36.9" height="14.7" rx=".7" fill="#141b21" stroke="#45515a" stroke-width=".45"/>
+    <path d="M66 6.3h32" stroke="#b1c0c8" opacity=".2" stroke-width=".6"/>
+    <circle cx="57.2" cy="12" r="6.15" fill="url(#ID-elx-black)" stroke="#717b82" stroke-width=".55"/>
+    <circle cx="57.2" cy="12" r="4.95" fill="${knobFill}" stroke="#949da3" stroke-width=".6"/>
+    <path d="M57.2 7.7v2.8" stroke="${knob==='black'?'#d5dde0':'#555d61'}" stroke-width=".75" stroke-linecap="round"/>
+    <path d="M94 17.6h3" stroke="#81909a" stroke-width=".7" opacity=".55"/>
+    <circle cx="60" cy="67" r="${outer+.7}" fill="#11161a" opacity=".23"/>
+    <circle cx="60" cy="66" r="${outer}" fill="${doorFill}" stroke="${trim==='white'?'#a9b0b5':'#555e64'}" stroke-width=".75"/>
+    <circle cx="60" cy="66" r="34.8" fill="none" stroke="${trim==='white'?'#fcfdfd':'#aab3b8'}" stroke-opacity=".52" stroke-width=".6"/>
+    ${ribs}
+    <circle cx="60" cy="66" r="${window+2}" fill="#252e33" stroke="#696f73" stroke-width=".7"/>
+    <circle cx="60" cy="66" r="${window}" fill="url(#ID-elx-inner)" stroke="#b3bcc1" stroke-width=".6"/>
+    <g clip-path="url(#ID-elx-window)">
+      ${dryer?holes+'<circle cx="60" cy="66" r="4.8" fill="#69777e" stroke="#d6dfe2" stroke-width=".6"/>':paddles+holes}
+      <circle cx="60" cy="66" r="${window}" fill="url(#ID-elx-glass)"/><path d="M37 62q12-22 33-18" fill="none" stroke="#fcfdff" stroke-opacity=".43" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    ${modern?`<path d="M78 36l5-4 9 9-4 5z" fill="#383f44" stroke="#78828a" stroke-width=".7"/>`:`<path d="M82 41l3.2-3.5 7 8.6-3.2 3z" fill="${trim==='white'?'#f2f3f3':trim==='silver'?'#bbc3c7':'#373e42'}" stroke="#788187" stroke-width=".45"/>`}
+    ${dryer?`<rect x="22" y="104" width="76" height="19" rx="1.2" fill="${plain}" stroke="${line}" stroke-width=".55"/>${Array.from({length:45},(_,i)=>`<path d="M${25+i*1.58} 117v5" stroke="#78828a" stroke-width=".6" stroke-linecap="round"/>`).join("")}`:`<circle cx="84" cy="113.5" r="9.5" fill="${plain}" stroke="${line}" stroke-width=".55"/><path d="M83 105.2h3" stroke="${line}" stroke-width=".85"/>${combo&&["L9WBA61BC","LWR9W80600","EW9W161BC"].includes(model)?`<rect x="53" y="113.5" width="14" height="8" rx=".5" fill="#909a9d"/>${Array.from({length:7},(_,i)=>`<path d="M${54.5+i*1.8} 114.5v6" stroke="#2e353a" stroke-width=".7"/>`).join("")}`:""}`}
+    <path d="M18.5 125.7h83" stroke="#5e686e" stroke-width="1.1"/>
+    <g class="elx-badge" transform="translate(60 133.4)">
+       <circle r="5.3" fill="#39444b" stroke="#9faab2" stroke-width=".7"/>
+       <circle class="elx-signal" r="3.2" fill="#9ca7ad"/>
+       <circle class="elx-ring" r="5" fill="none" stroke="#45caff" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="11 20.4"/>
+    </g>
+  </g>`;
+};
+for(const kind of ["washer","dryer","washer_dryer"]){const prior=SVG[kind];SVG[kind]=c=>elxLaundry(kind,c)?elxLaundryDraw(kind,c):prior(c);}
+
 /* ------------------------------------------------------------------ */
 /* Appliance definitions                                               */
 /* ------------------------------------------------------------------ */
 const CYCLE_FIELDS = ["entity", "power", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch"];
+const LAUNDRY_FIELDS = [...CYCLE_FIELDS, "online"];
 const DEF = {
-  washer: { accent: "active", threshold: 10, heating_power: 1000, spin_power: 200, fields: CYCLE_FIELDS,
+  washer: { accent: "active", threshold: 10, heating_power: 1000, spin_power: 200, fields: LAUNDRY_FIELDS,
     keys: ["lave_linge", "lavelinge", "washing_machine", "washer", "machine_a_laver"] },
   // lave-linge séchant : cycle de lavage puis de séchage (tambour qui tourne, chaleur)
-  washer_dryer: { accent: "active", threshold: 10, heating_power: 1000, spin_power: 200, fields: CYCLE_FIELDS,
+  washer_dryer: { accent: "active", threshold: 10, heating_power: 1000, spin_power: 200, fields: LAUNDRY_FIELDS,
     keys: ["lave_linge_sechant", "lavante_sechante", "lave_seche", "washer_dryer", "waschtrockner", "lavasciuga", "lavasecadora"] },
-  dryer: { accent: "active", threshold: 10, fields: CYCLE_FIELDS,
+  dryer: { accent: "active", threshold: 10, fields: LAUNDRY_FIELDS,
     keys: ["seche_linge", "sechelinge", "tumble_dryer", "dryer"] },
   dishwasher: { accent: "active", threshold: 10, heating_power: 1000, fields: CYCLE_FIELDS,
     keys: ["lave_vaisselle", "lavevaisselle", "dishwasher"] },
@@ -7777,6 +8060,12 @@ class ApplianceCardBase extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
+    // AEG/Electrolux named connected fronts are read-only, preserving explicitly mapped telemetry.
+    if (elxLaundry(this.constructor.kind, config)) {
+      config = { ...config, view: "front", switch: false, unload_entity: false, autonotify: false,
+        tap_action: { action: "more-info" }, hold_action: false, estimate: false, last_cycle: false, extra_controls: [],
+        extra_tiles: Array.isArray(config.extra_tiles) ? config.extra_tiles.map(x => typeof x === "object" && x ? { ...x, dropdown: false } : x) : config.extra_tiles };
+    }
     // les aides (applianceSize : transparence, taille, disposition du titre) viennent d'un morceau chargé en parallèle : s'il n'est pas encore là,
     // on applique le tout dès qu'il arrive (sinon la carte reste sans transparence ni disposition)
     const tok = (this._cfgTok = {});
@@ -7895,7 +8184,7 @@ class ApplianceCardBase extends HTMLElement {
 
   _ids() {
     const c = this._config;
-    return ["entity", "error", "delayed_end", "remote_start", "notification", "status_2", "temperature_2", "target_temperature_2", "remaining_2", "power", "power_factor", "current", "voltage", "power_solar", "energy_solar", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch",
+    return ["entity", "error", "delayed_end", "remote_start", "notification", "status_2", "temperature_2", "target_temperature_2", "remaining_2", "power", "power_factor", "current", "voltage", "power_solar", "energy_solar", "energy", "cost", "remaining", "progress", "program", "phase", "door", "switch", "online",
       "switch_low", "switch_high", "direction", "pressure", "runtime_total", "switch_ph_plus", "switch_ph_minus", "switch_electrolysis", "switch_heat_pump", "switch_shower", "presence", "entity_focus", "entity_activity", "entity_presence", "low_water", "water_level", "steam", "incline", "power_level", "pellet_level", "ph", "orp", "dose_interval", "dose_timer", "dose_volume", "dose_time", "pressure", "tds", "salt", "chlorine", "runtime", "usage_time", "speed", "bed_temperature", "humidity", "light", "keg_level", "pouring", "battery_level", "zone2_temperature", "zone_1", "zone_2", "zone_3", "zone_4", "zone_5", "zone_state_1", "zone_state_2", "zone_state_3", "zone_state_4", "zone_state_5", "compartment_1", "compartment_2", "compartment_3", "compartment_4", "mode", "window", "temperature", "target_temperature", "freezer_temperature", "flex_temperature", "freezer_door", "target_humidity", "tank_full", "fan_speed", "clean_water", "dirty_water", "hot_water_level", "hot_water_volume", "outlet_temperature", "pm25", "filter",
       // autres entités lues à l'affichage (tuiles de séance, projecteur, encres, message d'imprimante, compteur, boutons, soleil, prix du kWh)
       "cadence", "distance", "heart_rate", "calories", "lamp_hours", "picture_mode", "screen_switch", "ink_black", "ink_cyan", "ink_magenta", "ink_yellow", "ink_color",
@@ -8770,6 +9059,34 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (elxLaundry(kind,c)) {
+    // Electrolux Status converts string values to Title Case, while other OCP integrations may preserve the raw enum.
+    const norm = v => String(v ?? "").trim().toUpperCase().replace(/ +/g,"_");
+    const current = domainOf(c.entity) === "sensor" ? norm(main?.state) : "";
+    const link = S(c.online), ld = domainOf(c.online);
+    const connected = ld === "sensor" ? norm(link?.state) === "CONNECTED" : ld === "binary_sensor" && link?.state === "on";
+    const states = { OFF:"off", IDLE:"idle", READY_TO_START:"ready", RUNNING:"running", PAUSED:"paused", DELAYED_START:"delayed", END_OF_CYCLE:"finished", ALARM:"error" };
+    m.status = connected && Object.hasOwn(states,current) ? states[current] : "unavailable";
+    const run = m.status === "running", phase = domainOf(c.phase) === "sensor" ? S(c.phase) : null, raw = norm(phase?.state);
+    // Exact enum in the published EW7F3816DB capability sample and WM/WD/TD community integration catalogs.
+    const wash = ["PREWASH","WASH","RINSE","SPIN","STEAM","DRAIN","ANTICREASE","DRY"], dry = ["DRY","ANTICREASE","COOL"], phases = kind === "washer" ? wash : kind === "dryer" ? dry : [...wash,...dry];
+    const activePhase = run && phases.includes(raw);
+    if (m.status !== "unavailable") m.phaseText = stateText(hass,main).replace(/_/g," ");
+    if (activePhase) {
+      m.phaseText += " · " + stateText(hass,phase).replace(/_/g," ");
+      m.phase = ({PREWASH:"wash",WASH:"wash",RINSE:"rinse",SPIN:"spin",DRY:"dry",COOL:"cool"})[raw] || null;
+    }
+    m.door = m.status !== "unavailable" && domainOf(c.door) === "binary_sensor" ? S(c.door) : null;
+    m.wmCls = activePhase && !isOn(m.door) ? "elx-activity" : "";
+    if (isOn(m.door)) m.alerts.push("door_open");
+    if (m.status === "error") m.alerts.push("error");
+    const validProgram = ["sensor","select"].includes(domainOf(c.program)) && m.program && !BAD.includes(String(m.program.state).toLowerCase());
+    if (!run || !validProgram) m.program = null;
+    if (!run || domainOf(c.remaining) !== "sensor" || !Number.isFinite(m.remaining) || m.remaining < 0) m.remaining = null;
+    if (!run || domainOf(c.progress) !== "sensor" || !Number.isFinite(m.progress) || m.progress < 0 || m.progress > 100) m.progress = null;
+    m.sw = null;
+    return m;
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -11667,7 +11984,7 @@ function buildForm(kind) {
       { name: "device", selector: { device: { multiple: true } } },
       { name: "labels", selector: { object: {} } },
       // hood: the fan and the light can also be a fan and a number entity (LG ThinQ, SmartThinQ); fridge and wine cooler: LG ThinQ has only the set temperature, a number entity
-      ...d.fields.map((f) => ({ name: f, selector: kind === "range_hood" && ["speed", "light"].includes(f) ? { entity: { domain: [...SEL[f].entity.domain, f === "speed" ? "fan" : "number"] } } : ["fridge", "wine_cooler"].includes(kind) && ["temperature", "freezer_temperature", "zone2_temperature"].includes(f) ? { entity: { filter: [].concat(SEL[f].entity.filter || SEL[f].entity, { domain: "number" }) } } : SEL[f] })),
+      ...d.fields.map((f) => ({ name: f, selector: f === "online" && ["washer","washer_dryer","dryer"].includes(kind) ? { entity: { domain: ["sensor","binary_sensor"] } } : kind === "range_hood" && ["speed", "light"].includes(f) ? { entity: { domain: [...SEL[f].entity.domain, f === "speed" ? "fan" : "number"] } } : ["fridge", "wine_cooler"].includes(kind) && ["temperature", "freezer_temperature", "zone2_temperature"].includes(f) ? { entity: { filter: [].concat(SEL[f].entity.filter || SEL[f].entity, { domain: "number" }) } } : SEL[f] })),
       {
         type: "expandable", name: "", title: "Options", flatten: true, schema: [
           { name: "threshold", selector: { number: { min: 0, max: 3000, step: 1, mode: "box", unit_of_measurement: "W" } } },
@@ -11722,11 +12039,11 @@ function buildForm(kind) {
           ...(["washer", "dryer", "dishwasher", "oven", "fridge", "drawer_freezer", "wine_cooler"].includes(kind) ? [{ name: "view", selector: { select: { mode: "dropdown", options: [{ value: "front", label: "Vue de face / Front view" }, { value: "side", label: "Vue de côté / Side view" }] } } }] : []),
           // LG laundry range (src/lazy/lg): the colours not sold for a model fall back on its first one
           ...(kind === "washer" || kind === "washer_dryer" || kind === "dryer" ? [
-            { name: "model", selector: { select: { mode: "dropdown", options: {
+            { name: "model", selector: { select: { mode: "dropdown", options: ({
               washer: [{ value: "", label: tr(null, "printer_drawing") }, { value: "lg_series5", label: "LG Series 5 AI, white, black panel, ezDispense (drawing)" }, { value: "lg_series5_white", label: "LG Series 5 AI, white (drawing)" }, { value: "lg_series5_black", label: "LG Series 5 AI, matte black (drawing)" }, { value: "lg_16kg", label: "LG 16 kg (drawing)" }, { value: "lg_series9", label: "LG Series 9 (drawing)" }, { value: "lg_series7", label: "LG Series 7 (drawing)" }, { value: "lg_series4", label: "LG Series 4 (drawing)" }, { value: "lg_series3", label: "LG Series 3 (drawing)" }, { value: "lg_series2", label: "LG Series 2 (drawing)" }, { value: "lg_washtower", label: "LG WashTower (drawing)" }, { value: "lg_mini", label: "LG Mini (drawing)" }],
               washer_dryer: [{ value: "", label: tr(null, "printer_drawing") }, { value: "lg_series10", label: "LG Series 10 (drawing)" }, { value: "lg_series7", label: "LG Series 7 (drawing)" }, { value: "lg_series5_white", label: "LG Series 5, white (drawing)" }, { value: "lg_series5_black", label: "LG Series 5, matte black (drawing)" }, { value: "lg_series3", label: "LG Series 3 (drawing)" }, { value: "lg_series2", label: "LG Series 2 (drawing)" }, { value: "lg_washcombo", label: "LG WashCombo (drawing)" }],
               dryer: [{ value: "", label: tr(null, "printer_drawing") }, { value: "lg_series7", label: "LG Series 7 (drawing)" }, { value: "lg_series5", label: "LG Series 5 (drawing)" }, { value: "lg_series4", label: "LG Series 4 (drawing)" }, { value: "lg_series2", label: "LG Series 2 (drawing)" }, { value: "lg_washtower", label: "LG WashTower (drawing)" }, { value: "lg_styler", label: "LG Styler, 3 hangers (drawing)" }, { value: "lg_styler5", label: "LG Styler, 5 hangers (drawing)" }],
-            }[kind] } } },
+            }[kind]).concat(elxLaundryOptions(kind)) } } },
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir mat / Matte black" }, { value: "onyx", label: "Noir / Onyx black" }, { value: "white", label: "Blanc / White" }, { value: "silver", label: "Argent / Silver" }, { value: "grey", label: "Gris / Grey" }, { value: "green", label: "Vert / Green" }, { value: "green_beige", label: "Vert et beige, 24 pouces / Green and beige, 24 in" }, { value: "white_24", label: "Blanc, 24 pouces / White, 24 in" }, { value: "black_steel", label: "Acier noir / Black steel" }, { value: "graphite_steel", label: "Acier graphite / Graphite steel" }, { value: "platinum_black", label: "Noir platine / Platinum black" }, { value: "white_ez", label: "Blanc, ezDispense / White, ezDispense" }, { value: "red", label: "Rouge / Red" }, { value: "mirror", label: "Miroir / Mirror" }, { value: "espresso", label: "Espresso" }, { value: "beige", label: "Beige" }]
               .filter((o) => ({ washer: ["black", "platinum_black", "silver", "onyx", "grey", "white", "white_ez", "white_24", "green_beige", "green", "graphite_steel", "black_steel", "red"], washer_dryer: ["black", "platinum_black", "white", "onyx", "black_steel", "graphite_steel"], dryer: ["black", "platinum_black", "onyx", "white", "grey", "white_24", "green_beige", "green", "black_steel", "graphite_steel", "red", "mirror", "espresso", "beige"] })[kind].includes(o.value)) } } },
           ] : []),
@@ -12592,6 +12909,19 @@ margin-top: 1.5px !important;
 .k-washer.st-error .shake, .k-washer.st-error .shake *, .k-washer_dryer.st-error .shake, .k-washer_dryer.st-error .shake * { animation-play-state: paused; }
 @keyframes wm-rock { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
 @keyframes wm-drain { 0%,10% { transform: translateY(0); } 80%,100% { transform: translateY(22px); } }
+.elx-laundry .elx-ring { opacity:0; transform-origin:0 0; }
+.elx-activity .elx-laundry .elx-ring { opacity:1; animation:elx-activity 2s linear infinite; }
+.elx-activity.ph-spin .elx-laundry .elx-ring { animation-duration:1.15s; }
+.elx-activity.ph-dry .elx-laundry .elx-ring { stroke:#f6b75e; }
+.elx-activity.ph-cool .elx-laundry .elx-ring { stroke:#afcbff; }
+.elx-activity .elx-laundry .elx-signal { fill:#45caff; }
+.elx-activity.ph-dry .elx-laundry .elx-signal { fill:#f6b75e; }
+.elx-activity.ph-cool .elx-laundry .elx-signal { fill:#afcbff; }
+.st-ready .elx-laundry .elx-signal, .st-finished .elx-laundry .elx-signal { fill:#3ddc84; }
+.st-paused .elx-laundry .elx-signal, .st-delayed .elx-laundry .elx-signal, .door-open .elx-laundry .elx-signal { fill:#ffc15c; }
+.st-error .elx-laundry .elx-signal { fill:#ff625f; }
+.st-unavailable .elx-laundry .elx-signal,.st-off .elx-laundry .elx-signal { fill:#64717a; }
+@keyframes elx-activity { from { transform:rotate(0deg) } to { transform:rotate(360deg) } }
 .floorlight { fill: #ff3b30; opacity: 0; transition: opacity .6s; filter: blur(1.5px); }
 .k-dishwasher.active .floorlight { opacity: .85; }
 .wash-light { opacity: 0; transition: opacity .6s; }

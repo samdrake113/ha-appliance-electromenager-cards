@@ -58,3 +58,18 @@
 .k-washer.st-error .shake, .k-washer.st-error .shake *, .k-washer_dryer.st-error .shake, .k-washer_dryer.st-error .shake * { animation-play-state: paused; }
 @keyframes wm-rock { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
 @keyframes wm-drain { 0%,10% { transform: translateY(0); } 80%,100% { transform: translateY(22px); } }
+
+/* AEG/Electrolux: a detached, symbolic cue, not physical drum/heater motion. */
+.elx-laundry .elx-ring { opacity:0; transform-origin:0 0; }
+.elx-activity .elx-laundry .elx-ring { opacity:1; animation:elx-activity 2s linear infinite; }
+.elx-activity.ph-spin .elx-laundry .elx-ring { animation-duration:1.15s; }
+.elx-activity.ph-dry .elx-laundry .elx-ring { stroke:#f6b75e; }
+.elx-activity.ph-cool .elx-laundry .elx-ring { stroke:#afcbff; }
+.elx-activity .elx-laundry .elx-signal { fill:#45caff; }
+.elx-activity.ph-dry .elx-laundry .elx-signal { fill:#f6b75e; }
+.elx-activity.ph-cool .elx-laundry .elx-signal { fill:#afcbff; }
+.st-ready .elx-laundry .elx-signal, .st-finished .elx-laundry .elx-signal { fill:#3ddc84; }
+.st-paused .elx-laundry .elx-signal, .st-delayed .elx-laundry .elx-signal, .door-open .elx-laundry .elx-signal { fill:#ffc15c; }
+.st-error .elx-laundry .elx-signal { fill:#ff625f; }
+.st-unavailable .elx-laundry .elx-signal,.st-off .elx-laundry .elx-signal { fill:#64717a; }
+@keyframes elx-activity { from { transform:rotate(0deg) } to { transform:rotate(360deg) } }

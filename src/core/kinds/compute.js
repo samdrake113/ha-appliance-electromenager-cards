@@ -68,6 +68,34 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (elxLaundry(kind,c)) {
+    // Electrolux Status converts string values to Title Case, while other OCP integrations may preserve the raw enum.
+    const norm = v => String(v ?? "").trim().toUpperCase().replace(/ +/g,"_");
+    const current = domainOf(c.entity) === "sensor" ? norm(main?.state) : "";
+    const link = S(c.online), ld = domainOf(c.online);
+    const connected = ld === "sensor" ? norm(link?.state) === "CONNECTED" : ld === "binary_sensor" && link?.state === "on";
+    const states = { OFF:"off", IDLE:"idle", READY_TO_START:"ready", RUNNING:"running", PAUSED:"paused", DELAYED_START:"delayed", END_OF_CYCLE:"finished", ALARM:"error" };
+    m.status = connected && Object.hasOwn(states,current) ? states[current] : "unavailable";
+    const run = m.status === "running", phase = domainOf(c.phase) === "sensor" ? S(c.phase) : null, raw = norm(phase?.state);
+    // Exact enum in the published EW7F3816DB capability sample and WM/WD/TD community integration catalogs.
+    const wash = ["PREWASH","WASH","RINSE","SPIN","STEAM","DRAIN","ANTICREASE","DRY"], dry = ["DRY","ANTICREASE","COOL"], phases = kind === "washer" ? wash : kind === "dryer" ? dry : [...wash,...dry];
+    const activePhase = run && phases.includes(raw);
+    if (m.status !== "unavailable") m.phaseText = stateText(hass,main).replace(/_/g," ");
+    if (activePhase) {
+      m.phaseText += " · " + stateText(hass,phase).replace(/_/g," ");
+      m.phase = ({PREWASH:"wash",WASH:"wash",RINSE:"rinse",SPIN:"spin",DRY:"dry",COOL:"cool"})[raw] || null;
+    }
+    m.door = m.status !== "unavailable" && domainOf(c.door) === "binary_sensor" ? S(c.door) : null;
+    m.wmCls = activePhase && !isOn(m.door) ? "elx-activity" : "";
+    if (isOn(m.door)) m.alerts.push("door_open");
+    if (m.status === "error") m.alerts.push("error");
+    const validProgram = ["sensor","select"].includes(domainOf(c.program)) && m.program && !BAD.includes(String(m.program.state).toLowerCase());
+    if (!run || !validProgram) m.program = null;
+    if (!run || domainOf(c.remaining) !== "sensor" || !Number.isFinite(m.remaining) || m.remaining < 0) m.remaining = null;
+    if (!run || domainOf(c.progress) !== "sensor" || !Number.isFinite(m.progress) || m.progress < 0 || m.progress > 100) m.progress = null;
+    m.sw = null;
+    return m;
+  }
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;

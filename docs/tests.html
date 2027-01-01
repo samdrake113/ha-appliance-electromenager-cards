@@ -50,6 +50,43 @@ const wcases=[
 ];
 for(const [n,cfg,st,cls,l] of wcases){try{const c=card('washer',cfg,st);if(cls)ok(`washer: ${n}`,has(c,cls),c.wrap.className);if(l)ok(`washer LCD: ${n}`,c.lcd()===l,c.lcd());if(!cls)ok(`washer: ${n}`,true)}catch(e){ok(`washer: ${n}`,false,e.message)}}
 
+
+// AEG/Electrolux OCP laundry: exact model/finish profiles, status/phase/connected report, no actuators.
+{
+  const models=[["washer","aeg_l6fbg841ca_white","L6FBG841CA","white","white","white"],["washer","aeg_l7fenq96_white","L7FENQ96","white","silver","silver"],["washer","aeg_l7fbe941q_white","L7FBE941Q","white","white","white"],["washer","aeg_l8fec96qs_white","L8FEC96QS","white","silver","silver"],["washer-dryer","aeg_l9wba61bc_white","L9WBA61BC","white","silver","black-textured"],["washer","aeg_lr9w75490_white","LR9W75490","white","black","black-textured"],["dryer","aeg_tr9dwp1699_white","TR9DWP1699","white","black","black-gloss"],["washer-dryer","aeg_lwr9w80600_white","LWR9W80600","white","black","black-textured"],["washer","electrolux_ew8f8669q8_white","EW8F8669Q8","white","black","black-gloss"],["washer","electrolux_ew9f149sp_white","EW9F149SP","white","black","black-gloss"],["dryer","electrolux_ew9h283by_white","EW9H283BY","white","white","black-gloss"],["dryer","electrolux_ew9h869e9_white","EW9H869E9","white","black","black-gloss"],["dryer","electrolux_ew9h188spc_white","EW9H188SPC","white","black","black-gloss"],["dryer","electrolux_yh7w979p9_white","YH7W979P9","white","white","black-gloss"],["washer-dryer","electrolux_ew9w161bc_white","EW9W161BC","white","black","black-gloss"],["washer","electrolux_ew7f3816db_white","EW7F3816DB","white","white","black-gloss"],["washer","aeg_lfr94846ws_white","LFR94846WS","white","black","black-textured"],["washer","aeg_lfr94946ws_white","LFR94946WS","white","black","black-textured"],["washer","aeg_lfsr84146ud_white","LFSR84146UD","white","black","black-textured"],["dryer","aeg_tr948v4bc_white","TR948V4BC","white","black","black-textured"],["dryer","aeg_tr959v6bc_white","TR959V6BC","white","black","black-textured"],["washer-dryer","aeg_lwr7416u6ud_dark_silver_239","LWR7416U6UD","dark-silver-239","black","black-textured"],["washer-dryer","aeg_lwr8516o5ud_white","LWR8516O5UD","white","black","black-textured"],["washer-dryer","aeg_lwr8516l6ud_white","LWR8516L6UD","white","black","black-textured"]];
+  const flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]);
+  const cfg={entity:'sensor.elx_status',online:'sensor.elx_connectivity',phase:'sensor.elx_phase',program:'sensor.elx_program',remaining:'sensor.elx_remaining',progress:'sensor.elx_percent',door:'binary_sensor.elx_door',power:'sensor.p',switch:'switch.machine',unload_entity:'switch.unload',tap_action:{action:'perform-action',perform_action:'button.press'},hold_action:{action:'toggle'}};
+  for(const [kind,model,code,finish,panel,trim] of models){
+    const fields=flatten(customElements.get('appliance-'+kind+'-card').getConfigForm().schema);
+    ok('AEG laundry selector '+model,fields.find(f=>f.name==='model').selector.select.options.some(x=>x.value===model)&&fields.find(f=>f.name==='online').selector.entity.domain.includes('sensor'));
+    const goodPhase=kind==='dryer'?'Dry':'Wash';
+    const make=(status,phase,conn='Connected',door='off')=>[mk('sensor.elx_status',status),...(conn===null?[]:[mk('sensor.elx_connectivity',conn)]),mk('sensor.elx_phase',phase),mk('sensor.elx_program','Cottons'),mk('sensor.elx_remaining',2400,{unit_of_measurement:'s'}),mk('sensor.elx_percent',42,{unit_of_measurement:'%'}),mk('binary_sensor.elx_door',door),mk('sensor.p',1600,W),mk('switch.machine','on'),mk('switch.unload','on')];
+    const create=(status,phase,conn,door,extra={})=>card(kind,{...cfg,model,...extra},make(status,phase,conn,door),'en');
+    const states=[['Off',goodPhase,'Connected','off',false],['Idle',goodPhase,'connected','idle',false],['Ready To Start','Spin','Connected','ready',false],['RUNNING',goodPhase,'Connected','running',true],['Running',kind==='dryer'?'Cool':'Spin','Connected','running',true],['Running','Anticrease','Connected','running',true],['Running','Cycle Phase Hidden','Connected','running',false],['Running','Unavailable','Connected','running',false],['Paused',goodPhase,'Connected','paused',false],['Delayed Start',goodPhase,'Connected','delayed',false],['End Of Cycle',goodPhase,'Connected','finished',false],['Alarm',goodPhase,'Connected','error',false],['Running',goodPhase,'Disconnected','unavailable',false],['Running',goodPhase,'Unknown','unavailable',false],['Running',goodPhase,null,'unavailable',false],['Unknown',goodPhase,'Connected','unavailable',false]];
+    for(const [status,phase,conn,cls,motion] of states){
+      const e=create(status,phase,conn),art=e.sr.querySelector('.elx-laundry'),anim=getComputedStyle(e.sr.querySelector('.elx-ring')),computed=e.el._compute();
+      ok('AEG laundry '+model+' '+status+'/'+phase+'/'+conn,has(e,'st-'+cls)&&art?.dataset.view==='front'&&art.dataset.model===code&&art.dataset.finish===finish&&art.dataset.panel===panel&&art.dataset.trim===trim,e.wrap.className);
+      ok('AEG laundry cue '+model+' '+status+'/'+phase+'/'+conn,anim.animationName===(motion?'elx-activity':'none')&&!e.sr.querySelector('.water,.foam,.heat,.drum,.clothes,.shake'),anim.animationName);
+      ok('AEG laundry telemetry '+model+' '+status+'/'+phase+'/'+conn,cls==='running'?computed.progress===42&&computed.remaining===40&&computed.program?.state==='Cottons':computed.progress===null&&computed.remaining===null&&computed.program===null,JSON.stringify({progress:computed.progress,remaining:computed.remaining}));
+      e.el.remove();
+    }
+    const live=create('Running',goodPhase,'Connected','off');
+    live.el.hass=hassOf(make('Running',goodPhase,'Disconnected','off'),'en');
+    ok('AEG laundry disconnect-only update stops cue '+model,has(live,'st-unavailable')&&getComputedStyle(live.sr.querySelector('.elx-ring')).animationName==='none',live.wrap.className);
+    live.el.hass=hassOf(make('Running',goodPhase,'Connected','off'),'en');
+    ok('AEG laundry reconnect-only update restores cue '+model,has(live,'st-running')&&getComputedStyle(live.sr.querySelector('.elx-ring')).animationName==='elx-activity',live.wrap.className);
+    live.el.remove();
+    const e=create('Running',goodPhase,'Connected','on',{extra_controls:['switch.machine'],extra_tiles:[{entity:'switch.machine',dropdown:true}]});
+    ok('AEG laundry open door interlock '+model,has(e,'door-open')&&getComputedStyle(e.sr.querySelector('.elx-ring')).animationName==='none');
+    let action=0;e.el.addEventListener('hass-action',()=>action++);e.sr.querySelector('.illus').click();
+    ok('AEG laundry read-only '+model,!e.el._sw&&e.h.calls.length===0&&action===0&&e.el._config.hold_action===false&&!e.el._config.unload_entity&&e.el._config.extra_controls.length===0&&e.el._config.extra_tiles[0].dropdown===false);
+    e.el.remove();
+    const f=create('Running',goodPhase,'Connected','off',{animations:false,view:'side',finish:'black'});
+    ok('AEG laundry fixed front and finish / no animation '+model,getComputedStyle(f.sr.querySelector('.elx-ring')).animationName==='none'&&f.sr.querySelector('.elx-laundry').dataset.finish===finish&&f.sr.querySelector('.elx-laundry').dataset.view==='front');
+    f.el.remove();
+  }
+}
+
 // remaining formats
 const rcases=[['47 min',[mk('sensor.r',47,{unit_of_measurement:'min'})],'0:47','47 min'],['H:MM:SS',[mk('sensor.r','1:05:00')],'1:05','1 h 05'],['seconds',[mk('sensor.r',90,{unit_of_measurement:'s'})],'0:02','2 min'],
  ['timestamp',[mk('sensor.r',new Date(Date.now()+30*60000).toISOString(),{device_class:'timestamp'})],'0:30','30 min'],['hours',[mk('sensor.r',2,{unit_of_measurement:'h'})],'2:00','2 h']];

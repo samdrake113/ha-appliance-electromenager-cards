@@ -403,3 +403,7 @@ remaining: sensor.washer_dryer_remaining_time
 ```
 
 All the options of the washer card apply (`threshold`, `heating_power`, `spin_power`, `remaining`, `program`, `last_cycle`, `estimate`…). With a smart plug only, the phase is guessed from the power: drying draws about as much as the heating of the wash, so give the card a `program` text sensor when your appliance exposes one.
+
+## AEG / Electrolux connected laundry
+
+Use the [verified regional front list and explicit OCP telemetry mapping](aeg-electrolux-laundry.md) for the named read-only AEG/Electrolux models instead of generic power inference.

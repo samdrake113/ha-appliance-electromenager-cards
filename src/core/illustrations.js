@@ -83,4 +83,225 @@ const feet = (xs, y) => xs.map((x) => `<rect x="${x}" y="${y}" width="10" height
 
 const cfStyle = (c) => ({ filtre: "filtre", filter: "filtre", drip: "filtre", dosette: "dosette", dosettes: "dosette", pod: "dosette", capsule: "dosette", capsules: "dosette", senseo: "dosette", nespresso: "dosette", expresso: "expresso", espresso: "expresso", grains: "expresso", bean: "expresso", beans: "expresso", e61: "e61", e_61: "e61", "e-61": "e61", isomac: "e61", portafilter: "e61", porte_filtre: "e61", latte: "latte", lattego: "latte", ep544x: "latte", philips: "latte", philips5400: "latte", photo: "latte",
   eletta_explore: "eletta_explore", "eletta-explore": "eletta_explore", "eletta explore": "eletta_explore", eletta: "eletta_explore", delonghi_eletta_explore: "eletta_explore", ecam450: "eletta_explore" }[String(c?.style || "filtre").toLowerCase()] || "filtre");
+// Fixed manufacturer model and finish; OEM visually matching faces intentionally share their geometry.
+const ELX_LAUNDRY = {
+  "aeg_l6fbg841ca_white": [
+    "washer",
+    "AEG",
+    "L6FBG841CA",
+    "white",
+    "white",
+    "white",
+    "silver"
+  ],
+  "aeg_l7fenq96_white": [
+    "washer",
+    "AEG",
+    "L7FENQ96",
+    "white",
+    "silver",
+    "silver",
+    "white"
+  ],
+  "aeg_l7fbe941q_white": [
+    "washer",
+    "AEG",
+    "L7FBE941Q",
+    "white",
+    "white",
+    "white",
+    "white"
+  ],
+  "aeg_l8fec96qs_white": [
+    "washer",
+    "AEG",
+    "L8FEC96QS",
+    "white",
+    "silver",
+    "silver",
+    "silver"
+  ],
+  "aeg_l9wba61bc_white": [
+    "washer_dryer",
+    "AEG",
+    "L9WBA61BC",
+    "white",
+    "silver",
+    "black-textured",
+    "silver"
+  ],
+  "aeg_lr9w75490_white": [
+    "washer",
+    "AEG",
+    "LR9W75490",
+    "white",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "aeg_tr9dwp1699_white": [
+    "dryer",
+    "AEG",
+    "TR9DWP1699",
+    "white",
+    "black",
+    "black-gloss",
+    "silver"
+  ],
+  "aeg_lwr9w80600_white": [
+    "washer_dryer",
+    "AEG",
+    "LWR9W80600",
+    "white",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "electrolux_ew8f8669q8_white": [
+    "washer",
+    "Electrolux",
+    "EW8F8669Q8",
+    "white",
+    "black",
+    "black-gloss",
+    "black"
+  ],
+  "electrolux_ew9f149sp_white": [
+    "washer",
+    "Electrolux",
+    "EW9F149SP",
+    "white",
+    "black",
+    "black-gloss",
+    "black"
+  ],
+  "electrolux_ew9h283by_white": [
+    "dryer",
+    "Electrolux",
+    "EW9H283BY",
+    "white",
+    "white",
+    "black-gloss",
+    "black"
+  ],
+  "electrolux_ew9h869e9_white": [
+    "dryer",
+    "Electrolux",
+    "EW9H869E9",
+    "white",
+    "black",
+    "black-gloss",
+    "black"
+  ],
+  "electrolux_ew9h188spc_white": [
+    "dryer",
+    "Electrolux",
+    "EW9H188SPC",
+    "white",
+    "black",
+    "black-gloss",
+    "black"
+  ],
+  "electrolux_yh7w979p9_white": [
+    "dryer",
+    "Electrolux",
+    "YH7W979P9",
+    "white",
+    "white",
+    "black-gloss",
+    "black"
+  ],
+  "electrolux_ew9w161bc_white": [
+    "washer_dryer",
+    "Electrolux",
+    "EW9W161BC",
+    "white",
+    "black",
+    "black-gloss",
+    "silver"
+  ],
+  "electrolux_ew7f3816db_white": [
+    "washer",
+    "Electrolux",
+    "EW7F3816DB",
+    "white",
+    "white",
+    "black-gloss",
+    "white"
+  ],
+  "aeg_lfr94846ws_white": [
+    "washer",
+    "AEG",
+    "LFR94846WS",
+    "white",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "aeg_lfr94946ws_white": [
+    "washer",
+    "AEG",
+    "LFR94946WS",
+    "white",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "aeg_lfsr84146ud_white": [
+    "washer",
+    "AEG",
+    "LFSR84146UD",
+    "white",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "aeg_tr948v4bc_white": [
+    "dryer",
+    "AEG",
+    "TR948V4BC",
+    "white",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "aeg_tr959v6bc_white": [
+    "dryer",
+    "AEG",
+    "TR959V6BC",
+    "white",
+    "black",
+    "black-textured",
+    "silver"
+  ],
+  "aeg_lwr7416u6ud_dark_silver_239": [
+    "washer_dryer",
+    "AEG",
+    "LWR7416U6UD",
+    "dark-silver-239",
+    "black",
+    "black-textured",
+    "black"
+  ],
+  "aeg_lwr8516o5ud_white": [
+    "washer_dryer",
+    "AEG",
+    "LWR8516O5UD",
+    "white",
+    "black",
+    "black-textured",
+    "silver"
+  ],
+  "aeg_lwr8516l6ud_white": [
+    "washer_dryer",
+    "AEG",
+    "LWR8516L6UD",
+    "white",
+    "black",
+    "black-textured",
+    "silver"
+  ]
+};
+const elxLaundry = (kind, c) => Object.hasOwn(ELX_LAUNDRY,c?.model) && ELX_LAUNDRY[c.model][0] === kind ? ELX_LAUNDRY[c.model] : null;
+const elxLaundryOptions = kind => Object.entries(ELX_LAUNDRY).filter(([,p]) => p[0] === kind).map(([value,p]) => ({value,label:`${p[1]} ${p[2]} — ${p[3] === "dark-silver-239" ? "Dark Silver 239" : "White"}`}));
 const SVG = {};
