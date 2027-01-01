@@ -1163,6 +1163,36 @@ c=card('coffee-maker',{entity:'switch.cf',power:'sensor.p'},[mk('switch.cf','off
  }
 }
 
+// Jura live connectivity-only changes: same mounted card, same 30-second render-key interval.
+{
+ const statusId='sensor.jura_status',onlineId='binary_sensor.jura_connectivity';
+ const tick=Date.now, frozen=tick();Date.now=()=>frozen;
+ try{
+ for(const style of ['jura_s8_eb_piano_black','jura_giga6_ea_aluminium','jura_giga10_ea_diamond_black']){
+   for(const layout of ['default','compact']){
+     const status=mk(statusId,'heating_up',{last_poll_success:true});
+     const e=card('coffee-maker',{entity:statusId,online:onlineId,style,layout},[status,mk(onlineId,'on')],'en');
+     const svg=e.sr.querySelector('.jura-machine'),ring=e.sr.querySelector('.jura-cycle');
+     const update=(connection,report=status)=>{
+       const states={[statusId]:report};if(connection!==null)states[onlineId]=mk(onlineId,connection);
+       e.el.hass={...e.h,states};
+     };
+     const live=()=>has(e,'st-running')&&getComputedStyle(ring).animationName==='jura-cycle'&&/heating up/.test(e.txt());
+     const offline=()=>has(e,'st-unavailable')&&getComputedStyle(ring).animationName==='none'&&!/heating up/.test(e.txt());
+     ok('Jura live '+style+' '+layout+' initial motion',live(),e.txt());
+     for(const conn of ['off','unavailable','unknown',null]){
+       update(conn);ok('Jura live '+style+' '+layout+' connectivity '+conn+' immediately stops motion',offline(),e.wrap.className+' '+e.txt());
+       update('on');ok('Jura live '+style+' '+layout+' reconnect immediately restores reported state',live(),e.wrap.className+' '+e.txt());
+     }
+     const failed={...status,attributes:{...status.attributes,last_poll_success:false}};
+     update('on',failed);ok('Jura live '+style+' '+layout+' poll failure without timestamp immediately stops motion',offline(),e.wrap.className+' '+e.txt());
+     update('on',status);ok('Jura live '+style+' '+layout+' poll recovery restores reported state on same SVG',live()&&svg===e.sr.querySelector('.jura-machine'),e.wrap.className+' '+e.txt());
+     e.el.remove();
+   }
+ }
+ }finally{Date.now=tick;}
+}
+
 // Thermomix : états depuis la prise, modèle TM6 / TM7, chauffe / cuisson, bouton marche/arrêt, cases énergie / coût
 // Cookeo : statut lu depuis la prise ; photo par défaut, dessin avec style: drawing
 {const ck=(w,cfg={},sw='on')=>card('cookeo',{power:'sensor.p',switch:'switch.k',...cfg},[mk('sensor.p',w,W),mk('switch.k',sw),mk('sensor.t',98,T),mk('sensor.r',12,{unit_of_measurement:'min'}),mk('sensor.pg','Risotto')]);
