@@ -100,3 +100,15 @@ entity_current: sensor.phase_a_current
 ```
 
 Use real [Home Assistant Shelly](https://www.home-assistant.io/integrations/shelly/) sensor IDs for one measurement point. Available entities depend on the firmware, device profile and enabled diagnostics. Only map reported readings. Omit missing channels. Power accepts W or kW, energy Wh or kWh, voltage V and current A or mA. Use exact unit case. Negative power retains its sign. Zero watts does not imply a disconnected device. A dashboard highlight follows nonzero measured power. Enclosure indicators remain static. No energy deltas, phase totals or relay states are calculated. This view has no built-in contactor, add-on or reset commands.
+
+### Shelly Pro runtime examples
+
+These recordings use the rendered card with simulated Home Assistant reports.
+
+Shelly Pro EM-50 default front view. Power changes from 0 to 49 W, becomes unavailable and returns to 0 W.
+
+![Shelly Pro EM-50 default front view. Power changes from 0 to 49 W, becomes unavailable and returns to 0 W.](../shelly-pro-em-50.gif)
+
+Shelly Pro 3EM compact angled view with `view: side`. The same mapped power readings drive the highlight.
+
+![Shelly Pro 3EM compact angled view with view: side. The same mapped power readings drive the highlight.](../shelly-pro-3em-side.gif)
