@@ -6892,6 +6892,103 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// INKBIRD exact native BLE sensor fronts, read-only telemetry and no fabricated cooking states.
+{
+ const models=[
+ ['room-climate','inkbird_ibs_th1','IBS-TH1',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ibs_th2','IBS-TH2',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ibs_p01b','IBS-P01B',['temperature','battery']],
+ ['room-climate','inkbird_ith_12s','ITH-12S',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ith_11_b','ITH-11-B',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ith_13_b','ITH-13-B',['temperature','humidity','battery']],
+ ['room-climate','inkbird_ith_21_b','ITH-21-B',['temperature','humidity','battery']],
+ ];
+ const spec={temperature:[23.4,'°C','temperature'],humidity:[57,'%','humidity'],battery:[70,'%','battery'],co2:[875,'ppm','carbon_dioxide'],pressure:[1012,'hPa','pressure']};
+ const states=(keys,variant)=>keys.map((k,i)=>{let [v,u,dc]=spec[k]||[48+i,'°C','temperature'];if(variant==='zero'&&['humidity','battery'].includes(k))v=0;else if(variant==='zero'&&dc==='temperature')v=-5;else if(variant==='unavailable')v='unavailable';else if(variant==='invalid')u='W';return mk('sensor.ink_'+k,v,{unit_of_measurement:u,device_class:dc});});
+ for(const [kind,model,label,keys] of models){
+  const config={model,variant:model,animations:false,entity:'sensor.fake',entity_temperature:'sensor.ink_temperature',entity_humidity:'sensor.ink_humidity',entity_battery:'sensor.ink_battery',entity_co2:'sensor.ink_co2',entity_pressure:'sensor.ink_pressure',entity_climate:'climate.bad',extra_controls:[{entity:'switch.bad'}],target:70,probes:keys.filter(k=>k.startsWith('probe')).map(k=>({entity:'sensor.ink_'+k,target:'number.bad'}))};
+  const a=card(kind,config,states(keys,'normal'),'en');
+  const front=a.sr.querySelector('.ink-front'),rows=Array.from(a.sr.querySelectorAll('.ink-row'));
+  ok('INKBIRD front '+model,front?.dataset.model===label&&front.dataset.view==='front'&&rows.length===keys.length&&rows.every((r,i)=>r.dataset.key===keys[i]&&r.dataset.known==='true'&&!/^f_|^entity_|^undefined$/.test(r.querySelector('span').textContent))&&!a.sr.querySelector('.flame,.coal,.meat,.toggle,.controls,.cmodes,.tb')&&a.h.calls.length===0);
+  ok('INKBIRD still when animations disabled '+model,!a.sr.querySelector('.ink-change')&&a.sr.querySelector('ha-card').classList.contains('noanim'));
+  for(const variant of ['zero','unavailable','invalid','normal']){
+   a.el.hass=hassOf(states(keys,variant),'en');const actual=Array.from(a.sr.querySelectorAll('.ink-row'));
+   ok('INKBIRD telemetry '+model+' '+variant,actual.every(r=>r.dataset.known===String(variant==='zero'||variant==='normal'))&&((variant==='invalid'||variant==='unavailable')?actual.every(r=>r.querySelector('b').textContent==='—'):actual.every(r=>r.querySelector('b').textContent!=='—'))&&!(a.el._hass.calls||[]).length);
+   if(variant==='invalid'||variant==='unavailable')ok('INKBIRD immediate neutral unknown cue '+model+' '+variant,actual.every(r=>!r.querySelector('.ink-change')&&(!r.querySelector('.ink-progress i')||getComputedStyle(r.querySelector('.ink-progress i')).visibility==='hidden')));
+  }
+  a.el.remove();
+  const ed=document.createElement('appliance-'+kind+'-card-editor');ed.hass=hassOf([],'en');ed.setConfig(config);const fs=ed.querySelector('ha-form').schema;
+  const field=fs.find(x=>x.name===(kind==='room-climate'?'variant':'model'));
+  ok('INKBIRD editor exact readonly '+model,field?.selector.select.options.some(o=>o.value===model)&&!fs.some(f=>['target','target_controls','extra_controls','entity_climate','thresholds'].includes(f.name)));
+ }
+}
+
+// Xiaomi/Qingping native sensor fronts: exact variant, measured telemetry and no fake state or controls
+{
+ const keys=['xiaomi_lywsd03mmc_white','xiaomi_mjwsd05mmc_white','xiaomi_mjwsd06mmc_white','miaomiaoce_mho_c401_white','xiaomi_lywsdcgq_white','qingping_cgg1_white','qingping_cgdk2_white','qingping_cgg3_white','qingping_cgdk3_white'];
+ const cfg={entity_temperature:'sensor.s_t',entity_humidity:'sensor.s_h',entity_battery:'sensor.s_b',entity_climate:'climate.fake',entity_window:'binary_sensor.fake',extra_controls:['switch.fake'],tap_action:'navigate'};
+ const st=(t,h,b)=>[mk('sensor.s_t',t,{device_class:'temperature',unit_of_measurement:'°C'}),mk('sensor.s_h',h,{device_class:'humidity',unit_of_measurement:'%'}),mk('sensor.s_b',b,{device_class:'battery',unit_of_measurement:'%'}),mk('binary_sensor.fake','on'),mk('climate.fake','heat',{hvac_action:'heating',temperature:27})];
+ for(const model of keys){
+  const o=card('room-climate',{...cfg,variant:model},st(21.4,52.2,68),'en'),r=o.sr,sv=r.querySelector('.qfront');
+  ok('Xiaomi/Qingping native room exact front '+model,sv?.dataset.model===model&&sv.dataset.view==='front');
+  ok('Xiaomi/Qingping native real values '+model,r.getElementById('qtemp').dataset.reading==='21.4'&&/^52/.test(r.getElementById('qhum').dataset.reading)&&r.getElementById('qbattext').textContent==='68%'&&sv.getAttribute('aria-label').includes('21.4')&&sv.getAttribute('tabindex')==='0');
+  ok('Xiaomi/Qingping native no comfort/HVAC/presence/power '+model,!r.querySelector('.chip,.win,.clim,.halo,.face,.dglow[fill="#fake"]')&&!o.el._c.entity_climate&&!o.el._c.extra_controls.length&&o.h.calls.length===0);
+  o.el.hass=hassOf(st(23.1,64,5),'en');
+  ok('Xiaomi/Qingping native measured changes and low battery '+model,r.getElementById('qtemp').dataset.reading==='23.1'&&r.querySelector('ha-card').classList.contains('q-low')&&r.getElementById('qbattext').textContent.startsWith('5%'));
+  o.el.hass=hassOf(st('unavailable',64,'unknown'),'en');
+  ok('Xiaomi/Qingping native independent missing values '+model,r.getElementById('qtemp').dataset.reading==='--'&&r.getElementById('qhum').dataset.reading.startsWith('64')&&r.getElementById('qbattext').textContent==='--'&&!r.querySelector('ha-card').classList.contains('q-low'));
+  o.el.hass=hassOf(st('bad',101,120),'en');
+  ok('Xiaomi/Qingping native strict invalid values '+model,r.getElementById('qtemp').dataset.reading==='--'&&r.getElementById('qhum').dataset.reading==='--'&&r.getElementById('qbattext').textContent==='--'&&!r.getElementById('qstatus').hidden);
+  o.el.hass=hassOf([mk('sensor.s_t','21.4',{unit_of_measurement:'W'}),mk('sensor.s_h','50',{unit_of_measurement:'%'}),mk('sensor.s_b','12',{unit_of_measurement:'V'})],'en');
+  ok('Xiaomi/Qingping native mismatched units rejected '+model,r.getElementById('qtemp').dataset.reading==='--'&&r.getElementById('qbattext').textContent==='--');
+  o.el.setConfig({...cfg,variant:model,temperature_unit:'F',animations:false});
+  o.el.hass=hassOf(st(20,55,15),'en');
+  ok('Xiaomi/Qingping native Fahrenheit and disabled motion '+model,r.getElementById('qtemp').dataset.reading==='68.0'&&r.querySelector('ha-card').classList.contains('noanim'));
+  o.el.remove();
+ }
+ // Native picker uses the chosen device only; manual entity mappings still win.
+ const devst=[...st(19.1,34,83),mk('sensor.other_t','27',{device_class:'temperature',unit_of_measurement:'°C'})];
+ const hh=hassOf(devst,'en');hh.entities=Object.fromEntries(devst.map(s=>[s.entity_id,{entity_id:s.entity_id,device_id:s.entity_id.startsWith('sensor.s_')?'sensor_a':'sensor_b',platform:'qingping',translation_key:s.attributes.device_class||''}]));
+ for(const [kind,variant] of [['room-climate',{variant:'qingping_cgg1_white'}]]){
+   const e=document.createElement('appliance-'+kind+'-card');e.setConfig({...variant,device:'sensor_a'});document.getElementById('g').append(e);e.hass=hh;
+   ok('Xiaomi/Qingping native exact device binding '+kind,e._c.entity_temperature==='sensor.s_t'&&e._c.entity_humidity==='sensor.s_h'&&e._c.entity_battery==='sensor.s_b',JSON.stringify(e._c));
+   e.setConfig({...variant,device:'sensor_a',entity_temperature:'sensor.other_t'});
+   ok('Xiaomi/Qingping native manual device override '+kind,e._c.entity_temperature==='sensor.other_t');
+   e.setConfig({...variant,device:['sensor_a','sensor_b']});
+   ok('Xiaomi/Qingping native no multi-device automatic mixing '+kind,!e._c.entity_temperature&&!e._c.entity_humidity&&!e._c.entity_battery);
+   e.remove();
+ }
+ const badRoom=card('room-climate',{model:'constructor',entity_temperature:'sensor.s_t'},st(20,50,80),'en');
+ ok('Xiaomi/Qingping native unknown room model retains standard fallback',badRoom.sr.querySelector('ha-card').classList.contains('st-standard')&&!badRoom.sr.querySelector('.qfront'));badRoom.el.remove();
+}
+
+
+
+// Room-climate native sensor category union: exact 16 options, all legacy variants, single device binding, false/manual override and safe model switching.
+{
+ const nativeKeys=["xiaomi_lywsd03mmc_white", "xiaomi_mjwsd05mmc_white", "xiaomi_mjwsd06mmc_white", "xiaomi_lywsdcgq_white", "miaomiaoce_mho_c401_white", "qingping_cgg1_white", "qingping_cgdk2_white", "qingping_cgg3_white", "qingping_cgdk3_white", "inkbird_ibs_th1", "inkbird_ibs_th2", "inkbird_ibs_p01b", "inkbird_ith_12s", "inkbird_ith_11_b", "inkbird_ith_13_b", "inkbird_ith_21_b"];
+ const old=['standard','gauge','gradient','minimal','lcd','tile','thermometer','gradient_ring','double_ring','dial','neon','bars','netatmo','shelly','tado_v3','tado_x','nest','display_rect','display_round','vaillant_sensocomfort'];
+ const options=model=>{const ed=document.createElement('appliance-room-climate-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model});const fs=ed.querySelector('ha-form').schema;return fs.flatMap(f=>f.schema||[f]).find(x=>x.name==='variant').selector.select.options.map(o=>o.value)};
+ const all=options('standard');
+ ok('room-climate category exact unique 16+20 legacy choices',all.length===36&&new Set(all).size===36&&[...old,...nativeKeys].every(k=>all.includes(k)),all.join(','));
+ for(const model of nativeKeys)ok('room-climate category full selector from '+model,options(model).join()===all.join());
+ const sensors=[mk('sensor.a_temperature',20,{device_class:'temperature',unit_of_measurement:'°C'}),mk('sensor.a_humidity',42,{device_class:'humidity',unit_of_measurement:'%'}),mk('sensor.a_battery',70,{device_class:'battery',unit_of_measurement:'%'}),mk('sensor.b_temperature',27,{device_class:'temperature',unit_of_measurement:'°C'}),mk('climate.bad','heat',{temperature:25}),mk('binary_sensor.bad','on')];
+ const h=hassOf(sensors,'en');
+ h.entities=Object.fromEntries(sensors.map(s=>[s.entity_id,{entity_id:s.entity_id,device_id:s.entity_id.includes('sensor.a_')?'a':'b',platform:'test',translation_key:s.attributes.device_class||''}]));
+ const e=document.createElement('appliance-room-climate-card');document.getElementById('g').append(e);
+ for(const [model,front,humidity] of [['xiaomi_lywsd03mmc_white','.qfront',true],['qingping_cgg1_white','.qfront',true],['inkbird_ibs_th1','.ink-front',true],['inkbird_ibs_p01b','.ink-front',false]]){
+  e.setConfig({model,device:'a',entity_climate:'climate.bad',entity_window:'binary_sensor.bad',extra_controls:[{entity:'switch.bad'}],animations:false});e.hass=h;
+  ok('room-climate category selected single device '+model,e._c.entity_temperature==='sensor.a_temperature'&&e._c.entity_battery==='sensor.a_battery'&&(humidity?e._c.entity_humidity==='sensor.a_humidity':!e._c.entity_humidity)&&!!e.shadowRoot.querySelector(front)&&!e._c.entity_climate&&!e._c.entity_window&&e._c.extra_controls.length===0&&!h.calls.length);
+  e.setConfig({variant:model,device:'a',entity_temperature:'sensor.b_temperature',entity_humidity:false,entity_battery:false,animations:false});e.hass=h;
+  ok('room-climate category manual and false override '+model,e._c.entity_temperature==='sensor.b_temperature'&&!e._c.entity_humidity&&e._c.entity_battery===false&&!!e.shadowRoot.querySelector(front)&&!h.calls.length);
+  e.setConfig({style:model,device:['a','b'],animations:false});e.hass=h;
+  ok('room-climate category no multi-device mix '+model,!e._c.entity_temperature&&!e._c.entity_humidity&&!e._c.entity_battery&&!!e.shadowRoot.querySelector(front));
+ }
+ e.setConfig({variant:'standard',entity_temperature:'sensor.a_temperature',entity_humidity:'sensor.a_humidity',animations:false,show_graph:false});e.hass=h;
+ ok('room-climate category leaves legacy render intact',e.shadowRoot.querySelector('ha-card').classList.contains('st-standard')&&!e.shadowRoot.querySelector('.ink-front,.qfront'));
+ e.remove();
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
