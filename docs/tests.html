@@ -8008,6 +8008,19 @@ for (const [model,slots] of Object.entries({"sonoff_s26r2tpg": 3, "sonoff_s26r2t
  const values=choices();ok('all native brands and legacy simultaneously available',values.length===259&&new Set(values).size===259&&values.filter(s=>s.startsWith('shelly_')).length===117&&values.filter(s=>s.startsWith('sonoff_')).length===139);
 }
 
+// Native Shelly input compact artwork has intrinsic height at 160px auto rows.
+{
+ const models=["shelly_plus_i4", "shelly_plus_i4dc", "shelly_i4_gen3", "shelly_i4_gen4", "shelly_blu_button1_white", "shelly_blu_button1_black", "shelly_blu_button1_red", "shelly_blu_button1_blue", "shelly_blu_tough1_ivory", "shelly_blu_tough1_black", "shelly_blu_tough1_mocha", "shelly_blu_tough1_zb_ivory", "shelly_blu_tough1_zb_black", "shelly_blu_tough1_zb_mocha", "shelly_button1_gen1_black", "shelly_button1_gen1_white", "shelly_blu_remote_zb_white", "shelly_blu_remote_zb_black", "shelly_i3_gen1", "shelly_blu_rc4", "shelly_blu_rc4_zb", "shelly_blu_wall_switch4", "shelly_blu_wall_switch4_zb", "shelly_blu_wall_switch4_zb_dk_white"];
+ for(const model of models)for(const view of ['front','side'])for(const fixed of [false,true]){
+   const c=card('simple-switch',{model,view,compact:true,entity:'event.selected',show_buttons:false},[mk('event.selected',new Date().toISOString(),{event_type:'press'})],'en');
+   c.el.style.cssText='display:block;width:160px;'+(fixed?'height:176px':'height:auto');
+   const svg=c.sr.querySelector('svg.shelly-input-art'),a=svg.getBoundingClientRect(),b=c.el.getBoundingClientRect();
+   ok(model+' '+view+' '+(fixed?'fixed':'auto')+' native input artwork visible',a.width>=48&&a.height>=48&&a.top>=b.top-1&&a.bottom<=b.bottom+1&&a.left>=b.left-1&&a.right<=b.right+1,JSON.stringify([a.width,a.height,b.width,b.height]));
+   ok(model+' '+view+' read-only input unchanged',!c.sr.querySelector('button,.rk')&&!c.h.calls.length);
+   c.el.remove();
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

@@ -12,7 +12,8 @@
   const ON_RE = /^(on|true|open|opening|heat|cool|auto|heat_cool|fan_only|playing|home|active)$/i;
 
   const CSS = `
-.compact>svg.sw.shelly-input-art{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:0 auto;align-self:center}.compact>.shelly-input-readout{flex:0 0 auto;font-size:10px;line-height:13px}.compact>.shelly-input-readout b{font-size:12px;line-height:15px}
+/* Native Shelly inputs also have auto-height dashboard rows: preserve intrinsic SVG height. */
+.compact>svg.sw.shelly-input-art{flex:1 1 auto;min-height:48px;height:auto;width:100%;max-width:100%;margin:0 auto;align-self:center}.compact>.shelly-input-readout{flex:0 0 auto;font-size:10px;line-height:13px}.compact>.shelly-input-readout b{font-size:12px;line-height:15px}
 
 .shelly-input-art .si-input-mark{opacity:.08;transition:opacity .24s}.input-on .si-input-mark{opacity:1}.input-event .si-input-mark{animation:si-event .7s ease-out}@keyframes si-event{0%{opacity:1}100%{opacity:.08}}.unavailable .shelly-input-art,.unknown .shelly-input-art{opacity:.5}.noanim .si-input-mark{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){.si-input-mark{animation:none!important;transition:none!important}}.shelly-input-readout{text-align:center;font-size:12px;color:var(--secondary-text-color)}.shelly-input-readout b{display:block;color:var(--primary-text-color);font-size:14px}
 
