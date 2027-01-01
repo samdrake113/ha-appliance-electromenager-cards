@@ -6928,6 +6928,71 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  for(const e of [el,multi,unset,manual,inferred,blocked,editor])e.remove();
 }
 
+// Ultraloq and Kwikset Z-Wave native fronts; shared Nuki read-only framework
+{
+ const families={
+  ultraloq_u_bolt_zwave:['black','satin_nickel'],ultraloq_u_bolt_pro_zwave:['black'],
+  kwikset_910_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_910_contemporary:['satin_nickel','venetian_bronze','lifetime_polished_brass','polished_chrome','satin_chrome'],
+  kwikset_914_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_914_contemporary:['satin_nickel','venetian_bronze','polished_chrome','matte_black'],
+  kwikset_916_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_916_contemporary:['satin_nickel','venetian_bronze','polished_chrome','matte_black'],
+  kwikset_620_traditional:['satin_nickel','venetian_bronze','lifetime_polished_brass'],
+  kwikset_620_contemporary:['satin_nickel','venetian_bronze','polished_chrome','matte_black']
+ };
+ const rows=Object.entries(families).flatMap(([k,finishes])=>finishes.map(f=>[k+'_'+f,f,k]));
+ const ids=['lock.zwave_front','sensor.zwave_front_battery','binary_sensor.zwave_front_low','binary_sensor.zwave_front_charge','binary_sensor.zwave_front_door','lock.second','sensor.second_battery'];
+ const reg=Object.fromEntries(ids.map((id,i)=>[id,{entity_id:id,device_id:i<5?'front':'other',platform:'zwave_js'}]));
+ const H=(state,battery,low='off',opt={})=>{let h=hassOf([mk(ids[0],state,{...opt.lock}),mk(ids[1],battery,{unit_of_measurement:'%',device_class:'battery',...opt.battery}),mk(ids[2],low,{device_class:'battery',...opt.low}),mk(ids[3],'on',{device_class:'battery_charging'}),mk(ids[4],'on',{device_class:'door'}),mk(ids[5],'unlocked'),mk(ids[6],99,{unit_of_measurement:'%',device_class:'battery'}),mk('switch.danger','off')],opt.lang||'en');h.entities=reg;return h;};
+ const make=(model,extra={})=>{let e=document.createElement('appliance-smart-lock-card');e.setConfig({model,device:'front',...extra});document.getElementById('g').append(e);return e;};
+ const get=(e,id)=>e.shadowRoot.getElementById(id), badge=e=>get(e,'slbadge').textContent, bat=e=>get(e,'sln-battery-value').textContent;
+ const motions=e=>e.shadowRoot.getAnimations().filter(a=>['nukiStateMotion','zwaveReportMotion'].includes(a.animationName));
+ const nofake=e=>!e.shadowRoot.querySelector('.sl-dev,.slv-turn,.sl-ring,.sl-doorpic,.ctl,.slv-lever,.ac-extra-controls,.extra,svg image');
+ const distinct=new Set();
+ for(const [model,finish,family] of rows){
+  const e=make(model),h=H('locked',81);e.hass=h;
+  const front=e.shadowRoot.querySelector('.native-front'),art=front.innerHTML;
+  ok('Z-Wave lock exact model and finish '+model,front.dataset.model===model&&front.dataset.finish===finish&&front.dataset.view==='front'&&nofake(e)&&!distinct.has(art));distinct.add(art);
+  ok('Z-Wave lock uses per-device actual lock and battery '+model,e._nativeIds.entity===ids[0]&&e._nativeIds.entity_battery===ids[1]&&e._nativeIds.entity_battery_critical===ids[2]&&!e._nativeIds.entity_battery_charging&&bat(e)==='81%');
+  ok('Z-Wave lock initial locked state without fake movement '+model,badge(e)==='Locked'&&!motions(e).length&&h.calls.length===0);
+  e.hass=H('unlocked',81);
+  ok('Z-Wave lock actual report-change pulse '+model,badge(e)==='Unlocked'&&motions(e).length===1&&motions(e)[0].animationName==='zwaveReportMotion'&&front.innerHTML===art&&front.getAnimations({subtree:true}).length===0);
+  e.hass=H('unlocked',80);
+  ok('Z-Wave lock stable state and battery update do not replay movement '+model,!motions(e).length&&bat(e)==='80%');
+  e.hass=H('unknown',80);ok('Z-Wave lock known battery cannot imply lock state '+model,badge(e)==='Unknown'&&!motions(e).length);
+  e.hass=H('locked',79);ok('Z-Wave lock unknown to known not claimed as new movement '+model,badge(e)==='Locked'&&!motions(e).length);
+  e.hass=H('unavailable',78);ok('Z-Wave lock unavailable remains neutral '+model,badge(e)==='Unavailable'&&!motions(e).length);
+  e.hass=H('unlocked',77,'on',{lock:{assumed_state:true},battery:{assumed_state:true},low:{assumed_state:true}});
+  ok('Z-Wave lock assumed state and diagnostics suppressed '+model,badge(e)==='Unknown'&&bat(e)==='--'&&get(e,'sln-battery-alert').hidden&&!motions(e).length);
+  e.hass=H('locked',0,'on');
+  ok('Z-Wave lock real zero percent/low flag; no inferred charging '+model,bat(e)==='0%'&&!get(e,'sln-battery-alert').hidden&&get(e,'sln-charging').hidden);
+  const text=Array.from(front.querySelectorAll('text')).map(n=>n.textContent);
+  ok('Z-Wave lock actual keypad geometry or dormant touchscreen '+model,
+    family.includes('916')?text.length===1&&text[0]==='Kwikset':
+    family.includes('910')?text.some(t=>t==='1 2')&&text.some(t=>t==='9 0'):
+    text.includes('1')&&text.includes('0'),text.join('|'));
+  e.remove();
+ }
+ const manual=make('kwikset_620_contemporary_matte_black',{device:'front',entity:ids[5],entity_battery:ids[6],entity_battery_critical:false,entity_battery_charging:ids[3],animations:false});
+ manual.hass=H('locked',40);
+ ok('Z-Wave lock manual override, true battery mapping and no charge inference',manual._nativeIds.entity===ids[5]&&manual._nativeIds.entity_battery===ids[6]&&!manual._nativeIds.entity_battery_critical&&!manual._nativeIds.entity_battery_charging&&bat(manual)==='99%'&&badge(manual)==='Unlocked'&&!motions(manual).length);
+ const ambiguous=make('ultraloq_u_bolt_pro_zwave_black',{device:['front','other']});ambiguous.hass=H('locked',35);
+ ok('Z-Wave lock ambiguous manual device selections do not auto bind',badge(ambiguous)==='Unavailable'&&!ambiguous._nativeIds.entity);
+ const blocked=make('kwikset_916_traditional_satin_nickel',{entity_door:ids[4],show_buttons:true,extra_controls:[{entity:'switch.danger'}],extra_tiles:[{entity:'switch.danger'}],tap_action:{action:'toggle',entity:'switch.danger'},hold_action:{action:'call-service',service:'lock.unlock'},entity_unlatch:'switch.danger'});
+ blocked.hass=H('locked',76);const audit=H('unlocked',75);blocked.hass=audit;await new Promise(r=>setTimeout(r,25));
+ let more=0;blocked.addEventListener('hass-more-info',()=>more++);blocked.shadowRoot.querySelector('.native-front').dispatchEvent(new MouseEvent('click',{bubbles:true}));blocked._action('unlock');blocked._lock('unlock');blocked._press('switch.danger');
+ ok('Z-Wave lock no services/door state inference even with old action config',audit.calls.length===0&&more===1&&nofake(blocked));
+ blocked.hass=H('unlocked',101,'unknown');ok('Z-Wave lock invalid percent never shown',bat(blocked)==='--'&&get(blocked,'sln-battery-alert').hidden);
+ const ed=document.createElement('appliance-smart-lock-card-editor');document.getElementById('g').append(ed);ed.hass=audit;ed.setConfig({model:'kwikset_910_contemporary_satin_chrome'});
+ const opts=ed._form.schema.find(x=>x.name==='model').selector.select.options;
+ ok('Z-Wave lock editor lists every finish, no unlock/charge/door controls',rows.length===32&&rows.every(([m])=>opts.some(o=>o.value===m))&&!ed._form.schema.some(x=>['entity_unlatch','entity_door','show_buttons','extra_controls','tap_action','entity_battery_charging'].includes(x.name)));
+ ed.setConfig({model:'nuki_ultra_black_ring'});
+ ok('Z-Wave lock Nuki predecessor still has its genuine charging input',ed._form.schema.some(x=>x.name==='entity_battery_charging'));
+ ed.setConfig({model:'nuki_3_pro'});ok('Z-Wave lock original legacy manual actions preserved',ed._form.schema.some(x=>x.name==='entity_unlatch')&&ed._form.schema.some(x=>x.name==='tap_action'));
+ for(const e of [manual,ambiguous,blocked,ed])e.remove();
+}
+
 // more smart locks drawn as SVG (Salto, Aqara, eufy): sides, states, words, nothing new unlocks
 {const O='outside',N='inside',B='both',M={salto_xs4_original:[['steel','brass','bronze','black']],salto_xs4_one:[['steel','brass','bronze','black']],aqara_u50:[['black']],aqara_u100:[['silver'],O,N],aqara_u200:[['silver','black'],B,O,N],aqara_u200_lite:[['white']],aqara_u300:[['black']],aqara_u400:[['black']],
    eufy_c210:[['black'],O,N,B],eufy_c220:[['black','nickel'],O,N,B],eufy_c30:[['black'],O,N,B],eufy_c33:[['black','nickel']],eufy_touch:[['black'],O,N,B],eufy_s330:[['black'],O,N,B],eufy_familock:[['black']],eufy_e110:[['black'],B,O,N],eufy_e130:[['silver'],B,O,N]},

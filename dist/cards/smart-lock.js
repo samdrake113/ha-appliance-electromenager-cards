@@ -624,6 +624,32 @@ ${SIGNS}
 
   // Verified Nuki retrofit models not already in the legacy photo picker. Some
   // generations intentionally share the same physical shell; the choice is cosmetic.
+  // Z-Wave JS identifies a device family, not its trim or finish. These are
+  // original cosmetic exteriors, explicitly selected by the user.
+  const ZWAVE_FINISHES={
+    black:{label:'Black',edge:'#12171c',base:'#30343a',light:'#656a6e',dark:'#202328',key:'#262a2e'},
+    satin_nickel:{label:'Satin Nickel',edge:'#8b847e',base:'#c6beb5',light:'#f2ede5',dark:'#aca398',key:'#d6d9da'},
+    venetian_bronze:{label:'Venetian Bronze',edge:'#1c1717',base:'#332b2a',light:'#69534c',dark:'#1e1819',key:'#d6d8d7'},
+    lifetime_polished_brass:{label:'Lifetime Polished Brass',edge:'#806125',base:'#d1ab4f',light:'#fff0ac',dark:'#9e7a2b',key:'#d9dbd9'},
+    polished_chrome:{label:'Polished Chrome',edge:'#6d777e',base:'#c8d1d7',light:'#ffffff',dark:'#67727c',key:'#e2e5e7'},
+    satin_chrome:{label:'Satin Chrome',edge:'#838c91',base:'#b9c2c6',light:'#eef2f4',dark:'#919ca2',key:'#dfe5e7'},
+    matte_black:{label:'Matte Black',edge:'#16191b',base:'#2e3134',light:'#51565a',dark:'#1d2022',key:'#dce0e1'}
+  };
+  const ZWAVE_MODELS=Object.fromEntries([
+    ['ultraloq_u_bolt_zwave','ULTRALOQ U-Bolt Z-Wave','ubolt',['black','satin_nickel']],
+    ['ultraloq_u_bolt_pro_zwave','ULTRALOQ U-Bolt Pro Z-Wave','ubolt_pro',['black']],
+    ['kwikset_910_traditional','Kwikset SmartCode 910 Traditional Z-Wave','910trl',['satin_nickel','venetian_bronze','lifetime_polished_brass']],
+    ['kwikset_910_contemporary','Kwikset SmartCode 910 Contemporary Z-Wave','910cnt',['satin_nickel','venetian_bronze','lifetime_polished_brass','polished_chrome','satin_chrome']],
+    ['kwikset_914_traditional','Kwikset SmartCode 914 Traditional Z-Wave','914trl',['satin_nickel','venetian_bronze','lifetime_polished_brass']],
+    ['kwikset_914_contemporary','Kwikset SmartCode 914 Contemporary Z-Wave','914cnt',['satin_nickel','venetian_bronze','polished_chrome','matte_black']],
+    ['kwikset_916_traditional','Kwikset SmartCode 916 Traditional Z-Wave','916trl',['satin_nickel','venetian_bronze','lifetime_polished_brass']],
+    ['kwikset_916_contemporary','Kwikset SmartCode 916 Contemporary Z-Wave','916cnt',['satin_nickel','venetian_bronze','polished_chrome','matte_black']],
+    ['kwikset_620_traditional','Kwikset Home Connect 620 Traditional Z-Wave','620trl',['satin_nickel','venetian_bronze','lifetime_polished_brass']],
+    ['kwikset_620_contemporary','Kwikset Home Connect 620 Contemporary Z-Wave','620cnt',['satin_nickel','venetian_bronze','polished_chrome','matte_black']]
+  ].flatMap(([key,name,shape,finishes])=>finishes.map(finish=>[
+    key+'_'+finish,{name:name+' · '+ZWAVE_FINISHES[finish].label,shape,finish,family:'zwave'}
+  ])));
+
   const NATIVE = Object.freeze(Object.assign(Object.create(null),Object.fromEntries([
     ['nuki_1_black','Nuki Smart Lock 1st Gen · Black','silver','black','aa'],
     ['nuki_2_black','Nuki Smart Lock 2.0 · Black','silver','black','aa'],
@@ -636,7 +662,7 @@ ${SIGNS}
     ['nuki_go_white','Nuki Smart Lock Go · White','white','white','aa'],
     ['nuki_ultra_black_ring','Nuki Smart Lock Ultra · Black Base Ring','silver','black','ultra'],
     ['nuki_ultra_white_ring','Nuki Smart Lock Ultra · White Base Ring','silver','white','ultra']
-  ].map(([key,name,knob,finish,shape])=>[key,{name,knob,finish,shape}]))));
+  ].map(([key,name,knob,finish,shape])=>[key,{name,knob,finish,shape}])),ZWAVE_MODELS));
   const NATIVE_KEYS=['entity','entity_battery','entity_battery_critical','entity_battery_charging'];
   const NATIVE_CSS=`
 ha-card.sl-native{container-type:inline-size;padding:12px;--sl-native-state:var(--secondary-text-color,#81909c)}
@@ -645,6 +671,7 @@ ha-card.sl-native{container-type:inline-size;padding:12px;--sl-native-state:var(
 .sl-native.open,.sl-native.opening{--sl-native-state:var(--appliance-cold-color,#3386c9)}
 .sl-native.jammed{--sl-native-state:var(--appliance-error-color,#d64d41)}
 .sl-native .title{font-size:13px;min-width:min(100%,8em);-webkit-line-clamp:3}
+.sl-native.zwave-native .title{display:block;-webkit-line-clamp:unset;overflow:visible;overflow-wrap:anywhere}
 .sl-native .badge{background:color-mix(in srgb,var(--sl-native-state) 15%,transparent);color:var(--sl-native-state);max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .sl-native .native-stage{display:grid;grid-template-columns:minmax(70px,54%) minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
 .sl-native svg.native-front{height:calc(190px * var(--illus-scale,1));width:100%;display:block;overflow:visible;cursor:pointer}
@@ -666,9 +693,84 @@ ha-card.sl-native{container-type:inline-size;padding:12px;--sl-native-state:var(
 .sl-native [hidden]{display:none!important}
 @container(max-width:170px){.sl-native .native-stage{grid-template-columns:1fr;gap:4px;margin-top:5px}.sl-native svg.native-front{height:calc(155px * var(--illus-scale,1))}.sl-native .native-info{grid-template-columns:minmax(40px,.7fr) minmax(0,1fr);gap:4px;align-items:center}.sl-native .native-symbol{width:39px;height:39px}.sl-native .native-tile{padding:6px 5px}.sl-native .native-value{font-size:16px}}
 @keyframes nukiStateMotion{to{transform:rotate(360deg)}}
+.sl-native.zwave-report-change .native-frame{animation:zwaveReportMotion .8s ease-out 1}
+@keyframes zwaveReportMotion{0%{stroke-width:4;opacity:.9}100%{stroke-width:2;opacity:.3}}
 @media(prefers-reduced-motion:reduce){.sl-native *{animation:none!important;transition:none!important}}
 `;
+  const zwaveFront=(key,m)=>{
+    const isU=m.shape.startsWith('ubolt'),f=isU&&m.finish==='satin_nickel'?{...ZWAVE_FINISHES[m.finish],edge:'#838e94',base:'#c8ced1',light:'#f1f3f4',dark:'#a0a9ad'}:ZWAVE_FINISHES[m.finish],pro=m.shape==='ubolt_pro',
+      traditional=m.shape.endsWith('trl'),k910=m.shape.startsWith('910'),k914=m.shape.startsWith('914'),
+      k916=m.shape.startsWith('916'),k620=m.shape.startsWith('620'),
+      dark=m.finish==='black'||m.finish==='venetian_bronze'||m.finish==='matte_black',
+      high=f.light,mid=f.base,edge=f.edge,bodyDark=f.dark;
+    const surfaceDefs=`<linearGradient id="zwl-surface" x1="0" y1=".05" x2=".98" y2=".96"><stop stop-color="${edge}"/><stop offset=".16" stop-color="${high}"/><stop offset=".45" stop-color="${mid}"/><stop offset=".8" stop-color="${bodyDark}"/><stop offset="1" stop-color="${mid}"/></linearGradient>
+      <linearGradient id="zwl-bevel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${high}"/><stop offset=".28" stop-color="${mid}"/><stop offset=".56" stop-color="${edge}"/><stop offset="1" stop-color="${high}"/></linearGradient>
+      <linearGradient id="zwl-disc" x1="0" y1=".04" x2=".93" y2=".95"><stop stop-color="${edge}"/><stop offset=".25" stop-color="${high}"/><stop offset=".5" stop-color="${mid}"/><stop offset=".65" stop-color="${bodyDark}"/><stop offset=".82" stop-color="${high}"/><stop offset="1" stop-color="${edge}"/></linearGradient>
+      <linearGradient id="zwl-key" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#eef2f2"/><stop offset="1" stop-color="#b8c1c5"/></linearGradient>
+      <linearGradient id="zwl-darkkey" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#42474b"/><stop offset=".4" stop-color="#30343a"/><stop offset="1" stop-color="#1d2024"/></linearGradient>
+      <linearGradient id="zwl-touch" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#292f35"/><stop offset=".28" stop-color="#0c1117"/><stop offset="1" stop-color="#171b21"/></linearGradient>
+      <radialGradient id="zwl-shadow"><stop stop-color="#263341" stop-opacity=".3"/><stop offset="1" stop-color="#263341" stop-opacity="0"/></radialGradient>`;
+    const keyhole=(cx,cy,r,darkMetal=false)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${darkMetal?'#34363a':'#a4aaac'}" stroke="${darkMetal?'#15181b':'#70797d'}" stroke-width=".65"/>
+      <path d="M${cx-1.2} ${cy-r*.64} H${cx+1.4} V${cy+r*.60} H${cx-1.4}Z" fill="#171c20"/><circle cx="${cx-2.8}" cy="${cy+r*.14}" r=".75" fill="#292e31"/>`;
+    const cylinder=(cy,r)=>`<circle cx="70" cy="${cy}" r="${r+1.5}" fill="${edge}" opacity=".6"/><circle cx="70" cy="${cy}" r="${r}" fill="url(#zwl-disc)" stroke="${edge}" stroke-width=".75"/>
+      <circle cx="70" cy="${cy+1}" r="${r*.75}" fill="url(#zwl-surface)" stroke="${edge}" stroke-width=".65"/>
+      ${k620?'':`<text x="70" y="${cy-r*.28}" text-anchor="middle" font-size="5.1" font-style="italic" font-weight="700" fill="${dark?'#7d7976':'#68675f'}">Kwikset</text>`}
+      ${keyhole(70,cy+r*.18,r*.30,dark)}<path d="M${70-r*.72} ${cy-r*.63}A${r*.96} ${r*.96} 0 0 1 ${70+r*.72} ${cy-r*.63}" stroke="#fff" opacity=".45" stroke-width=".7" fill="none"/>`;
+    const padlock=(x,y,c)=>`<rect x="${x-2.1}" y="${y-1}" width="4.2" height="3.8" rx=".55" fill="${c}"/><path d="M${x-1.5} ${y-1}V${y-2.2}a1.5 1.5 0 0 1 3 0v1.2" fill="none" stroke="${c}" stroke-width=".8"/>`;
+    const button=(x,y,w,h,label,shape='rect',darkKey=false,brand=false)=>{
+      const ct=darkKey?'#d6dcde':'#202327',fill=darkKey?'url(#zwl-darkkey)':'url(#zwl-key)',rx=shape==='oval'?w/2:shape==='round'?w/2:Math.min(3,h*.22);
+      return `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${darkKey?'#171b1f':edge}" stroke-width=".8"/>
+      ${label==='lock'?padlock(x,y,ct):`<text x="${x}" y="${y+(brand?1.65:2.1)}" font-size="${brand?4.4:6.8}" font-weight="700" font-style="${brand?'italic':'normal'}" text-anchor="middle" fill="${ct}">${label}</text>`}`;
+    };
+    let art='',view='0 0 140 170';
+    if(isU){
+      view='0 0 140 150';
+      // 75 mm square exterior, numeric buttons placed exactly as the OEM front;
+      // the non-Pro key cylinder is visible, the Pro fingerprint disc is dormant.
+      const silver=m.finish==='satin_nickel',kk=silver?'#d4d9dc':'#41464b',positions=[[39,106,'1'],[27,87,'2'],[27,65,'3'],[39,46,'4'],[57,33,'5'],[83,33,'6'],[101,46,'7'],[113,65,'8'],[113,87,'9'],[101,106,'0']];
+      art=`<ellipse cx="70" cy="137" rx="53" ry="5.5" fill="url(#zwl-shadow)"/>
+        <rect x="16" y="21" width="108" height="108" rx="19" fill="${edge}" opacity=".85"/>
+        <rect x="16" y="18" width="108" height="108" rx="18" fill="url(#zwl-surface)" stroke="${edge}" stroke-width=".85"/>
+        <path d="M19 35Q19 21 34 21H107" fill="none" stroke="#fff" stroke-width=".85" opacity=".38"/>
+        ${positions.map(([x,y,n])=>button(x,y,12.2,12.2,n,'round',true)).join('')}
+        <circle cx="70" cy="76" r="34" fill="${silver?'#8d9498':'#20252a'}" stroke="${edge}" stroke-width=".8"/>
+        <circle cx="70" cy="76" r="29.5" fill="${pro?'#3b4146':kk}" stroke="${silver?'#c7cccf':'#11171b'}" stroke-width=".9"/>
+        ${pro?`<circle cx="70" cy="76" r="25" fill="none" stroke="#565c63" stroke-width="1.4"/><circle cx="70" cy="76" r="14" fill="#333a40" stroke="#c4cdd1" stroke-width="1.1"/><circle cx="70" cy="76" r="11.3" fill="#363b40" stroke="#2a3035" stroke-width=".5"/>`:
+          `<text x="70" y="66" text-anchor="middle" font-size="6.4" font-weight="700" font-style="italic" fill="${silver?'#a0a9ad':'#262a2d'}">ULTRALOQ</text>${keyhole(70,86,11,!silver)}`}
+        <rect x="51" y="112" width="38" height="10" rx="5" fill="url(#zwl-darkkey)" stroke="#171c20" stroke-width=".65"/>
+        <text x="70" y="119" text-anchor="middle" font-size="5.3" font-style="italic" font-weight="700" fill="#dce0e2">ULTRALOQ</text>`;
+    }else{
+      const x=k916?35:k910?32:29,w=140-2*x,top=k916?5:k910?14:7,bottom=k916?164:k910?156:162,
+        shell=traditional?(k910?`M${x} ${top+23}Q${x+10} ${top+18} ${x+15} ${top+10}Q70 ${top-8} ${140-x-15} ${top+10}Q${140-x-10} ${top+18} ${140-x} ${top+23}V${bottom-23}Q${140-x-10} ${bottom-18} ${140-x-15} ${bottom-10}Q70 ${bottom+8} ${x+15} ${bottom-10}Q${x+10} ${bottom-18} ${x} ${bottom-23}Z`:
+          `M${x} ${top+13}Q${x+16} ${top+12} 55 ${top+3}Q70 ${top-4} 85 ${top+3}Q${140-x-16} ${top+12} ${140-x} ${top+13}V${bottom-13}Q${140-x-16} ${bottom-12} 85 ${bottom-3}Q70 ${bottom+4} 55 ${bottom-3}Q${x+16} ${bottom-12} ${x} ${bottom-13}Z`):
+        `M${x+2} ${top}H${140-x-2}Q${140-x} ${top} ${140-x} ${top+2}V${bottom-2}Q${140-x} ${bottom} ${140-x-2} ${bottom}H${x+2}Q${x} ${bottom} ${x} ${bottom-2}V${top+2}Q${x} ${top} ${x+2} ${top}Z`;
+      const inset=k914&&traditional?1.8:0;
+      const kC=k916?132:k910?116:128,rad=k910?29:k916?26:29,
+        face=`<path d="${shell}" fill="url(#zwl-bevel)" stroke="${edge}" stroke-width="1.25"/><path d="${shell}" transform="translate(70 ${(top+bottom)/2}) scale(.94 .95) translate(-70 -${(top+bottom)/2})" fill="url(#zwl-surface)" stroke="${high}" stroke-opacity=".43" stroke-width=".7"/>${inset?`<path d="${shell}" transform="translate(70 ${(top+bottom)/2}) scale(.90 .91) translate(-70 -${(top+bottom)/2})" fill="none" stroke="${edge}" stroke-width=".65"/>`:''}`;
+      let keys='';
+      if(k910&&traditional){
+        keys=[[70,36,'5 6'],[55,48,'3 4'],[85,48,'7 8'],[70,57,'lock'],[51,68,'1 2'],[89,68,'9 0']].map(([a,b,n])=>button(a,b,15.4,15.4,n,'round')).join('');
+      }else if(k910){
+        keys=['1 2','3 4','5 6','7 8','lock','9 0'].map((n,i)=>button(46+(i%3)*24,38+Math.floor(i/3)*20,20,16,n)).join('');
+      }else if(k916){
+        // The touchscreen is dark; HA lock state does not describe numbers lit,
+        // user PINs, a backlight, keypad activity, or a physical display mode.
+        const p=traditional?`M${x+7} ${top+19}Q70 ${top-3} ${140-x-7} ${top+19}V111L${140-x-13} 115Q70 94 ${x+13} 115L${x+7} 111Z`:
+          `M${x+8} ${top+9}H${140-x-8}V112H${x+8}Z`;
+        keys=`<path d="${p}" fill="url(#zwl-touch)" stroke="#171b20" stroke-width=".85"/><path d="M${x+11} ${top+20}L${x+30} ${top+11}L${x+11} 69Z" fill="#fff" opacity=".028"/>`;
+      }else{
+        const darkKey=k914&&!traditional;
+        keys=button(70,36,k620?31:27,14,k620?'Kwikset':'lock',traditional&&k914?'oval':'rect',darkKey,k620)+
+          Array.from({length:10},(_,i)=>button(42+(i%5)*14,56+Math.floor(i/5)*18,traditional&&k914?11:10.5,14.5,String((i+1)%10),traditional&&k914?'oval':'rect',darkKey)).join('');
+      }
+      art=`<ellipse cx="70" cy="${bottom+3}" rx="${w*.52}" ry="4.5" fill="url(#zwl-shadow)"/><path d="${shell}" transform="translate(0 1.5)" fill="${bodyDark}" stroke="${edge}" stroke-width=".65"/>${face}${keys}${cylinder(kC,rad)}`;
+    }
+    return `<svg class="native-front" viewBox="${view}" data-model="${window.applianceEsc(key)}" data-finish="${window.applianceEsc(m.finish)}" data-view="front" role="img" aria-label="${window.applianceEsc(m.name)}">
+      <defs>${surfaceDefs}</defs>${art}</svg>`;
+  };
+
   const nativeFront=(key,m)=>{
+    if(m.family==='zwave')return zwaveFront(key,m);
     const white=m.finish==='white',ultra=m.shape==='ultra',silver=m.knob==='silver',pack=m.shape==='pack',
       bodyEdge=white?'#a5b1b7':'#15181c',bodyHigh=white?'#f7f8f8':'#45484b',bodyLow=white?'#d1d6d8':'#24272b',
       buttonEdge=silver?'#777f85':'#aab3b7';
@@ -749,7 +851,7 @@ ha-card.sl-native{container-type:inline-size;padding:12px;--sl-native-state:var(
         this._c={...this._c,show_since:c.show_since===true,show_buttons:false,extra_controls:[],extra_tiles:[],tap_action:undefined,hold_action:undefined,double_tap_action:undefined};
         clearTimeout(this._confirmTimer);this._confirmUntil=0;
       }
-      this._nativeIds=null;this._watch=null;
+      this._nativeIds=null;this._watch=null;this._zwaveLast=null;
       this._built = false;
       if (this._hass) this._render();
     }
@@ -757,6 +859,7 @@ ha-card.sl-native{container-type:inline-size;padding:12px;--sl-native-state:var(
       if(this._c&&NATIVE[this._c.model]){this._hass=h;this._resolveNative();if(window.applianceChanged(this,h,this._watch))this._render();return;}
       const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render();
     }
+    disconnectedCallback(){this._zwaveLast=null;}
     getCardSize() { return 6; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -816,6 +919,7 @@ ha-card.sl-native{container-type:inline-size;padding:12px;--sl-native-state:var(
       const actual=reg.find(e=>e.entity_id===ids.entity)?.device_id;
       const allow=!!dev&&(!ids.entity||actual===dev)&&mine.filter(e=>e.entity_id.startsWith('lock.')).length===1;
       for(const key of NATIVE_KEYS.slice(1)){
+        if(NATIVE[c.model]?.family==='zwave'&&key==='entity_battery_charging')continue; // AA lock, no physical charging telemetry
         if(manual(key)){ids[key]=accept(key,c[key]);continue;}
         if(!allow)continue;
         ids[key]=key==='entity_battery'?pickUnique(e=>e.entity_id.startsWith('sensor.')&&cls(e.entity_id)==='battery'):
@@ -865,7 +969,11 @@ ha-card.sl-native{container-type:inline-size;padding:12px;--sl-native-state:var(
       this._resolveNative();
       if(!this._built)this._buildNative(m);
       const c=this._c,r=this._root,card=this._card,st=this._nativeStatus(),s=this._st(this._nativeIds.entity),battery=this._nativeBattery();
-      card.className=`sl-native ${st}${c.animations===false||c.show_status===false?' noanim':''}`;
+      const previous=this._zwaveLast;this._zwaveLast=m.family==='zwave'&&['locked','unlocked'].includes(st)?st:null;
+      card.className=`sl-native ${st}${m.family==='zwave'?' zwave-native':''}${c.animations===false||c.show_status===false?' noanim':''}`;
+      // Stock Z-Wave JS lock states normally change directly. Animate the outside
+      // report cue once on a known-state value change, never the actual mechanism.
+      if(m.family==='zwave'&&previous&&this._zwaveLast&&previous!==st&&c.animations!==false&&c.show_status!==false){void card.offsetWidth;card.classList.add('zwave-report-change');}
       const v=c['color_'+st],custom=Array.isArray(v)&&v.length>=3?`rgb(${v.slice(0,3).map(n=>Math.max(0,Math.min(255,Math.round(Number(n)||0)))).join(',')})`:
         typeof v==='string'&&/^[#a-z0-9(),.%\s-]+$/i.test(v.trim())?v.trim():'';
       if(custom)card.style.setProperty('--sl-native-state',custom);else card.style.removeProperty('--sl-native-state');
@@ -1023,14 +1131,14 @@ ha-card.sl-native{container-type:inline-size;padding:12px;--sl-native-state:var(
       this._form.hass = this._hass;
       this._form.data = this._c;
       const modelSelect={name:'model',selector:{select:{mode:'dropdown',options:[{value:'nuki_3_pro',label:tr.model_nuki_3_pro},{value:'nuki_pro_5',label:tr.model_nuki_pro_5},{value:'yale_linus',label:tr.model_yale_linus},...Object.entries(DRAWN).map(([value,D])=>({value,label:D.name})),...Object.entries(NATIVE).map(([value,D])=>({value,label:D.name}))]}}};
-      const native=!!NATIVE[this._c?.model];
+      const native=NATIVE[this._c?.model];
       this._form.schema = native?[
         {name:'device',selector:{device:{multiple:false}}},{name:'name',selector:{text:{}}},modelSelect,
         ...['locked','unlocked','jammed','locking','unlocking','open'].map(st=>({name:'color_'+st,selector:{color_rgb:{}}})),
         {name:'labels',selector:{object:{}}},
         {name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
         {name:'transparent',selector:{boolean:{}}},
-        ent('entity','lock'),ent('entity_battery',['sensor','binary_sensor']),ent('entity_battery_critical','binary_sensor'),ent('entity_battery_charging','binary_sensor'),
+        ent('entity','lock'),ent('entity_battery',['sensor','binary_sensor']),ent('entity_battery_critical','binary_sensor'),...(native.family==='zwave'?[]:[ent('entity_battery_charging','binary_sensor')]),
         window.applianceLanguageField(T),
         {type:'grid',name:'',schema:[bool('show_status'),bool('show_battery'),{name:'show_since',selector:{boolean:{}},default:false},bool('animations')]}
       ]:[
