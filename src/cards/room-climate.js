@@ -371,7 +371,21 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
 
   const DROP = 'M15 3C15 3 4 17 4 26a11 11 0 0 0 22 0C26 17 15 3 15 3Z';
   const WAVE = '<svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5Q12.5 0 25 5T50 5T75 5T100 5T125 5T150 5T175 5T200 5V10H0Z" fill="#fff"/></svg>';
-  const STYLES = ['standard', 'gauge', 'gradient', 'minimal', 'lcd', 'tile', 'thermometer', 'gradient_ring', 'double_ring', 'dial', 'neon', 'bars', 'netatmo', 'shelly', 'tado_v3', 'tado_x', 'nest', 'display_rect', 'display_round', 'vaillant_sensocomfort'];
+  // Exact native sensor fronts (one verified finish per model). Independent HA values,
+  // not a synchronized physical display mode, clock, alarm or radio status.
+  const SENSOR_FRONTS = Object.assign(Object.create(null), {
+    xiaomi_lywsd03mmc_white: { label: 'Xiaomi Temperature & Humidity Monitor 2 (LYWSD03MMC)', w: 43, h: 43, sw: 29, sh: 29, radius: .16, tone: 'lcd', layout: 'small' },
+    xiaomi_mjwsd05mmc_white: { label: 'Xiaomi Temperature & Humidity Monitor 3 (MJWSD05MMC)', w: 79.6, h: 70.2, sw: 62.6, sh: 53.2, radius: .15, tone: 'lcd', layout: 'clock' },
+    xiaomi_mjwsd06mmc_white: { label: 'Xiaomi Temperature & Humidity Monitor 3 Mini (MJWSD06MMC)', w: 53, h: 45.3, sw: 42.8, sh: 35.1, radius: .12, tone: 'lcd', layout: 'small' },
+    miaomiaoce_mho_c401_white: { label: 'MiaoMiaoCe E-ink Thermo-Hygrometer (MHO-C401)', w: 64.5, h: 64.5, sw: 43, sh: 43, radius: .12, tone: 'eink', layout: 'vertical', bezel: true },
+    xiaomi_lywsdcgq_white: { label: 'Xiaomi Mi Temperature & Humidity Monitor (LYWSDCGQ)', w: 60.8, h: 60.8, sw: 46, sh: 46, round: true, tone: 'darklcd', layout: 'round', vent: true },
+    qingping_cgg1_white: { label: 'Qingping Temp & RH Monitor (CGG1)', w: 74, h: 74, sw: 55, sh: 55, round: true, tone: 'eink', layout: 'round' },
+    qingping_cgdk2_white: { label: 'Qingping Temp & RH Monitor Lite (CGDK2)', w: 60.5, h: 60.5, sw: 50, sh: 50, round: true, tone: 'lcd', layout: 'round' },
+    qingping_cgg3_white: { label: 'Qingping Temp & RH Monitor M (CGG3)', w: 70, h: 70, sw: 50, sh: 50, round: true, tone: 'eink', layout: 'round', inset: true },
+    qingping_cgdk3_white: { label: 'Qingping Temp & RH Monitor Lite (CGDK3)', w: 70, h: 70, sw: 50, sh: 50, round: true, tone: 'darklcd', layout: 'round', inset: true },
+  });
+  const qStyle = (c) => { const v=STYLES.includes(c?.variant)?c.variant:STYLES.includes(c?.style)?c.style:c?.model; return SENSOR_FRONTS[v]?v:null; };
+  const STYLES = ['standard', 'gauge', 'gradient', 'minimal', 'lcd', 'tile', 'thermometer', 'gradient_ring', 'double_ring', 'dial', 'neon', 'bars', 'netatmo', 'shelly', 'tado_v3', 'tado_x', 'nest', 'display_rect', 'display_round', 'vaillant_sensocomfort', ...Object.keys(SENSOR_FRONTS)];
   // illustration Netatmo (même photo détourée que appliance-trv-card, model: netatmo) : écran e-ink redessiné en direct
   const NET_IMG = 'data:image/webp;base64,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';
   const SNOW = (x, y, s, col) => `<g class="tv-snow" stroke="${col}" stroke-width="${s / 8}" stroke-linecap="round"><path d="M${x} ${y - s / 2} v${s} M${x - s * .43} ${y - s / 4} l${s * .86} ${s / 2} M${x - s * .43} ${y + s / 4} l${s * .86} ${-s / 2}"/></g>`;
@@ -633,9 +647,56 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         <div class="side"><span class="trend" id="trend"></span>${META}${NOTES}</div></div>`,
   };
 
+  const QCSS = `
+ha-card.q-native{padding:10px;display:flex;flex-direction:column;gap:4px;container-type:inline-size;justify-content:flex-start;cursor:default}
+.q-native .qtitle{display:grid;place-items:center;min-height:2.5em;font-size:13px;line-height:1.25;font-weight:600;color:var(--primary-text-color);overflow-wrap:anywhere;text-align:center}
+.q-native .qfront{display:block;width:calc(210px * var(--illus-scale,1));max-width:100%;height:auto;margin:0 auto;cursor:pointer}
+.q-native .q-ink{fill:#253337}.q-native .q-unit{font:600 9px system-ui,sans-serif;fill:#26332c}
+.q-native .q-ink .dglow{fill:#253337;filter:none;animation:none}
+.q-native .qreading-cue{fill:#9aa3ad;opacity:.25}
+.q-native .qreading-cue.q-changed{fill:#3593cc;opacity:1}
+.q-native .qbattery{display:flex;justify-content:center;align-items:center;gap:5px;font-size:12px;color:var(--secondary-text-color);min-height:16px}
+.q-native .qbattery ha-icon{--mdc-icon-size:16px}.q-native .qbattery.low{color:var(--rc-alert)}
+.q-native .qbat-alert{opacity:0}.q-native.q-low .qbat-alert{opacity:1;animation:qbatpulse 1.6s ease-in-out infinite}
+.q-native .qstatus{font-size:10px;color:var(--secondary-text-color);text-align:center}
+@keyframes qbatpulse{0%,100%{opacity:1}50%{opacity:.35}}
+.q-native.noanim *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.q-native *{animation:none!important;transition:none!important}}
+@container(max-width:175px){.q-native .qtitle{font-size:12px}.q-native .qbattery{font-size:10px}}
+`;
+  const sensorSVG = (key, id) => {
+    const m = SENSOR_FRONTS[key], k=Math.min(162/m.w,144/m.h), w=m.w*k,h=m.h*k,x=(240-w)/2,y=8+(144-h)/2,
+      sw=m.sw*k,sh=m.sh*k,sx=(240-sw)/2,sy=y+(h-sh)/2,rx=m.round?w/2:w*m.radius;
+    const face=m.tone==='eink'?'#e2e6e3':m.tone==='darklcd'?'#a3aca7':'#b5bfba';
+    const top=sy+sh*(m.round?.18:.12), th=m.layout==='small'?sh*.46:m.layout==='clock'?sh*.55:m.round?sh*.32:sh*.42;
+    const bottom=m.layout==='clock'?sy+sh*.75:sy+sh*.61,hh=m.layout==='small'||m.layout==='clock'?sh*.19:m.round?sh*.24:sh*.28;
+    const maxW=m.round?sw*.61:sw*.68,unitX=m.round?120+sw*.25:sx+sw*.81;
+    const tX=m.layout==='clock'?sx+sw*.78:unitX-3, hX=m.layout==='clock'?sx+sw*.82:unitX-3;
+    return `<svg class="qfront" data-model="${key}" data-view="front" viewBox="0 0 240 182" role="img" aria-label="${esc(m.label)}">
+      <defs><linearGradient id="${id}qbody" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#f5f6f7"/><stop offset="1" stop-color="#c7cfd3"/></linearGradient>
+        <linearGradient id="${id}qface" x2=".8" y2="1"><stop stop-color="${face}"/><stop offset="1" stop-color="${m.tone==='eink'?'#cbd3cf':m.tone==='darklcd'?'#88948d':'#9daaa4'}"/></linearGradient></defs>
+      <ellipse cx="120" cy="${y+h+3}" rx="${w*.41}" ry="4" fill="#000" opacity=".16"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="url(#${id}qbody)" stroke="#b5c0c5" stroke-width=".8"/>
+      <rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="${Math.max(2,rx-3)}" fill="none" stroke="#fff" stroke-opacity=".8"/>
+      ${m.bezel?`<rect x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" rx="${rx-3}" fill="#a8b4be"/>`:''}
+      ${m.inset?`<circle cx="120" cy="${y+h/2}" r="${w/2-4}" fill="#e3e8eb" stroke="#c2cbd0" stroke-width=".6"/>`:''}
+      <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${m.round?sw/2:m.layout==='clock'?8:3}" fill="url(#${id}qface)" stroke="${m.tone==='eink'?'#a7b2b3':'#7e8c86'}" stroke-width="1"/>
+      ${m.layout==='round'? `<path d="M${sx+sw*.08} ${sy+sh*.55} H${sx+sw*.92}" stroke="#66786e" stroke-width=".65"/>`:''}
+      ${m.layout==='clock'? `<path d="M${x+w-3} ${y+h*.32}v${h*.11}m0 ${h*.12}v${h*.11}" stroke="#aeb9c0" stroke-width="1.4" stroke-linecap="round"/>`:''}
+      ${m.vent?`<rect x="115" y="${y+h-6}" width="10" height="1.9" rx=".8" fill="#8e9aa0"/>`:''}
+      <g class="q-ink" id="qtemp" data-x="${tX}" data-y="${top}" data-h="${th}" data-w="${maxW}" data-digit="${th*.53}"></g>
+      <text class="q-unit" id="qunit" x="${m.layout==='clock'?sx+sw*.81:unitX}" y="${top+9}"></text>
+      <g class="q-ink" id="qhum" data-x="${hX}" data-y="${bottom}" data-h="${hh}" data-w="${m.layout==='clock'?maxW*.56:maxW}" data-digit="${hh*.54}"></g>
+      <text class="q-unit" id="qhunit" x="${m.layout==='clock'?sx+sw*.86:unitX}" y="${bottom+8}"></text>
+      <g class="qreading-cue" id="qcue" aria-hidden="true"><rect x="109" y="166" width="22" height="3" rx="1.5"/></g>
+      <g class="qbat-alert" aria-hidden="true" transform="translate(153 160)" stroke="#db4437" stroke-width="1.8" fill="none"><rect width="19" height="11" rx="2"/><rect x="19" y="3" width="3" height="5" fill="#db4437" stroke="none"/><rect x="3" y="3" width="4" height="5" fill="#db4437" stroke="none"/></g>
+    </svg>`;
+  };
+
   class ApplianceRoomClimateCard extends HTMLElement {
     // option `device` (see core/device.js)
     static deviceRules(c) {
+      if (qStyle(c)) return { _: 'humidity battery', entity_temperature: 'sensor@temperature+one' };
       if (c?.outdoor_mode === true) return {
         _: 'battery',
         entity_temperature: 'sensor@temperature:outdoor_temperature|outside_temperature;$temperature',
@@ -663,6 +724,14 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     }
     setConfig(c) {
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
+      if (qStyle(c)) {
+        const input = this._dvIn || c, one = [].concat(input.device || []).filter(Boolean).length === 1;
+        c = { ...c, variant: qStyle(c), entity: false, entity_climate: false, entity_window: false, entity_outdoor_mode: false, outdoor_mode: false,
+          entity_pressure: false, entity_co2: false, entity_valve_position: false, entity_outdoor_temperature: false, entity_outdoor_humidity: false,
+          show_graph: false, show_dew_point: false, show_advice: false, show_status: true, rotate_seconds: 0, tap_action: 'more-info',
+          hold_action: null, double_tap_action: null, extra_controls: [], extra_tiles: [] };
+        for (const k of ['entity_temperature','entity_humidity','entity_battery']) c[k] = input[k] || (one ? c[k] : undefined);
+      }
       if (window.applianceSize) window.applianceSize(this, c);
       this._c = { show_status: true, show_outdoor: true, show_dew_point: true, show_advice: true, show_graph: true,
         humidity_min: 35, humidity_max: 65, mold_humidity: 70, battery_low: 20, history_days: 7, history_mode: 'both', ...c };
@@ -684,7 +753,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         }
         ROOM_ONLY.forEach((k) => { delete o[k]; });
       }
-      this._built = false; this._hist = null; this._histAt = 0; this._rot = 0; this._startRot();
+      this._built = false; this._qLast = null; this._qCue = null; this._hist = null; this._histAt = 0; this._rot = 0; this._startRot();
       if (this._hass) this._render();
     }
     // Home Assistant renvoie hass à chaque changement d'état de toute l'installation : on ne redessine que si
@@ -727,6 +796,7 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
     getCardSize() { return { thermometer: 6, double_ring: 5, gradient_ring: 4, dial: 5, netatmo: 5, shelly: 4, tado_v3: 4, tado_x: 4, nest: 5, display_rect: 5, display_round: 5, vaillant_sensocomfort: 5, tile: 2 }[this._style()] || 2; }
     getGridOptions() {
       const st = this._style();
+      if (SENSOR_FRONTS[st]) return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 2 };
       if (st === 'tile') return { columns: 3, min_columns: 2, rows: 'auto', min_rows: 2 };
       if (st === 'thermometer') return { columns: 4, min_columns: 3, rows: 'auto', min_rows: 4 };
       if (st === 'vaillant_sensocomfort') return { columns: 12, min_columns: 6, rows: 'auto', min_rows: 3 }; // pensé pour la pleine largeur
@@ -1031,7 +1101,55 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       if (tl._html !== h) { tl.innerHTML = h; tl._html = h; }
     }
 
+    _qRead(id, kind) {
+      const e = /^sensor[.]/.test(id || '') ? this._st(id) : null, raw = e?.state, a = e?.attributes || {};
+      const accepted = kind==='temperature'?['°C','°F']:['%'];
+      if (!e || (a.device_class && a.device_class!==kind) || !accepted.includes(a.unit_of_measurement) || !/^-?[0-9]+(?:[.][0-9]+)?$/.test(String(raw))) return NaN;
+      const v = Number(raw);
+      if (!fin(v) || (kind!=='temperature' && (v<0 || v>100))) return NaN;
+      if (kind==='temperature') {
+        const tmp=this._tmp(),t=tmp.conv(v,e),tc=tmp.toC(t); return fin(t)&&tc>=-80&&tc<=100?t:NaN;
+      }
+      return v;
+    }
+    _buildNative(st) {
+      const r=this.shadowRoot || this.attachShadow({mode:'open'}),id=`rcq${++uid}`;
+      this._unit=this._tmp().unit;
+      r.innerHTML=`<style>${CSS}${QCSS}</style><ha-card class="q-native"><div class="qtitle" id="qtitle"></div>
+        ${sensorSVG(st,id)}
+        <div class="qstatus" id="qstatus" hidden></div><div class="qbattery" id="qbattery" hidden><ha-icon icon="mdi:battery"></ha-icon><span id="qbattext"></span></div></ha-card>`;
+      const front=r.querySelector('.qfront'),battery=r.getElementById('qbattery');
+      for(const [el,action] of [[front,()=>this._more(this._c.entity_temperature || this._c.entity_humidity)],[battery,()=>this._more(this._c.entity_battery)]]){
+        el.setAttribute('tabindex','0');el.setAttribute('role','button');el.addEventListener('click',action);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action();}});
+      }
+      this._root=r;this._card=r.querySelector('ha-card');this._built=true;
+    }
+    _renderNative(st) {
+      if(!this._built || this._unit!==this._tmp().unit){this._qLast=null;this._buildNative(st);}
+      const c=this._c,r=this._root,$=id=>r.getElementById(id),t=this._qRead(c.entity_temperature,'temperature'),h=c.show_humidity===false?NaN:this._qRead(c.entity_humidity,'humidity'),bat=this._qRead(c.entity_battery,'battery');
+      const tf=fin(t)?this._fmt(t,1):'--',hf=fin(h)?this._fmt(h,st.startsWith('qingping_')?1:0):'--',low=fin(bat)&&bat<this._num('battery_low',20);
+      const newRead=[t,h].map(v=>fin(v)?v:null),changed=!!this._qLast&&newRead.some((v,i)=>v!==null&&v!==this._qLast[i]),lost=!!this._qLast&&newRead.some((v,i)=>v===null&&this._qLast[i]!==null);
+      this._card.className=`q-native st-${st}${low?' q-low':''}${c.animations===false?' noanim':''}${c.transparent?' transparent':''}`;
+      $('qtitle').textContent=c.name || SENSOR_FRONTS[st].label;
+      for(const [id,v] of [['qtemp',tf],['qhum',hf]]){const g=$(id),d=g.dataset;if(g.dataset.reading!==v){g.dataset.reading=v;g.innerHTML=num7(v,+d.x,+d.y,+d.h,+d.w,+d.digit,0);}}
+      $('qunit').textContent=fin(t)?this._tmp().unit:'';
+      $('qhunit').textContent=fin(h)?'%':'';
+      r.querySelector('.qfront').setAttribute('aria-label',[c.name||SENSOR_FRONTS[st].label,this._t('temperature')+' '+(fin(t)?tf+' '+this._tmp().unit:this._t('unavailable')),...(c.show_humidity===false?[]:[this._t('humidity')+' '+(fin(h)?hf+'%':this._t('unavailable'))])].join(' · '));
+      $('qhum').style.display=c.show_humidity===false?'none':'';
+      $('qstatus').hidden=fin(t)||fin(h);$('qstatus').textContent=this._t('unavailable');
+      const b=$('qbattery');b.hidden=!c.entity_battery || c.show_battery===false;b.classList.toggle('low',low);
+      $('qbattext').textContent=fin(bat)?`${this._fmt(bat,0)}%${low?' · '+this._t('battery_low'):''}`:'--';
+      b.setAttribute('aria-label',window.applianceEditorLabel('entity_battery',this._hass)+' '+$('qbattext').textContent);
+      const cue=$('qcue');if(this._qCue && (lost || c.animations===false || matchMedia('(prefers-reduced-motion: reduce)').matches)){this._qCue.cancel();this._qCue=null;cue.classList.remove('q-changed');}
+      if(changed&&c.animations!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        if(this._qCue)this._qCue.cancel();cue.classList.add('q-changed');
+        const a=cue.animate([{opacity:1},{opacity:.25}],{duration:550,easing:'ease-out'});this._qCue=a;a.onfinish=()=>{if(this._qCue===a){cue.classList.remove('q-changed');this._qCue=null;}};
+      }
+      this._qLast=newRead;
+    }
+
     _render() {
+      const native = qStyle(this._c); if (native) { this._renderNative(native); return; }
       if (this._built && this._unit !== this._tmp().unit) this._built = false; // les échelles dessinées dépendent de l'unité
       // carte reconstruite : les extra_controls (#1027) sont reposés après le rendu
       if (!this._built) { this._build(); if (window.applianceExtraControls) queueMicrotask(() => window.applianceExtraControls(this, this._c, this._hass)); }
@@ -1730,10 +1848,11 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
       const num = (name, min, max, step, unit, def) => ({ name, ...(def != null ? { default: def } : {}), selector: { number: { min, max, step, mode: 'box', ...(unit ? { unit_of_measurement: unit } : {}) } } });
       const tr = (name, minC, maxC, def) => { const g = tmp.range(minC, maxC); return num(name, g.min, g.max, 0.5, u, def); };
       const bool = (name) => ({ name, selector: { boolean: {} }, default: true });
-      const sel = (name, opts) => ({ name, selector: { select: { mode: 'dropdown', options: opts.map(([value, k]) => ({ value, label: (T[this._lang()] || T.en)[k] || T.en[k] })) } } });
+      const sel = (name, opts) => ({ name, selector: { select: { mode: 'dropdown', options: opts.map(([value, k]) => ({ value, label: SENSOR_FRONTS[value]?.label || (T[this._lang()] || T.en)[k] || T.en[k] })) } } });
       this._form.hass = this._hass;
       const d = { ...this._c };
       if (!d.variant && typeof d.style === 'string' && STYLES.includes(d.style)) { d.variant = d.style; delete d.style; }
+      if (!d.variant && SENSOR_FRONTS[d.model]) d.variant=d.model;
       this._form.data = d;
       const color = (name) => ({ name, selector: { color_rgb: {} } });
       this._form.schema = [
@@ -1768,6 +1887,13 @@ ha-card.st-neon{background:#07080c;--ha-card-border-color:#000;color:#fff}
         { name: 'labels', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_humidity'), bool('show_outdoor'), bool('show_dew_point'), bool('show_valve'), bool('show_advice'), bool('show_graph'), bool('show_trend'), bool('animations'), { name: 'transparent', selector: { boolean: {} } }] },
+      ];
+      if (qStyle(this._c)) this._form.schema = [
+        {name:'device', selector:{device:{multiple:false}}}, sel('variant', STYLES.map(v=>[v,`st_${v}`])), {name:'name',selector:{text:{}}},
+        ent('entity_temperature','sensor','temperature'),ent('entity_humidity','sensor','humidity'),ent('entity_battery','sensor','battery'),
+        num('battery_low',1,100,1,'%',20), window.applianceTempField,window.applianceLanguageField(T),
+        {name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        {type:'grid',name:'',schema:[bool('show_humidity'),bool('show_battery'),bool('animations'),{name:'transparent',selector:{boolean:{}}}]}
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       // outdoor_mode : les réglages d'une pièce ne servent pas, l'éditeur les masque (la configuration les garde)

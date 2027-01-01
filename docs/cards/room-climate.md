@@ -131,6 +131,37 @@ entity_pressure: sensor.home_pressure   # optional
 entity_co2: sensor.living_room_co2      # optional
 ```
 
+## Xiaomi/MiaoMiaoCe/Qingping native sensor fronts
+
+<img src="../xiaomi-qingping-native.gif" width="640" alt="Actual rendered Xiaomi and Qingping native sensor cards">
+
+Select an exact hardware variant via `variant` (or the legacy `model` alias). The original thermostat and generic styles are unchanged. Each front is a new original illustration based on the named product's documented dimensions and/or hardware photographs. White housing only is verified; the MiaoMiaoCe model has its distinctive silver-grey bezel. The card's screen **represents the reported HA measurements**, not the physical screen's current page, brightness, units, clock, date, Bluetooth, comfort-face, or alert icons.
+
+| Variant | Exact model and reference | Front geometry |
+|---|---|---|
+| `xiaomi_lywsd03mmc_white` | [Xiaomi Monitor 2 LYWSD03MMC](https://www.mi.com/uk/support/user-guide-pdf/mi-temperature-and-humidity-monitor-2/) | White 43 × 43 mm; square LCD |
+| `xiaomi_mjwsd05mmc_white` | [Xiaomi Monitor 3 MJWSD05MMC](https://www.mi.com/uk/product/xiaomi-smart-temperature-and-humidity-monitor-3/specs/) | White 79.6 × 70.2 mm, 62.6 × 53.2 LCD |
+| `xiaomi_mjwsd06mmc_white` | [Xiaomi Monitor 3 Mini MJWSD06MMC](https://www.mi.com/uk/product/xiaomi-smart-temperature-and-humidity-monitor-3-mini/specs/) | White 53 × 45.3 mm, 42.8 × 35.1 LCD |
+| `miaomiaoce_mho_c401_white` | [MiaoMiaoCe MHO-C401 original hardware photo](https://pvvx.github.io/MHO_C401/img/MHO-C401.png) and [manufacturer brochure](https://cdn-files.myshopline.com/file/store/2004939806/1677649138242/Brochure_2022_v221122.pdf) | White 64.5 × 64.5 mm, grey bezel, square e-ink |
+| `xiaomi_lywsdcgq_white` | [Xiaomi Mi Temperature & Humidity Monitor LYWSDCGQ/01ZM](https://www.mi.com/uk/mi-temperature-and-humidity-monitor) | White 60.8 × 60.8 mm round LCD |
+| `qingping_cgg1_white` | [Qingping CGG1 hardware photo](https://pvvx.github.io/CGG1/img/CGG1-M.jpg) and [manufacturer manual](https://mi-house.ru/asserts/instructions/2321/1/CGG1.pdf) | White 74 mm round, 55 mm e-ink |
+| `qingping_cgdk2_white` | [Qingping CGDK2 declaration](https://qingping.co/static/media/duck2_eu_doc.pdf), [manufacturer manual](https://fcc.report/FCC-ID/2AQ3F-CGDK2/4716368.pdf), [hardware photo](https://github.com/pvvx/pvvx.github.io/blob/master/CGDK2/img/CGDK2.jpg) | White 60.5 mm round, 50 mm LCD |
+| `qingping_cgg3_white` | [Qingping CGG3](https://qingping.co/temp-rh-monitor-3/specifications/) | White 70 mm, 50 mm e-ink |
+| `qingping_cgdk3_white` | [Qingping CGDK3](https://qingping.co/temp-rh-monitor-3/specifications/) | White 70 mm, 50 mm LCD |
+
+The exact housing proportions are based on vendor data, with the visible old-model screen dimensions estimated from reference photographs where not published. The Xiaomi variants and CGDK3 are recognized in [Xiaomi BLE 1.28.0's exact model table](https://github.com/Bluetooth-Devices/xiaomi-ble/blob/v1.28.0/src/xiaomi_ble/devices.py), used by the [official Home Assistant Xiaomi BLE integration](https://www.home-assistant.io/integrations/xiaomi_ble/). CGG1/CGDK2 are also recognized by [Qingping BLE 1.3.1](https://github.com/Bluetooth-Devices/qingping-ble/blob/v1.3.1/src/qingping_ble/parser.py); CGG3 is tested by the [Qingping library's actual advertisement fixture](https://github.com/Bluetooth-Devices/qingping-ble/blob/v1.3.1/tests/test_parser.py). Recognition is not proof that every firmware emits every reading. In particular, the CGDK3 Xiaomi BLE fixture proves temperature; humidity and battery only appear if this exact device reports the corresponding actual sensor. Xiaomi BLE advertisements may be encrypted; native Home Assistant setup may require the device's existing authorized bindkey. Xiaomi BLE Mesh is not supported by the native integration. No keys, credentials, custom firmware, hardware reconfiguration or cloud setup are needed by the card itself. The non-BLE lookalike CGDK2 variant, CGG1T/CGG3T Thread variants and undocumented finishes are not asserted compatible here.
+
+```yaml
+type: custom:appliance-room-climate-card
+variant: xiaomi_lywsd03mmc_white
+entity_temperature: sensor.living_room_temperature
+entity_humidity: sensor.living_room_humidity
+entity_battery: sensor.living_room_battery
+battery_low: 20
+```
+
+Choose one exact device, or explicitly map sensor entities (manual overrides take precedence). Confirm that the selected device is the sensor, not the room's climate appliance. Only valid numerical HA values with appropriate sensor units are shown; missing, malformed, unavailable or physically implausible temperature values are dashes. Temperature respects the card’s chosen °C/°F display unit, which need not match the actual sensor's LCD setting. Humidity and battery percentages are independent and invalid values are not inferred. A separate symbolic update bar fades only on a newly reported value; the external battery warning pulses only below the configured threshold when a valid percentage is reported. The sensor and screen housing stay stationary and idle/unknown values are not animated. Reduced motion and `animations: false` disable both cues. Click opens HA entity details. No HVAC, clock/comfort/occupancy, device commands, extra commands or fake window state; no thermostat history/controls shown on these exact sensor fronts. The native BLE integrations may retain the last readings while asleep/out of range; no fabricated connectivity or freshness indicator. Actual hardware not exercised: rendered using native entity-shaped mock states and regression tests.
+
 [← All cards](../../README.md#the-cards)
 
 ## Tado V3+ and Tado X styles

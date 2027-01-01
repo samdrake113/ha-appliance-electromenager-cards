@@ -383,6 +383,51 @@ svg.usp{display:block;width:100%;max-width:calc(320px * var(--illus-scale,1));he
   const dec = (k, v) => (k === 'pressure' && v < 200 ? 2 : (METRICS[k] && METRICS[k].d) ?? 1); // pression en inHg : 2 décimales
   const LEVELS = ['good', 'moderate', 'poor', 'bad'];
 
+  const Q_AIR = Object.assign(Object.create(null), {
+    qingping_air_monitor_lite_cgdn1_white: { label: 'Qingping Air Monitor Lite (CGDN1)', pm: true },
+    qingping_co2_temp_rh_cgp22c_white: { label: 'Qingping CO₂ Temp & RH Monitor (CGP22C)', pm: false },
+    qingping_baro_pro_s_cgp23w_white: { label: 'Qingping Temp & RH Barometer Pro S (CGP23W)', pm: false, pressure: true },
+  });
+  const QB = {"en":{"name":"Cat flap","mode_unlocked":"Open","mode_locked_all":"Locked","mode_locked_in":"In only","mode_locked_out":"Out only","mode_curfew":"Curfew","mode_unknown":"Unknown","mode_unavailable":"Unavailable","curfew":"Curfew","inside":"Inside","outside":"Outside","unknown":"Unknown","went_in":"{n} came in","went_out":"{n} went out","intruder_detail":"Unknown animal at the flap","battery_low":"Low battery: replace the batteries","battery":"Battery","since":"Last pass","on":"On","off":"Off","low":"Low","ok":"OK"},"cs":{"name":"Kočičí dvířka","mode_unlocked":"Otevřeno","mode_locked_all":"Zamčeno","mode_locked_in":"Pouze dovnitř","mode_locked_out":"Pouze ven","mode_curfew":"Zákaz vycházení","mode_unknown":"Neznámé","mode_unavailable":"Nedostupné","curfew":"Zákaz vycházení","inside":"Uvnitř","outside":"Venku","unknown":"Neznámé","went_in":"{n} vstoupil(a)","went_out":"{n} vyšel(a)","intruder_detail":"Neznámé zvíře u dvířek","battery_low":"Slabá baterie: vyměňte baterie","battery":"Baterie","since":"Poslední průchod","on":"Zapnuto","off":"Vypnuto","low":"Slabá","ok":"OK"},"da":{"name":"Kattelem","mode_unlocked":"Åben","mode_locked_all":"Låst","mode_locked_in":"Kun ind","mode_locked_out":"Kun ud","mode_curfew":"Udgangsforbud","mode_unknown":"Ukendt","mode_unavailable":"Utilgængelig","curfew":"Udgangsforbud","inside":"Inde","outside":"Ude","unknown":"Ukendt","went_in":"{n} kom ind","went_out":"{n} gik ud","intruder_detail":"Ukendt dyr ved lemmen","battery_low":"Lavt batteri: skift batterierne","battery":"Batteri","since":"Seneste passage","on":"Til","off":"Fra","low":"Lav","ok":"OK"},"de":{"name":"Katzenklappe","mode_unlocked":"Offen","mode_locked_all":"Gesperrt","mode_locked_in":"Nur rein","mode_locked_out":"Nur raus","mode_curfew":"Ausgangssperre","mode_unknown":"Unbekannt","mode_unavailable":"Nicht verfügbar","curfew":"Ausgangssperre","inside":"Drinnen","outside":"Draußen","unknown":"Unbekannt","went_in":"{n} ist reingekommen","went_out":"{n} ist rausgegangen","intruder_detail":"Fremdes Tier an der Klappe","battery_low":"Batterie schwach: bitte wechseln","battery":"Batterie","since":"Letzter Durchgang","on":"An","off":"Aus","low":"Schwach","ok":"OK"},"es":{"name":"Gatera","mode_unlocked":"Abierta","mode_locked_all":"Bloqueada","mode_locked_in":"Solo entrada","mode_locked_out":"Solo salida","mode_curfew":"Toque de queda","mode_unknown":"Desconocido","mode_unavailable":"No disponible","curfew":"Toque de queda","inside":"Dentro","outside":"Fuera","unknown":"Desconocido","went_in":"{n} ha entrado","went_out":"{n} ha salido","intruder_detail":"Animal desconocido en la gatera","battery_low":"Batería baja: cambia las pilas","battery":"Batería","since":"Último paso","on":"Activado","off":"Desactivado","low":"Baja","ok":"OK"},"fr":{"name":"Chatière","mode_unlocked":"Ouverte","mode_locked_all":"Verrouillée","mode_locked_in":"Entrée seule","mode_locked_out":"Sortie seule","mode_curfew":"Couvre-feu","mode_unknown":"Inconnu","mode_unavailable":"Indisponible","curfew":"Couvre-feu","inside":"Dedans","outside":"Dehors","unknown":"Inconnu","went_in":"{n} est rentré","went_out":"{n} est sorti","intruder_detail":"Animal inconnu devant la chatière","battery_low":"Piles faibles : à remplacer","battery":"Piles","since":"Dernier passage","on":"Actif","off":"Inactif","low":"Faible","ok":"OK"},"hu":{"name":"Macskaajtó","mode_unlocked":"Nyitva","mode_locked_all":"Zárva","mode_locked_in":"Csak be","mode_locked_out":"Csak ki","mode_curfew":"Éjszakai zárás","mode_unknown":"Ismeretlen","mode_unavailable":"Nem elérhető","curfew":"Éjszakai zárás","inside":"Bent","outside":"Kint","unknown":"Ismeretlen","went_in":"{n} bejött","went_out":"{n} kiment","intruder_detail":"Ismeretlen állat az ajtónál","battery_low":"Alacsony akkuszint: cseréld az elemeket","battery":"Akkumulátor","since":"Utolsó átjárás","on":"Be","off":"Ki","low":"Alacsony","ok":"OK"},"it":{"name":"Gattaiola","mode_unlocked":"Aperta","mode_locked_all":"Bloccata","mode_locked_in":"Solo entrata","mode_locked_out":"Solo uscita","mode_curfew":"Coprifuoco","mode_unknown":"Sconosciuto","mode_unavailable":"Non disponibile","curfew":"Coprifuoco","inside":"Dentro","outside":"Fuori","unknown":"Sconosciuto","went_in":"{n} è rientrato","went_out":"{n} è uscito","intruder_detail":"Animale sconosciuto alla gattaiola","battery_low":"Batterie scariche: sostituirle","battery":"Batterie","since":"Ultimo passaggio","on":"Attivo","off":"Spento","low":"Scarica","ok":"OK"},"nb":{"name":"Katteluke","mode_unlocked":"Åpen","mode_locked_all":"Låst","mode_locked_in":"Bare inn","mode_locked_out":"Bare ut","mode_curfew":"Portforbud","mode_unknown":"Ukjent","mode_unavailable":"Utilgjengelig","curfew":"Portforbud","inside":"Inne","outside":"Ute","unknown":"Ukjent","went_in":"{n} kom inn","went_out":"{n} gikk ut","intruder_detail":"Ukjent dyr ved luken","battery_low":"Lavt batteri: bytt batteriene","battery":"Batteri","since":"Siste passering","on":"På","off":"Av","low":"Lav","ok":"OK"},"nl":{"name":"Kattenluik","mode_unlocked":"Open","mode_locked_all":"Vergrendeld","mode_locked_in":"Alleen in","mode_locked_out":"Alleen uit","mode_curfew":"Avondklok","mode_unknown":"Onbekend","mode_unavailable":"Niet beschikbaar","curfew":"Avondklok","inside":"Binnen","outside":"Buiten","unknown":"Onbekend","went_in":"{n} is binnengekomen","went_out":"{n} is naar buiten gegaan","intruder_detail":"Onbekend dier bij het luik","battery_low":"Batterij bijna leeg: vervangen","battery":"Batterij","since":"Laatste doorgang","on":"Aan","off":"Uit","low":"Laag","ok":"OK"},"pl":{"name":"Klapka dla kota","mode_unlocked":"Otwarta","mode_locked_all":"Zamknięty","mode_locked_in":"Tylko wejście","mode_locked_out":"Tylko wyjście","mode_curfew":"Godzina policyjna","mode_unknown":"Nieznany","mode_unavailable":"Niedostępny","curfew":"Godzina policyjna","inside":"W środku","outside":"Na zewnątrz","unknown":"Nieznany","went_in":"{n} wszedł","went_out":"{n} wyszedł","intruder_detail":"Nieznane zwierzę przy klapce","battery_low":"Niski poziom baterii: wymień baterie","battery":"Bateria","since":"Ostatnie przejście","on":"Wł.","off":"Wył.","low":"Niski","ok":"OK"},"pt-BR":{"name":"Portinhola para gatos","mode_unlocked":"Aberta","mode_locked_all":"Trancada","mode_locked_in":"Só entrada","mode_locked_out":"Só saída","mode_curfew":"Horário de recolher","mode_unknown":"Desconhecido","mode_unavailable":"Indisponível","curfew":"Horário de recolher","inside":"Dentro de casa","outside":"Fora de casa","unknown":"Desconhecido","went_in":"{n} entrou","went_out":"{n} saiu","intruder_detail":"Animal desconhecido na portinhola","battery_low":"Bateria fraca: substitua as pilhas","battery":"Bateria","since":"Última passagem","on":"Ligado","off":"Desligado","low":"Baixo","ok":"OK"},"pt-PT":{"name":"Portinhola para gatos","mode_unlocked":"Aberta","mode_locked_all":"Trancada","mode_locked_in":"Só entrada","mode_locked_out":"Só saída","mode_curfew":"Horário de recolher","mode_unknown":"Desconhecido","mode_unavailable":"Indisponível","curfew":"Horário de recolher","inside":"No interior","outside":"Exterior","unknown":"Desconhecido","went_in":"{n} entrou","went_out":"{n} saiu","intruder_detail":"Animal desconhecido na portinhola","battery_low":"Bateria fraca: substitua as pilhas","battery":"Bateria","since":"Última passagem","on":"Ligado","off":"Desligado","low":"Baixo","ok":"OK"},"ro":{"name":"Ușiță pentru pisici","mode_unlocked":"Deschis","mode_locked_all":"Blocat","mode_locked_in":"Doar intrare","mode_locked_out":"Doar ieșire","mode_curfew":"Restricție orară","mode_unknown":"Necunoscut","mode_unavailable":"Indisponibil","curfew":"Restricție orară","inside":"Înăuntru","outside":"Afară","unknown":"Necunoscut","went_in":"{n} a intrat","went_out":"{n} a ieșit","intruder_detail":"Animal necunoscut la ușiță","battery_low":"Baterie descărcată: schimbă bateriile","battery":"Baterie","since":"Ultima trecere","on":"Pornit","off":"Oprit","low":"Scăzută","ok":"OK"},"ru":{"name":"Дверца для кошки","mode_unlocked":"Открыта","mode_locked_all":"Заблокирована","mode_locked_in":"Только вход","mode_locked_out":"Только выход","mode_curfew":"Ночной режим","mode_unknown":"Неизвестно","mode_unavailable":"Недоступно","curfew":"Ночной режим","inside":"Внутри","outside":"Снаружи","unknown":"Неизвестно","went_in":"{n} вошёл","went_out":"{n} вышел","intruder_detail":"Чужое животное у дверцы","battery_low":"Батарея разряжена: замените батарейки","battery":"Батарея","since":"Последний проход","on":"Вкл","off":"Выкл","low":"Низкий","ok":"ОК"},"sr":{"name":"Вратанца за мачке","mode_unlocked":"Отворено","mode_locked_all":"Закључано","mode_locked_in":"Само улаз","mode_locked_out":"Само излаз","mode_curfew":"Забрана изласка","mode_unknown":"Непознато","mode_unavailable":"Недоступно","curfew":"Забрана изласка","inside":"Унутра","outside":"Напољу","unknown":"Непознато","went_in":"{n}: улазак","went_out":"{n}: излазак","intruder_detail":"Непозната животиња код вратанаца","battery_low":"Слаба батерија: замените батерије","battery":"Батерија","since":"Последњи пролазак","on":"Укључено","off":"Искључено","low":"Слабо","ok":"OK"},"sr-Latn":{"name":"Vratanca za mačke","mode_unlocked":"Otvoreno","mode_locked_all":"Zaključano","mode_locked_in":"Samo ulaz","mode_locked_out":"Samo izlaz","mode_curfew":"Zabrana izlaska","mode_unknown":"Nepoznato","mode_unavailable":"Nedostupno","curfew":"Zabrana izlaska","inside":"Unutra","outside":"Napolju","unknown":"Nepoznato","went_in":"{n}: ulazak","went_out":"{n}: izlazak","intruder_detail":"Nepoznata životinja kod vratanaca","battery_low":"Slaba baterija: zamenite baterije","battery":"Baterija","since":"Poslednji prolazak","on":"Uključeno","off":"Isključeno","low":"Slabo","ok":"OK"},"sv":{"name":"Kattlucka","mode_unlocked":"Öppen","mode_locked_all":"Låst","mode_locked_in":"Endast in","mode_locked_out":"Endast ut","mode_curfew":"Utegångsförbud","mode_unknown":"Okänd","mode_unavailable":"Otillgänglig","curfew":"Utegångsförbud","inside":"Inne","outside":"Ute","unknown":"Okänd","went_in":"{n} kom in","went_out":"{n} gick ut","intruder_detail":"Okänt djur vid luckan","battery_low":"Lågt batteri: byt batterierna","battery":"Batteri","since":"Senaste passage","on":"På","off":"Av","low":"Låg","ok":"OK"},"tr":{"name":"Kedi kapısı","mode_unlocked":"Açık","mode_locked_all":"Kilitli","mode_locked_in":"Sadece içeri","mode_locked_out":"Sadece dışarı","mode_curfew":"Gece sınırı","mode_unknown":"Bilinmiyor","mode_unavailable":"Kullanılamıyor","curfew":"Gece sınırı","inside":"İçeride","outside":"Dışarıda","unknown":"Bilinmiyor","went_in":"{n} içeri girdi","went_out":"{n} dışarı çıktı","intruder_detail":"Kapıda bilinmeyen hayvan","battery_low":"Düşük pil: pilleri değiştirin","battery":"Pil","since":"Son geçiş","on":"Açık","off":"Kapalı","low":"Düşük","ok":"Tamam"},"uk":{"name":"Котячий лаз","mode_unlocked":"Відчинено","mode_locked_all":"Зачинено","mode_locked_in":"Лише всередину","mode_locked_out":"Лише назовні","mode_curfew":"Комендантська година","mode_unknown":"Невідомо","mode_unavailable":"Недоступно","curfew":"Комендантська година","inside":"Всередині","outside":"Надворі","unknown":"Невідомо","went_in":"{n} зайшов","went_out":"{n} вийшов","intruder_detail":"Невідома тварина біля лазу","battery_low":"Низький заряд: замініть батарейки","battery":"Батарея","since":"Останній прохід","on":"Увімк.","off":"Вимк.","low":"Низький","ok":"ОК"}};
+  const QACSS = `
+ha-card.q-air{padding:10px;display:flex;flex-direction:column;container-type:inline-size;gap:5px}
+.q-air .qtitle{display:grid;place-items:center;min-height:2.5em;text-align:center;font-size:13px;line-height:1.25;font-weight:600;color:var(--primary-text-color);overflow-wrap:anywhere}
+.q-air .qair-front{width:calc(220px * var(--illus-scale,1));max-width:100%;display:block;margin:0 auto;cursor:pointer;height:auto}
+.q-air .qa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:5px}
+.q-air .qa-value{display:grid;gap:3px;padding:5px 3px;text-align:center;border-radius:9px;background:var(--ac-tile-bg,rgba(127,127,127,.09));cursor:pointer;min-width:0;overflow:hidden}
+.q-air .qa-value[hidden]{display:none}.q-air .qa-label{font-size:10px;color:var(--secondary-text-color);overflow-wrap:anywhere}.q-air .qa-num{font-size:13px;color:var(--primary-text-color);font-weight:600;white-space:nowrap}
+.q-air .qa-num small{font-size:9px;font-weight:500}.q-air .qa-low .qa-num{color:var(--appliance-alert-color,#db4437)}
+.q-air .qa-change{opacity:.25;fill:#9aa3ad}.q-air .qa-change.on{fill:#3593cc;opacity:1}
+.q-air .qa-batt{opacity:0}.q-air.qa-low .qa-batt{opacity:1;animation:qairbat 1.6s ease-in-out infinite}
+@keyframes qairbat{0%,100%{opacity:1}50%{opacity:.35}}
+.q-air.noanim *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.q-air *{animation:none!important;transition:none!important}}
+@container(max-width:170px){.q-air .qtitle{font-size:12px}.q-air .qa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.q-air .qa-num{font-size:11px}}
+`;
+  const qairSVG = (key) => {
+    const m=Q_AIR[key],lite=m.pm;
+    // Exact original front. Reported HA measurements are represented on a fixed dashboard
+    // view; actual physical display selection, brightness, alarm LED and charging aren't reported.
+    const w=lite?164:144,h=lite?164*54.6/63.6:144, x=(240-w)/2,y=9+(144-h)/2,
+      sw=lite?w*59.9/63.6:m.pressure?w*61.21/77.2:w*61/77,sh=lite?h*49.9/54.6:m.pressure?h*48.72/77.2:h*49/77,sx=(240-sw)/2,sy=y+(h-sh)/2;
+    return `<svg class="qair-front" data-model="${key}" data-view="front" viewBox="0 0 240 184" role="img" aria-label="${esc(m.label)}">
+      <defs><linearGradient id="qa-body" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#f2f4f5"/><stop offset="1" stop-color="#bbc6cb"/></linearGradient>
+        <linearGradient id="qa-screen" x2=".8" y2="1"><stop stop-color="${lite?'#20252a':'#d8dfd9'}"/><stop offset="1" stop-color="${lite?'#07090a':'#b2c0b7'}"/></linearGradient></defs>
+      <ellipse cx="120" cy="${y+h+3}" rx="${w*.43}" ry="4" fill="#000" opacity=".18"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="17" stroke="#b7c3c8" fill="url(#qa-body)"/>
+      <rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="14" fill="none" stroke="#fff"/>
+      <rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="${lite?13:7}" fill="url(#qa-screen)" stroke="${lite?'#5e696d':'#aab9b1'}"/>
+      ${lite?`<rect x="106" y="${sy+10}" width="28" height="2.6" rx="1.3" fill="#3b454a"/>`:`<rect x="${sx+sw-5}" y="${sy+9}" width="2.5" height="${sh*.63}" rx="1.2" fill="#96a39a"/>`}
+      <text id="qaco2" x="120" y="${sy+sh*.51}" fill="${lite?'#e4eef0':'#2a3730'}" text-anchor="middle" font-size="${lite?34:31}" font-weight="600" font-family="ui-monospace,monospace">--</text>
+      <text id="qaco2unit" x="120" y="${sy+sh*.66}" fill="${lite?'#bccacf':'#465b50'}" text-anchor="middle" font-size="9" font-family="system-ui">${m.pressure?'°C':'CO₂'}</text>
+      ${lite?'':`<path d="M${sx+8} ${sy+sh*.72}H${sx+sw-8}" stroke="#8e9f95" stroke-width=".7"/>
+        <text id="qahum" x="${sx+sw*.27}" y="${sy+sh*.9}" fill="#34443a" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11">--</text>
+        <text id="${m.pressure?'qapressure':'qatemp'}" x="${m.pressure?sx+sw-5:sx+sw*.73}" y="${sy+sh*.9}" fill="#34443a" text-anchor="${m.pressure?'end':'middle'}" font-family="ui-monospace,monospace" font-size="${m.pressure?8.5:11}">--</text>`}
+      <path d="M${sx+6} ${sy+5} h${sw*.12} l${-sw*.09} ${sh*.27}Z" fill="#fff" opacity=".13"/>
+      <rect id="qachange" class="qa-change" x="109" y="166" width="22" height="3" rx="1.5"/>
+      <g class="qa-batt" aria-hidden="true" transform="translate(153 160)" stroke="#db4437" stroke-width="1.8" fill="none"><rect width="19" height="11" rx="2"/><rect x="19" y="3" width="3" height="5" fill="#db4437" stroke="none"/><rect x="3" y="3" width="4" height="5" fill="#db4437" stroke="none"/></g>
+    </svg>`;
+  };
   const CSS = `
 :host{display:block;height:100%} ha-card{height:100%;box-sizing:border-box;container-type:inline-size}
 ha-card{position:relative;display:block;padding:10px 12px 12px;overflow:hidden;--aq-c0:var(--appliance-ok-color,#43a047);--aq-c1:#f9a825;--aq-c2:#f4511e;--aq-c3:var(--appliance-alert-color,#d32f2f);--aq-c:var(--aq-c0)}
@@ -459,7 +504,9 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
 
   class ApplianceAirQualityCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c) {
+      if (Q_AIR[c?.model]) return { _: 'humidity battery', entity_temperature: '$temperature', ...(Q_AIR[c.model].pressure?{entity_pressure:'sensor@atmospheric_pressure;sensor@pressure'}:{entity_co2:'sensor@carbon_dioxide'}),
+        ...(Q_AIR[c.model].pm ? { entity_pm25: 'sensor@pm25', entity_pm10: 'sensor@pm10' } : {}) };
       return {
         _: 'humidity', entity_co2: 'sensor@carbon_dioxide', entity_pm1: 'sensor@pm1', entity_pm25: 'sensor@pm25', entity_pm4: 'sensor@pm4', entity_pm10: 'sensor@pm10',
         entity_voc: 'sensor@volatile_organic_compounds_parts;sensor@volatile_organic_compounds!formaldehyde|hcho', entity_temperature: '$temperature', entity_nox: 'sensor:nox_index',
@@ -479,11 +526,18 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       return cfg;
     }
     setConfig(c) {
+      if (Q_AIR[c?.model]) {
+        const input=this._dvIn || c, one=[].concat(input.device || []).filter(Boolean).length===1,
+          keys=[Q_AIR[c.model].pressure?'entity_pressure':'entity_co2','entity_temperature','entity_humidity','entity_battery', ...(Q_AIR[c.model].pm?['entity_pm25','entity_pm10']:[])];
+        c={...c,show_status:false,show_chart:false,show_sparklines:false,tap_action:null,hold_action:null,double_tap_action:null,extra_controls:[],extra_tiles:[]};
+        for(const k of Object.keys(c)) if(k.startsWith('entity_')&&!keys.includes(k)) c[k]=false;
+        for(const k of keys)c[k]=input[k]||(one?c[k]:undefined);
+      }
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
-      if (!(c.device && c.device.length) && !ORDER.some((k) => c[METRICS[k].opt])) throw new Error('At least one sensor is required (entity_co2, entity_pm25, entity_pm10, entity_voc, entity_nox, entity_co, ...)');
+      if (!Q_AIR[c.model] && !(c.device && c.device.length) && !ORDER.some((k) => c[METRICS[k].opt])) throw new Error('At least one sensor is required (entity_co2, entity_pm25, entity_pm10, entity_voc, entity_nox, entity_co, ...)');
       this._c = { show_status: true, show_chart: true, show_sparklines: true, ...c };
-      this._built = false; this._hist = null; this._histAt = 0; this._live = {}; this._spkCache = {};
+      this._built = false; this._qaLast=null; this._qaCue=null; this._hist = null; this._histAt = 0; this._live = {}; this._spkCache = {};
       if (this._hass) this._render();
     }
     set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c, this._c.show_chart === false && this._c.show_sparklines === false ? 0 : 60000); this._hass = h; if (ch) this._render(); }
@@ -623,7 +677,56 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       this._observeResize();
     }
 
+    _qaRead(id,k) {
+      const s=/^sensor[.]/.test(id||'')?this._st(id):null,a=s?.attributes||{},raw=s?.state;
+      const cls={co2:'carbon_dioxide',pm25:'pm25',pm10:'pm10',temperature:'temperature',humidity:'humidity',battery:'battery',pressure:'atmospheric_pressure'}[k],
+        units={co2:['ppm'],pm25:['µg/m³','μg/m³','ug/m³'],pm10:['µg/m³','μg/m³','ug/m³'],temperature:['°C','°F'],humidity:['%'],battery:['%'],pressure:['hPa','mbar','kPa','Pa','bar','inHg','mmHg']}[k];
+      if(!s||(a.device_class&&a.device_class!==cls&&!(k==='pressure'&&a.device_class==='pressure'))||!units.includes(a.unit_of_measurement)||!/^-?[0-9]+(?:[.][0-9]+)?$/.test(String(raw)))return {v:NaN,unit:''};
+      let v=Number(raw),u=a.unit_of_measurement;
+      if(!Number.isFinite(v)||(k!=='temperature'&&v<0)||(['humidity','battery'].includes(k)&&v>100))return {v:NaN,unit:''};
+      if(k==='temperature'&&window.applianceTemp){const tmp=window.applianceTemp(this._hass,this._c);v=tmp.conv(v,s);u=tmp.unit;}
+      return {v,unit:u};
+    }
+    _qaBuild() {
+      const r=this.shadowRoot||this.attachShadow({mode:'open'}),c=this._c,m=Q_AIR[c.model],
+        keys=[m.pressure?'pressure':'co2',...(m.pm?['pm25','pm10']:[]),'temperature','humidity','battery'];
+      r.innerHTML=`<style>${CSS}${QACSS}</style><ha-card class="q-air"><div class="qtitle" id="qatitle"></div>${qairSVG(c.model)}
+      <div class="qa-grid">${keys.map(k=>`<div class="qa-value" data-k="${k}" role="button" tabindex="0"><span class="qa-label"></span><span class="qa-num"></span></div>`).join('')}</div></ha-card>`;
+      const front=r.querySelector('.qair-front'),moreFront=()=>this._more(this._c.entity_co2||this._c.entity_pressure||this._c.entity_temperature||this._c.entity_humidity);
+      front.setAttribute('tabindex','0');front.setAttribute('role','button');front.addEventListener('click',moreFront);front.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();moreFront();}});
+      for(const el of r.querySelectorAll('.qa-value')){const more=()=>this._more(this._c['entity_'+el.dataset.k]);el.addEventListener('click',more);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();more()}})}
+      this._root=r;this._card=r.querySelector('ha-card');this._built=true;
+    }
+    _qaRender() {
+      if(!this._built)this._qaBuild();
+      const c=this._c,r=this._root,$=id=>r.getElementById(id),m=Q_AIR[c.model],
+        keys=[m.pressure?'pressure':'co2',...(m.pm?['pm25','pm10']:[]),'temperature','humidity','battery'], values=Object.fromEntries(keys.map(k=>[k,this._qaRead(c['entity_'+k],k)])),
+        low=Number.isFinite(values.battery.v)&&values.battery.v<(Number(c.battery_low)>=0?Number(c.battery_low):20);
+      this._card.className=`q-air${low?' qa-low':''}${c.animations===false?' noanim':''}`;
+      $('qatitle').textContent=c.name||m.label;
+      const format=(k)=>{const {v,unit}=values[k];return Number.isFinite(v)?this._fmt(v,k==='temperature'||k==='pressure'?1:0)+(unit?' '+unit:''):'--'};
+      const main=values[m.pressure?'temperature':'co2'];
+      $('qaco2').textContent=Number.isFinite(main.v)?this._fmt(main.v,m.pressure?1:0):'--';
+      $('qaco2unit').textContent=m.pressure?(Number.isFinite(main.v)?main.unit:''):Number.isFinite(main.v)?'CO₂ · ppm':'CO₂';
+      if($('qapressure')){
+        const p=values.pressure,fac={hPa:.1,mbar:.1,kPa:1,Pa:.001,bar:100,inHg:3.386389,mmHg:.133322}[p.unit];
+        $('qapressure').textContent=Number.isFinite(p.v)&&fac?this._fmt(p.v*fac,2)+' kPa':'--';
+      }
+      if($('qatemp'))$('qatemp').textContent=format('temperature');
+      if($('qahum'))$('qahum').textContent=format('humidity');
+      for(const el of r.querySelectorAll('.qa-value')){const k=el.dataset.k,{v,unit}=values[k];el.hidden=!c['entity_'+k];el.classList.toggle('qa-low',k==='battery'&&low);
+        el.querySelector('.qa-label').textContent=k==='battery'?QB[this._lang()]?.battery||QB.en.battery:this._l(k);
+        const val=el.querySelector('.qa-num');val.replaceChildren(Number.isFinite(v)?this._fmt(v,k==='temperature'||k==='pressure'?1:0):'--');if(Number.isFinite(v)&&unit){const sm=document.createElement('small');sm.textContent=' '+unit;val.append(sm)}}
+      r.querySelector('.qair-front').setAttribute('aria-label',[c.name||m.label,...keys.filter(k=>k!=='battery'&&c['entity_'+k]).map(k=>this._l(k)+' '+format(k))].join(' · '));
+      const next=keys.filter(k=>k!=='battery').map(k=>Number.isFinite(values[k].v)?values[k].v:null),
+        changed=!!this._qaLast&&next.some((v,i)=>v!==null&&v!==this._qaLast[i]),lost=!!this._qaLast&&next.some((v,i)=>v===null&&this._qaLast[i]!==null),cue=$('qachange'),reduced=c.animations===false||matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(this._qaCue&&(lost||reduced)){this._qaCue.cancel();this._qaCue=null;cue.classList.remove('on')}
+      if(changed&&!reduced){if(this._qaCue)this._qaCue.cancel();cue.classList.add('on');const a=cue.animate([{opacity:1},{opacity:.25}],{duration:550,easing:'ease-out'});this._qaCue=a;a.onfinish=()=>{if(this._qaCue===a){cue.classList.remove('on');this._qaCue=null;}}}
+      this._qaLast=next;
+    }
+
     _render() {
+      if (Q_AIR[this._c.model]) { this._qaRender(); return; }
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       if (c.show_chart !== false || c.show_sparklines !== false) this._loadHist();
@@ -756,9 +859,10 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr.model_face }, ...USP.options('unifi_air_quality')] } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: '', label: tr.model_face }, ...USP.options('unifi_air_quality'), ...Object.entries(Q_AIR).map(([value,m])=>({value,label:m.label}))] } } },
         ...(USP.has(this._c.model) ? [{ name: 'indicators', selector: { entity: { multiple: true } } }] : []),
         ...PRIMARY_ED.map((k) => ent(METRICS[k].opt)),
+        ...(Q_AIR[this._c.model] ? [ent('entity_battery'), { name:'battery_low', selector:{number:{min:1,max:100,step:1,mode:'box',unit_of_measurement:'%'}} }] : []),
         { type: 'expandable', name: '', title: moreTitle, flatten: true, schema: EXTRA_ED.map((k) => ent(METRICS[k].opt)) },
         { name: 'thresholds', selector: { object: {} } },
         { name: 'labels', selector: { object: {} } },
@@ -772,6 +876,14 @@ svg.face{display:block;width:100%;max-width:calc(190px * var(--illus-scale,1));h
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_sparklines'), bool('show_chart'), bool('animations')] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
+      if (Q_AIR[this._c.model]) this._form.schema = [
+        { name:'device',selector:{device:{multiple:false}} }, {name:'name',selector:{text:{}}},
+        { name:'model',selector:{select:{mode:'dropdown',options:[{value:'',label:tr.model_face},...USP.options('unifi_air_quality'),...Object.entries(Q_AIR).map(([value,m])=>({value,label:m.label}))]}} },
+        ...[Q_AIR[this._c.model].pressure?'entity_pressure':'entity_co2',...(Q_AIR[this._c.model].pm?['entity_pm25','entity_pm10']:[]),'entity_temperature','entity_humidity','entity_battery'].map(ent),
+        {name:'battery_low',selector:{number:{min:1,max:100,step:1,mode:'box',unit_of_measurement:'%'}}}, window.applianceTempField,window.applianceLanguageField(T),
+        {name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        {type:'grid',name:'',schema:[bool('animations'),{name:'transparent',selector:{boolean:{}}}]}
+      ];
       this._form.computeLabel = (s) => window.applianceEditorLabel(s.name, this._hass);
     }
   }

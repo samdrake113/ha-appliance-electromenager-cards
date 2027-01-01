@@ -86,4 +86,33 @@ indicators:
 
 Options: `model`, `indicators`, `name`, `thresholds`, `labels`, `illustration_size`, `transparent`, `tap_action` / `hold_action`, `language`, `show_status`, `show_sparklines`, `show_chart`, `animations`.
 
+## Qingping native air and atmospheric sensor fronts
+
+<img src="../xiaomi-qingping-native.gif" width="640" alt="Actual Qingping air and atmospheric sensor card states">
+
+| Model key | Exact device | Real entity types supported by this model |
+|---|---|---|
+| `qingping_air_monitor_lite_cgdn1_white` | [Air Monitor Lite CGDN1](https://shop.qingping.co/products/qingping-air-monitor-lite), white with black OLED face, 63.6 × 54.6 mm front | CO₂ ppm, PM2.5/PM10 µg/m³, temperature, humidity, battery |
+| `qingping_co2_temp_rh_cgp22c_white` | [CO₂ Temp & RH Monitor CGP22C](https://shop.qingping.co/products/qingping-co2-temp-rh-monitor), white 77 × 77 mm, 61 × 49 mm display | CO₂ ppm, temperature, humidity, battery |
+| `qingping_baro_pro_s_cgp23w_white` | [Temp & RH Barometer Pro S CGP23W](https://qingping.cleargrass.com/en-US/temp-rh-monitor-pro-s/specifications/), white 77.2 × 77.2 mm, 61.21 × 48.72 mm display | Temperature, humidity, atmospheric pressure, battery |
+
+The [native Home Assistant Qingping integration](https://www.home-assistant.io/integrations/qingping/) is passive read-only, and its [pinned Qingping BLE 1.3.1 parser](https://github.com/Bluetooth-Devices/qingping-ble/blob/v1.3.1/src/qingping_ble/parser.py) recognizes all three. The exact CGP23W Barometer Pro S pressure path is independently covered by the library's two [real CGP23W advertisement tests](https://github.com/Bluetooth-Devices/qingping-ble/blob/v1.3.1/tests/test_parser.py), including pressure in mbar (1009.8 and 965.9 in the fixtures), despite the official integration's shorter model summary only naming CGP1W for pressure. This model represents the verified Barometer Pro S, not a similar non-barometer Pro S or other radio variant. CGP22C has genuine CO₂ TLV readings; no PM/VOC/pressure is invented, and CGP23W has no inferred CO₂. A reported zero for PM2.5/PM10 is displayed as zero; missing PM/CO₂ remain distinctly unknown.
+
+```yaml
+type: custom:appliance-air-quality-card
+model: qingping_air_monitor_lite_cgdn1_white
+entity_co2: sensor.air_monitor_carbon_dioxide
+entity_pm25: sensor.air_monitor_pm25
+entity_pm10: sensor.air_monitor_pm10
+entity_temperature: sensor.air_monitor_temperature
+entity_humidity: sensor.air_monitor_humidity
+entity_battery: sensor.air_monitor_battery
+```
+
+For CGP22C omit both PM fields. For exact CGP23W use `entity_pressure` instead of `entity_co2` and omit both PM fields. Pressure tiles retain the actual HA displayed unit (including hPa/mbar/kPa); the Barometer's small front reading converts that same value to kPa to fit the documented display layout. No guessed CO₂ level. Choose one exact device or manually override the real entities with appropriate sensor units. The stationary original screen illustrates a fixed front dashboard view of known measurements, not the current physical page, setting, light or alarm state. A symbolic update bar fades when a reported environmental reading changes, and an external battery symbol pulses only for a valid reading below `battery_low` (default 20). Reduced motion or `animations: false` stops these animations; unknown/dropped readings do not animate. No VOC/changing alarm colour, fan, controls, charging or occupancy inference; charts/extra controls and generated aggregate air-quality face are absent from these exact read-only variants. Click a tile to open the relevant HA entity details.
+
+Battery/USB-powered Wi-Fi devices may only broadcast periodically and HA can retain the last value (especially on battery). The integration can represent externally powered status as 100% battery; this card shows the reported number, not proof of charging or autonomy. No live hardware or firmware changes were made. Focused tests and actual normal/compact/reduced-motion renders use real model-specific entity-shaped mock readings. Existing generic and UniFi variants remain unchanged.
+
+Other exact Qingping variants (e.g. CGP1W, CGF1W and clock-first products) and other Xiaomi climate/clock devices are intentionally deferred until their separate hardware geometry, variant identity and telemetry are checked. This is a bounded verified batch rather than a claim of every worldwide Xiaomi/Qingping model.
+
 [← All cards](../../README.md#the-cards)
