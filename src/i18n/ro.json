@@ -5289,7 +5289,17 @@
     "f_unit_capacity_wh": "Capacitate (Wh)",
     "f_unit_invert_power": "Inversează puterea bateriei",
     "f_unit_entity_ac_socket": "Puterea prizei AC (rezervă)",
-    "f_show_units": "Un rând pe Solarbank"
+    "f_show_units": "Un rând pe Solarbank",
+    "f_entity_battery_charging_power": "Putere de încărcare a bateriei (fără semn)",
+    "f_entity_battery_discharging_power": "Putere de descărcare a bateriei (fără semn)",
+    "style_front": "Față",
+    "model_solarbank1": "Solarbank E1600 (A17C0)",
+    "model_solarbank2_ac": "Solarbank 2 E1600 AC (A17C2)",
+    "model_solarbank2_plus": "Solarbank 2 E1600 Plus (A17C3)",
+    "model_solarbank_max_dc": "Solarbank Max (AE111)",
+    "model_solarbank_xe": "SOLIX XE (AE111TZ1)",
+    "model_solarbank_xe_ac": "SOLIX XE AC (A17E2TZ1)",
+    "unknown": "Necunoscut"
   },
   "starlink": {
     "name": "Starlink",

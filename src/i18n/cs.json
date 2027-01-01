@@ -5178,7 +5178,17 @@
     "f_unit_capacity_wh": "Kapacita (Wh)",
     "f_unit_invert_power": "Obrátit výkon baterie",
     "f_unit_entity_ac_socket": "Výkon zásuvky AC (záloha)",
-    "f_show_units": "Řádek na každý Solarbank"
+    "f_show_units": "Řádek na každý Solarbank",
+    "f_entity_battery_charging_power": "Nabíjecí výkon baterie (kladný)",
+    "f_entity_battery_discharging_power": "Vybíjecí výkon baterie (kladný)",
+    "style_front": "Zepředu",
+    "model_solarbank1": "Solarbank E1600 (A17C0)",
+    "model_solarbank2_ac": "Solarbank 2 E1600 AC (A17C2)",
+    "model_solarbank2_plus": "Solarbank 2 E1600 Plus (A17C3)",
+    "model_solarbank_max_dc": "Solarbank Max (AE111)",
+    "model_solarbank_xe": "SOLIX XE (AE111TZ1)",
+    "model_solarbank_xe_ac": "SOLIX XE AC (A17E2TZ1)",
+    "unknown": "Neznámé"
   },
   "starlink": {
     "name": "Starlink",

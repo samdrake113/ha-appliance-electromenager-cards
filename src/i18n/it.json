@@ -5289,7 +5289,17 @@
     "f_unit_capacity_wh": "Capacità (Wh)",
     "f_unit_invert_power": "Inverti la potenza della batteria",
     "f_unit_entity_ac_socket": "Potenza presa AC (backup)",
-    "f_show_units": "Riga per ogni Solarbank"
+    "f_show_units": "Riga per ogni Solarbank",
+    "f_entity_battery_charging_power": "Potenza di carica batteria (senza segno)",
+    "f_entity_battery_discharging_power": "Potenza di scarica batteria (senza segno)",
+    "style_front": "Fronte",
+    "model_solarbank1": "Solarbank E1600 (A17C0)",
+    "model_solarbank2_ac": "Solarbank 2 E1600 AC (A17C2)",
+    "model_solarbank2_plus": "Solarbank 2 E1600 Plus (A17C3)",
+    "model_solarbank_max_dc": "Solarbank Max (AE111)",
+    "model_solarbank_xe": "SOLIX XE (AE111TZ1)",
+    "model_solarbank_xe_ac": "SOLIX XE AC (A17E2TZ1)",
+    "unknown": "Sconosciuto"
   },
   "starlink": {
     "name": "Starlink",
