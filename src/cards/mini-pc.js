@@ -22,6 +22,23 @@
   // Modèles : photo + géométrie dans la scène 300 × 180 (photo x, y, largeur, hauteur ; halo, ombre, câble, chaleur, air des ouïes,
   // bouton d'alimentation [cx, cy, r] ou null, voyant [cx, cy])
   const MODELS = {
+    apple_mini_intel_2018: { apple: 'old', finish: 'grey', identifier: 'Macmini8,1' },
+    apple_mini_m1_2020: { apple: 'old', finish: 'silver', identifier: 'Macmini9,1' },
+    apple_mini_m2_2023: { apple: 'old', finish: 'silver', identifier: 'Mac14,3' },
+    apple_mini_m2_pro_2023: { apple: 'old', finish: 'silver', identifier: 'Mac14,12' },
+    apple_mini_m4_2024: { apple: 'compact', finish: 'silver', identifier: 'Mac16,10' },
+    apple_mini_m4_pro_2024: { apple: 'compact', finish: 'silver', identifier: 'Mac16,11' },
+    apple_mini_m6_2026: { apple: 'compact', finish: 'silver', identifier: 'Mac18,5' },
+    apple_mini_m5_pro_2026: { apple: 'compact', finish: 'silver', identifier: 'Mac17,16' },
+    apple_studio_m1_max_2022: { apple: 'studio', finish: 'silver', identifier: 'Mac13,1' },
+    apple_studio_m1_ultra_2022: { apple: 'studio', finish: 'silver', identifier: 'Mac13,2' },
+    apple_studio_m2_max_2023: { apple: 'studio', finish: 'silver', identifier: 'Mac14,13' },
+    apple_studio_m2_ultra_2023: { apple: 'studio', finish: 'silver', identifier: 'Mac14,14' },
+    apple_studio_m4_max_2025: { apple: 'studio', finish: 'silver', identifier: 'Mac16,9' },
+    apple_studio_m3_ultra_2025: { apple: 'studio', finish: 'silver', identifier: 'Mac15,14' },
+    apple_studio_m5_max_2026: { apple: 'studio', finish: 'silver', identifier: 'Mac17,14' },
+    apple_studio_m5_ultra_2026: { apple: 'studio', finish: 'silver', identifier: 'Mac17,15' },
+
     bmax_b9: { img: IMG, x: 30, y: 26, w: 220, h: 145.4, aura: [140, 100, 125, 70], shadow: [142, 170, 112, 7],
       cable: 'M232 52 C 244 40 236 18 222 14', cableRev: 'M222 14 C 236 18 244 40 232 52',
       heat: ['M110 40 q-4 -6 0 -12 t0 -12', 'M140 34 q-4 -6 0 -12 t0 -12', 'M170 32 q-4 -6 0 -12 t0 -12'],
@@ -397,6 +414,77 @@ ${GAUGES}
       return d ? `${d} ${this._t('d')} ${h} h` : h ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min`;
     }
 
+    // Apple fronts: original orthographic artwork from Apple model identification/specification
+    // geometry. The hardware indicator is deliberately static; host telemetry is a separate gauge.
+    _appleSvg(M) {
+      const old = M.apple === 'old', studio = M.apple === 'studio';
+      const w = studio || old ? 218 : 168, h = studio ? 100 : old ? 35 : 59;
+      const x = (300 - w) / 2, y = 91 - h / 2;
+      const silver = M.finish !== 'grey';
+      const c = silver ? ['#91959a','#e3e5e7','#bdbfc3','#f1f1f3','#85898d'] : ['#45484d','#81858a','#63666c','#a1a4a9','#414449'];
+      const port = (px, py) => `<rect x="${px}" y="${py}" width="4.2" height="12" rx="2.1" fill="#191b1e" stroke="#8a8e93" stroke-width=".65"/><path d="M${px+2.1} ${py+3}v6" stroke="#575c60" stroke-width=".65"/>`;
+      const py = y + h * .68, base = y + h;
+      return `<svg viewBox="0 0 300 180" role="img" aria-label="${esc(this._c.name || this._t('model_'+this._c.model))}">
+      <defs><linearGradient id="ap-mac-metal"><stop stop-color="${c[0]}"/><stop offset=".065" stop-color="${c[3]}"/><stop offset=".13" stop-color="${c[1]}"/><stop offset=".45" stop-color="${c[2]}"/><stop offset=".87" stop-color="${c[1]}"/><stop offset=".95" stop-color="${c[3]}"/><stop offset="1" stop-color="${c[4]}"/></linearGradient><linearGradient id="ap-mac-depth" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".17"/><stop offset="1" stop-color="#121519" stop-opacity=".14"/></linearGradient><radialGradient id="ap-mac-shadow"><stop stop-color="#000" stop-opacity=".26"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+      <g class="apple-hardware" data-profile="${M.apple}" data-finish="${M.finish}" data-identifier="${esc(M.identifier)}">
+      <ellipse cx="150" cy="${base+8}" rx="${w*.56}" ry="8" fill="url(#ap-mac-shadow)"/>
+      <path d="M${x+5} ${base-2}H${x+w-5}l-9 ${old?5:9}H${x+14}z" fill="#24262a"/>
+      ${old?'':Array.from({length:studio?42:31},(_,i)=>`<path d="M${x+15+i*(w-30)/(studio?41:30)} ${base}v5" stroke="#838487" stroke-width=".7"/>`).join('')}
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${old?4:2}" fill="url(#ap-mac-metal)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="url(#ap-mac-depth)"/>
+      <path d="M${x+3} ${y+1}H${x+w-3}" stroke="#fff" stroke-opacity=".55"/>
+      ${old?'':port(x+w*.18,py-6)+port(x+w*.30,py-6)}
+      ${studio?`<rect x="${x+w*.36}" y="${py-1.5}" width="${w*.136}" height="3" rx="1" fill="#202226" stroke="#84878a" stroke-width=".5"/>`:old?'':`<circle cx="${x+w*.79}" cy="${py}" r="2.45" fill="#191a1e" stroke="#777b7e" stroke-width=".5"/>`}
+      <circle class="apple-static-led" cx="${x+w*(studio||old?.83:.695)}" cy="${old?base-6:py}" r="${old?1:1.4}" fill="#777c7f"/>
+      </g>
+      <g class="apple-meter"><text x="26" y="163" class="apple-meter-text">CPU</text><rect x="58" y="155" rx="4" width="184" height="9" fill="#8b929a" opacity=".25"/><rect class="apple-cpu-bar" x="58" y="155" rx="4" width="184" height="9"/><rect class="apple-cpu-pulse" x="58" y="155" width="184" height="9" rx="4"/><text class="apple-meter-text" id="apple-cpu-value" x="248" y="163">--</text></g></svg>`;
+    }
+    _appleSensor(id, units, min, max) {
+      const state = this._st(id);
+      if (!String(id || '').startsWith('sensor.') || !state || !units.includes(state.attributes?.unit_of_measurement)) return NaN;
+      const raw = String(state.state).trim(), v = Number(raw);
+      return raw && Number.isFinite(v) && v >= min && v <= max ? v : NaN;
+    }
+    _appleState() {
+      const c = this._c, s = this._st(c.entity_apple_reachability);
+      const reach = c.entity_apple_reachability && String(c.entity_apple_reachability).startsWith('binary_sensor.') && s?.attributes?.device_class === 'connectivity' && ['on','off'].includes(s.state) ? s.state : null;
+      const cpu = this._appleSensor(c.entity_apple_cpu, ['%'], 0, 100);
+      const rawPower = this._appleSensor(c.entity_apple_power, ['W','kW'], 0, Infinity);
+      const power = this._unit(c.entity_apple_power) === 'kW' ? rawPower*1000 : rawPower;
+      const rawTemp = this._appleSensor(c.entity_apple_temp, ['°C','°F'], -100, 300);
+      const temp = Number.isFinite(rawTemp) ? this._temp(c.entity_apple_temp) : {v:NaN,unit:'°C'};
+      const allowed = !c.entity_apple_reachability || reach === 'on';
+      return {reach, cpu:allowed ? cpu : NaN, power, temp:allowed ? temp : {v:NaN,unit:temp.unit}, allowed};
+    }
+    _buildApple() {
+      const root = this.shadowRoot || this.attachShadow({mode:'open'}), M = modelOf(this._c);
+      root.innerHTML = `<style>${CSS}
+      .apple-hardware{pointer-events:none}.apple-meter-text{font:600 10px system-ui;fill:var(--secondary-text-color,#5e6775)}
+      .apple-cpu-bar,.apple-cpu-pulse{fill:#2585d6;transform-box:fill-box;transform-origin:left;transform:scaleX(var(--apple-cpu,0));transition:transform .35s ease}
+      .apple-cpu-pulse{fill:#73ccff;opacity:0}.apple-active .apple-cpu-pulse{animation:apple-meter-pulse 1.6s ease-in-out infinite}
+      .apple-busy .apple-cpu-bar{fill:#ce8c2d}.apple-busy .apple-cpu-pulse{fill:#ffe2a1}
+      @keyframes apple-meter-pulse{0%,100%{opacity:0}50%{opacity:.64}}
+      .apple-muted .apple-meter{opacity:.5}.apple .badge{white-space:normal;text-align:center;line-height:1.15}
+      @media(prefers-reduced-motion:reduce){.apple *{animation:none!important;transition:none!important}}
+      </style><ha-card class="apple"><div class="head"><div class="title" id="mptitle"></div><div class="badge" id="mpbadge"></div></div>${this._appleSvg(M)}
+      <div class="tiles">${[['cpu','mdi:cpu-64-bit'],['temp','mdi:thermometer'],['power','mdi:flash']].map(([k,ic])=>`<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div></ha-card>`;
+      this._root=root;this._card=root.querySelector('ha-card');this._built=true;
+      window.applianceBindIllus(this,root.querySelector('svg'),()=>this._more(this._c.entity_apple_reachability||this._c.entity_apple_cpu));
+      const fields={cpu:'entity_apple_cpu',temp:'entity_apple_temp',power:'entity_apple_power'};
+      root.querySelectorAll('.tile').forEach(el=>el.addEventListener('click',()=>this._more(this._c[fields[el.dataset.k]])));
+    }
+    _renderApple() {
+      if(!this._built)this._buildApple();
+      const c=this._c,r=this._root,card=this._card,v=this._appleState(),valid=Number.isFinite(v.cpu);
+      const busy=valid&&v.cpu>=Number(c.cpu_busy),moving=valid&&v.cpu>=8;
+      card.className='apple'+(valid?(moving?' apple-active':'')+(busy?' apple-busy':''):' apple-muted')+(c.animations===false?' noanim':'')+(c.compact===true?' compact':'');
+      card.style.setProperty('--apple-cpu',valid?v.cpu/100:0);
+      r.getElementById('mptitle').textContent=c.name||this._t('model_'+c.model);
+      const badge=r.getElementById('mpbadge');badge.textContent=this._t(v.reach==='off'?'apple_unreachable':v.reach==='on'?'apple_reachable':c.entity_apple_reachability?'unavailable':valid||Number.isFinite(v.temp.v)?'apple_telemetry':'unavailable');badge.style.display=c.show_status===false?'none':'';
+      r.getElementById('apple-cpu-value').textContent=valid?this._fmt(v.cpu)+'%':'--';
+      const values={cpu:[v.cpu,'%'],temp:[v.temp.v,v.temp.unit],power:[v.power,'W']};
+      Object.entries(values).forEach(([key,[value,unit]])=>{const el=r.querySelector('.tile[data-k="'+key+'"]');el.classList.toggle('hide',!c['entity_apple_'+key]||c['show_'+key]===false);el.querySelector('.lbl').textContent=this._l(key);const small=document.createElement('small');small.textContent=unit;el.querySelector('.v').replaceChildren(this._fmt(value),small)});
+      window.applianceExtraTiles(this,r.querySelector('.tiles'),c.extra_tiles,this._hass,c);
+    }
     _build() {
       const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
       const M = modelOf(this._c);
@@ -457,6 +545,7 @@ ${GAUGES}
     }
 
     _render() {
+      if (modelOf(this._c).apple) { this._renderApple(); return; }
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, cpu, ram, dsk, tp, pw, alerts, vols, full, temps } = this._compute(), multi = vols.length > 1, bars = multi || vols.some((x) => x.space);
@@ -518,7 +607,9 @@ ${GAUGES}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
+          const changedModel = this._c.model !== e.detail.value.model;
           this._c = e.detail.value;
+          if (changedModel) this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -540,11 +631,11 @@ ${GAUGES}
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((value) => ({ value, label: tr[`model_${value}`] || T.en[`model_${value}`] || value })) } } },
-        ent('entity'), ent('entity_cpu', 'sensor'), ent('entity_cpu_temp', 'sensor'), ent('entity_ram', 'sensor'),
+        ...(modelOf(this._c).apple ? [ent('entity_apple_reachability','binary_sensor'),ent('entity_apple_cpu','sensor'),ent('entity_apple_temp','sensor'),ent('entity_apple_power','sensor')] : [ent('entity'), ent('entity_cpu', 'sensor'), ent('entity_cpu_temp', 'sensor'), ent('entity_ram', 'sensor'),
         // un ou plusieurs volumes ; avec des noms ou l'espace ({ entity, name, used, available, total }), la liste s'édite en YAML
         { name: 'entity_disk', selector: [].concat(this._c.entity_disk || []).some((x) => typeof x !== 'string') ? { object: {} } : { entity: { domain: 'sensor', multiple: true } } },
         { name: 'entity_temps', selector: { object: {} } },
-        ent('entity_net_down', 'sensor'), ent('entity_net_up', 'sensor'), ent('entity_uptime', 'sensor'), ent('entity_power', 'sensor'), ent('entity_energy', 'sensor'),
+        ent('entity_net_down', 'sensor'), ent('entity_net_up', 'sensor'), ent('entity_uptime', 'sensor'), ent('entity_power', 'sensor'), ent('entity_energy', 'sensor')]),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         { type: 'grid', name: '', schema: [num('cpu_busy', 10, 100, 1, 70, '%'), tnum('temp_max', 40, 110, 1, 85), num('ram_max', 10, 100, 1, 90, '%'), num('disk_max', 10, 100, 1, 90, '%')] },
@@ -556,7 +647,7 @@ ${GAUGES}
         ] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name, this._hass);
+      this._form.computeLabel = (s) => s.name.startsWith('entity_apple_') ? tr[s.name.replace('entity_', '')] || tr[s.name] || s.name : window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name, this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceMiniPcCardEditor);

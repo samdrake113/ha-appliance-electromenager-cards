@@ -4075,6 +4075,23 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  c=card('jacuzzi',{entity_power:'sensor.p'},[mk('sensor.p',2000,W)],'it');
  const t=c.sr.textContent.replace(/\s+/g,' ');
  ok('italian: standalone card',/Idromassaggio/.test(t)&&/Riscaldamento/.test(t),t.slice(0,200));}
+// Apple native mini PCs: exact front profiles, real CPU utilisation and explicit network reachability
+{const models=['apple_mini_intel_2018','apple_mini_m1_2020','apple_mini_m2_2023','apple_mini_m2_pro_2023','apple_mini_m4_2024','apple_mini_m4_pro_2024','apple_mini_m6_2026','apple_mini_m5_pro_2026','apple_studio_m1_max_2022','apple_studio_m1_ultra_2022','apple_studio_m2_max_2023','apple_studio_m2_ultra_2023','apple_studio_m4_max_2025','apple_studio_m3_ultra_2025','apple_studio_m5_max_2026','apple_studio_m5_ultra_2026'], p={unit_of_measurement:'%'}, conn={device_class:'connectivity'}, cfg={entity_apple_reachability:'binary_sensor.mac',entity_apple_cpu:'sensor.cpu',entity_apple_temp:'sensor.temp',entity_apple_power:'sensor.w'};
+ const make=(model,st,lang='en',settings={})=>card('mini-pc',{model,...cfg,...settings},st,lang);
+ for(const model of models){const c=make(model,[mk('binary_sensor.mac','on',conn),mk('sensor.cpu',74,p),mk('sensor.w',20,{unit_of_measurement:'W'}),mk('sensor.temp',48,{unit_of_measurement:'°C'})]);
+ const art=c.sr.querySelector('.apple-hardware'), led=c.sr.querySelector('.apple-static-led');
+ ok('Apple native '+model+' verified front with dedicated sensor gauge',!!art?.dataset.identifier&&c.el._appleState().cpu===74&&c.sr.querySelector('ha-card').classList.contains('apple-busy')&&!c.sr.querySelector('.fan,.heat,.pwr,.led'),art?.dataset.identifier);
+ ok('Apple native '+model+' hardware indicator remains static',led?.getAttribute('fill')==='#777c7f'&&getComputedStyle(led).animationName==='none',getComputedStyle(led).animationName);}
+ const a=make(models[0],[mk('binary_sensor.mac','off',conn),mk('sensor.cpu',65,p),mk('sensor.w',0,{unit_of_measurement:'W'})]),b=make(models[0],[mk('binary_sensor.mac','on',{device_class:'presence'}),mk('sensor.cpu',65,p)]),d=make(models[0],[mk('sensor.cpu',10,p)],'en',{entity_apple_reachability:undefined}),e=make(models[0],[mk('binary_sensor.mac','on',conn),mk('sensor.cpu','120',p)]),f=make(models[0],[mk('binary_sensor.mac','on',conn),mk('sensor.cpu',0,p)],'en',{animations:false});
+ ok('Apple native unreachable suppresses stale CPU without inferring power-off',isNaN(a.el._appleState().cpu)&&a.el._appleState().power===0&&a.sr.getElementById('mpbadge').textContent==='Network unreachable'&&!a.sr.querySelector('ha-card').classList.contains('apple-active'));
+ ok('Apple native presence is not connectivity',isNaN(b.el._appleState().cpu)&&b.sr.getElementById('mpbadge').textContent==='Unavailable');
+ ok('Apple native CPU alone reports telemetry, not reachability',d.sr.getElementById('mpbadge').textContent==='Telemetry available');
+ ok('Apple native invalid CPU rejected',isNaN(e.el._appleState().cpu));
+ ok('Apple native zero CPU is real; disabled animation stops',f.el._appleState().cpu===0&&getComputedStyle(f.sr.querySelector('.apple-cpu-pulse')).animationName==='none');
+ const legacy=card('mini-pc',{model:'mac_mini',entity_cpu:'sensor.cpu'},[mk('sensor.cpu',10,p)],'en'); ok('Apple native legacy Mac mini preserved',!!legacy.sr.querySelector('image.photo')&&!legacy.sr.querySelector('.apple-hardware'));
+ const ed=document.createElement('appliance-mini-pc-card-editor');ed.hass=hassOf([],'en');ed.setConfig({model:models[0]});const form=ed.querySelector('ha-form');const opts=form.schema.find(s=>s.name==='model').selector.select.options.map(x=>x.value);ok('Apple native editor exposes every model and explicit sensor fields',models.every(x=>opts.includes(x))&&opts.includes('mac_mini')&&Object.keys(cfg).every(x=>form.schema.some(s=>s.name===x))&&!form.schema.some(s=>s.name==='entity_cpu'),opts.length);
+}
+
 // mini PC, NAS, box TV, balance (cartes photo)
 {const cls=(c)=>c.sr.querySelector('ha-card').className.trim().split(' ')[0];
  const P={unit_of_measurement:'%'};
