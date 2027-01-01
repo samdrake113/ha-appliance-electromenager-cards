@@ -3455,6 +3455,8 @@
     "f_show_source": "die Quellenliste anzeigen"
   },
   "solar_house": {
+    "inverter_pv_power": "Solareingänge (PV-Leistung)",
+    "f_entity_inverter_pv_power": "Solareingänge (PV-Leistung)",
     "inverter_fault": "Fehler",
     "inverter_off": "Aus",
     "inverter_producing": "Erzeugt",

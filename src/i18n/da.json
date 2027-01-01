@@ -3224,6 +3224,8 @@
     "f_show_source": "Vis kildelisten"
   },
   "solar_house": {
+    "inverter_pv_power": "Solindgange (PV-effekt)",
+    "f_entity_inverter_pv_power": "Solindgange (PV-effekt)",
     "inverter_fault": "Fejl",
     "inverter_off": "Slukket",
     "inverter_producing": "Producerer",

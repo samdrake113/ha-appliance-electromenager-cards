@@ -4056,6 +4056,8 @@
     "f_show_source": "Kaynak listesini göster"
   },
   "solar_house": {
+    "inverter_pv_power": "Güneş girişleri (PV gücü)",
+    "f_entity_inverter_pv_power": "Güneş girişleri (PV gücü)",
     "inverter_fault": "Hata",
     "inverter_off": "Kapalı",
     "inverter_producing": "Üretiyor",

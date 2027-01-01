@@ -4056,6 +4056,8 @@
     "f_show_source": "Mostrar la lista de fuentes"
   },
   "solar_house": {
+    "inverter_pv_power": "Entradas solares (potencia FV)",
+    "f_entity_inverter_pv_power": "Entradas solares (potencia FV)",
     "inverter_fault": "Error",
     "inverter_off": "Apagado",
     "inverter_producing": "Produciendo",

@@ -3982,6 +3982,8 @@
     "f_show_source": "Показувати список джерел"
   },
   "solar_house": {
+    "inverter_pv_power": "Сонячні входи (потужність PV)",
+    "f_entity_inverter_pv_power": "Сонячні входи (потужність PV)",
     "inverter_fault": "Помилка",
     "inverter_off": "Вимк.",
     "inverter_producing": "Виробляє",

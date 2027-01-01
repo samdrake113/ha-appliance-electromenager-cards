@@ -2796,6 +2796,8 @@
     "f_show_source": "Afișează lista surselor"
   },
   "solar_house": {
+    "inverter_pv_power": "Intrări solare (putere PV)",
+    "f_entity_inverter_pv_power": "Intrări solare (putere PV)",
     "inverter_fault": "Eroare",
     "inverter_off": "Oprit",
     "inverter_producing": "Produce",

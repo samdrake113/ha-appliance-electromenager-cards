@@ -4056,6 +4056,8 @@
     "f_show_source": "Visa källistan"
   },
   "solar_house": {
+    "inverter_pv_power": "Solingångar (PV-effekt)",
+    "f_entity_inverter_pv_power": "Solingångar (PV-effekt)",
     "inverter_fault": "Fel",
     "inverter_off": "Av",
     "inverter_producing": "Producerar",

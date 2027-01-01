@@ -3085,6 +3085,8 @@
     "f_show_source": "de bronnenlijst tonen"
   },
   "solar_house": {
+    "inverter_pv_power": "Zonne-ingangen (PV-vermogen)",
+    "f_entity_inverter_pv_power": "Zonne-ingangen (PV-vermogen)",
     "inverter_fault": "Fout",
     "inverter_off": "Uit",
     "inverter_producing": "Produceert",
