@@ -36,3 +36,11 @@
 .s-e61 .cf-needle { transform-box: view-box; transform-origin: 86px 40px; transform: rotate(0deg); transition: transform .8s ease; }
 .k-coffee_maker.st-ready .s-e61 .cf-needle { transform: rotate(40deg); }
 .k-coffee_maker.st-brewing .s-e61 .cf-needle { transform: rotate(95deg); }
+
+/* La Marzocco dashboard-only indicators; never animate real physical gauge needles. */
+.lm-brew, .lm-overlay g { opacity: 0; }
+.lm-overlay g.reported { opacity: 1; }
+.st-brewing .lm-brew { opacity: 1; animation: lm-brew-cycle 1.3s linear infinite; }
+@keyframes lm-brew-cycle { to { stroke-dashoffset: -20; } }
+.no-anim .lm-brew { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .lm-brew { animation: none !important; } }

@@ -21,6 +21,9 @@ ApplianceCardBase.prototype._render = function (m) {
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
   ].filter(Boolean).join(" ");
 
+  if (kind === "coffee_maker" && m.lm) {
+    for (const key of ["tank","steam","backflush"]) $( "wrap" ).querySelector(".lm-"+key)?.classList.toggle("reported",m.lm[key] === "on");
+  }
   // illustration dynamic parts
   if (kind === "av_receiver") {
     // Only signal a change. A resting device stays still and a refresh does not replay it.
@@ -401,6 +404,9 @@ ApplianceCardBase.prototype._render = function (m) {
   } else if (active && m.soon) sub = tr(hass, "almost_done");
   else if (m.delayEnd > 0) sub = `${tr(hass, "ends_at")} ${fmtClock(hass, new Date(Date.now() + m.delayEnd * 60000))}`;
   if (spOn && !sub && m.track && c.show_media !== false) sub = m.track;
+  if (m.lm) {
+    sub = ["steam","backflush"].filter(key=>m.lm[key] === "on").map(key=>tr(hass,"lm_"+key+"_enabled")).join(" · ");
+  }
   if (m.note && !sub) sub = m.note; // LG ThinQ notification
   if (m.tvSub && !sub) sub = m.tvSub; // LG television: title, sound output
 
@@ -464,7 +470,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = kind === "coffee_maker" && lmModel(c) ? null : c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)

@@ -6853,6 +6853,40 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// La Marzocco: explicit HA telemetry, exact front styles and read-only operation.
+{
+ const profiles={mini:["steel","black","white","red","light_blue","yellow"],mini_r:["steel","black","white","red","light_blue","yellow","creme","blue","brushed"],micra:["steel","black","white","red","light_blue","yellow","grey","creme","blue","brushed"],gs3_av:["steel"],gs3_mp:["steel"]};
+ const cfg={entity:"switch.lm_main",lm_brew:"binary_sensor.lm_brew",lm_tank:"binary_sensor.lm_empty",lm_steam:"switch.lm_steam",lm_backflush:"binary_sensor.lm_flush",power:"sensor.lm_power",switch:"switch.lm_main",tap_action:{action:"toggle"}};
+ const lmStates=(main,brew,tank="off",steam="off",flush="off",w=1500)=>[mk(cfg.entity,main),mk(cfg.lm_brew,brew),mk(cfg.lm_tank,tank),mk(cfg.lm_steam,steam),mk(cfg.lm_backflush,flush),mk(cfg.power,w,W)];
+ const form=JSON.stringify(customElements.get("appliance-coffee-maker-card").getConfigForm().schema);
+ for(const [model,finishes] of Object.entries(profiles)) for(const finish of finishes) {
+  const style="lm_"+model+"_"+finish;
+  ok("La Marzocco editor "+style,form.includes('"value":"'+style+'"'));
+  for(const layout of ["stack","split"]){
+   const c=card("coffee-maker",{...cfg,style,layout},lmStates("on","on","off","on","on"),"en"),g=c.sr.querySelector(".lm-front");
+   ok("La Marzocco exact front "+style+" "+layout,g?.dataset.profile===model&&g?.dataset.finish===finish);
+   ok("La Marzocco reported brew "+style+" "+layout,has(c,"st-brewing")&&getComputedStyle(c.sr.querySelector(".lm-brew")).animationName!=="none");
+   ok("La Marzocco steam/backflush explicitly enabled "+style+" "+layout,c.txt().includes("Steam boiler enabled")&&c.txt().includes("Backflush enabled")&&c.sr.querySelector(".lm-backflush.reported"));
+   let called=0;c.el.addEventListener("hass-action",()=>called++);c.el._action1({action:"toggle"});c.el._action1({action:"perform-action",perform_action:"switch.turn_on"});
+   ok("La Marzocco no control "+style+" "+layout,c.h.calls.length===0&&called===0&&!c.el._sw);
+   c.el.hass=hassOf(lmStates("on","off","off","off","off"),"en");
+   ok("La Marzocco high watts not brew "+style+" "+layout,has(c,"st-powered")&&!has(c,"st-brewing")&&!c.sr.querySelector(".lm-steam.reported"));
+   c.el.hass=hassOf(lmStates("on","on","on"),"en");
+   ok("La Marzocco tank empty overrides brew "+style+" "+layout,has(c,"st-attention")&&c.txt().includes("Water tank empty")&&!has(c,"st-brewing"));
+   c.el.hass=hassOf(lmStates("off","on","on","on","on"),"en");
+   ok("La Marzocco off stale reports ignored "+style+" "+layout,has(c,"st-off")&&!c.sr.querySelector(".lm-overlay .reported"));
+   c.el.hass=hassOf(lmStates("unavailable","on"),"en");
+   ok("La Marzocco unavailable "+style+" "+layout,has(c,"st-unavailable")&&!has(c,"st-brewing"));
+   c.el.hass=hassOf(lmStates("on","unknown"),"en");
+   ok("La Marzocco unknown brew not inferred "+style+" "+layout,has(c,"st-powered")&&!has(c,"st-brewing"));
+   c.el.remove();
+  }
+ }
+ const wrong=card("coffee-maker",{...cfg,style:"lm_micra_blue",lm_brew:"sensor.false_brew",animations:false},[...lmStates("on","off"),mk("sensor.false_brew","on")],"en");
+ ok("La Marzocco wrong-domain sensor rejected",has(wrong,"st-powered"));wrong.el.remove();
+ const reduced=card("coffee-maker",{...cfg,style:"lm_micra_blue",animations:false},lmStates("on","on"),"en");
+ ok("La Marzocco animations=false retains static brew cue",has(reduced,"st-brewing")&&getComputedStyle(reduced.sr.querySelector(".lm-brew")).animationName==="none");reduced.el.remove();
+}
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;
