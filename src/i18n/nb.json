@@ -4008,7 +4008,15 @@
     "ok": "OK",
     "leaf": "Dørblad",
     "leaf_left": "Venstre",
-    "leaf_right": "Høyre"
+    "leaf_right": "Høyre",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "reported_unknown": "Ukjent",
+    "abode_on": "På",
+    "abode_off": "Av",
+    "abode_battery_low": "Lavt batteri",
+    "abode_contact": "Dørsensor"
   },
   "motion_sensor": {
     "name": "Bevegelsessensor",

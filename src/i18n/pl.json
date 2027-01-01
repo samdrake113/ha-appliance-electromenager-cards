@@ -3815,7 +3815,15 @@
     "ok": "OK",
     "leaf": "Skrzydło",
     "leaf_left": "Lewe",
-    "leaf_right": "Prawe"
+    "leaf_right": "Prawe",
+    "view": "Widok",
+    "v_front": "Przód",
+    "v_side": "Bok",
+    "reported_unknown": "Nieznany",
+    "abode_on": "Włączone",
+    "abode_off": "Wyłączone",
+    "abode_battery_low": "Niski poziom baterii",
+    "abode_contact": "Czujnik drzwi"
   },
   "motion_sensor": {
     "name": "Czujnik ruchu",

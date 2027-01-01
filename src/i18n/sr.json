@@ -2876,7 +2876,15 @@
     "ok": "OK",
     "leaf": "Крило",
     "leaf_left": "Лево",
-    "leaf_right": "Десно"
+    "leaf_right": "Десно",
+    "view": "Поглед",
+    "v_front": "Спреда",
+    "v_side": "Са стране",
+    "reported_unknown": "Непознато",
+    "abode_on": "Укључено",
+    "abode_off": "Искључено",
+    "abode_battery_low": "Слаба батерија",
+    "abode_contact": "Сензор врата"
   },
   "motion_sensor": {
     "name": "Сензор покрета",

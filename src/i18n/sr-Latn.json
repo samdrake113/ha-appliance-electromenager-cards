@@ -2876,7 +2876,15 @@
     "ok": "OK",
     "leaf": "Krilo",
     "leaf_left": "Levo",
-    "leaf_right": "Desno"
+    "leaf_right": "Desno",
+    "view": "Pogled",
+    "v_front": "Spreda",
+    "v_side": "Sa strane",
+    "reported_unknown": "Nepoznato",
+    "abode_on": "Uključeno",
+    "abode_off": "Isključeno",
+    "abode_battery_low": "Slaba baterija",
+    "abode_contact": "Senzor vrata"
   },
   "motion_sensor": {
     "name": "Senzor pokreta",

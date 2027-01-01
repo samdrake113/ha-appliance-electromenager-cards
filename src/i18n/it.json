@@ -4062,7 +4062,15 @@
     "ok": "OK",
     "leaf": "Anta",
     "leaf_left": "Sinistra",
-    "leaf_right": "Destra"
+    "leaf_right": "Destra",
+    "view": "Vista",
+    "v_front": "Fronte",
+    "v_side": "Lato",
+    "reported_unknown": "Sconosciuto",
+    "abode_on": "Acceso",
+    "abode_off": "Spento",
+    "abode_battery_low": "Batteria scarica",
+    "abode_contact": "Sensore porta"
   },
   "motion_sensor": {
     "name": "Sensore di movimento",

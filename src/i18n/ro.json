@@ -3838,7 +3838,15 @@
     "ok": "OK",
     "leaf": "Canat",
     "leaf_left": "Stânga",
-    "leaf_right": "Dreapta"
+    "leaf_right": "Dreapta",
+    "view": "Vedere",
+    "v_front": "Față",
+    "v_side": "Lateral",
+    "reported_unknown": "Necunoscut",
+    "abode_on": "Pornit",
+    "abode_off": "Oprit",
+    "abode_battery_low": "Baterie slabă",
+    "abode_contact": "Senzor de ușă"
   },
   "motion_sensor": {
     "name": "Senzor de mișcare",

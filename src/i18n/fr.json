@@ -2876,7 +2876,15 @@
     "ok": "OK",
     "leaf": "Vantail",
     "leaf_left": "Gauche",
-    "leaf_right": "Droit"
+    "leaf_right": "Droit",
+    "view": "Vue",
+    "v_front": "Face",
+    "v_side": "Côté",
+    "reported_unknown": "Inconnu",
+    "abode_on": "Marche",
+    "abode_off": "Arrêt",
+    "abode_battery_low": "Pile faible",
+    "abode_contact": "Détecteur d'ouverture"
   },
   "motion_sensor": {
     "name": "Détecteur de mouvement",

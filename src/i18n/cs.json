@@ -3727,7 +3727,15 @@
     "ok": "OK",
     "leaf": "Křídlo",
     "leaf_left": "Levé",
-    "leaf_right": "Pravé"
+    "leaf_right": "Pravé",
+    "view": "Pohled",
+    "v_front": "Zepředu",
+    "v_side": "Z boku",
+    "reported_unknown": "Neznámé",
+    "abode_on": "Zapnuto",
+    "abode_off": "Vypnuto",
+    "abode_battery_low": "Slabá baterie",
+    "abode_contact": "Dveřní senzor"
   },
   "motion_sensor": {
     "name": "Senzor pohybu",

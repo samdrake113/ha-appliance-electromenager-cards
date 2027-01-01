@@ -2848,7 +2848,15 @@
     "ok": "OK",
     "leaf": "Folha",
     "leaf_left": "Esquerda",
-    "leaf_right": "Direita"
+    "leaf_right": "Direita",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "reported_unknown": "Desconhecido",
+    "abode_on": "Ligado",
+    "abode_off": "Desligado",
+    "abode_battery_low": "Bateria fraca",
+    "abode_contact": "Sensor de porta"
   },
   "motion_sensor": {
     "name": "Sensor de movimento",

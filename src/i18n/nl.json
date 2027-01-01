@@ -4090,7 +4090,15 @@
     "ok": "OK",
     "leaf": "Vleugel",
     "leaf_left": "Links",
-    "leaf_right": "Rechts"
+    "leaf_right": "Rechts",
+    "view": "Aanzicht",
+    "v_front": "Voorkant",
+    "v_side": "Zijkant",
+    "reported_unknown": "Onbekend",
+    "abode_on": "Aan",
+    "abode_off": "Uit",
+    "abode_battery_low": "Batterij bijna leeg",
+    "abode_contact": "Deursensor"
   },
   "motion_sensor": {
     "name": "Bewegingssensor",

@@ -2876,7 +2876,15 @@
     "ok": "OK",
     "leaf": "Leaf",
     "leaf_left": "Left",
-    "leaf_right": "Right"
+    "leaf_right": "Right",
+    "view": "View",
+    "v_front": "Front",
+    "v_side": "Side",
+    "reported_unknown": "Unknown",
+    "abode_on": "On",
+    "abode_off": "Off",
+    "abode_battery_low": "Low battery",
+    "abode_contact": "Door sensor"
   },
   "motion_sensor": {
     "name": "Motion sensor",

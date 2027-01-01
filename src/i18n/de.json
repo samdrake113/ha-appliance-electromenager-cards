@@ -4668,7 +4668,15 @@
     "ok": "OK",
     "leaf": "Flügel",
     "leaf_left": "Links",
-    "leaf_right": "Rechts"
+    "leaf_right": "Rechts",
+    "view": "Ansicht",
+    "v_front": "Vorne",
+    "v_side": "Seite",
+    "reported_unknown": "Unbekannt",
+    "abode_on": "Ein",
+    "abode_off": "Aus",
+    "abode_battery_low": "Batterie schwach",
+    "abode_contact": "Türsensor"
   },
   "motion_sensor": {
     "name": "Bewegungsmelder",

@@ -2876,7 +2876,15 @@
     "ok": "OK",
     "leaf": "Dörrblad",
     "leaf_left": "Vänster",
-    "leaf_right": "Höger"
+    "leaf_right": "Höger",
+    "view": "Vy",
+    "v_front": "Framifrån",
+    "v_side": "Från sidan",
+    "reported_unknown": "Okänd",
+    "abode_on": "På",
+    "abode_off": "Av",
+    "abode_battery_low": "Lågt batteri",
+    "abode_contact": "Dörrsensor"
   },
   "motion_sensor": {
     "name": "Rörelsesensor",

@@ -3921,7 +3921,15 @@
     "ok": "OK",
     "leaf": "Szárny",
     "leaf_left": "Bal",
-    "leaf_right": "Jobb"
+    "leaf_right": "Jobb",
+    "view": "Nézet",
+    "v_front": "Elölről",
+    "v_side": "Oldalról",
+    "reported_unknown": "Ismeretlen",
+    "abode_on": "Be",
+    "abode_off": "Ki",
+    "abode_battery_low": "Alacsony akkuszint",
+    "abode_contact": "Ajtóérzékelő"
   },
   "motion_sensor": {
     "name": "Mozgásérzékelő",

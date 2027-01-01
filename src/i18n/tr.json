@@ -2876,7 +2876,15 @@
     "ok": "Tamam",
     "leaf": "Kanat",
     "leaf_left": "Sol",
-    "leaf_right": "Sağ"
+    "leaf_right": "Sağ",
+    "view": "Görünüm",
+    "v_front": "Önden",
+    "v_side": "Yandan",
+    "reported_unknown": "Bilinmiyor",
+    "abode_on": "Açık",
+    "abode_off": "Kapalı",
+    "abode_battery_low": "Düşük pil",
+    "abode_contact": "Kapı sensörü"
   },
   "motion_sensor": {
     "name": "Hareket sensörü",

@@ -4036,7 +4036,15 @@
     "ok": "OK",
     "leaf": "Fløj",
     "leaf_left": "Venstre",
-    "leaf_right": "Højre"
+    "leaf_right": "Højre",
+    "view": "Visning",
+    "v_front": "Forfra",
+    "v_side": "Fra siden",
+    "reported_unknown": "Ukendt",
+    "abode_on": "Tændt",
+    "abode_off": "Slukket",
+    "abode_battery_low": "Lavt batteri",
+    "abode_contact": "Dørsensor"
   },
   "motion_sensor": {
     "name": "Bevægelsessensor",

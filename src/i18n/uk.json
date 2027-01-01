@@ -2802,7 +2802,15 @@
     "ok": "ОК",
     "leaf": "Стулка",
     "leaf_left": "Ліва",
-    "leaf_right": "Права"
+    "leaf_right": "Права",
+    "view": "Вигляд",
+    "v_front": "Спереду",
+    "v_side": "Збоку",
+    "reported_unknown": "Невідомо",
+    "abode_on": "Увімк.",
+    "abode_off": "Вимк.",
+    "abode_battery_low": "Низький заряд",
+    "abode_contact": "Датчик дверей"
   },
   "motion_sensor": {
     "name": "Датчик руху",

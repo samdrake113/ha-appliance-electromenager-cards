@@ -2876,7 +2876,15 @@
     "ok": "OK",
     "leaf": "Hoja",
     "leaf_left": "Izquierda",
-    "leaf_right": "Derecha"
+    "leaf_right": "Derecha",
+    "view": "Vista",
+    "v_front": "Frente",
+    "v_side": "Lateral",
+    "reported_unknown": "Desconocido",
+    "abode_on": "Encendida",
+    "abode_off": "Apagada",
+    "abode_battery_low": "Batería baja",
+    "abode_contact": "Sensor de puerta"
   },
   "motion_sensor": {
     "name": "Sensor de movimiento",
