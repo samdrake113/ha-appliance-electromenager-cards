@@ -4918,6 +4918,15 @@
     "alarm_alert": "Túlmelegedés vagy hibavédelem lépett működésbe"
   },
   "simple_switch": {
+    "input_event": "Utolsó bemeneti esemény",
+    "input_state": "Bemeneti állapot",
+    "view": "Nézet",
+    "v_side": "Oldalról",
+    "v_front": "Elölről",
+    "unknown": "Ismeretlen",
+    "temperature": "Hőmérséklet",
+    "humidity": "Páratartalom",
+    "external_power": "Külső teljesítmény",
     "name": "Egyszerű kapcsoló",
     "on": "Be",
     "off": "Ki",

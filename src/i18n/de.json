@@ -4034,6 +4034,15 @@
     "alarm_alert": "Überhitzungs- oder Fehlerschutz ausgelöst"
   },
   "simple_switch": {
+    "input_event": "Letztes Eingabeereignis",
+    "input_state": "Eingangszustand",
+    "view": "Ansicht",
+    "v_side": "Seite",
+    "v_front": "Vorne",
+    "unknown": "Unbekannt",
+    "temperature": "Temperatur",
+    "humidity": "Luftfeuchtigkeit",
+    "external_power": "Externe Leistung",
     "name": "Einfacher Schalter",
     "on": "An",
     "off": "Aus",

@@ -5029,6 +5029,15 @@
     "alarm_alert": "Vern mot overoppheting eller feil utløst"
   },
   "simple_switch": {
+    "input_event": "Siste inngangshendelse",
+    "input_state": "Inngangsstatus",
+    "view": "Visning",
+    "v_side": "Fra siden",
+    "v_front": "Forfra",
+    "unknown": "Ukjent",
+    "temperature": "Temperatur",
+    "humidity": "Fuktighet",
+    "external_power": "Ekstern effekt",
     "name": "Enkel bryter",
     "on": "På",
     "off": "Av",

@@ -5029,6 +5029,15 @@
     "alarm_alert": "Protecția la supraîncălzire sau defect a fost declanșată"
   },
   "simple_switch": {
+    "input_event": "Ultimul eveniment de intrare",
+    "input_state": "Starea intrării",
+    "view": "Vedere",
+    "v_side": "Lateral",
+    "v_front": "Față",
+    "unknown": "Necunoscut",
+    "temperature": "Temperatură",
+    "humidity": "Umiditate",
+    "external_power": "Putere externă",
     "name": "Comutator simplu",
     "on": "Pornit",
     "off": "Oprit",

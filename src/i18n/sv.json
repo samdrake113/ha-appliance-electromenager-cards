@@ -4807,6 +4807,15 @@
     "alarm_alert": "Skydd mot överhettning eller fel har utlösts"
   },
   "simple_switch": {
+    "input_event": "Senaste ingångshändelse",
+    "input_state": "Ingångsstatus",
+    "view": "Vy",
+    "v_side": "Från sidan",
+    "v_front": "Framifrån",
+    "unknown": "Okänd",
+    "temperature": "Temperatur",
+    "humidity": "Luftfuktighet",
+    "external_power": "Extern effekt",
     "name": "Enkel strömbrytare",
     "on": "På",
     "off": "Av",

@@ -4807,6 +4807,15 @@
     "alarm_alert": "Proteção contra superaquecimento ou falha acionada"
   },
   "simple_switch": {
+    "input_event": "Último evento de entrada",
+    "input_state": "Estado da entrada",
+    "view": "Vista",
+    "v_side": "Lateral",
+    "v_front": "Frente",
+    "unknown": "Desconhecido",
+    "temperature": "Temperatura",
+    "humidity": "Umidade",
+    "external_power": "Potência externa",
     "name": "Interruptor simples",
     "on": "Ligado",
     "off": "Desligado",

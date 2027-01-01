@@ -5083,6 +5083,15 @@
     "f_animations": "Animaties"
   },
   "simple_switch": {
+    "input_event": "Laatste invoergebeurtenis",
+    "input_state": "Ingangsstatus",
+    "view": "Aanzicht",
+    "v_side": "Zijkant",
+    "v_front": "Voorkant",
+    "unknown": "Onbekend",
+    "temperature": "Temperatuur",
+    "humidity": "Vochtigheid",
+    "external_power": "Extern vermogen",
     "name": "Eenvoudige schakelaar",
     "on": "Aan",
     "off": "Uit",

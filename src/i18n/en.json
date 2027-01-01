@@ -4807,6 +4807,15 @@
     "alarm_alert": "Overheat or fault protection triggered"
   },
   "simple_switch": {
+    "input_event": "Last input event",
+    "input_state": "Input state",
+    "view": "View",
+    "v_side": "Side",
+    "v_front": "Front",
+    "unknown": "Unknown",
+    "temperature": "Temperature",
+    "humidity": "Humidity",
+    "external_power": "External power",
     "name": "Simple switch",
     "on": "On",
     "off": "Off",

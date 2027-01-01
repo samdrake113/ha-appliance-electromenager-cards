@@ -4635,6 +4635,15 @@
     "alarm_alert": "Protección por sobrecalentamiento o fallo activada"
   },
   "simple_switch": {
+    "input_event": "Último evento de entrada",
+    "input_state": "Estado de entrada",
+    "view": "Vista",
+    "v_side": "Lateral",
+    "v_front": "Frente",
+    "unknown": "Desconocido",
+    "temperature": "Temperatura",
+    "humidity": "Humedad",
+    "external_power": "Potencia externa",
     "name": "Interruptor simple",
     "on": "Encendido",
     "off": "Apagado",

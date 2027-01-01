@@ -4807,6 +4807,15 @@
     "alarm_alert": "Aktivirana zaštita od pregrevanja ili kvara"
   },
   "simple_switch": {
+    "input_event": "Poslednji ulazni događaj",
+    "input_state": "Stanje ulaza",
+    "view": "Pogled",
+    "v_side": "Sa strane",
+    "v_front": "Spreda",
+    "unknown": "Nepoznato",
+    "temperature": "Temperatura",
+    "humidity": "Vlažnost",
+    "external_power": "Spoljna snaga",
     "name": "Jednostavan prekidač",
     "on": "Uključeno",
     "off": "Isključeno",

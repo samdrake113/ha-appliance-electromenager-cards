@@ -4807,6 +4807,15 @@
     "alarm_alert": "Aşırı ısınma veya arıza koruması devreye girdi"
   },
   "simple_switch": {
+    "input_event": "Son giriş olayı",
+    "input_state": "Giriş durumu",
+    "view": "Görünüm",
+    "v_side": "Yandan",
+    "v_front": "Önden",
+    "unknown": "Bilinmiyor",
+    "temperature": "Sıcaklık",
+    "humidity": "Nem",
+    "external_power": "Harici güç",
     "name": "Basit anahtar",
     "on": "Açık",
     "off": "Kapalı",

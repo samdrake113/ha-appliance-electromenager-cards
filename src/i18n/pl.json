@@ -4918,6 +4918,15 @@
     "alarm_alert": "Zadziałało zabezpieczenie przed przegrzaniem lub usterką"
   },
   "simple_switch": {
+    "input_event": "Ostatnie zdarzenie wejścia",
+    "input_state": "Stan wejścia",
+    "view": "Widok",
+    "v_side": "Bok",
+    "v_front": "Przód",
+    "unknown": "Nieznany",
+    "temperature": "Temperatura",
+    "humidity": "Wilgotność",
+    "external_power": "Moc zewnętrzna",
     "name": "Prosty przełącznik",
     "on": "Włączony",
     "off": "Wyłączony",

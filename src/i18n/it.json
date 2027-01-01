@@ -5083,6 +5083,15 @@
     "alarm_alert": "Protezione da surriscaldamento o guasto attivata"
   },
   "simple_switch": {
+    "input_event": "Ultimo evento di ingresso",
+    "input_state": "Stato ingresso",
+    "view": "Vista",
+    "v_side": "Lato",
+    "v_front": "Fronte",
+    "unknown": "Sconosciuto",
+    "temperature": "Temperatura",
+    "humidity": "Umidità",
+    "external_power": "Potenza esterna",
     "name": "Interruttore semplice",
     "on": "Acceso",
     "off": "Spento",

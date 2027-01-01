@@ -4918,6 +4918,15 @@
     "alarm_alert": "Beskyttelse mod overophedning eller fejl er udløst"
   },
   "simple_switch": {
+    "input_event": "Seneste inputhændelse",
+    "input_state": "Inputstatus",
+    "view": "Visning",
+    "v_side": "Fra siden",
+    "v_front": "Forfra",
+    "unknown": "Ukendt",
+    "temperature": "Temperatur",
+    "humidity": "Luftfugtighed",
+    "external_power": "Ekstern effekt",
     "name": "Simpel switch",
     "on": "Tændt",
     "off": "Slukket",

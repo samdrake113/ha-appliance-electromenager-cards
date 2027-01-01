@@ -4918,6 +4918,15 @@
     "alarm_alert": "Aktivovala se ochrana proti přehřátí nebo poruše"
   },
   "simple_switch": {
+    "input_event": "Poslední událost vstupu",
+    "input_state": "Stav vstupu",
+    "view": "Pohled",
+    "v_side": "Z boku",
+    "v_front": "Zepředu",
+    "unknown": "Neznámé",
+    "temperature": "Teplota",
+    "humidity": "Vlhkost",
+    "external_power": "Externí výkon",
     "name": "Jednoduchý spínač",
     "on": "Zapnuto",
     "off": "Vypnuto",

@@ -4807,6 +4807,15 @@
     "alarm_alert": "Protection surchauffe ou défaut déclenchée"
   },
   "simple_switch": {
+    "input_event": "Dernier événement d’entrée",
+    "input_state": "État de l’entrée",
+    "view": "Vue",
+    "v_side": "Côté",
+    "v_front": "Face",
+    "unknown": "Inconnu",
+    "temperature": "Température",
+    "humidity": "Humidité",
+    "external_power": "Puissance externe",
     "name": "Interrupteur simple",
     "on": "Marche",
     "off": "Arrêt",
