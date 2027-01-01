@@ -791,6 +791,7 @@
   "ev_charger": {
     "name": "Laadpaal",
     "power": "Vermogen",
+    "current": "Stroom",
     "energy": "Sessie",
     "soc": "Batterij",
     "status": "Status",

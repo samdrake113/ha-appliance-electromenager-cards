@@ -791,6 +791,7 @@
   "ev_charger": {
     "name": "Colonnina di ricarica",
     "power": "Potenza",
+    "current": "Corrente",
     "energy": "Sessione",
     "soc": "Batteria",
     "status": "Stato",

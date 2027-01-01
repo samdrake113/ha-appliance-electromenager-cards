@@ -240,3 +240,6 @@ car_socs:
 - `show_cost`
 
 [← All cards](../../README.md#the-cards)
+
+### Easee native standalone fronts
+Eight individual Easee charger models with 34 OEM cover choices for the existing EV charger card. This deliberately read-only mode maps charger status, power, current and session energy directly, without inferring vehicle/cable or physical LED state. See [model choices, source evidence and configuration](../easee-chargers-scope.md).

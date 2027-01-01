@@ -791,6 +791,7 @@
   "ev_charger": {
     "name": "Пуњач за EV",
     "power": "Снага",
+    "current": "Струја",
     "energy": "Сесија",
     "soc": "Батерија",
     "status": "Статус",

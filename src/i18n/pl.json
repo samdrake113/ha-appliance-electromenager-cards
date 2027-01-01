@@ -791,6 +791,7 @@
   "ev_charger": {
     "name": "Ładowarka EV",
     "power": "Moc",
+    "current": "Prąd",
     "energy": "Sesja",
     "soc": "Bateria",
     "status": "Status",

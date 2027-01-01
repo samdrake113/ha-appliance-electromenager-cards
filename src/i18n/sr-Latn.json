@@ -791,6 +791,7 @@
   "ev_charger": {
     "name": "Punjač za EV",
     "power": "Snaga",
+    "current": "Struja",
     "energy": "Sesija",
     "soc": "Baterija",
     "status": "Status",

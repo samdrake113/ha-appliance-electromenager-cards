@@ -791,6 +791,7 @@
   "ev_charger": {
     "name": "Wallbox",
     "power": "Leistung",
+    "current": "Strom",
     "energy": "Ladevorgang",
     "soc": "Akku",
     "status": "Status",

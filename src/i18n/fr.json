@@ -791,6 +791,7 @@
   "ev_charger": {
     "name": "Borne de recharge",
     "power": "Puissance",
+    "current": "Intensité",
     "energy": "Session",
     "soc": "Batterie",
     "status": "Statut",

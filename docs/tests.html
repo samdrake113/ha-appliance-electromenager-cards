@@ -6674,6 +6674,21 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const old=[undefined,'green_up','green_up_wall','schneider','keba_p30','wallbox','constructor'].flatMap((charger_model)=>['generic','zoe'].map((car_model)=>{const x=mkEv({charger_model,car_model},evSt('charging',7200)),h=x.shadowRoot.innerHTML;x.remove();return /evx|data-k|noanim/.test(h)?`${charger_model} ${car_model}`:''})).filter(Boolean);
  ok('EV charger: the existing chargers contain nothing of the drawn ones',!old.length,old.join(' · '));
  const F=JSON.stringify(customElements.get('appliance-ev-charger-card').getConfigForm()); ok('EV charger drawn: every model is in the visual editor',Object.values(M).flat().every((m)=>F.includes(`"value":"${m}"`)));}
+
+// EV charger: Easee native standalone telemetry; eight models, 34 manufacturer cover choices.
+{const C=customElements.get('appliance-ev-charger-card'),opts=C.getConfigForm().schema.find(x=>x.name==='charger_model').selector.select.options,
+ ids=opts.filter(x=>x.value.startsWith('easee_')).map(x=>x.value),S=(v,w=6.8,a=30,k=5.2)=>[mk('sensor.es',v),mk('sensor.ep',w,{unit_of_measurement:'kW'}),mk('sensor.ea',a,{unit_of_measurement:'A'}),mk('sensor.ek',k,{unit_of_measurement:'kWh'}),mk('switch.bad','on'),mk('binary_sensor.pl','on')];
+ ok('EV charger Easee: thirty-four cover choices',ids.length===34&&new Set(ids).size===34,ids.join());
+ for(const id of ids){const e=document.createElement('appliance-ev-charger-card');e.setConfig({charger_model:id,entity_status:'sensor.es',entity_power:'sensor.ep',entity_current:'sensor.ea',entity_session_energy:'sensor.ek',entity_plugged:'binary_sensor.pl',extra_controls:[{entity:'switch.bad'}],language:'en',animations:false});document.getElementById('g').append(e);
+ e.hass=hassOf(S('charging'),'en');const r=e.shadowRoot,card=r.querySelector('.easee-card');
+ ok('EV charger Easee: '+id+' exact front, no vehicle cable/control',!!r.querySelector('.easee-body')&&card.dataset.state==='charging'&&!r.querySelector('.plugged-cable,.flow,.extra-controls,.carimg')&&!e._config.extra_controls.length);
+ ok('EV charger Easee: '+id+' native power current and energy',[...r.querySelectorAll('.stat .v')].map(n=>n.textContent).join('|')==='6.8 kW|5.2 kWh|30 A');
+ for(const [st,mode] of [['disconnected','idle'],['awaiting_start','waiting'],['ready_to_charge','waiting'],['completed','done'],['error_overcurrent','error'],['offline','unavailable'],['unavailable','unavailable'],['unknown','unavailable'],['unrecognised','unavailable']]){e.hass=hassOf(S(st),'en');ok('EV charger Easee: '+id+' native '+st,card.dataset.state===mode);}
+ e.hass=hassOf([mk('sensor.es','offline'),mk('sensor.ep',6.8,{unit_of_measurement:'kW'}),mk('sensor.ea',30,{unit_of_measurement:'A'}),mk('sensor.ek',5.2,{unit_of_measurement:'kWh'})],'en');ok('EV charger Easee: '+id+' offline suppresses stale telemetry',[...r.querySelectorAll('.stat .v')].every(n=>n.textContent==='—'));
+ e.hass=hassOf([mk('sensor.es','unknown'),mk('sensor.ep',99,{unit_of_measurement:'W/s'}),mk('sensor.ea','garbage',{unit_of_measurement:'A'}),mk('sensor.ek',-2,{unit_of_measurement:'kWh'})],'en');ok('EV charger Easee: '+id+' invalid values remain unknown',[...r.querySelectorAll('.stat .v')].every(n=>n.textContent==='—')&&card.dataset.state==='unavailable');
+ e.hass=hassOf(S('disconnected',0,0,0),'en');ok('EV charger Easee: '+id+' true zero preserved',[...r.querySelectorAll('.stat .v')].map(n=>n.textContent).join('|')==='0 kW|0 kWh|0 A'&&!e._hass.calls.length);
+ e.setConfig({charger_model:'zappi',entity_power:'sensor.ep'});e.hass=hassOf(S('charging'),'en');ok('EV charger Easee: '+id+' legacy scene restored',!r.querySelector('.easee-body')&&!!r.querySelector('#svg'));e.remove();}
+}
 // vehicle card (Volvo first): every state changes the drawing, the car keeps its size and place, no button unless asked for
 {const C=customElements.get('appliance-vehicle-card'), KM={unit_of_measurement:'km'}, PC={unit_of_measurement:'%'};
  const ed=document.createElement('appliance-vehicle-card-editor'); ed.setConfig({}); ed.hass=hassOf([],'en');

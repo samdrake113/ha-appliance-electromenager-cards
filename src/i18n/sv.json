@@ -791,6 +791,7 @@
   "ev_charger": {
     "name": "Elbilsladdare",
     "power": "Effekt",
+    "current": "Ström",
     "energy": "Session",
     "soc": "Batteri",
     "status": "Status",

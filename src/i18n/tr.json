@@ -791,6 +791,7 @@
   "ev_charger": {
     "name": "Araç şarj istasyonu",
     "power": "Güç",
+    "current": "Akım",
     "energy": "Oturum",
     "soc": "Batarya",
     "status": "Durum",

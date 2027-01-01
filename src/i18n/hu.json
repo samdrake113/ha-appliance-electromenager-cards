@@ -791,6 +791,7 @@
   "ev_charger": {
     "name": "EV töltő",
     "power": "Teljesítmény",
+    "current": "Áram",
     "energy": "Munkamenet",
     "soc": "Akkumulátor",
     "status": "Állapot",

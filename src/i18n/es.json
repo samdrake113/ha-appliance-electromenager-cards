@@ -791,6 +791,7 @@
   "ev_charger": {
     "name": "Cargador de coche eléctrico",
     "power": "Potencia",
+    "current": "Corriente",
     "energy": "Sesión",
     "soc": "Batería",
     "status": "Estado",

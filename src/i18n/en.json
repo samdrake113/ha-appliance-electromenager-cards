@@ -791,6 +791,7 @@
   "ev_charger": {
     "name": "EV charger",
     "power": "Power",
+    "current": "Current",
     "energy": "Session",
     "soc": "Battery",
     "status": "Status",

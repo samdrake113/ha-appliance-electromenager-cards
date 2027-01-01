@@ -791,6 +791,7 @@
   "ev_charger": {
     "name": "Stație de încărcare",
     "power": "Putere",
+    "current": "Curent",
     "energy": "Sesiune",
     "soc": "Baterie",
     "status": "Stare",
