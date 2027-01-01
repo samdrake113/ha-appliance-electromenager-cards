@@ -262,6 +262,43 @@ const EVX_CSS = `
       @media (prefers-reduced-motion: reduce) { .evxs, .evxs * { animation:none !important; transition:none !important; } }
 `;
 
+// NRGkick Gen2 portable white/black control unit. SIM changes internal connectivity,
+ // not the housing; upgraded 16A Light uses the same 16A scale. Cable stubs are static.
+const NRGKICK_MODELS = {
+ nrgkick_gen2_16a:{label:'NRGkick Gen2 16A, white / black',rating:16},
+ nrgkick_gen2_16a_sim:{label:'NRGkick Gen2 16A SIM, white / black',rating:16},
+ nrgkick_gen2_32a:{label:'NRGkick Gen2 32A, white / black',rating:32},
+ nrgkick_gen2_32a_sim:{label:'NRGkick Gen2 32A SIM, white / black',rating:32},
+ nrgkick_gen2_16a_light_upgraded:{label:'NRGkick Gen2 16A Light (API upgraded)',rating:16},
+};
+const NRGKICK_STATES={charging:'charging',connected:'nr_connected',standby:'nr_standby',wakeup:'nr_wakeup',error:'nr_error'};
+const nrgkickFront=m=>`<svg class="nr-portrait" viewBox="0 0 300 405" role="img" aria-label="${esc(m.label)}">
+ <defs>
+  <linearGradient id="nr-body" x2="1" y2=".8"><stop stop-color="#fffff9"/><stop offset=".22" stop-color="#e9e7db"/><stop offset=".48" stop-color="#faf9f1"/><stop offset=".8" stop-color="#eeece2"/><stop offset="1" stop-color="#c7c4ba"/></linearGradient>
+  <linearGradient id="nr-grip" x2=".5" y2="1"><stop stop-color="#25292a"/><stop offset=".45" stop-color="#121415"/><stop offset="1" stop-color="#424547"/></linearGradient>
+  <linearGradient id="nr-blue" gradientUnits="userSpaceOnUse" x1="141" y1="0" x2="159" y2="0"><stop stop-color="#005baf"/><stop offset=".34" stop-color="#149ddd"/><stop offset=".75" stop-color="#0073c1"/><stop offset="1" stop-color="#034c8e"/></linearGradient>
+  <linearGradient id="nr-panel" x2="1" y2="1"><stop stop-color="#efeee5"/><stop offset="1" stop-color="#dad8cd"/></linearGradient>
+ </defs>
+ <ellipse cx="150" cy="359" rx="69" ry="13" fill="#101920" opacity=".15"/>
+ <path d="M150 0v46m0 313v46" fill="none" stroke="url(#nr-blue)" stroke-width="17"/>
+ <path d="M147 0v42m0 320v40" stroke="#91d1f4" stroke-opacity=".27" stroke-width="2" fill="none"/>
+ <path d="M130 31h40l18 36h-76zM112 337h76l-18 37h-40z" fill="url(#nr-grip)" stroke="#303335"/>
+ <g stroke="#5c6262" stroke-width="1.6" opacity=".52"><path d="M129 38h42m-45 7h48m-52 7h56m-60 7h64M118 345h64m-60 7h56m-52 7h48m-45 7h42"/></g>
+ <path d="M150 60C93 60 85 78 78 127c-7 54-5 136 11 186 9 29 27 41 61 41s52-12 61-41c16-50 18-132 11-186-7-49-15-67-72-67Z" fill="url(#nr-body)" stroke="#bcbcb7" stroke-width="1.6"/>
+ <path d="M93 77Q81 94 78 130c-5 63-2 123 10 172 3 12 9 21 17 27l-8-29C86 250 85 140 98 85Z" fill="url(#nr-grip)"/>
+ <path d="M207 77q12 17 15 53c5 63 2 123-10 172-3 12-9 21-17 27l8-29c11-50 12-160-1-215Z" fill="url(#nr-grip)"/>
+ <path d="M108 70q39-12 83 0" stroke="#fff" stroke-opacity=".9" stroke-width="2" fill="none"/>
+ <rect x="119" y="88" width="62" height="55" rx="10" fill="#e0ded4" stroke="#e7e5dc"/>
+ <rect x="125" y="93" width="50" height="44" rx="7" fill="#24292b"/>
+ <circle cx="150" cy="116" r="17.5" fill="none" stroke="#ecece5" stroke-width="1.2"/>
+ <text x="150" y="115" fill="#f2f2ed" font-family="Arial,sans-serif" font-weight="700" font-size="10" text-anchor="middle">NRG</text>
+ <text x="150" y="126" fill="#f2f2ed" font-family="Arial,sans-serif" font-weight="700" font-size="10" text-anchor="middle">kick</text>
+ <circle cx="164" cy="103" r="4" stroke="#e7e9e2" fill="#24292b"/><circle cx="164" cy="103" r="1.1" fill="#e7e9e2"/>
+ <path d="M119 153h62l-8 164q0 16-23 17t-23-17z" fill="url(#nr-panel)" stroke="#ceccc1" stroke-width="1"/>
+ ${(m.rating===16?['16A','14A','12A','10A','8A','6A','STATUS']:['32A','24A','16A','13A','10A','8A','6A']).map((mark,j)=>`<g transform="translate(150 ${165+j*23})"><rect x="-11" y="-2.5" width="22" height="3.8" rx="1.8" fill="#6b777a" opacity=".58"/><text y="10.5" text-anchor="middle" font-size="${mark==='STATUS'?6.7:9}" font-family="Arial,sans-serif" fill="#5e6466">${mark}</text></g>`).join('')}
+ <!-- Read-only exterior card indicator, not the physical amperage setting LEDs. -->
+ <g class="nr-indicator" transform="translate(251 66)"><circle r="12" fill="#6e9299" opacity=".18"/><circle class="nr-pulse" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle r="3.5" fill="currentColor"/></g>
+</svg>`;
 class ApplianceEvChargerCard extends HTMLElement {
   // option `device` (see core/device.js)
   static get deviceRules() {
@@ -296,7 +333,10 @@ class ApplianceEvChargerCard extends HTMLElement {
         { name: 'entity_session_start', selector: { entity: { domain: ['sensor', 'input_datetime'] } } },
         { name: 'entity_charge_limit', selector: { entity: { domain: ['sensor', 'number', 'input_number'] } } },
         { name: 'car_model', selector: { select: { mode: 'dropdown', options: [{ value: 'generic', label: 'Voiture de profil (dessin) / Drawn car' }, { value: 'zoe', label: 'Renault Zoé (photo)' }, { value: 'id3', label: 'Volkswagen ID.3 (photo)' }, { value: 'scenic', label: 'Renault Scénic E-Tech (photo)' }, { value: 'puma', label: 'Ford Puma Gen-E jaune (photo)' }, { value: 'megane', label: 'Renault Mégane E-Tech (photo)' }, { value: 'tesla_y', label: 'Tesla Model Y blanche (photo) / White' }] } } },
-        { name: 'charger_model', selector: { select: { mode: 'dropdown', options: [{ value: 'green_up', label: "Legrand Green'up sur pied (photo) / Pedestal" }, { value: 'schneider', label: 'Schneider Charge murale (photo) / Wall box' }, { value: 'keba_p30', label: 'KEBA KeContact P30 PV Edition (photo) / Wall box' }, { value: 'green_up_wall', label: "Legrand Green'up prise murale (photo) / Wall socket" }, { value: 'green_up_home', label: "Legrand Green'up Home 7,4 kW (photo) / Wall box" }, { value: 'wallbox', label: 'Wallbox murale (dessin) / Drawn wallbox' }, ...Object.keys(CHARGERS).map((value) => ({ value, label: CHARGERS[value].label }))] } } },
+        { name: 'charger_model', selector: { select: { mode: 'dropdown', options: [{ value: 'green_up', label: "Legrand Green'up sur pied (photo) / Pedestal" }, { value: 'schneider', label: 'Schneider Charge murale (photo) / Wall box' }, { value: 'keba_p30', label: 'KEBA KeContact P30 PV Edition (photo) / Wall box' }, { value: 'green_up_wall', label: "Legrand Green'up prise murale (photo) / Wall socket" }, { value: 'green_up_home', label: "Legrand Green'up Home 7,4 kW (photo) / Wall box" }, { value: 'wallbox', label: 'Wallbox murale (dessin) / Drawn wallbox' }, ...Object.keys(CHARGERS).map((value) => ({ value, label: CHARGERS[value].label })), ...Object.entries(NRGKICK_MODELS).map(([value,m])=>({value,label:m.label}))] } } },
+        { name: 'entity_session_energy', selector: { entity: { domain: 'sensor', device_class: 'energy' } } },
+        { name: 'entity_nr_status', selector: { entity: { domain: 'sensor', device_class: 'enum' } } },
+        ...[1,2,3].map(i=>({name:'entity_nr_current_l'+i,selector:{entity:{domain:'sensor',device_class:'current'}}})),
         { name: 'entity_plugged', selector: { entity: { domain: ['binary_sensor', 'switch', 'sensor'] } } },
         { name: 'entity_climate', selector: { entity: { domain: ['climate', 'binary_sensor', 'switch', 'sensor'] } } },
         { name: 'entity_doors', selector: { entity: { domain: ['binary_sensor', 'cover', 'sensor'], multiple: true } } },
@@ -336,11 +376,18 @@ class ApplianceEvChargerCard extends HTMLElement {
   }
 
   setConfig(config) {
+    // Select the explicit inputs from the user's config, rather than device discovery.
+    if (Object.hasOwn(NRGKICK_MODELS, config.charger_model) && this._dvIn) config = this._dvIn;
     if (window.applianceSize) window.applianceSize(this, config);
     this._config = { show_power: true, show_energy: true, show_soc: true, show_status: true, show_duration: true, show_cost: true,
       max_power: 7400, price_per_kwh: 0.2, car_color: '#3d6fb6', show_climate: true, show_doors: true, show_miles: true,
            car_model: 'generic', show_miles: true, ...config };
+    if (Object.hasOwn(NRGKICK_MODELS,this._config.charger_model)) {
+      // Native NRGkick is deliberately read-only, including opt-in generic controls/actions.
+      for (const k of ['extra_controls','extra_tiles','tap_action','hold_action','double_tap_action','title_tap_action','status_tap_action']) delete this._config[k];
+    }
     this._built = false; this._build();
+    if (this.isConnected) this._setupNrgkickVisibility();
   }
   set hass(h) {
     this._hass = h;
@@ -351,8 +398,15 @@ class ApplianceEvChargerCard extends HTMLElement {
   }
   getCardSize() { return 5; }
   getGridOptions() { return { columns: 12, min_columns: 3, rows: 'auto', min_rows: 1 }; }
-  connectedCallback() { this._timer = setInterval(() => this._update(), 30000); } // rafraîchit la durée
-  disconnectedCallback() { clearInterval(this._timer); }
+  connectedCallback() { this._timer = setInterval(() => this._update(), 30000); this._setupNrgkickVisibility(); } // rafraîchit la durée
+  disconnectedCallback() { clearInterval(this._timer); this._nrObserver?.disconnect(); this._nrObserver=null; }
+  _setupNrgkickVisibility() {
+    this._nrObserver?.disconnect(); this._nrObserver=null; this.removeAttribute('offscreen');
+    if (Object.hasOwn(NRGKICK_MODELS,this._config?.charger_model) && typeof IntersectionObserver!=='undefined') {
+      this._nrObserver=new IntersectionObserver(entries=>{for(const e of entries)this.toggleAttribute('offscreen',!e.isIntersecting);});
+      this._nrObserver.observe(this);
+    }
+  }
   _t(k) { return (I18N_EV[lang(this._hass, this._config)] || I18N_EV.en)[k] ?? I18N_EV.en[k] ?? k; }
   // libellé perso (option labels) sinon traduction
   _l(k) { const L = this._config && this._config.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
@@ -399,8 +453,58 @@ class ApplianceEvChargerCard extends HTMLElement {
     `;
   }
 
+  _buildNrgkick() {
+    const c=this._config, m=NRGKICK_MODELS[c.charger_model];
+    this.shadowRoot.innerHTML=`<style>
+      :host{display:block;height:100%;container-type:inline-size}ha-card{box-sizing:border-box;height:100%;padding:10px;overflow:hidden}
+      .title{font-weight:600;font-size:1rem;text-align:center;overflow-wrap:anywhere;margin:0 0 5px}
+      .nr-portrait{display:block;width:min(100%,220px);height:auto;margin:auto;max-width:calc(100% * var(--illus-scale,1))}
+      .nr-indicator{color:#889399}.nr-indicator[data-state="charging"]{color:#20a5d9}.nr-indicator[data-state="nr_connected"]{color:#35b783}
+      .nr-indicator[data-state="nr_error"]{color:#e16b45}.nr-indicator[data-active="true"] .nr-pulse{animation:nr-pulse 1.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+      @keyframes nr-pulse{50%{opacity:.3;transform:scale(1.24)}}
+      :host([offscreen]) .nr-pulse,:host([no-animation]) .nr-pulse{animation:none!important}
+      @media(prefers-reduced-motion:reduce){.nr-pulse{animation:none!important}}
+      .nr-status{text-align:center;font-size:.85rem;font-weight:600;margin:2px 0 8px;overflow-wrap:anywhere}
+      .nr-stats[hidden]{display:none}.nr-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,75px),1fr));gap:5px}
+      .nr-stats[data-count="5"]{grid-template-columns:repeat(3,minmax(0,1fr))}.nr-tile{background:var(--ac-tile-bg,rgba(127,127,127,.09));padding:5px 2px;border-radius:8px;text-align:center;min-width:0;overflow-wrap:anywhere}
+      .nr-tile b{display:block;font-size:.9rem}.nr-tile span{font-size:.72rem;opacity:.75}
+      @container(max-width:250px){.nr-stats[data-count="5"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @container(max-width:180px){.nr-stats[data-count="5"]{grid-template-columns:1fr}ha-card{padding:5px}.title{font-size:.82rem}.nr-status{font-size:.75rem}.nr-tile b{font-size:.8rem}}
+    </style><ha-card><div class="title">${esc(c.name||m.label)}</div>${nrgkickFront(m)}<div class="nr-status" role="status"></div><div class="nr-stats"></div></ha-card>`;
+    this._built=true;
+    this._updateNrgkick();
+  }
+
+  _updateNrgkick() {
+    if (!this._built || !this._hass) return;
+    const c=this._config,r=this.shadowRoot,S=this._hass.states||{};
+    const measure=(id,units)=>{
+      if(typeof id!=='string'||!id.startsWith('sensor.'))return null;
+      const s=S[id];if(!s||!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(String(s.state??'').trim())||!Object.hasOwn(units,s.attributes?.unit_of_measurement))return null;
+      const v=Number(s.state)*units[s.attributes.unit_of_measurement];return Number.isFinite(v)&&v>=0?v:null;
+    };
+    const reported=typeof c.entity_nr_status==='string'&&c.entity_nr_status.startsWith('sensor.')?S[c.entity_nr_status]?.state:undefined;
+    const key=Object.hasOwn(NRGKICK_STATES,reported)?NRGKICK_STATES[reported]:reported==='unavailable'?'nr_unavailable':'nr_unknown';
+    const power=measure(c.entity_power,{W:1,kW:1000}),energy=measure(c.entity_session_energy,{Wh:.001,kWh:1});
+    const currents=[1,2,3].map(i=>({phase:i,id:c['entity_nr_current_l'+i],value:measure(c['entity_nr_current_l'+i],{A:1,mA:.001})})).filter(i=>i.id);
+    const ind=r.querySelector('.nr-indicator');ind.dataset.state=key;
+    // Device status is necessary; measured power (if mapped) must be positive.
+    // A single live phase suffices; never sum phase current or treat offered current as measured.
+    const hasFlow=c.entity_power?power!==null&&power>0:currents.length?currents.some(i=>i.value!==null&&i.value>0):true;
+    ind.dataset.active=String(key==='charging'&&hasFlow);
+    const t=r.querySelector('.nr-status');t.textContent=this._t(key);t.hidden=c.show_status===false;
+    const tiles=[];
+    if(c.show_power!==false&&c.entity_power)tiles.push([this._l('power'),power===null?'—':power>=1000?(power/1000).toFixed(2)+' kW':Math.round(power)+' W']);
+    if(c.show_energy!==false&&c.entity_session_energy)tiles.push([this._l('energy'),energy===null?'—':energy.toFixed(2)+' kWh']);
+    for(const i of currents)tiles.push(['L'+i.phase+' '+this._t('nr_current'),i.value===null?'—':i.value.toFixed(1)+' A']);
+    r.querySelector('.nr-stats').hidden=c.show_tiles===false;
+    r.querySelector('.nr-stats').dataset.count=String(tiles.length);
+    r.querySelector('.nr-stats').innerHTML=tiles.map(([l,v])=>`<div class="nr-tile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  }
+
   _build() {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    if (Object.hasOwn(NRGKICK_MODELS, this._config.charger_model)) return this._buildNrgkick();
     if (PHOTO[this._config.car_model]) return this._buildPhoto();
     const car = esc(this._config.car_color);
     // charger_model (photo intégrée de la borne) aussi avec la voiture dessinée ou car_image ; charger_image reste prioritaire
@@ -716,6 +820,7 @@ class ApplianceEvChargerCard extends HTMLElement {
 
   _update() {
     if (!this._built || !this._hass) return;
+    if (Object.hasOwn(NRGKICK_MODELS, this._config.charger_model)) return this._updateNrgkick();
     const c = this._config, r = this.shadowRoot;
     // plusieurs véhicules sur la même borne : l'image suit l'état de car_image_entity (car_images)
     const ci = r.getElementById('carimgc');
