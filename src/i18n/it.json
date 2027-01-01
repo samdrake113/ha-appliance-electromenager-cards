@@ -4421,7 +4421,10 @@
     "fan_low": "Bassa",
     "fan_medium": "Media",
     "fan_high": "Alta",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Modalità selezionata",
+    "reported_enabled": "Attivo secondo lo stato",
+    "native_humidity": "Umidità"
   },
   "camera": {
     "name_camera": "Telecamera",

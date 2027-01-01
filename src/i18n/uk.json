@@ -3492,7 +3492,10 @@
     "fan_low": "Низька",
     "fan_medium": "Середня",
     "fan_high": "Висока",
-    "fan_auto": "Авто"
+    "fan_auto": "Авто",
+    "selected_mode": "Вибраний режим",
+    "reported_enabled": "Повідомлено про увімкнення",
+    "native_humidity": "Вологість"
   },
   "camera": {
     "name_camera": "Камера",

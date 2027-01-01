@@ -3566,7 +3566,10 @@
     "fan_low": "Basse",
     "fan_medium": "Moyenne",
     "fan_high": "Haute",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Mode sélectionné",
+    "reported_enabled": "Activé selon état",
+    "native_humidity": "Humidité"
   },
   "camera": {
     "name_camera": "Caméra",

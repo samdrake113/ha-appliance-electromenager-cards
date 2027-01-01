@@ -4256,7 +4256,10 @@
     "fan_low": "Lav",
     "fan_medium": "Middel",
     "fan_high": "Høj",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Valgt tilstand",
+    "reported_enabled": "Rapporteret aktiveret",
+    "native_humidity": "Luftfugtighed"
   },
   "camera": {
     "name_camera": "Kamera",

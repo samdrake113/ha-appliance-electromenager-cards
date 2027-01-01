@@ -4449,7 +4449,10 @@
     "fan_low": "Laag",
     "fan_medium": "Midden",
     "fan_high": "Hoog",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Geselecteerde modus",
+    "reported_enabled": "Gemeld ingeschakeld",
+    "native_humidity": "Luchtvochtigheid"
   },
   "camera": {
     "name_camera": "Camera",

@@ -4256,7 +4256,10 @@
     "fan_low": "Alacsony",
     "fan_medium": "Közepes",
     "fan_high": "Magas",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Kiválasztott mód",
+    "reported_enabled": "Jelentett bekapcsolt állapot",
+    "native_humidity": "Páratartalom"
   },
   "camera": {
     "name_camera": "Kamera",

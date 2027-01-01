@@ -3566,7 +3566,10 @@
     "fan_low": "Ниско",
     "fan_medium": "Средње",
     "fan_high": "Високо",
-    "fan_auto": "Аутоматски"
+    "fan_auto": "Аутоматски",
+    "selected_mode": "Изабрани режим",
+    "reported_enabled": "Пријављено укључено",
+    "native_humidity": "Влажност"
   },
   "camera": {
     "name_camera": "Камера",

@@ -4256,7 +4256,10 @@
     "fan_low": "Nízká",
     "fan_medium": "Střední",
     "fan_high": "Vysoká",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Zvolený režim",
+    "reported_enabled": "Hlášeno zapnuto",
+    "native_humidity": "Vlhkost"
   },
   "camera": {
     "name_camera": "Kamera",

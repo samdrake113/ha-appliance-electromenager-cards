@@ -3566,7 +3566,10 @@
     "fan_low": "Nisko",
     "fan_medium": "Srednje",
     "fan_high": "Visoko",
-    "fan_auto": "Automatski"
+    "fan_auto": "Automatski",
+    "selected_mode": "Izabrani režim",
+    "reported_enabled": "Prijavljeno uključeno",
+    "native_humidity": "Vlažnost"
   },
   "camera": {
     "name_camera": "Kamera",

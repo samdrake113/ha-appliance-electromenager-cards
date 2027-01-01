@@ -3422,7 +3422,10 @@
     "fan_low": "Niedrig",
     "fan_medium": "Mittel",
     "fan_high": "Hoch",
-    "fan_auto": "Auto"
+    "fan_auto": "Auto",
+    "selected_mode": "Gewählter Modus",
+    "reported_enabled": "Als eingeschaltet gemeldet",
+    "native_humidity": "Luftfeuchtigkeit"
   },
   "htpc": {
     "f_switch": "PC-Steckdose (Schalter)",
