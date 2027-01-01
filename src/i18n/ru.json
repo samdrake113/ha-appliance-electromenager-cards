@@ -3978,6 +3978,12 @@
     "f_show_source": "Показывать список источников"
   },
   "solar_house": {
+    "inverter_fault": "Ошибка",
+    "inverter_off": "Выкл.",
+    "inverter_producing": "Выработка",
+    "inverter_throttled": "Ограничение мощности",
+    "inverter_shutting_down": "Остановка",
+    "inverter_starting": "Запуск",
     "f_model": "Модель",
     "f_entity_inverter_ac_power": "Мощность (AC, W)",
     "f_entity_inverter_status": "Датчик статуса",

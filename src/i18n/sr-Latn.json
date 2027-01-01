@@ -4052,6 +4052,12 @@
     "f_show_source": "Prikaži listu izvora"
   },
   "solar_house": {
+    "inverter_fault": "Greška",
+    "inverter_off": "Isključeno",
+    "inverter_producing": "Proizvodi",
+    "inverter_throttled": "Ograničena snaga",
+    "inverter_shutting_down": "Isključivanje",
+    "inverter_starting": "Pokretanje",
     "f_model": "Model",
     "f_entity_inverter_ac_power": "Snaga (AC, W)",
     "f_entity_inverter_status": "Senzor statusa",

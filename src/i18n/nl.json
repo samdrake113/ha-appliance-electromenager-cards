@@ -3084,6 +3084,12 @@
     "f_show_source": "de bronnenlijst tonen"
   },
   "solar_house": {
+    "inverter_fault": "Fout",
+    "inverter_off": "Uit",
+    "inverter_producing": "Produceert",
+    "inverter_throttled": "Begrensd",
+    "inverter_shutting_down": "Wordt uitgeschakeld",
+    "inverter_starting": "Starten",
     "f_model": "Model",
     "f_entity_inverter_ac_power": "Vermogen (AC, W)",
     "f_entity_inverter_status": "Statussensor",

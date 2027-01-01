@@ -4052,6 +4052,12 @@
     "f_show_source": "Kaynak listesini göster"
   },
   "solar_house": {
+    "inverter_fault": "Hata",
+    "inverter_off": "Kapalı",
+    "inverter_producing": "Üretiyor",
+    "inverter_throttled": "Sınırlandırılmış",
+    "inverter_shutting_down": "Kapatılıyor",
+    "inverter_starting": "Başlatılıyor",
     "f_model": "Model",
     "f_entity_inverter_ac_power": "Güç (AC, W)",
     "f_entity_inverter_status": "Durum sensörü",

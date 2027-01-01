@@ -4052,6 +4052,12 @@
     "f_show_source": "Visa källistan"
   },
   "solar_house": {
+    "inverter_fault": "Fel",
+    "inverter_off": "Av",
+    "inverter_producing": "Producerar",
+    "inverter_throttled": "Begränsad",
+    "inverter_shutting_down": "Stänger av",
+    "inverter_starting": "Startar",
     "f_model": "Modell",
     "f_entity_inverter_ac_power": "Effekt (AC, W)",
     "f_entity_inverter_status": "Statussensor",

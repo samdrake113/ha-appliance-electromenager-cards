@@ -4052,6 +4052,12 @@
     "f_show_source": "Afficher la liste des sources"
   },
   "solar_house": {
+    "inverter_fault": "Erreur",
+    "inverter_off": "Éteint",
+    "inverter_producing": "Production",
+    "inverter_throttled": "Limitée",
+    "inverter_shutting_down": "Arrêt en cours",
+    "inverter_starting": "Démarrage",
     "f_model": "Modèle",
     "f_entity_inverter_ac_power": "Puissance (AC, W)",
     "f_entity_inverter_status": "Capteur d'état",
