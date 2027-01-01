@@ -6892,6 +6892,280 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const opt=(s,n,k='label')=>s.find(x=>x.name===n)?.selector.select.options.map(o=>o[k]).join();
  let s=ed({type:'x',model:'aqara_u200'});ok('smart lock editor: Salto, Aqara and eufy listed, Aqara U200 with its sides',Object.keys(M).every(m=>opt(s,'model','value').split(',').includes(m))&&opt(s,'side')==='Both,Outside,Inside',opt(s,'side'));
  s=ed({type:'x',model:'salto_xs4_one'});ok('smart lock editor: Salto finishes, no side',opt(s,'finish')==='Satin stainless steel,Polished brass,Dark bronze,Black'&&!s.some(x=>x.name==='side'),opt(s,'finish'));}
+// Bosch Series 8 Home Connect exact UK model fronts and operation reporting.
+{
+ const full=['hbg7341b1b','hbg7741b1b','hbg7764b1b','hbg7784b1','hmg7764b1b','hrg7764b1b','hsg7364b1b','hsg7584b1'];
+ const short=['cmg7241b1b','cmg7361b1b','cmg7761b1b','cmg778nb1','csg7361b1','csg7584b1'];
+ const schema=JSON.stringify(customElements.get('appliance-oven-card').getConfigForm().schema);
+ for(const sku of [...full,...short]){const model='bosch_'+sku;
+  ok(model+' exact model selector',schema.includes(`"value":"${model}"`));
+  for(const layout of [undefined,'split']){
+   const name=model+(layout?' split':' normal'),cfg={model,layout,entity:'sensor.oven_operation_state',door:'sensor.oven_door_state',progress:'sensor.oven_program_progress',remaining:'sensor.oven_finish_time',program:'select.oven_active_program',target_temperature:'number.oven_setpoint',temperature:'sensor.actual_temp'};
+   const H=(state,door='closed',prog='50',unit='%',temp='unknown')=>[mk('sensor.oven_operation_state',state),mk('sensor.oven_door_state',door),mk('sensor.oven_program_progress',prog,{unit_of_measurement:unit}),mk('sensor.oven_finish_time',new Date(Date.now()+25*60000).toISOString(),{device_class:'timestamp'}),mk('select.oven_active_program','opaque_hc_program'),mk('number.oven_setpoint','180',T),mk('sensor.actual_temp',temp,T)];
+   const c=card('oven',cfg,H('run'),'en'),a=c.sr.querySelector('.bosch-oven'),cyc=c.sr.querySelector('.bo-cycle'),element=c.sr.querySelector('.element');
+   ok(name+' geometry and correct housing',a?.dataset.model===model&&a.dataset.housing===(short.includes(sku)?'compact':'full')&&!!cyc&&!!element);
+   for(const [raw,st,run,lcd] of [['inactive','off',false,'OFF'],['ready','idle',false,'READY'],['delayedstart','idle',false,'WAIT'],['run','running',true,''],['pause','paused',false,'PAUSE'],['actionrequired','attention',false,'!'],['finished','finished',false,'DONE'],['error','error',false,'ERR'],['aborting','idle',false,'STOP'],['unknown','unavailable',false,'- - -'],['unavailable','unavailable',false,'- - -'],['on','powered',false,'ON']]){
+    const h=hassOf(H(raw),'en');c.el.hass=h;
+    if(raw==='on'||raw==='ready')ok(name+' power and selected program are not active '+raw,!c.wrap.classList.contains('bo-running')&&!c.txt().includes('opaque_hc_program')&&!h.calls.length);
+    ok(name+' report '+raw,c.wrap.classList.contains('st-'+st)&&c.wrap.classList.contains('bo-running')===run&&(!lcd||c.lcd()===lcd)&&!h.calls.length);
+    ok(name+' no inferred heating/steam '+raw,getComputedStyle(c.sr.querySelector('.element')).display==='none'&&getComputedStyle(c.sr.querySelector('.haze')).display==='none'&&c.sr.querySelectorAll('.haze path').length>0&&[...c.sr.querySelectorAll('.haze path')].every(e=>getComputedStyle(e).animationName==='none'||e.getAnimations().length===0));
+    ok(name+' run animation '+raw,((getComputedStyle(cyc).animationName!=='none')===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches)));
+   }
+   for(const [door,open,lock] of [['open',true,false],['locked',false,true],['closed',false,false],['unknown',false,false],['unavailable',false,false]]){
+    const h=hassOf(H('run',door),'en');c.el.hass=h;ok(name+' reported door '+door,c.wrap.classList.contains('bo-open')===open&&c.wrap.classList.contains('bo-locked')===lock&&c.wrap.classList.contains('bo-running')!==open&&!h.calls.length);
+   }
+   for(const [v,u,valid] of [['45','%',true],['0','%',true],['99','%',true],['120','%',false],['45','s',false],['0x32','%',false],['50watts','%',false],['unknown','%',false]]){
+    c.el.hass=hassOf(H('run','closed',v,u),'en');ok(name+' genuine percent '+v+u,(c.sr.getElementById('bar').style.display!=='none')===valid);
+   }
+   c.el.hass=hassOf(H('run','closed','50','%','147'),'en');ok(name+' optional measured temperature',c.lcd()==='147°');
+   c.el.hass=hassOf(H('unavailable','open','50','%','147'),'en');ok(name+' unavailable drops stale temperature and door',c.lcd()==='- - -'&&c.wrap.classList.contains('bo-reported')&&!c.wrap.classList.contains('bo-open')&&!c.wrap.classList.contains('bo-running')&&!c.txt().includes('147°'));
+   c.el.remove();
+   const still=card('oven',{...cfg,animations:false},H('run'),'en');ok(name+' animation opt-out',getComputedStyle(still.sr.querySelector('.bo-cycle')).animationName==='none');still.el.remove();
+  }
+ }
+}
+
+// Exact connected Bosch Series6 double oven: separate real operation and cavity reports, no guessed heat.
+{const model='bosch_mba578bs7b',form=JSON.stringify(customElements.get('appliance-oven-card').getConfigForm().schema);
+ ok('Bosch MBA578BS7B editor model and explicit cavity statuses',form.includes(`"value":"${model}"`)&&form.includes('"name":"status_1"')&&form.includes('"name":"status_2"'));
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, motion=e=>getComputedStyle(e).animationName!=='none';
+ for(const layout of [undefined,'split']){
+  const name=model+(layout?' split':' normal'),cfg={model,layout,entity:'sensor.operation',power:'sensor.w',program:'select.selected',progress:'sensor.progress',door:'sensor.door',temperature:'sensor.measured',temperature_2:'sensor.measured2',target_temperature:'number.target',target_temperature_2:'number.target2'};
+  const H=(raw='on',a='unknown',b='unknown',door='closed',prog='45',unit='%')=>[mk('sensor.operation',raw),mk('sensor.w',2500,W),mk('select.selected','selected_program'),mk('sensor.progress',prog,{unit_of_measurement:unit}),mk('sensor.door',door),mk('sensor.measured','180',T),mk('sensor.measured2','170',T),mk('number.target','180',T),mk('number.target2','180',T),mk('sensor.c1',a),mk('sensor.c2',b)];
+  const c=card('oven',cfg,H('run','run','run'),'en');let art=c.sr.querySelector('.bosch-double'),g1=art.querySelector('.bdo-cavity-1'),g2=art.querySelector('.bdo-cavity-2'),overall=art.querySelector('.bo-cycle'),doorIcon=art.querySelector('.bdo-door-report');
+  const set=(raw,a,b,d,p,u)=>{const h=hassOf(H(raw,a,b,d,p,u),'en');c.el.hass=h;ok(name+' no unsolicited call '+raw+a+b+d,!h.calls.length);};
+  ok(name+' exact true front, two unequal opaque doors and no inferred element',art.dataset.model===model&&art.dataset.housing==='double'&&art.dataset.view==='front'&&art.querySelectorAll('.bdo-door').length===2&&!art.querySelector('.element,.ilight,.haze,.food'));
+  ok(name+' appliance report never infers a particular cavity',c.wrap.classList.contains('bo-running')&&motion(overall)===!reduced&&g1.dataset.state==='missing'&&g2.dataset.state==='missing'&&!motion(g1.querySelector('.bdo-motion'))&&!motion(g2.querySelector('.bdo-motion')));
+  for(const [raw,st] of [['on','powered'],['ready','idle'],['pause','paused'],['finished','finished'],['error','error'],['unknown','unavailable'],['unavailable','unavailable']]){
+   set(raw,'run','run','closed','45','%');ok(name+' only selected program, heat and watts no cycle '+raw,c.wrap.classList.contains('st-'+st)&&!motion(overall)&&g1.dataset.state==='missing'&&g2.dataset.state==='missing');
+  }
+  c.el.setConfig({...cfg,status_1:'sensor.c1',status_2:'sensor.c2'});c.wrap=c.sr.getElementById('wrap');art=c.sr.querySelector('.bosch-double');g1=art.querySelector('.bdo-cavity-1');g2=art.querySelector('.bdo-cavity-2');overall=art.querySelector('.bo-cycle');doorIcon=art.querySelector('.bdo-door-report');
+  set('run','run','ready','closed');ok(name+' actual first cavity only',g1.dataset.state==='running'&&g2.dataset.state==='idle'&&motion(g1.querySelector('.bdo-motion'))===!reduced&&!motion(g2.querySelector('.bdo-motion')));
+  set('run','ready','run','closed');ok(name+' actual second cavity only without main sensor change',g1.dataset.state==='idle'&&g2.dataset.state==='running'&&!motion(g1.querySelector('.bdo-motion'))&&motion(g2.querySelector('.bdo-motion'))===!reduced);
+  set('run','run','run','closed');ok(name+' two actual distinct cavity reports',motion(g1.querySelector('.bdo-motion'))===!reduced&&motion(g2.querySelector('.bdo-motion'))===!reduced);
+  set('on','on','unknown','closed');ok(name+' cavity power and high temperature never infer a run',g1.dataset.state==='powered'&&g2.dataset.state==='unknown'&&!motion(overall)&&!motion(g1.querySelector('.bdo-motion'))&&!motion(g2.querySelector('.bdo-motion')));
+  set('run','run','run','open');ok(name+' aggregate door icon, no assumed physical door opening',c.wrap.classList.contains('bo-open')&&getComputedStyle(doorIcon).opacity==='1'&&!motion(overall)&&!motion(g1.querySelector('.bdo-motion'))&&!motion(g2.querySelector('.bdo-motion'))&&[...art.querySelectorAll('.bdo-door')].every(e=>getComputedStyle(e).transform==='none'));
+  for(const raw of ['off','error','unknown','unavailable']){set(raw,'run','run','closed');ok(name+' invalid or stopped main suppresses stale cavity run '+raw,!motion(overall)&&!motion(g1.querySelector('.bdo-motion'))&&!motion(g2.querySelector('.bdo-motion'))&&g1.dataset.state!=='running'&&g2.dataset.state!=='running');}
+  set('run','ready','ready','closed','0x32','%');ok(name+' rejects malformed progress',c.sr.getElementById('bar').style.display==='none');
+  c.el.setConfig({...cfg,status_1:'sensor.operation',status_2:'sensor.operation'});set('run','ready','ready','closed');{const d=c.sr.querySelector('.bosch-double');ok(name+' duplicate appliance state not counted for cavities',[...d.querySelectorAll('.bdo-cavity')].every(e=>e.dataset.state!=='running'&&!motion(e.querySelector('.bdo-motion'))));}
+  c.el.setConfig({...cfg,entity:undefined,status_2:'sensor.c2'});set('run','run','run','closed');{const d=c.sr.querySelector('.bosch-double');ok(name+' independent valid secondary report without main, no appliance-level pulse',!motion(d.querySelector('.bo-cycle'))&&d.querySelector('.bdo-cavity-1').dataset.state==='missing'&&d.querySelector('.bdo-cavity-2').dataset.state==='running'&&motion(d.querySelector('.bdo-cavity-2 .bdo-motion'))===!reduced);}
+  c.el.setConfig({...cfg,cavities:1,view:'side',status_1:'sensor.c1',status_2:'sensor.c2',animations:false});set('run','run','run','closed');{const d=c.sr.querySelector('.bosch-double');ok(name+' explicit model retains verified front, optional motion disabled',d.dataset.view==='front'&&d.querySelectorAll('.bdo-door').length===2&&[d.querySelector('.bo-cycle'),...d.querySelectorAll('.bdo-motion')].every(e=>!motion(e)));}
+  c.el.remove();
+ }
+}
+
+// Siemens current connected iQ500/iQ700 exact native fronts, genuine reported states.
+{
+ const M={
+  hb578gbs7b:['full','steel','dial','silver'],hb736g1b1b:['full','black','tft','slim'],hb976gmb1b:['full','black','tft','wide'],hb978gnb1b:['full','black','pro','wide'],hn778gmb1b:['full','black','pro','slim'],hn978gqm1:['full','matt','pro','wide'],hr776g1b1b:['full','black','tft','slim'],hr976gmb1b:['full','black','tft','wide'],hs736g1b1b:['full','black','tft','slim'],hs738g3b2:['full','black','pro','slim'],hs938gdm1:['full','matt','pro','wide'],hs936gcb1:['full','black','tft','wide'],hs938ged2:['full','black','pro','wide'],hs958kdb1:['full','black','pro','wide'],hm776g1b1b:['full','black','tft','slim'],hm976gmb1b:['full','black','tft','wide'],hm778gmb1b:['full','black','pro','slim'],
+  cm778gnb1b:['compact','black','pro','slim'],cm776g1b1b:['compact','black','tft','slim'],cm736g1b1:['compact','black','tft','slim'],cm936g1b1:['compact','black','tft','wide'],cm976gmb1b:['compact','black','tft','wide'],cm978gmm1:['compact','matt','pro','wide'],cm978gnb1b:['compact','black','pro','wide'],cs736g1b1:['compact','black','tft','slim'],cs936gcb1:['compact','black','tft','wide'],cs938gcm1:['compact','matt','pro','wide'],cs958gdd1:['compact','black','pro','wide']
+ };
+ const schema=customElements.get('appliance-oven-card').getConfigForm().schema,flatten=a=>a.flatMap(x=>x.schema?flatten(x.schema):[x]),fields=flatten(schema),opts=fields.find(f=>f.name==='model')?.selector.select.options||[];
+ const cfg0={entity:'sensor.oven_operation_state',door:'sensor.oven_door_state',progress:'sensor.oven_program_progress',remaining:'sensor.oven_finish_time',program:'select.oven_active_program',target_temperature:'number.oven_setpoint',temperature:'sensor.actual_temp',power:'sensor.watts',show_power:false,show_energy:false,show_cost:false};
+ const H=(state,door='closed',progress='42',unit='%',actual='147',actualUnit='°C',target='201',targetUnit='°C',remaining=new Date(Date.now()+27*60000).toISOString(),remainAttrs={device_class:'timestamp'})=>[mk('sensor.oven_operation_state',state),mk('sensor.oven_door_state',door),mk('sensor.oven_program_progress',progress,{unit_of_measurement:unit}),mk('sensor.oven_finish_time',remaining,remainAttrs),mk('select.oven_active_program','active_opaque_hc_program'),mk('select.oven_selected_program','selected_opaque_hc_program'),mk('number.oven_setpoint',target,{unit_of_measurement:targetUnit}),mk('sensor.actual_temp',actual,{unit_of_measurement:actualUnit}),mk('sensor.watts',1800,W)];
+ const stateRows=[['inactive','idle',false,'--'],['ready','ready',false,'READY'],['delayedstart','idle',false,'WAIT'],['run','running',true,'42%'],['pause','paused',false,'Ⅱ'],['actionrequired','attention',false,'!'],['finished','finished',false,'✓'],['error','error',false,'!'],['aborting','idle',false,'STOP'],['off','off',false,'OFF'],['on','ready',false,'READY'],['unknown','unavailable',false,'- - -'],['unavailable','unavailable',false,'- - -'],['unexpected','unavailable',false,'- - -']];
+ for(const [sku,shape] of Object.entries(M)){
+  const model='siemens_'+sku;
+  ok(model+' exact model selector once',fields.filter(f=>f.name==='model').length===1&&opts.filter(o=>o.value===model).length===1&&opts.some(o=>o.value==='siemens_hb776g1b1b')&&opts.some(o=>o.value.startsWith('lg_')));
+  for(const layout of [undefined,'split']){
+   const name=model+(layout?' split':' normal'),cfg={...cfg0,model,layout};
+   const c=card('oven',cfg,H('run'),'en'),art=c.sr.querySelector('.siemens-oven'),cyc=c.sr.querySelector('.so-cycle'),body=c.sr.querySelector('.so-body');
+   const actual=[art?.dataset.housing,art?.dataset.finish,art?.dataset.panel,art?.dataset.handle];
+   ok(name+' physically verified front and shape',art?.dataset.model===model&&art.dataset.view==='front'&&actual.join()===shape.join()&&!!cyc&&!!body,actual.join());
+   const bb=body.getBBox();ok(name+' correct aspect and in-bounds elevation',bb.width===106&&Math.abs(bb.height-(shape[0]==='compact'?81.2:106.2))<.01&&bb.x>=0&&bb.y>=0&&bb.x+bb.width<=120&&bb.y+bb.height<=140&&!art.hasAttribute('transform'),JSON.stringify([bb.x,bb.y,bb.width,bb.height]));
+   const ids=[...c.sr.querySelectorAll('svg [id]')].map(x=>x.id),refs=[...c.sr.querySelector('svg').innerHTML.matchAll(/url\(#([\w-]+)\)/g)].map(x=>x[1]);ok(name+' SVG IDs unique and all references valid',new Set(ids).size===ids.length&&refs.every(x=>ids.includes(x)),refs.filter(x=>!ids.includes(x)).join());
+   const doorPath=c.sr.querySelector('.so-door path').getAttribute('d'),bodySize=[body.getAttribute('x'),body.getAttribute('y'),body.getAttribute('width'),body.getAttribute('height')].join();
+   for(const [raw,st,run,lcd] of stateRows){
+    const h=hassOf(H(raw),'en');c.el.hass=h;const m=c.el._compute();
+    ok(name+' exact operation '+raw,has(c,'st-'+st)&&has(c,'so-running')===run&&c.lcd()===lcd&&!h.calls.length,c.wrap.className+' '+c.lcd());
+    ok(name+' no fictitious element, steam, lamp, turntable '+raw,!c.sr.querySelector('.element,.haze,.ilight,.bowl')&&(run?!!m.program:m.program===null)&&(!run?m.progress===null&&m.remaining===null:m.progress===42&&m.remaining>0),JSON.stringify([m.status,m.progress,m.remaining]));
+    const motion=getComputedStyle(cyc).animationName;ok(name+' actual report motion '+raw,motion===(run&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'so-cycle':'none'),motion);
+    ok(name+' stable front geometry '+raw,c.sr.querySelector('.so-door path').getAttribute('d')===doorPath&&[body.getAttribute('x'),body.getAttribute('y'),body.getAttribute('width'),body.getAttribute('height')].join()===bodySize);
+   }
+   for(const [door,opened,locked] of [['open',true,false],['closed',false,false],['locked',false,true],['unknown',false,false],['unavailable',false,false]]){const h=hassOf(H('run',door),'en');c.el.hass=h;ok(name+' explicit door '+door,has(c,'so-open')===opened&&has(c,'so-locked')===locked&&has(c,'so-running')!==opened&&!h.calls.length,c.wrap.className);}
+   for(const [value,unit,expected] of [['0','%',0],['42.5','%',42.5],['100','%',100],['-1','%',null],['101','%',null],['42oops','%',null],['4e1','%',null],['','%',null],['unknown','%',null],['42','s',null],['42','',null]]){c.el.hass=hassOf(H('run','closed',value,unit),'en');const m=c.el._compute();ok(name+' strict progress '+value+unit,m.progress===expected&&(c.sr.getElementById('bar').style.display!=='none')===(expected!==null),String(m.progress));}
+   c.el.hass=hassOf(H('run','closed','42','%','147','°C','392','°F'),'en');let m=c.el._compute();ok(name+' target is not measured temp and converted unit',m.tempVal===147&&m.targetVal===200&&m.tempUnit==='°C'&&c.sr.getElementById('stats').textContent.includes('147 °C')&&c.sr.getElementById('stats').textContent.includes('200 °C'));
+   c.el.hass=hassOf(H('run','closed','42','%','unknown','°C','392','°F'),'en');m=c.el._compute();ok(name+' target-only actual unit no measured temp',m.tempVal===null&&m.targetVal===392&&m.tempUnit==='°F');
+   c.el.hass=hassOf(H('run','closed','42','%','147bad','°C','201',''),'en');m=c.el._compute();ok(name+' reject malformed/unlabelled temperature',m.tempVal===null&&m.targetVal===null);
+   c.el.hass=hassOf(H('run','closed','42','%','147','°C','201','°C','45bad',{unit_of_measurement:'min'}),'en');ok(name+' malformed duration hidden',c.el._compute().remaining===null);
+   c.el.hass=hassOf(H('unavailable','open'),'en');m=c.el._compute();ok(name+' lost operation clears stale current/target/time/program while independent explicit open door remains',m.tempVal===null&&m.targetVal===null&&m.remaining===null&&m.progress===null&&m.program===null&&has(c,'so-open')&&!has(c,'so-running')&&!c.sr.querySelector('button.toggle'));
+   c.el.remove();const still=card('oven',{...cfg,animations:false},H('run'),'en');ok(name+' disabled animation',getComputedStyle(still.sr.querySelector('.so-cycle')).animationName==='none');still.el.remove();
+  }
+  const side=card('oven',{...cfg0,model,view:'side'},H('run'),'en');ok(model+' no incorrect generic side substitution',side.sr.querySelector('.siemens-oven')?.dataset.view==='front'&&has(side,'so-running'));side.el.remove();
+ }
+ const model='siemens_hb578gbs7b';
+ let c=card('oven',{...cfg0,model,program:'select.oven_selected_program'},H('ready'),'en');ok('Siemens selected program/power never implies run and ignores selected-program display',!has(c,'so-running')&&!c.txt().includes('selected_opaque')&&!c.h.calls.length);c.el.hass=hassOf(H('run'),'en');ok('Siemens explicit selected program not mistaken for actual operation program',c.el._compute().program===null&&!c.txt().includes('selected_opaque'));c.el.remove();
+ c=card('oven',{model,power:'sensor.watts'},[mk('sensor.watts',1800,W)],'en');ok('Siemens power alone cannot invent run',has(c,'st-unavailable')&&!has(c,'so-running')&&c.lcd()==='- - -');c.el.remove();
+ c=card('oven',{...cfg0,model,switch:'switch.explicit'},[...H('run'),mk('switch.explicit','off')],'en');ok('Siemens explicit switch off overrides operation without sending action',has(c,'st-off')&&!has(c,'so-running')&&!c.h.calls.length);c.el.hass=hassOf([...H('run'),mk('switch.explicit','unavailable')],'en');ok('Siemens lost explicit switch clears action and cycle',has(c,'st-unavailable')&&!has(c,'so-running')&&!c.sr.querySelector('button.toggle'));c.el.remove();
+ c=card('oven',{...cfg0,model,door:'binary_sensor.manual'},[...H('run'),mk('binary_sensor.manual','on')],'en');ok('Siemens manual binary door preserved',has(c,'so-open')&&!has(c,'so-running'));c.el.remove();
+ c=card('oven',{...cfg0,model,online:'binary_sensor.oven_connected'},[...H('run','open'),mk('binary_sensor.oven_connected','off',{device_class:'connectivity'})],'en');let lost=c.el._compute();ok('Siemens oven explicit offline suppresses stale operation and door',has(c,'st-unavailable')&&!has(c,'so-running')&&!has(c,'so-open')&&lost.progress===null&&lost.tempVal===null);c.el.hass=hassOf([...H('run'),mk('binary_sensor.oven_connected','on',{device_class:'connectivity'})],'en');ok('Siemens oven explicit online restores actual operation',has(c,'so-running'));c.el.remove();
+ c=card('oven',{...cfg0,model,program:'select.renamed'},[...H('run'),mk('select.renamed','hot_air')],'en');const reg=hassOf([...H('run'),mk('select.renamed','hot_air')],'en');reg.entities={'select.renamed':{entity_id:'select.renamed',translation_key:'selected_program'}};c.el.hass=reg;ok('Siemens oven registry selected program never shown active',c.el._compute().program===null);c.el.remove();
+ c=card('oven',{model,online:'binary_sensor.oven_connected'},[mk('binary_sensor.oven_connected','on',{device_class:'connectivity'})],'en');ok('Siemens oven connection-only real telemetry is online, not running',has(c,'st-online')&&!has(c,'so-running'));c.el.remove();
+ c=card('oven',{model,door:'binary_sensor.manual'},[mk('binary_sensor.manual','on')],'en');ok('Siemens oven door-only valid without inferred run',has(c,'so-open')&&!has(c,'so-running'));c.el.remove();
+ const defaults=card('oven',{entity:'sensor.oven_operation_state',model:'siemens_hb776g1b1b'},H('run'),'en');ok('Siemens legacy selector preserved',!defaults.sr.querySelector('.siemens-oven')&&!!defaults.sr.querySelector('.built-in'));defaults.el.remove();
+ const dual=card('oven',{entity:'sensor.oven_operation_state',model,cavities:2},H('run'),'en');ok('Siemens explicit dual oven retains generic dual model',!dual.sr.querySelector('.siemens-oven')&&has(dual,'dual'));dual.el.remove();
+ const h=hassOf([...H('ready'),mk('sensor.manual','run'),mk('switch.oven_power','off')],'en'); h.entities=Object.fromEntries(Object.keys(h.states).map(id=>[id,{entity_id:id,device_id:id==='sensor.manual'?'manual':'oven',platform:'home_connect',translation_key:id.split('.')[1].replace(/^oven_/,'')} ]));
+ const picked=window.applianceDeviceFill(window.applianceDeviceRules('appliance-oven-card'),{model,device:'oven',entity:'sensor.manual'},h);
+ ok('Siemens picker preserves manual operation and maps real door/progress/finish, not switch/selected',picked.entity==='sensor.manual'&&picked.door==='sensor.oven_door_state'&&picked.progress==='sensor.oven_program_progress'&&picked.remaining==='sensor.oven_finish_time'&&picked.program==='select.oven_active_program'&&!picked.switch,JSON.stringify(picked));
+ ok('Siemens editor door accepts Home Connect enum and binary, progress is explicit',fields.find(f=>f.name==='door')?.selector.entity.domain.includes('sensor')&&fields.find(f=>f.name==='door')?.selector.entity.domain.includes('binary_sensor')&&fields.some(f=>f.name==='progress'));
+}
+
+
+// AEG / Electrolux connected ovens (actual operation only; exact front, no inferred heater/steam/fan).
+{
+ const models={ aeg_bpe558370m:'stainless_frame:knobs',aeg_bbs6402b:'black:knobs',aeg_bpk748380b:'black:excite',aeg_tp9sb83fab:'black:touch8',aeg_po7000pt:'matt_black:touch4',aeg_po8000st:'matt_black:touch4',aeg_nbe7p731at:'matt_black:touch4',aeg_nbt9p831ab:'black:touch8',aeg_nbp9s831ab:'black:touch8',aeg_po9000st:'matt_black:touch8',aeg_tr7pb731sb:'black:touch4',aeg_tr7pb731st:'matt_black:touch4',aeg_nbr7p731sb:'black:touch4',aeg_tt9pb831ab:'black:touch8',aeg_po9000pt:'matt_black:touch8',aeg_nbr7p731st:'matt_black:touch4',aeg_tt9pb831at:'matt_black:touch8',aeg_nbe7p731ab:'black:touch4',aeg_te7pb731at:'matt_black:touch4',aeg_te7pb731ab:'black:touch4',aeg_po7001spt:'matt_black:touch4',electrolux_eod6p77wz:'black:explore',electrolux_eod6p77wx:'stainless_trim:explore',electrolux_koddp77wx:'stainless_top_bottom:knobs',aeg_bse999330m:'stainless_frame:rotary',aeg_bse788380m:'stainless_frame:excite',aeg_kmk965090t:'matt_black:rotary',aeg_oe7p621ab:'black:four_knobs',aeg_bs7800b:'black:cooksmart',aeg_cm7600b:'black:cooksmart',aeg_ksk998230t:'matt_black:rotary' };
+ const physical={"aeg_nbt9p831ab":["none","black","false"],"aeg_nbp9s831ab":["square","black","false"],"aeg_po9000st":["square","black","false"],"aeg_tr7pb731sb":["round","black","true"],"aeg_tr7pb731st":["round","silver","true"],"aeg_nbr7p731sb":["round","black","false"],"aeg_tt9pb831ab":["none","black","true"],"aeg_po9000pt":["none","black","false"],"aeg_bpe558370m":["none","silver","false"],"aeg_bbs6402b":["round","black","false"],"aeg_bpk748380b":["none","black","false"],"aeg_tp9sb83fab":["square","black","true"],"aeg_po7000pt":["none","black","false"],"aeg_po8000st":["square","black","false"],"aeg_nbe7p731at":["none","black","false"],"aeg_nbr7p731st":["round","black","false"],"aeg_tt9pb831at":["none","silver","true"],"aeg_nbe7p731ab":["none","black","false"],"aeg_te7pb731at":["none","silver","true"],"aeg_te7pb731ab":["none","black","true"],"aeg_po7001spt":["round","black","false"],"electrolux_eod6p77wz":["none","black","false"],"electrolux_eod6p77wx":["none","silver","false"],"electrolux_koddp77wx":["none","silver","false"]};
+ Object.assign(physical,{"aeg_bse999330m": ["square", "silver", "false"], "aeg_bse788380m": ["small_square", "silver", "false"], "aeg_kmk965090t": ["none", "black", "false"], "aeg_oe7p621ab": ["none", "silver", "true"], "aeg_bs7800b": ["small_square", "black", "false"], "aeg_cm7600b": ["none", "black", "false"], "aeg_ksk998230t": ["square", "black", "false"]});
+ const diagnostic={"aeg_bse999330m": ["full60", 1], "aeg_bse788380m": ["full60", 0], "aeg_kmk965090t": ["compact45", 1], "aeg_oe7p621ab": ["full60", 4], "aeg_bs7800b": ["full60", 0], "aeg_cm7600b": ["compact45", 0], "aeg_ksk998230t": ["compact45", 1]};
+ const motion=(a)=>!!a.sr.querySelector('.elux-cycle')&&getComputedStyle(a.sr.querySelector('.elux-cycle')).animationName!=='none';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ for(const [model,appearance] of Object.entries(models)){
+  const [finish,panel]=appearance.split(':'), cfg={model,entity:'sensor.ov_appliance_state',power:'sensor.ov_power',temperature:'sensor.ov_temp',target_temperature:'number.ov_target',remaining:'sensor.ov_time',program:'sensor.ov_program',door:'binary_sensor.ov_door',view:'side',cavities:2};
+  const states=(word,door='off',temp='140',sec='1800')=>[mk('sensor.ov_appliance_state',word),mk('sensor.ov_power',2500,W),mk('sensor.ov_temp',temp,T),mk('number.ov_target',220,T),mk('sensor.ov_time',sec,{unit_of_measurement:'s'}),mk('sensor.ov_program','selected_program'),mk('binary_sensor.ov_door',door,{device_class:'door'})];
+  const a=card('oven',cfg,states('READY')),g=a.sr.querySelector('.elux-oven');
+  ok(model+' exact front one cavity',g?.dataset.model===model&&g.dataset.view==='front'&&g.dataset.cavities==='1'&&g.dataset.finish===finish&&g.dataset.panel===panel&&!has(a,'dual'));
+  ok(model+' actual trim/water cover/handle geometry',[g?.dataset.water,g?.dataset.handle,g?.dataset.upperTrim].join(':')===physical[model].join(':'));
+  if(diagnostic[model]){const [size,knobs]=diagnostic[model],face=g.querySelector('.elux-physical-face');ok(model+' true 45/60 cm physical aspect ratio',g.dataset.chassis===size&&Math.abs(Number(face.getAttribute('height'))/Number(face.getAttribute('width'))-(size==='compact45'?455/595:594/595))<.014);ok(model+' confirmed real physical knob count',g.querySelectorAll('.elux-panel-knob').length===knobs);}
+  ok(model+' selected program/temperature/power not running',g.dataset.operation==='ready'&&!motion(a)&&!has(a,'active'));
+  ok(model+' no fictional element steam or moving fan',!g.querySelector('.element,.haze,.ilight,.fan'));
+  for(const [raw,expect,active] of [['RUNNING','running',true],['HEATING','heating',true],['PREHEATING','preheating',true],['ON','idle',false],['READY_TO_START','ready',false],['DELAYED_START','delayed',false],['OFF','off',false],['PAUSED','paused',false],['FINISHED','finished',false],['END_OF_CYCLE','finished',false],['ERROR','error',false],['ALARM','error',false],['unknown','unknown',false],['unavailable','unavailable',false],['SELECTED_PROGRAM','unknown',false]]){
+   a.el.hass=hassOf(states(raw));ok(model+' actual '+raw,g.dataset.operation===expect&&motion(a)===(active&&!reduced)&&has(a,'active')===active);
+   ok(model+' display '+raw,active?a.lcd()==='140°':raw==='unknown'||raw==='SELECTED_PROGRAM'?a.lcd()==='?':raw==='unavailable'?a.lcd()==='--':true);
+  }
+  a.el.hass=hassOf(states('RUNNING','on'));ok(model+' actual door symbol pauses repeating motion',g.dataset.door==='open'&&getComputedStyle(g.querySelector('.elux-symbol-door')).opacity==='1'&&!motion(a));
+  a.el.hass=hassOf(states('RUNNING','off','140no','1800x'));ok(model+' malformed telemetry never guessed',a.lcd()==='RUN');
+  a.el.hass=hassOf(states('ERROR'));ok(model+' static fault indicator',getComputedStyle(g.querySelector('.elux-symbol-error')).opacity==='1'&&!motion(a));
+  a.el.setConfig({...cfg,layout:'split',animations:false});a.el.hass=hassOf(states('RUNNING'));ok(model+' split and animations disabled',a.sr.getElementById('wrap').classList.contains('layout-split')&&!motion(a)&&a.sr.querySelector('.elux-oven')?.dataset.view==='front');
+  a.el.setConfig({...cfg,entity:'sensor.ov_program'});a.el.hass=hassOf(states('RUNNING'));ok(model+' program entity does not imply activity',a.sr.querySelector('.elux-oven')?.dataset.operation==='unknown'&&!motion(a));
+  a.el.remove();
+ }
+}
+
+// Samsung Bespoke exact European paired ovens
+{ // Samsung Bespoke exact European paired ovens: reported SmartThings/LocalThings job only.
+ for(const [model,height,dual] of [['samsung_nv7b6665iaa_u2',596,true],['samsung_nq5b6753caa_u2',456,false]])for(const width of [360,240]){
+  const id='sensor.oven_job',lo='sensor.lower_job',t='sensor.actual',l='sensor.lower_actual',sw='switch.remote',a={device_class:'temperature',unit_of_measurement:'°C'};
+  const label=model+' '+width,cfg={model,entity:id,status_2:lo,temperature:t,temperature_2:l,switch:sw,tap_action:{action:'toggle'},extra_controls:[sw],animations:true,...(width===240?{layout:'split'}:{})};
+  const states=(job,low='ready')=>[mk(id,job),mk(lo,low),mk(t,'180',a),mk(l,'190',a),mk(sw,'on')];
+  const c=card('oven',cfg,states('ready'),'en'),q=k=>c.sr.querySelector(k),feed=(job,low)=>{const h=hassOf(states(job,low),'en');c.el.hass=h;return h;};
+  c.el.style.width=width+'px';
+  ok(label+' exact model straight front',!!q('[data-view="front"][data-physical-height="'+height+'"][data-finish="satin-beige"]')&&!!q('.sov-job-2')===dual);
+  ok(label+' no inferred heat from hot cavity',q('.sov-job-1').getAttribute('data-job')==='standby'&&!q('.element')&&!q('.haze')&&!q('.toggle'));
+  for(const [state,want] of [['preheat','preheating'],['cooking','cooking'],['cooling','cooling'],['running','running'],['paused','paused'],['finish','finished'],['unknown','unavailable'],['unavailable','unavailable']]){
+   feed(state,'ready');ok(label+' actual '+state,q('.sov-job-1').getAttribute('data-job')===want);
+  }
+  const h=feed('unknown','cooking');ok(label+' independently active lower',dual?q('.sov-job-2').getAttribute('data-job')==='cooking':!q('.sov-job-2'));q('.illus')?.click();
+  ok(label+' no automatic start or control',!h.calls.length&&!q('.toggle'));
+  feed('cooking','ready'); if(matchMedia('(prefers-reduced-motion: reduce)').matches)ok(label+' reduced motion',getComputedStyle(q('.sov-dot')).animationName==='none');
+  c.el.remove();
+ }
+ const F=customElements.get('appliance-oven-card').getConfigForm(),fields=F.schema.flatMap(x=>x.schema?[x,...x.schema]:[x]).filter(x=>x.name==='model');
+ ok('Samsung oven editor preserves single model selector and legacy LG/Bosch/Siemens/NEFF',fields.length===1&&['lg_wall_oven','bosch_hbg7741b1b','siemens_hb776g1b1b','neff_b54cr71n0b','samsung_nv7b6665iaa_u2','samsung_nq5b6753caa_u2'].every(v=>fields[0].selector.select.options.some(x=>x.value===v)));
+}
+
+
+
+// Exact Haier hOn oven/dishwashers: no physical motion inferred from on/off or power.
+{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, R={device_class:'running'},D={device_class:'door'},P={device_class:'problem'};
+ const ovenCfg={model:'haier_hwo60sm2f3xh',entity:'binary_sensor.o',power:'sensor.p',temperature:'sensor.t',target_temperature:'number.tt',program:'sensor.program',switch:'switch.s',view:'side',cavities:2,status_2:'sensor.fake'};
+ const ovenState=(w,dc=R)=>[mk('binary_sensor.o',w,dc),mk('sensor.p',2500,W),mk('sensor.t',130,T),mk('number.tt',220,T),mk('sensor.program','selected'),mk('switch.s','on'),mk('sensor.fake','running')];const a=card('oven',ovenCfg,ovenState('off'),'en');let g=a.sr.querySelector('.hon-oven'),pulse=()=>getComputedStyle(g.querySelector('.hon-oven-status')).animationName!=='none',feed=(...x)=>a.el.hass=hassOf(ovenState(...x),'en');
+ ok('hOn exact oven front single cavity, no fake heater or dual state',g?.dataset.view==='front'&&g.dataset.cavities==='1'&&g.dataset.finish==='stainless'&&!!g.querySelector('.hon-oven-dial')&&!has(a,'dual')&&!g.querySelector('.element,.haze,.ilight'));
+ ok('hOn oven off high power/setpoint no motion',g.dataset.operation==='off'&&!pulse()&&!has(a,'active')&&a.lcd()==='OFF');feed('on');ok('hOn oven actual on only not heating',g.dataset.operation==='on'&&pulse()===!reduced&&!has(a,'active')&&a.lcd()==='ON');ok('hOn oven no native start/power control',!a.sr.querySelector('#actions .toggle'));feed('on',{device_class:'power'});ok('hOn oven wrong binary class no indication',g.dataset.operation==='unknown'&&!pulse());feed('unavailable');ok('hOn oven unavailable still',g.dataset.operation==='unavailable'&&!pulse()&&a.lcd()==='--');a.el.setConfig({...ovenCfg,layout:'split',animations:false});g=a.sr.querySelector('.hon-oven');feed('on');ok('hOn oven exact compact front and disabled motion',g.dataset.view==='front'&&!pulse());a.el.remove();
+}
+
+// Hoover exact connected oven
+{ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,R={device_class:"running"};
+ const cfg={model:'hoover_hsot3161wg_wifi',entity:'binary_sensor.o',power:'sensor.p',temperature:'sensor.t',target_temperature:'number.tt',switch:'switch.s',view:'side',cavities:2},st=(a,dc=R)=>[mk('binary_sensor.o',a,dc),mk('sensor.p',2500,W),mk('sensor.t',130,T),mk('number.tt',180,T),mk('switch.s','on')],q=card('oven',cfg,st('off'),'en');let g=q.sr.querySelector('.hon-oven');const pulse=()=>getComputedStyle(g.querySelector('.hon-oven-status')).animationName!=='none',feed=(...a)=>q.el.hass=hassOf(st(...a),'en');
+ ok('Hoover exact white single cavity, two dials',g.dataset.view==='front'&&g.dataset.finish==='white'&&g.dataset.cavities==='1'&&g.querySelectorAll('.hon-oven-dial').length===2);
+ ok('Hoover oven actual off ignores stale high power or target',g.dataset.operation==='off'&&!pulse()&&!has(q,'active'));
+ feed('on');ok('Hoover oven enabled report not heat',g.dataset.operation==='on'&&pulse()===!reduced&&!has(q,'active')&&q.lcd()==='ON'&&!q.sr.querySelector('#actions .toggle'));
+ feed('on',{device_class:'power'});ok('Hoover wrong binary class still',g.dataset.operation==='unknown'&&!pulse());feed('unavailable');ok('Hoover oven unavailable still',g.dataset.operation==='unavailable'&&!pulse());
+ q.el.setConfig({...cfg,layout:'split',animations:false});g=q.sr.querySelector('.hon-oven');feed('on');ok('Hoover compact true front and explicit animation off',g.dataset.view==='front'&&!pulse());q.el.remove();
+}
+
+// Gaggenau Home Connect: exact UK specification ledger, all front models, truthful native states
+{
+ const matrix={"oven":[["BO420102","anthracite","right","square"],["BO420112","steel","right","square"],["BO421102","anthracite","left","square"],["BO421112","steel","left","square"],["BO450112","steel","right","square"],["BO451112","steel","left","square"],["BO470102","anthracite","right","square"],["BO470112","steel","right","square"],["BO471102","anthracite","left","square"],["BO471112","steel","left","square"],["BO480112","steel","right","wide"],["BO481112","steel","left","wide"],["BOP210102","anthracite","right","square"],["BOP210112","metallic","right","square"],["BOP210132","silver","right","square"],["BOP211102","anthracite","left","square"],["BOP211112","metallic","left","square"],["BOP211132","silver","left","square"],["BOP220102","anthracite","right","square"],["BOP220112","metallic","right","square"],["BOP220132","silver","right","square"],["BOP221102","anthracite","left","square"],["BOP221112","metallic","left","square"],["BOP221132","silver","left","square"],["BOP250102","anthracite","right","square"],["BOP250112","metallic","right","square"],["BOP250132","silver","right","square"],["BOP251102","anthracite","left","square"],["BOP251112","metallic","left","square"],["BOP251132","silver","left","square"],["BSP220101","anthracite","right","compact"],["BSP220111","metallic","right","compact"],["BSP220131","silver","right","compact"],["BSP221101","anthracite","left","compact"],["BSP221111","metallic","left","compact"],["BSP221131","silver","left","compact"],["BSP270101","anthracite","right","compact"],["BSP270111","metallic","right","compact"],["BSP270131","silver","right","compact"],["BSP271101","anthracite","left","compact"],["BSP271111","metallic","left","compact"],["BSP271131","silver","left","compact"]]};
+ const ovenSchema=JSON.stringify(customElements.get('appliance-oven-card').getConfigForm().schema),washerSchema=JSON.stringify(customElements.get('appliance-washer-card').getConfigForm().schema);
+ for(const field of ['gaggenau_connectivity','gaggenau_door','gaggenau_progress','gaggenau_finish_time','gaggenau_temperature','gaggenau_target'])ok('Gaggenau oven editor field is explicit and category-scoped '+field,ovenSchema.includes('"name":"'+field+'"')&&!washerSchema.includes('"name":"'+field+'"'));
+ const mapped={gaggenau_connectivity:'binary_sensor.conn',gaggenau_local_control:'binary_sensor.local',gaggenau_door:'sensor.door',gaggenau_progress:'sensor.progress',gaggenau_finish_time:'sensor.finish',gaggenau_temperature:'sensor.temp',gaggenau_target:'number.target'};
+ const data=(op='run',conn='on',local='on',door='closed')=>[mk('sensor.op',op),mk('binary_sensor.conn',conn),mk('binary_sensor.local',local),mk('sensor.door',door),mk('sensor.progress',54,{unit_of_measurement:'%'}),mk('sensor.finish','2027-01-01T17:00:00+00:00'),mk('sensor.temp',121.3,T),mk('number.target',180,T),mk('sensor.power',2200,W),mk('switch.heat','on')];
+ const root=({sr})=>sr.getElementById('wrap'),value=(k,f)=>k.sr.querySelector('.tile[data-k="'+f+'"] .val')?.textContent;
+ for(const [kind,models] of Object.entries(matrix)){
+  const cardKind=kind.replaceAll('_','-'),opt=kind==='coffee_maker'?'style':'model',f=customElements.get('appliance-'+cardKind+'-card').getConfigForm(),schema=JSON.stringify(f.schema);
+  for(const [sku,finish,hinge,size] of models){
+   const id='gaggenau_'+sku.toLowerCase(),c=card(cardKind,{[opt]:id,entity:'sensor.op',...mapped,power:'sensor.power',switch:'switch.heat',zone_1:'sensor.power',tap_action:{action:'toggle',entity:'switch.heat'},extra_controls:['switch.heat'],extra_tiles:[{entity:'switch.heat',tap_action:{action:'toggle'}}]},data(),'en');
+   const shape=c.sr.querySelector('.gaggenau-front'),state=()=>root(c).className,phase=()=>getComputedStyle(c.sr.querySelector('.gg-phase')).animationName;
+   ok('Gaggenau '+sku+' editor exact option',schema.includes('"'+id+'"'));
+   ok('Gaggenau '+sku+' exact front finish and geometry',shape?.dataset.ggSku===sku&&shape.dataset.ggFinish===finish&&shape.dataset.ggSize===size&&(!hinge||shape.dataset.ggHinge===hinge));
+   ok('Gaggenau '+sku+' native run, no invented mechanical movement',state().includes(kind==='hob'?'st-in_use':'st-running')&&!c.sr.querySelector('.cf-stream,.zone.on,.cf-steam,.lcd,.dw-spray'));
+   let action=false;c.el.addEventListener('hass-action',()=>action=true);c.sr.querySelector('.illus').click();
+   ok('Gaggenau '+sku+' no actuator actions or controls',!action&&!c.h.calls.length&&!c.sr.querySelector('button,input,.toggle'));
+   ok('Gaggenau '+sku+' actual connectivity',value(c,'gaggenau_connectivity')==='Connected');
+   if(kind==='hob'){
+    ok('Gaggenau '+sku+' local control only',value(c,'gaggenau_local_control')==='Local control'&&!c.sr.querySelector('.tile[data-k="gaggenau_progress"]'));
+    c.el.hass=hassOf(data('run','on','off'),'en');
+    ok('Gaggenau '+sku+' local control off, no heat inference',state().includes('st-idle')&&phase()==='none'&&/Not locally controlled/.test(c.txt()));
+   }else{
+    ok('Gaggenau '+sku+' actual progress and finish time',value(c,'gaggenau_progress')==='54 %'&&value(c,'gaggenau_finish_time')!=='--');
+    for(const [op,cls] of [['inactive','idle'],['ready','ready'],['delayedstart','delayed'],['pause','paused'],['actionrequired','paused'],['finished','finished'],['error','error'],['aborting','paused'],['unknown','unavailable'],['brewing','unavailable'],['constructor','unavailable']]){
+     c.el.hass=hassOf(data(op),'en');
+     ok('Gaggenau '+sku+' reported state '+op,state().includes('st-'+cls)&&phase()==='none'&&value(c,'gaggenau_progress')==='--'&&value(c,'gaggenau_finish_time')==='--',state());
+    }
+    if(kind==='oven'){
+     c.el.hass=hassOf(data('run'),'en');
+     ok('Gaggenau '+sku+' actual measured and target temperature',value(c,'gaggenau_temperature')==='121.3 °C'&&value(c,'gaggenau_target')==='180 °C'&&!c.sr.querySelector('[data-k="gaggenau_target"]').hasAttribute('data-entity'));
+    }
+    if(kind==='dishwasher'){
+     c.el.hass=hassOf(data('ready','on','off','open'),'en');
+     ok('Gaggenau '+sku+' actual open dishwasher door only',getComputedStyle(c.sr.querySelector('.gg-dw-open')).display!=='none'&&getComputedStyle(c.sr.querySelector('.gg-dw-shut')).display==='none');
+     c.el.hass=hassOf(data('ready','on','off','unknown'),'en');
+     ok('Gaggenau '+sku+' unknown door neutral',getComputedStyle(c.sr.querySelector('.gg-dw-open')).display==='none'&&value(c,'gaggenau_door')==='--');
+    }
+   }
+   c.el.hass=hassOf(data('run','off','on','open'),'en');
+   ok('Gaggenau '+sku+' disconnected overrides stale activity',state().includes('st-unavailable')&&phase()==='none'&&value(c,'gaggenau_connectivity')==='Disconnected');
+   c.el.setConfig({[opt]:id,entity:'switch.heat',gaggenau_connectivity:'switch.heat',gaggenau_local_control:'switch.heat',power:'sensor.power',switch:'switch.heat'});
+   c.el.hass=hassOf(data(),'en');
+   ok('Gaggenau '+sku+' rejects wrong domains, no fallback',state().includes('st-unavailable')&&!c.sr.querySelector('button,input,.toggle'));
+   c.el.remove();
+  }
+ }
+}
+
+
+// Whirlpool native regional exact fronts and read-only Core states.
+{
+ const range={oven:['wos72ec0hs01']};
+ const cfg=(kind,model,extra={})=>({model:'whirlpool_'+model,entity:kind==='ac-split'?'climate.w':'sensor.st',temperature:'sensor.temp',target_temperature:'number.target',program:'select.mode',door:'binary_sensor.door',remaining:'sensor.end',wp_tank:'sensor.tank',switch:'switch.plug',unload_entity:'switch.unload',power:'sensor.p',...extra});
+ const data=(kind,state,attr={},door='off',tank='25')=>[mk(kind==='ac-split'?'climate.w':'sensor.st',state,attr),mk('sensor.temp',110,T),mk('number.target',180,T),mk('select.mode','bake'),mk('binary_sensor.door',door),mk('sensor.end',new Date(Date.now()+35*60000).toISOString(),{device_class:'timestamp'}),mk('sensor.tank',tank),mk('switch.plug','on'),mk('switch.unload','on'),mk('sensor.p',1600,W)];
+ const make=(kind,model,state,attr={},door='off',extra={})=>card(kind,cfg(kind,model,extra),data(kind,state,attr,door),'en');
+ const draw=(o)=>o.sr.querySelector('.whirlpool-native'),arc=(o)=>getComputedStyle(o.sr.querySelector('.wp-arc'));
+ for(const [kind,models] of Object.entries(range)){
+  const ac=kind==='ac-split',oven=kind==='oven';
+  const active=ac?'cool':oven?'preheating':'running_maincycle';
+  const inactive=ac?'off':'standby';
+  for(const model of models){
+   let o=make(kind,model,active,ac?{current_temperature:22,temperature:19,current_humidity:48,fan_mode:'high',swing_mode:'horizontal'}:{});
+   ok(`Whirlpool native ${model} exact front, reported activity/mode`,draw(o)?.dataset.model==='whirlpool_'+model&&arc(o).opacity==='1'&&!o.el._sw&&!o.el._unload&&!o.el._compute().phase&&!o.sr.querySelector('.drum,.water,.foam,.ac-air,.ac-waves,.shake,.heat'),o.wrap.className);
+   if(ac)ok(`Whirlpool native ${model} mode not action`,has(o,'wp-mode-cool')&&has(o,'st-idle')&&!has(o,'active')&&o.txt().includes('Cooling mode')&&o.el._compute().tempVal===22&&o.el._compute().targetVal===19,o.txt());
+   if(oven)ok(`Whirlpool native ${model} observed temperatures not guessed preheating progress`,o.el._compute().tempVal===110&&o.el._compute().targetVal===180&&o.sr.getElementById('bar').style.display==='none',o.txt());
+   if(kind==='washer')ok(`Whirlpool native ${model} actual end time and dispenser 25%`,o.el._compute().remaining>=34&&o.sr.getElementById('stats').textContent.includes('25 %'));
+   o.el.remove();o=make(kind,model,inactive);
+   ok(`Whirlpool native ${model} idle neither animates nor uses watts`,arc(o).opacity==='0'&&!has(o,'active')&&!o.el._compute().remaining,o.wrap.className);
+   o.el.remove();o=make(kind,model,active,{},'off',{animations:false,view:'side',finish:'red'});
+   ok(`Whirlpool native ${model} compulsory front and static requested`,!!draw(o)&&arc(o).animationName==='none'&&arc(o).opacity==='1');
+   o.el.remove();o=make(kind,model,'unavailable');
+   ok(`Whirlpool native ${model} unavailable never infers from power/door/target`,has(o,'st-unavailable')&&arc(o).opacity==='0'&&o.el._compute().tempVal===null&&o.el._compute().targetVal===null&&!o.el._compute().remaining&&!has(o,'alert'),o.wrap.className);
+   o.el.remove();
+  }
+  const f=customElements.get('appliance-'+kind+'-card').getConfigForm(),flat=(a)=>a.flatMap(x=>x.schema?flat(x.schema):[x]),fs=flat(f.schema);
+  ok(`Whirlpool native ${kind} editor exact models`,fs.find(x=>x.name==='model').selector.select.options.filter(o=>o.value.startsWith('whirlpool_')).length===models.length);
+  if(kind==='oven'){const f=fs.filter(x=>x.name==='model'),values=f[0].selector.select.options.map(o=>o.value);ok('Whirlpool native merged oven picker preserves LG, Bosch Siemens and NEFF choices',f.length===1&&values.includes('bosch_hbg7741b1b')&&values.includes('siemens_hb776g1b1b')&&values.includes('neff_b54cr71n0b')&&values.some(x=>x.startsWith('lg_')));}
+ }
+}
+
 window.RESULTS=R;
 const fails=R.filter(r=>!r.pass).length;
 document.getElementById('sum').innerHTML=`<b class="${fails?'f':'p'}">${R.length-fails} / ${R.length} tests réussis</b> — fichier testé : <code>dist/ha-appliance-electromenager-cards.js</code>`;

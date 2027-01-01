@@ -47,6 +47,63 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+const ovCat_boschDecimal = (value) => { const t=String(value??"").trim(); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(t)&&Number.isFinite(Number(t))?Number(t):null; };
+const ovCat_badBoschSensor = st => !!st && !["climate","water_heater"].includes(domainOf(st.entity_id)) && ovCat_boschDecimal(st.state)===null;
+const ovCat_siemensOvenReport = (c,m,hass) => {
+  const S=id=>id?hass.states[id]:undefined;
+  const raw=String(m.main?.state??"unknown").trim().toLowerCase();
+  const states={inactive:'idle',idle:'idle',off:'off',standby:'idle',ready:'ready',delayedstart:'idle',run:'running',running:'running',pause:'paused',paused:'paused',actionrequired:'attention',finished:'finished',error:'error',aborting:'idle',on:'ready',heating:'heating',preheating:'preheating'};
+  m.siemensReport=true;m.siemensRaw=raw;m.siemensModel=c.model;m.accent='active';
+  m.status=Object.hasOwn(states,raw)?states[raw]:'unavailable';
+  m.siemensUnknown=m.status==='unavailable'&&raw!=='unavailable';
+  const connection=String(S(c.online)?.state??'unknown').trim().toLowerCase(),lost=c.online&&!['on','connected','online'].includes(connection);
+  if(lost){m.status='unavailable';m.siemensUnknown=false;}else if(!c.entity&&c.online&&['on','connected','online'].includes(connection)){m.status='online';m.siemensUnknown=false;}
+  // A manually configured power switch may be read as an override; never
+  // select or start a program, and never infer running from a powered switch.
+  if(c.switch){const sw=String(m.sw?.state??'unknown').trim().toLowerCase();if(BAD.includes(sw)){m.status='unavailable';m.siemensUnknown=false;}else if(sw==='off'&&m.status!=='unavailable')m.status='off';}
+  const d=String(m.door?.state??'unknown').trim().toLowerCase();
+  m.siemensDoor=!lost&&(d==='open'||(d==='on'&&['binary_sensor','input_boolean'].includes(domainOf(c.door))));
+  m.siemensLocked=!lost&&d==='locked';if(lost)m.door=null;
+  if(m.siemensDoor){m.door={...m.door,state:'on'};m.alerts.push('door_open');}
+  if(m.status==='attention')m.alerts.push('attention');
+  if(m.status==='error')m.alerts.push('error');
+  const run=m.status==='running';
+  m.siemensCycle=run&&!m.siemensDoor;
+  const decimal=s=>/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(String(s??'').trim())?Number(s):null;
+  const p=S(c.progress),pct=decimal(p?.state);
+  m.progress=run&&p?.attributes?.unit_of_measurement==='%'&&Number.isFinite(pct)&&pct>=0&&pct<=100?pct:null;
+  const r=S(c.remaining),rs=String(r?.state??'').trim(),u=String(r?.attributes?.unit_of_measurement??'').toLowerCase();
+  const ts=r?.attributes?.device_class==='timestamp'||/^\d{4}-\d{2}-\d{2}T/.test(rs);
+  const duration=decimal(rs),clock=/^\d+:[0-5]\d(?::[0-5]\d)?$/.test(rs);
+  if(!run||!r||!(ts?Number.isFinite(Date.parse(rs)):clock||Number.isFinite(duration)&&duration>=0&&['s','min','h','d'].includes(u))||!Number.isFinite(m.remaining)||m.remaining<=0)m.remaining=null;
+  // A selected program is not an active program. Explicit active program
+  // readouts only while the operation report is running.
+  if(!run||!m.program||BAD.includes(String(m.program.state).trim().toLowerCase())||/selected_program/i.test(String(c.program||'')+' '+String(hass.entities?.[c.program]?.translation_key||'')))m.program=null;
+  const actual=S(c.temperature),target=S(c.target_temperature),unit=st=>String(st?.attributes?.unit_of_measurement??'').trim().toUpperCase().replace('°','');
+  const au=unit(actual),tu=unit(target),av=decimal(actual?.state),tv=decimal(target?.state);
+  m.tempVal=['C','F'].includes(au)&&Number.isFinite(av)?av:null;
+  m.targetVal=['C','F'].includes(tu)&&Number.isFinite(tv)?tv:null;
+  if(m.status==='unavailable'){m.tempVal=null;m.targetVal=null;}
+  if(m.tempVal!=null)m.tempUnit=au==='F'?'°F':'°C';else if(m.targetVal!=null)m.tempUnit=tu==='F'?'°F':'°C';
+  if(m.tempVal!=null&&m.targetVal!=null&&au!==tu)m.targetVal=au==='F'?m.targetVal*1.8+32:(m.targetVal-32)/1.8;
+  return m;
+};
+
+
+// Native Home Connect often publishes setpoints and door enums, not measured
+// temperatures or compressor activity. These semantics apply only to exact
+// Siemens portraits; the existing generic power-threshold card is unchanged.
+const ovCat_samsungOvenJob = st => {
+  if(!st||domainOf(st.entity_id)!=="sensor")return {job:"unavailable",status:"unavailable",active:false};
+  const k=String(st.state??"").toLowerCase().trim().replace(/[ -]+/g,"_");
+  const states={ready:"standby",idle:"idle",off:"off",paused:"paused",pause:"paused",finished:"finished",finish:"finished",preheat:"preheating",fast_preheat:"preheating",time_hold_preheat:"preheating",preheating:"preheating",cooking:"cooking",cooling:"cooling",running:"running",active:"running",run:"running",cleaning:"running",draining:"running",rinsing:"running",warming:"running",defrosting:"running",sensing:"running",searing:"running",stone_heating:"running",scheduled_start:"delayed",scheduled_end:"delayed"};
+  const status=Object.hasOwn(states,k)?states[k]:"unavailable",active=["preheating","cooking","cooling","running"].includes(status);
+  return {job:status==="unavailable"?"unavailable":k,status,active};
+};
+const ovCat_samsungOvenTemperature = (st,target=false) => st && (domainOf(st.entity_id)==="sensor" || target&&domainOf(st.entity_id)==="number") &&
+  /^(°?C|°?F)$/i.test(String(st.attributes?.unit_of_measurement||"")) &&
+  (target || !/target|setpoint|desired|probe|food/i.test(st.entity_id||"")) &&
+  /^-?\d+(?:\.\d+)?$/.test(String(st.state)) && Number.isFinite(Number(st.state)) ? Number(st.state):null;
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -68,6 +125,27 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (ovCat_gagModel(kind,c)) {
+    const conn = S(c.gaggenau_connectivity), local = S(c.gaggenau_local_control);
+    const connected = !c.gaggenau_connectivity || conn?.state === "on";
+    if (kind === "hob") {
+      // Home Connect exposes local interaction, not element/zone power or surface heat.
+      m.status = !connected ? "unavailable" : local?.state === "on" ? "in_use" :
+        local?.state === "off" ? "idle" : conn?.state === "on" && !c.gaggenau_local_control ? "idle" : "unavailable";
+      if (connected && local?.state === "on") m.stageText = tr(hass,"gg_local_control");
+      if (connected && local?.state === "off") m.stageText = tr(hass,"gg_no_local_control");
+      if (connected && conn?.state === "on" && !c.gaggenau_local_control) m.stageText = tr(hass,"gg_connected");
+    } else {
+      const state = String(main?.state ?? "").toLowerCase().trim();
+      const status = { inactive:"idle", ready:"ready", delayedstart:"delayed", run:"running", pause:"paused", actionrequired:"paused", finished:"finished", error:"error", aborting:"paused" };
+      m.status = connected && Object.hasOwn(status,state) ? status[state] : "unavailable";
+      if (connected && Object.hasOwn(status,state)) m.stageText = state === "actionrequired" ? tr(hass,"gg_action_required") : state === "aborting" ? tr(hass,"gg_aborting") : state === "delayedstart" ? tr(hass,"gg_delayed_start") : tr(hass,m.status);
+      const ds = connected && m.status !== "unavailable" ? String(S(c.gaggenau_door)?.state ?? "") : "";
+      m.wmCls = ds === "open" ? "gg-door-open" : "";
+    }
+    return m; // never fall through to generic power-based heat/brew/wash/zone estimations
+  }
+  if(kind==="oven"&&ovCat_whirlpoolModel(kind,c))return ovCat_whirlpoolReport(kind,this._cfgIn||c,m,hass);
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -89,14 +167,32 @@ ApplianceCardBase.prototype._compute = function () {
   if (m.tempVal == null) m.tempVal = tOf(m.temp, "current_temperature");
   if (m.targetVal == null) m.targetVal = tOf(m.target, "temperature");
   m.tempUnit = m.temp?.attributes.unit_of_measurement || hass.config?.unit_system?.temperature || "°C";
+  if(kind==="oven"&&ovCat_siemensOvenModel(c))return ovCat_siemensOvenReport(c,m,hass);
+  if (kind === "oven" && ovCat_eluxOvenModel(c)) {
+    m.eluxOven = ovCat_eluxOvenState(c, main);
+    m.tempVal = ovCat_eluxOvenNumeric(S(c.temperature)); m.targetVal = ovCat_eluxOvenNumeric(S(c.target_temperature));
+    if (ovCat_eluxOvenNumeric(S(c.remaining)) == null || ovCat_eluxOvenNumeric(S(c.remaining)) < 0) m.remaining = null;
+    // An aggregate actual door contact is merely a static symbol. Unknown is not closed.
+    m.eluxDoor = domainOf(c.door) === "binary_sensor" && S(c.door)?.state === "on";
+  }
+  if(kind==="oven"&&ovCat_honOvenModel(c)){
+    const manual=this._cfgIn||c;
+    m.honOven=ovCat_honFridgeBinary(manual.entity,S(manual.entity),"running");
+    m.status=m.honOven==="on"?"idle":m.honOven==="off"?"off":"unavailable";
+    const temp=ovCat_honFridgeNumber(manual.temperature,S(manual.temperature)),target=ovCat_honFridgeNumber(manual.target_temperature,S(manual.target_temperature),true);
+    m.tempVal=temp?.value??null;m.targetVal=target?.value??null;m.tempUnit=temp?.unit||target?.unit||"°C";
+    if(temp&&target&&temp.unit!==target.unit)m.targetVal=null;
+    m.remaining=null;m.program=null;m.door=null;
+    return m;
+  }
   // four à deux cavités (cavities: 2) : température, consigne, temps restant et état de la cavité 2 ; en cuisson d'après l'état (en cours,
   // chauffe…) ou, sans entité d'état, d'après la température ≥ 50 °C
-  if (kind === "oven" && Number(c.cavities) === 2) {
+  if (kind === "oven" && !ovCat_eluxOvenModel(c) && (Number(c.cavities) === 2 || c.model===ovCat_BOSCH_DOUBLE_MODEL)) {
     m.dual = true; m.st2 = S(c.status_2);
     m.temp2 = num(S(c.temperature_2)); m.target2 = num(S(c.target_temperature_2)); m.remaining2 = parseRemaining(S(c.remaining_2));
     const raw2 = m.st2 ? String(m.st2.state).toLowerCase() : "";
     const t2u = S(c.temperature_2)?.attributes?.unit_of_measurement || m.tempUnit; // seuil de 50 °C : capteur en °F converti
-    m.active2 = m.st2 ? /running|cooking|heating|preheat|en cours|chauff|cuisson|^on$|^true$/.test(raw2) : m.temp2 != null && toDegC(m.temp2, t2u) >= 50;
+    m.active2 = c.model===ovCat_BOSCH_DOUBLE_MODEL ? false : m.st2 ? /running|cooking|heating|preheat|en cours|chauff|cuisson|^on$|^true$/.test(raw2) : m.temp2 != null && toDegC(m.temp2, t2u) >= 50;
   }
   // frigo : option temperature_unit (C / F). Les valeurs sont converties depuis l'unité de chaque capteur ; les seuils saisis
   // sont dans l'unité choisie, les seuils par défaut (écrits en °C) sont convertis. Sans l'option, rien ne change.
@@ -135,7 +231,7 @@ ApplianceCardBase.prototype._compute = function () {
   const lgAir = lgAirOf(kind, c); // LG air conditioner drawing (lg-air.js)
   const lgTv = lgTvOf(kind, c); // LG television drawing (lg-tv.js)
   const lgCare = lgCareOf(kind, c); // LG air purifier, dehumidifier, stick vacuum (lg-care.js)
-  if (!usable && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
+  if (!usable && !(kind==="oven"&&categoryOvenModel(c)) && !(kind === "printer_3d" && main && String(main.state).toLowerCase() === "unknown" && egState(hass, c, m.progress))) { m.status = "unavailable"; if (kind === "printer_3d") p3Extra(hass, c, m); if (lgPic || lgKit || (kind === "ceiling_fan" && lgLaundry(c, LG_CARE[kind]))) { const st = main || hass.states[mainIds[0]]; m.sy = st && String(st.state).toLowerCase() === "unknown" ? "unknown" : "nolink"; if (m.sy === "unknown") m.wmText = tr(hass, "unknown"); } if (lgAir) this._lgAir(m, S); if (lgTv) this._lgTv(m); if (lgCare) this._lgCare(m, S); return m; }
   let base = null;
   const lgA = lgPic && main && main.attributes ? main.attributes : {}, lgRun = typeof lgA.run_state === "string";
   const word = !main ? "" : !lgPic ? String(main.state).toLowerCase()
@@ -194,9 +290,87 @@ ApplianceCardBase.prototype._compute = function () {
     else if (powered || (watts === null && base === "running")) m.status = "heating";
     else m.status = "ready";
   } else if (kind === "oven") {
-    if (["off", "idle", "standby", "unavailable", "finished"].includes(base)) m.status = base === "standby" ? "off" : base;
-    else if (m.tempVal != null && m.targetVal != null && m.tempVal < m.targetVal - 5) m.status = "preheating";
-    else m.status = "heating";
+    // Home Connect supplies an operation report, not proof of energised heating
+    // elements, fan speed, steam, microwave power or a specific cooking programme.
+    // Legacy power/manual-temperature configurations retain their existing state model.
+    const bosch=!categoryOvenLegacy(c)&&Object.hasOwn(ovCat_BOSCH_OVENS,c.model)&&c.view!=="side"&&Number(c.cavities)!==2;
+    const raw=String(main?.state??"unknown").toLowerCase(), doorRaw=String(m.door?.state??"").toLowerCase();
+    if(doorRaw==="open"&&domainOf(c.door)==="sensor") m.door={...m.door,state:"on"};
+    if(ovCat_samsungBespokeOven(c)){
+      const dual=ovCat_samsungBespokeOven(c).dual&&Number(c.cavities)!==1;
+      m.sovJob=ovCat_samsungOvenJob(main);m.sovJob2=dual?ovCat_samsungOvenJob(S(c.status_2)):null;
+      m.status=m.sovJob.status;m.dual=dual;m.active2=!!m.sovJob2?.active;
+      m.tempVal=ovCat_samsungOvenTemperature(m.temp);m.temp2=dual?ovCat_samsungOvenTemperature(S(c.temperature_2)):null;
+      if(m.tempVal===null)m.temp=null;
+      m.targetVal=ovCat_samsungOvenTemperature(m.target,true);m.target2=dual?ovCat_samsungOvenTemperature(S(c.target_temperature_2),true):null;
+      m.targetUnit=m.target?.attributes?.unit_of_measurement;
+      m.temp2Unit=S(c.temperature_2)?.attributes?.unit_of_measurement;
+      m.target2Unit=S(c.target_temperature_2)?.attributes?.unit_of_measurement;
+      m.remaining2=dual?parseRemaining(S(c.remaining_2)):null;
+      if(m.door && (domainOf(m.door.entity_id)!=="binary_sensor"||!["on","off"].includes(m.door.state)))m.door=null;
+      // Program/target/remaining may be displayed as supplied, never as active heat.
+      m.sw=null;
+    } else if(m.eluxOven){
+      m.status=m.eluxOven==="unknown"?"unavailable":m.eluxOven;if(m.status==="error")m.alerts.push("error");
+    } else if(c.model===ovCat_BOSCH_DOUBLE_MODEL){
+      // Home Connect's appliance operation is not a report for a particular cavity.
+      // Each optional separate cavity sensor must really identify that cavity. No
+      // inference from target temperature, wattage, program, other cavity or an
+      // appliance-wide power switch, and no inferred heating elements/steam.
+      m.boschDouble=true;m.boschReport=true;m.boschRaw=raw;
+      const ownStates={inactive:"off",off:"off",ready:"idle",idle:"idle",standby:"idle",delayedstart:"idle",run:"running",running:"running",pause:"paused",paused:"paused",finished:"finished",done:"finished",actionrequired:"attention",error:"error",fault:"error",aborting:"idle",on:"powered",heating:"heating",preheating:"preheating",cooking:"running"};
+      const cavityStates={run:"running",running:"running",heating:"running",preheating:"running",cooking:"running",pause:"paused",paused:"paused",finished:"finished",done:"finished",error:"error",fault:"error",actionrequired:"attention",off:"off",inactive:"off",ready:"idle",idle:"idle",standby:"idle",on:"powered",powered:"powered"};
+      const separate=(id,other)=>id&&id!==c.entity&&id!==other?S(id):null;
+      const a=separate(c.status_1,c.status_2),b=separate(c.status_2,c.status_1);
+      const state=(st,id)=>{const v=String(st?.state??"").trim().toLowerCase();return !id?"missing":!st?"unavailable":v==="unknown"?"unknown":Object.hasOwn(cavityStates,v)?cavityStates[v]:"unavailable";};
+      const ca=state(a,c.status_1),cb=state(b,c.status_2),reports=[ca,cb];
+      const swInvalid=!!c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase())),swOff=sw&&String(sw.state).toLowerCase()==="off";
+      const open=doorRaw==="open"||doorRaw==="on",locked=doorRaw==="locked";
+      const valid=reports.some(x=>!["missing","unknown","unavailable"].includes(x));
+      m.status=swInvalid?"unavailable":c.entity&&!Object.hasOwn(ownStates,raw)?"unavailable":swOff?"off":c.entity?ownStates[raw]:reports.includes("error")?"error":reports.includes("running")?"running":reports.includes("paused")?"paused":reports.includes("attention")?"attention":watts!=null&&watts>threshold||sw&&isOn(sw)?"powered":valid||open||locked||doorRaw==="closed"?"idle":watts!=null?"off":"unavailable";
+      if(m.status==="error")m.alerts.push("error");if(m.status==="attention")m.alerts.push("attention");
+      if(ovCat_badBoschSensor(m.temp))m.tempVal=null;if(ovCat_badBoschSensor(m.target))m.targetVal=null;
+      const secondaryAllowed=m.status!=="unavailable"&&m.status!=="off"&&m.status!=="error";
+      m.bdoSt1=secondaryAllowed?a:null;m.st2=secondaryAllowed?b:null;
+      const canAnimate=secondaryAllowed&&!open&&["running","heating","preheating","powered"].includes(m.status);
+      const present=(v)=>secondaryAllowed?v:v==="missing"?"missing":m.status==="off"&&v==="off"?"off":"unavailable";
+      m.bdoCavities=[{status:present(ca),motion:canAnimate&&ca==="running"},{status:present(cb),motion:canAnimate&&cb==="running"}];
+      // Primary operation is shown only as an appliance-level central symbol.
+      const overallRun=!!c.entity&&["running","heating","preheating"].includes(m.status);
+      m.boschCycle=overallRun&&!open;m.boschDoor=m.status!=="unavailable"&&open;m.boschLocked=m.status!=="unavailable"&&locked;
+      const p=S(c.progress),u=String(p?.attributes?.unit_of_measurement||"").trim(),v=ovCat_boschDecimal(p?.state);
+      m.progress=overallRun&&u==="%"&&v!==null&&v>=0&&v<=100?v:null;
+      if(!overallRun){m.remaining=null;m.program=null;}
+      if(!secondaryAllowed||ovCat_badBoschSensor(S(c.temperature_2))||c.temperature_2===c.temperature)m.temp2=null;
+      if(!secondaryAllowed||ovCat_badBoschSensor(S(c.target_temperature_2))||c.target_temperature_2===c.target_temperature)m.target2=null;
+      if(!secondaryAllowed||cb!=="running"||c.remaining_2===c.remaining)m.remaining2=null;
+      if(m.status==="unavailable"){m.tempVal=null;m.targetVal=null;}
+    }else if(bosch){
+      if(ovCat_badBoschSensor(m.temp))m.tempVal=null;if(ovCat_badBoschSensor(m.target))m.targetVal=null;
+      m.boschReport=true;
+      const states={inactive:"off",off:"off",ready:"idle",idle:"idle",delayedstart:"idle",run:"running",running:"running",pause:"paused",paused:"paused",finished:"finished",actionrequired:"attention",error:"error",aborting:"idle",on:"powered",heating:"heating",preheating:"preheating"};
+      m.status=Object.hasOwn(states,raw)?states[raw]:"unavailable";
+      m.boschRaw=raw;
+      if(m.status==="error")m.alerts.push("error");
+      if(m.status==="attention")m.alerts.push("attention");
+      if(m.status==="unavailable") {m.tempVal=null;m.targetVal=null;m.remaining=null;m.progress=null;m.program=null;}
+      // Explicit power switch overrides when actually off; cannot run on stale data.
+      if(sw&&String(sw.state).toLowerCase()==="off"&&m.status!=="unavailable")m.status="off";
+      if(c.switch&&(!sw||BAD.includes(String(sw.state).toLowerCase()))) m.status="unavailable";
+      const p=S(c.progress), unit=String(p?.attributes?.unit_of_measurement||"").trim(), val=ovCat_boschDecimal(p?.state);
+      m.progress=m.status==="running"&&p&&!BAD.includes(String(p.state).toLowerCase())&&String(p.state).trim()&&unit==="%"&&val!==null&&val>=0&&val<=100?val:null;
+      if(!["running","heating","preheating"].includes(m.status)) {m.remaining=null;m.program=null;}
+      if(m.status==="unavailable") {m.tempVal=null;m.targetVal=null;}
+      m.boschCycle=m.status==="running"&&doorRaw!=="open"&&doorRaw!=="on";
+    } else {
+      if (["off", "idle", "standby", "unavailable", "finished"].includes(base)) m.status = base === "standby" ? "off" : base;
+      else if (m.tempVal != null && m.targetVal != null && m.tempVal < m.targetVal - 5) m.status = "preheating";
+      else m.status = "heating";
+    }
+    if(!m.boschDouble){
+      m.boschDoor=bosch&&m.status!=="unavailable"&&(doorRaw==="open"||doorRaw==="on");
+      m.boschLocked=bosch&&m.status!=="unavailable"&&doorRaw==="locked";
+    }
   } else if (kind === "pellet_stove") {
     const raw = main ? `${main.state} ${main.attributes.hvac_action || ""} ${main.attributes.status || ""}`.toLowerCase() : "";
     const ign = c.ignition_threshold ?? 250;

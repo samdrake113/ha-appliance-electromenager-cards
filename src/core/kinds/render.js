@@ -7,7 +7,7 @@ ApplianceCardBase.prototype._render = function (m) {
   // unload_entity (#967) : interrupteur « linge à étendre / vaisselle à ranger » allumé en fin de cycle → badge rouge et contour rouge,
   // un appui sur la carte l'éteint (voir base.js) ; unload_label remplace le texte. Compte comme une alerte pour hide_when_inactive.
   const unload = ["washer", "dryer", "washer_dryer", "dishwasher"].includes(kind) && !!c.unload_entity && isOn(hass.states[c.unload_entity]);
-  const hideWouldApply = this._applyHide(active || !!(m.oven2 && m.oven2.on), m.alerts.length > 0 || unload || (!!m.bk && ["paused", "bk_out", "bk_wait", "ready"].includes(m.status)));
+  const hideWouldApply = this._applyHide(active || !!m.sovJob2?.active || !!(m.oven2 && m.oven2.on), m.alerts.length > 0 || unload || (!!m.bk && ["paused", "bk_out", "bk_wait", "ready"].includes(m.status)));
   this._fit(active);
   // imprimantes 3D dessinées avec le repère « ? » : « unknown » (état annoncé par l'intégration) se distingue de « unavailable »
   const unknown = kind === "printer_3d" && m.status === "unavailable" && !!m.main && String(m.main.state).toLowerCase() === "unknown" && !!this.shadowRoot.querySelector(".pd-unk");
@@ -16,6 +16,9 @@ ApplianceCardBase.prototype._render = function (m) {
   const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
     "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
+    kind==="oven"&&categoryOvenModel(c)?"ovcat-native":"", m.boschReport ? "bo-reported" : "", m.boschCycle ? "bo-running" : "", m.boschDoor ? "bo-open" : "", m.boschLocked ? "bo-locked" : "",
+    m.siemensReport ? "so-reported" : "", m.siemensCycle ? "so-running" : "", m.siemensDoor ? "so-open" : "", m.siemensLocked ? "so-locked" : "",
+    m.sovJob2?.active&&m.status==="unavailable"?"sov-partial":"",m.wp ? `wp-${m.wp.cue} wp-door-${m.wp.door}`:"",
     active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.halted ? "halted" : m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
@@ -150,6 +153,22 @@ ApplianceCardBase.prototype._render = function (m) {
       const g = sr.querySelector(`.af-b${n}`), x = m.bk && m.bk[n - 1], l = g && g.querySelector(".cs-lcd"); if (!g) return;
       const cls = x ? basketClass(x.st) : ""; ["on", "done", "out", "hold"].forEach((k) => g.classList.toggle(k, k === cls));
       if (l) l.textContent = m.bk ? (x && !["idle", "off", "unavailable"].includes(x.st) ? this._lcdText({ ...m, status: x.st, remaining: x.rem, tempVal: x.temp }) : "--:--") : n === 1 && !["off", "idle"].includes(m.status) ? this._lcdText(m) : "--:--";
+    });
+  }
+  if(m.boschDouble){
+    const label={running:"RUN",paused:"PAUS",finished:"DONE",error:"ERR",attention:"!",off:"OFF",idle:"RDY",powered:"ON",unknown:"—",unavailable:"—",missing:""};
+    (m.bdoCavities||[]).forEach((r,i)=>{const g=sr.querySelector(`.bdo-cavity-${i+1}`);if(!g)return;g.dataset.state=r.status;g.dataset.motion=String(r.motion);g.querySelector(".bdo-cavity-label").textContent=label[r.status]??"—";});
+  }
+  const elux = sr.querySelector(".elux-oven");
+  if (elux) {
+    elux.dataset.operation = m.eluxOven || "unavailable";
+    elux.dataset.door = m.eluxDoor === true ? "open" : "not-reported-open";
+  }
+  const honOv=sr.querySelector(".hon-oven");if(honOv)honOv.dataset.operation=m.honOven;
+  if(m.sovJob){
+    [m.sovJob,m.sovJob2].forEach((j,i)=>{
+      const g=this.shadowRoot.querySelector(".sov-job-"+(i+1));if(!g||!j)return;
+      g.setAttribute("data-job",j.status);g.setAttribute("aria-label",j.job);g.querySelector(".sov-text").textContent=j.status==="unavailable"?"—":j.job.replaceAll("_"," ").toUpperCase().slice(0,18);
     });
   }
   const lcd2o = sr.querySelector(".ovl2");
@@ -356,6 +375,14 @@ ApplianceCardBase.prototype._render = function (m) {
   // name + status
   const name = c.name || tr(hass, kind === "monitor" && mnCount(c) > 1 ? "monitors" : kind === "desktop_pc" && pcStyle(c) === "tower" ? "pc_tower" : kind === "switch2" && isSwitch1(c) ? (isSwitchOled(c) ? "switch_oled" : "switch1") : kind === "ps5" && isPs4(c) ? "ps4" : kind === "xbox_one" && xsModel(c) ? (isSeriesX(c) ? "xbox_series_x" : "xbox_series_s") : kind);
   let statusTxt = m.phase ? tr(hass, `ph_${m.phase}`) : tr(hass, m.status);
+  if(m.boschReport&&m.main&&((m.status==="idle"&&["delayedstart","aborting"].includes(m.boschRaw))||(m.status==="unavailable"&&m.boschRaw==="unknown")||(m.status==="attention"&&m.boschRaw==="actionrequired")))statusTxt=stateText(hass,m.main);
+  if(m.siemensReport){
+    if(m.status==='unavailable'&&m.siemensUnknown)statusTxt=tr(hass,'unknown');
+    else if(m.main&&m.status==='idle'&&['delayedstart','aborting'].includes(m.siemensRaw))statusTxt=stateText(hass,m.main);
+  }
+  if(m.honOven)statusTxt=m.honOven==="on"?"ON":m.honOven==="unknown"?tr(hass,"unknown"):statusTxt;
+  if(m.eluxOven==="unknown")statusTxt=tr(hass,"unknown");
+  if(m.wp?.text)statusTxt=m.wp.text;
   if (kind === "monitor" && m.status === "screen_on") statusTxt = tr(hass, mnCount(c) > 1 ? "monitors_on" : "monitor_on");
   if (m.main && ["sensor", "input_select", "select"].includes(domainOf(c.entity)) &&
       active && !["fridge", "water_heater", "printer_3d", "pool_pump", "wet_vacuum", "kettle"].includes(kind) && !(kind === "printer" && /^brother|mfc.?j5955|^epson|ecotank|et.?285|^hp|^320[12]/i.test(String(c.model || "")))) {
@@ -464,7 +491,7 @@ ApplianceCardBase.prototype._render = function (m) {
       ${under}`;
   }
 
-  const swId = c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
+  const swId = kind==="oven"&&categoryOvenModel(c)?null:c.switch || (kind === "dehumidifier" && domainOf(c.entity) === "humidifier" ? c.entity : null)
     || (kind === "garland" && domainOf(c.entity) === "light" ? c.entity : null);
   this._sw = null;
   // multiprise sans switch global : le bouton marche / arrêt pilote toutes les prises (une allumée → tout couper, sinon tout allumer)
@@ -516,7 +543,7 @@ ApplianceCardBase.prototype._render = function (m) {
   else if (m.eg && ["paused", "attention"].includes(m.status)) pct = m.progress; // Elegoo: a print that waits keeps its bar, in a calm colour (printer-3d.css)
   else if (["tool_charger", "phone_charger", "wet_vacuum"].includes(kind) && m.status === "charging" && m.batt != null && !m.care) pct = m.batt; // LG stick vacuums: the number and the ring of the display
   else if (kind === "kettle" && m.status === "boiling" && m.tempVal != null) pct = ((toDegC(m.tempVal, m.tempUnit) - 15) / 85) * 100; // de 15 à 100 °C
-  else if ((kind === "oven" && m.status === "preheating") || (kind === "water_heater" && m.status !== "off")) {
+  else if ((kind === "oven" && !categoryOvenModel(c) && m.status === "preheating") || (kind === "water_heater" && m.status !== "off")) {
     if (m.tempVal != null && m.targetVal) {
       // départ à 10 / 20 °C : température et consigne ramenées en °C (capteur en °F)
       const floor = kind === "water_heater" ? 10 : 20;
@@ -1016,11 +1043,31 @@ ApplianceCardBase.prototype._render = function (m) {
     const td = ["oven", "air_fryer", "cookeo"].includes(kind) ? 0 : 1;
     // show_temperature / show_target : masquer la température de la pièce et la consigne (clim : icône seule)
     if (m.tempVal != null && c.show_temperature !== false) tile("mdi:thermometer", `${fmtNum(hass, m.tempVal, td, 0, tEntity)} ${m.tempUnit}`, lb("temperature"), tEntity);
-    if (kind === "water_heater" && m.outletVal != null && c.show_outlet_temperature !== false) tile("mdi:water-thermometer-outline", `${fmtNum(hass, m.outletVal, td, 0, c.outlet_temperature)} ${hass.states[c.outlet_temperature]?.attributes?.unit_of_measurement || m.tempUnit}`, lb("outlet_temp"), c.outlet_temperature);
-    if (m.targetVal != null && c.show_target !== false) tile("mdi:target", `${fmtNum(hass, m.targetVal, td, 0, c.target_temperature || tEntity)} ${m.tempUnit}`, lb("target"), c.target_temperature || tEntity);
+    if (ovCat_gagModel(kind,c)) for (const k of ovCat_gagFields(kind)) {
+    if (!c[k]) continue;
+    const st = hass.states[c[k]], raw = String(st?.state ?? "").trim(), unit = st?.attributes?.unit_of_measurement;
+    const n = /^-?\d+(?:\.\d+)?$/.test(raw) ? Number(raw) : NaN;
+    let v = "--";
+    if (k === "gaggenau_connectivity") {
+      if (raw === "on") v = tr(hass,"gg_connected");
+      else if (raw === "off") v = tr(hass,"gg_disconnected");
+    } else if (m.status !== "unavailable") {
+      if (k === "gaggenau_local_control" && ["on","off"].includes(raw)) v = tr(hass,raw === "on" ? "gg_local_control" : "gg_no_local_control");
+      if (k === "gaggenau_door" && ["open","closed","locked"].includes(raw)) v = stateText(hass,st);
+      if (k === "gaggenau_progress" && m.status === "running" && unit === "%" && n >= 0 && n <= 100) v = `${fmtNum(hass,n,1)} %`;
+      if (k === "gaggenau_finish_time" && m.status === "running" && /^\d{4}-\d{2}-\d{2}T/.test(raw) && Number.isFinite(Date.parse(raw))) v = fmtClock(hass,new Date(raw));
+      if (["gaggenau_temperature","gaggenau_target"].includes(k) && Number.isFinite(n) && ["°C","°F"].includes(unit)) v = `${fmtNum(hass,n,1)} ${unit}`;
+    }
+    const icon = ({gaggenau_connectivity:"mdi:wifi",gaggenau_local_control:"mdi:gesture-tap",gaggenau_door:"mdi:door",gaggenau_progress:"mdi:chart-donut",gaggenau_finish_time:"mdi:clock-outline"})[k] || "mdi:thermometer";
+    // No click-through to writable number target; no tile is a control.
+    tile(icon,v,lb(k),k === "gaggenau_target" ? null : c[k],k === "gaggenau_connectivity" && raw === "off" ? "warn" : "");
+  }
+  if (kind === "water_heater" && m.outletVal != null && c.show_outlet_temperature !== false) tile("mdi:water-thermometer-outline", `${fmtNum(hass, m.outletVal, td, 0, c.outlet_temperature)} ${hass.states[c.outlet_temperature]?.attributes?.unit_of_measurement || m.tempUnit}`, lb("outlet_temp"), c.outlet_temperature);
+    if (m.targetVal != null && c.show_target !== false) tile("mdi:target", `${fmtNum(hass, m.targetVal, td, 0, c.target_temperature || tEntity)} ${m.targetUnit||m.tempUnit}`, lb("target"), c.target_temperature || tEntity);
     if (m.dual) {
-      if (m.temp2 != null) tile("mdi:thermometer", `${fmtNum(hass, m.temp2, 0, 0, c.temperature_2)} ${m.tempUnit}`, lb("temperature_2"), c.temperature_2);
-      if (m.target2 != null && m.target2 > 0) tile("mdi:target", `${fmtNum(hass, m.target2, 0, 0, c.target_temperature_2)} ${m.tempUnit}`, lb("target_2"), c.target_temperature_2);
+      if(m.boschDouble&&m.bdoSt1)tile("mdi:stove",stateText(hass,m.bdoSt1),lb("cavity_1"),c.status_1);
+      if (m.temp2 != null) tile("mdi:thermometer", `${fmtNum(hass, m.temp2, 0, 0, c.temperature_2)} ${m.temp2Unit||m.tempUnit}`, lb("temperature_2"), c.temperature_2);
+      if (m.target2 != null && m.target2 > 0) tile("mdi:target", `${fmtNum(hass, m.target2, 0, 0, c.target_temperature_2)} ${m.target2Unit||m.tempUnit}`, lb("target_2"), c.target_temperature_2);
       if (m.remaining2 != null && m.remaining2 > 0) tile("mdi:timer-sand", fmtDuration(m.remaining2), lb("remaining_2"), c.remaining_2);
       if (m.st2) tile("mdi:stove", stateText(hass, m.st2), lb("cavity_2"), c.status_2);
     }

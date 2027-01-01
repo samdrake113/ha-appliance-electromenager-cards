@@ -55,7 +55,7 @@ const DV_KINDS = {
   projector_screen: DV_COVER, projector_lift: DV_COVER, garland: DV_LIGHT,
   smart_plug: { entity: "$relay" }, power_strip: { power: "sensor@power:total_power;sensor@power+one", energy: "sensor@energy:total_energy;sensor@energy+one" },
   air_compressor: { pressure: "sensor@pressure" },
-  oven: { ...DV_COOK, entity: DV_COOK.entity + ";sensor:oven_state_upper|oven_upper_state;sensor:current_state~upper",
+  oven: { ...DV_COOK, online:"home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity",door:DV_COOK.door+";sensor:door_state",progress:"sensor:program_progress|oven_progress",remaining:DV_COOK.remaining+";sensor:finish_time", entity: DV_COOK.entity + ";sensor:oven_state_upper|oven_upper_state;sensor:current_state~upper",
     temperature: "sensor:oven_current_cavity_temperature|oven_current_temperature|upperoven_display_temperature|oven_current_temperature_upper|oven_upper_current_temperature;sensor@temperature:temperature!target|core|probe|food|set",
     target_temperature: "number:setpoint_temperature|oven_target_temperature|target_temperature!core;sensor:oven_setpoint|target_temperature!core|day|night;number/sensor:oven_target_temperature_upper|oven_upper_target_temperature;number:target_temperature~upper",
     program: DV_COOK.program + ";select:oven_cook_mode_upper;select:cook_mode~upper",
@@ -171,9 +171,22 @@ const deviceFill = (rules, cfg, hass) => {
   }
   return { cfg: out, reg, dev: hass.devices, miss: all.concat(kids).map((e) => e.entity_id).filter((i) => !S[i]) };
 };
-const deviceRules = (kind) => {
+const deviceRules = (kind,c) => {
   const own = DV_KINDS[kind] || {};
-  return { ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
+  const rules={ ...Object.fromEntries(DEF[kind].fields.filter((f) => DV_COMMON[f]).map((f) => [f, DV_COMMON[f]])), ...own };
+  if(kind!=="oven")return rules;
+  if(ovCat_samsungBespokeOven(c))return ovCat_samsungBespokeRules(c,rules);
+  if(categoryOvenModel(c)){
+    const safe={...rules,switch:""};
+    if(Object.hasOwn(ovCat_BOSCH_OVENS,c.model)||c.model===ovCat_BOSCH_DOUBLE_MODEL||Object.hasOwn(ovCat_SIEMENS_OVENS,c.model)){
+      safe.online="home_connect.binary_sensor@connectivity;home_connect.binary_sensor:connected|connectivity";safe.door=DV_COOK.door+";sensor:door_state";safe.progress="sensor:program_progress|oven_progress";
+      if(c.model===ovCat_BOSCH_DOUBLE_MODEL)safe.status_1="sensor:oven_state_upper|oven_upper_state;sensor:current_state~upper";
+      return safe;
+    }
+    // Exact manual bindings for other OEM integrations.
+    return {};
+  }
+  return rules;
 };
 // registry changed, or an entity of the device that had no state has one now
 const deviceStale = (r, hass) => !!r && !!hass && ((r.wait && !!hass.entities) || (!!r.reg && (r.reg !== hass.entities || r.dev !== hass.devices || r.miss.some((i) => hass.states[i]))));
