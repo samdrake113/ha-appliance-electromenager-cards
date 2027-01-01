@@ -12,4 +12,8 @@ Existing coffee-maker card with `style` from the table, actual operation-state `
 
 This is the current UK **built-in subcategory only**, not the full UK countertop or historical/global Siemens range. Countertop models await individual source and entity reconciliation.
 
-Source-only candidate: actual browser fallback/regression and animated GIF gallery still required before release. No live Home Assistant or physical device check.
+Actual browser testing uses simulated Home Assistant reports, not a paired physical unit. The official CT918L1D0 product page itself links the B0-named shared manufacturer front asset above; this is not a guess based on its filename.
+
+## Actual built-card demonstrations
+
+[Normal state gallery](../roadmap-siemens-coffee-normal.gif) · [Compact state gallery](../roadmap-siemens-coffee-compact.gif) · [Continuous cycle indicator sampled at 25 fps](../roadmap-siemens-coffee-motion.gif). The first two galleries step through separately reported states, including offline and reduced motion. The last shows the actual runtime symbolic activity cue, sampled at uniform 40 ms animation times, not physical dispensing. The power in these simulated scenes is illustrative, not normal consumption evidence.
