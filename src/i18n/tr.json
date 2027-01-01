@@ -2863,6 +2863,8 @@
     "leaf_right": "Sağ"
   },
   "motion_sensor": {
+    "presence_detected": "Varlık",
+    "presence_clear": "Varlık algılanmadı",
     "name": "Hareket sensörü",
     "model_room": "Oda sahnesi (varsayılan)",
     "model_aqara": "Ayaklı sensör (Aqara tipi)",

@@ -2863,6 +2863,8 @@
     "leaf_right": "Derecha"
   },
   "motion_sensor": {
+    "presence_detected": "Presencia",
+    "presence_clear": "Sin presencia",
     "name": "Sensor de movimiento",
     "model_room": "Escena de habitación (por defecto)",
     "model_aqara": "Sensor con soporte (tipo Aqara)",

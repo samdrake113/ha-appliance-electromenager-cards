@@ -2863,6 +2863,8 @@
     "leaf_right": "Droit"
   },
   "motion_sensor": {
+    "presence_detected": "Présence",
+    "presence_clear": "Aucune présence",
     "name": "Détecteur de mouvement",
     "model_room": "Scène de pièce (défaut)",
     "model_aqara": "Détecteur sur pied (type Aqara)",

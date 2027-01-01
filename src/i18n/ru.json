@@ -2789,6 +2789,8 @@
     "leaf_right": "Правая"
   },
   "motion_sensor": {
+    "presence_detected": "Присутствие",
+    "presence_clear": "Нет присутствия",
     "name": "Датчик движения",
     "model_room": "Сцена комнаты (по умолчанию)",
     "model_aqara": "Датчик на подставке (типа Aqara)",

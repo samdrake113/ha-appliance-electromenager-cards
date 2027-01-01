@@ -3908,6 +3908,8 @@
     "leaf_right": "Jobb"
   },
   "motion_sensor": {
+    "presence_detected": "Jelenlét",
+    "presence_clear": "Nincs jelenlét",
     "name": "Mozgásérzékelő",
     "model_room": "Szobajelenet (alapértelmezett)",
     "model_aqara": "Álló érzékelő (Aqara típus)",

@@ -2863,6 +2863,8 @@
     "leaf_right": "Десно"
   },
   "motion_sensor": {
+    "presence_detected": "Присуство",
+    "presence_clear": "Нема присуства",
     "name": "Сензор покрета",
     "model_room": "Сцена просторије (подразумевано)",
     "model_aqara": "Сензор на постољу (тип Aqara)",

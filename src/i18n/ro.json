@@ -3825,6 +3825,8 @@
     "leaf_right": "Dreapta"
   },
   "motion_sensor": {
+    "presence_detected": "Prezență",
+    "presence_clear": "Fără prezență",
     "name": "Senzor de mișcare",
     "model_room": "Scenă cameră (implicit)",
     "model_aqara": "Senzor pe suport (tip Aqara)",

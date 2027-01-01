@@ -4655,6 +4655,8 @@
     "leaf_right": "Rechts"
   },
   "motion_sensor": {
+    "presence_detected": "Anwesenheit",
+    "presence_clear": "Keine Anwesenheit",
     "name": "Bewegungsmelder",
     "model_room": "Raumszene (Standard)",
     "model_aqara": "Standmelder (Typ Aqara)",

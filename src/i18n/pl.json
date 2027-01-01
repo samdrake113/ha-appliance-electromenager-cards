@@ -3802,6 +3802,8 @@
     "leaf_right": "Prawe"
   },
   "motion_sensor": {
+    "presence_detected": "Obecność",
+    "presence_clear": "Brak obecności",
     "name": "Czujnik ruchu",
     "model_room": "Scena pokoju (domyślnie)",
     "model_aqara": "Czujnik stojący (typ Aqara)",

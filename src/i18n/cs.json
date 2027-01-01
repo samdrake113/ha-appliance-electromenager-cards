@@ -3714,6 +3714,8 @@
     "leaf_right": "Pravé"
   },
   "motion_sensor": {
+    "presence_detected": "Přítomnost",
+    "presence_clear": "Bez přítomnosti",
     "name": "Senzor pohybu",
     "model_room": "Scéna místnosti (výchozí)",
     "model_aqara": "Stojící senzor (typ Aqara)",

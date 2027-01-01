@@ -4023,6 +4023,8 @@
     "leaf_right": "Højre"
   },
   "motion_sensor": {
+    "presence_detected": "Tilstedeværelse",
+    "presence_clear": "Ingen tilstedeværelse",
     "name": "Bevægelsessensor",
     "model_room": "Rumscene (standard)",
     "model_aqara": "Stående sensor (Aqara-type)",

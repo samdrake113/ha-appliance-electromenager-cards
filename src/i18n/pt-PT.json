@@ -2835,6 +2835,8 @@
     "leaf_right": "Direita"
   },
   "motion_sensor": {
+    "presence_detected": "Presença",
+    "presence_clear": "Sem presença",
     "name": "Sensor de movimento",
     "model_room": "Cena de divisão (predefinição)",
     "model_aqara": "Sensor com suporte (tipo Aqara)",

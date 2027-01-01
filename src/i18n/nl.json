@@ -4077,6 +4077,8 @@
     "leaf_right": "Rechts"
   },
   "motion_sensor": {
+    "presence_detected": "Aanwezigheid",
+    "presence_clear": "Geen aanwezigheid",
     "name": "Bewegingssensor",
     "model_room": "Kamerscène (standaard)",
     "model_aqara": "Staande sensor (Aqara-type)",

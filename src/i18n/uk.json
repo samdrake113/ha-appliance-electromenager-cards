@@ -2789,6 +2789,8 @@
     "leaf_right": "Права"
   },
   "motion_sensor": {
+    "presence_detected": "Присутність",
+    "presence_clear": "Присутності немає",
     "name": "Датчик руху",
     "model_room": "Кімната (типово)",
     "model_aqara": "Датчик на підставці (типу Aqara)",

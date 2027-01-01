@@ -2863,6 +2863,8 @@
     "leaf_right": "Right"
   },
   "motion_sensor": {
+    "presence_detected": "Presence",
+    "presence_clear": "No presence",
     "name": "Motion sensor",
     "model_room": "Room scene (default)",
     "model_aqara": "Stand sensor (Aqara type)",

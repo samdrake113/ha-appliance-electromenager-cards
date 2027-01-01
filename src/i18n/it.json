@@ -4049,6 +4049,8 @@
     "leaf_right": "Destra"
   },
   "motion_sensor": {
+    "presence_detected": "Presenza",
+    "presence_clear": "Nessuna presenza",
     "name": "Sensore di movimento",
     "model_room": "Scena stanza (predefinito)",
     "model_aqara": "Sensore da appoggio (tipo Aqara)",

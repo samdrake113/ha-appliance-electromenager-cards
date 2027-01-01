@@ -2863,6 +2863,8 @@
     "leaf_right": "Höger"
   },
   "motion_sensor": {
+    "presence_detected": "Närvaro",
+    "presence_clear": "Ingen närvaro",
     "name": "Rörelsesensor",
     "model_room": "Rumsscen (standard)",
     "model_aqara": "Stående sensor (Aqara-typ)",
