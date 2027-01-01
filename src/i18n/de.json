@@ -5727,5 +5727,21 @@
     "p_more": "Nicht aufgeführt: {n}. Sie sind per Kabel verbunden oder haben keinen aktivierten Tracker in Home Assistant. Tracker lassen sich auf der Seite der UniFi-Integration aktivieren.",
     "p_off": "In Home Assistant deaktiviert",
     "p_anon": "Unbenanntes Gerät"
+  },
+  "victron": {
+    "firmware": "Firmware",
+    "heartbeat": "GX Heartbeat",
+    "state": "Zustand",
+    "ac_input": "AC Eingang · Leistung",
+    "ac_output": "AC Ausgang · Leistung",
+    "dc_power": "DC · Leistung",
+    "dc_voltage": "DC · Spannung",
+    "dc_current": "DC · Strom",
+    "pv_power": "PV · Leistung",
+    "pv_voltage": "PV · Spannung",
+    "yield": "PV · Energie · Heute",
+    "soc": "Ladezustand",
+    "unavailable": "Nicht verfügbar",
+    "unknown": "Unbekannt"
   }
 }

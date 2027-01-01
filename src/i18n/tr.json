@@ -5727,5 +5727,21 @@
     "p_more": "Listelenmeyen: {n}. Kabloyla bağlılar ya da Home Assistant’ta etkin bir izleyicileri yok. İzleyiciler UniFi entegrasyonunun sayfasında etkinleştirilebilir.",
     "p_off": "Home Assistant’ta devre dışı",
     "p_anon": "Adsız cihaz"
+  },
+  "victron": {
+    "firmware": "Donanım yazılımı",
+    "heartbeat": "GX yaşam sinyali",
+    "state": "Durum",
+    "ac_input": "AC Giriş · Güç",
+    "ac_output": "AC Çıkış · Güç",
+    "dc_power": "DC · Güç",
+    "dc_voltage": "DC · Gerilim",
+    "dc_current": "DC · Akım",
+    "pv_power": "PV · Güç",
+    "pv_voltage": "PV · Gerilim",
+    "yield": "PV · Enerji · Bugün",
+    "soc": "Şarj durumu (SoC)",
+    "unavailable": "Kullanılamıyor",
+    "unknown": "Bilinmiyor"
   }
 }

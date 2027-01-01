@@ -5727,5 +5727,21 @@
     "p_more": "Not listed: {n}. They are connected by cable, or have no enabled tracker in Home Assistant. Trackers can be enabled on the page of the UniFi integration.",
     "p_off": "Disabled in Home Assistant",
     "p_anon": "Unnamed device"
+  },
+  "victron": {
+    "firmware": "Firmware",
+    "heartbeat": "GX heartbeat",
+    "state": "State",
+    "ac_input": "AC Input · Power",
+    "ac_output": "AC Output · Power",
+    "dc_power": "DC · Power",
+    "dc_voltage": "DC · Voltage",
+    "dc_current": "DC · Current",
+    "pv_power": "PV · Power",
+    "pv_voltage": "PV · Voltage",
+    "yield": "PV · Energy · Today",
+    "soc": "State of charge",
+    "unavailable": "Unavailable",
+    "unknown": "Unknown"
   }
 }

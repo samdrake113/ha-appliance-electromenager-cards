@@ -5727,5 +5727,21 @@
     "p_more": "Poza listą: {n}. Są połączone kablem albo nie mają włączonego trackera w Home Assistant. Trackery można włączyć na stronie integracji UniFi.",
     "p_off": "Wyłączone w Home Assistant",
     "p_anon": "Urządzenie bez nazwy"
+  },
+  "victron": {
+    "firmware": "Oprogramowanie",
+    "heartbeat": "Sygnał GX",
+    "state": "Stan",
+    "ac_input": "AC Wejście · Moc",
+    "ac_output": "AC Wyjście · Moc",
+    "dc_power": "DC · Moc",
+    "dc_voltage": "DC · Napięcie",
+    "dc_current": "DC · Prąd",
+    "pv_power": "PV · Moc",
+    "pv_voltage": "PV · Napięcie",
+    "yield": "PV · Energia · Dzisiaj",
+    "soc": "Stan naładowania",
+    "unavailable": "Niedostępny",
+    "unknown": "Nieznany"
   }
 }

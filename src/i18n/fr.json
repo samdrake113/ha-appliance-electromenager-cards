@@ -5727,5 +5727,21 @@
     "p_more": "Non affichés : {n}. Ils sont connectés par câble, ou n’ont pas de traqueur activé dans Home Assistant. Les traqueurs s’activent sur la page de l’intégration UniFi.",
     "p_off": "Désactivé dans Home Assistant",
     "p_anon": "Appareil sans nom"
+  },
+  "victron": {
+    "firmware": "Firmware",
+    "heartbeat": "Battement GX",
+    "state": "État",
+    "ac_input": "AC Entrée · Puissance",
+    "ac_output": "AC Sortie · Puissance",
+    "dc_power": "DC · Puissance",
+    "dc_voltage": "DC · Tension",
+    "dc_current": "DC · Courant",
+    "pv_power": "PV · Puissance",
+    "pv_voltage": "PV · Tension",
+    "yield": "PV · Énergie · Aujourd'hui",
+    "soc": "Niveau de charge",
+    "unavailable": "Indisponible",
+    "unknown": "Inconnu"
   }
 }

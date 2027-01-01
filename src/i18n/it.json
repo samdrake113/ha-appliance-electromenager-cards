@@ -5727,5 +5727,21 @@
     "p_more": "Non elencati: {n}. Sono connessi via cavo o non hanno un tracker abilitato in Home Assistant. I tracker si abilitano nella pagina dell’integrazione UniFi.",
     "p_off": "Disabilitato in Home Assistant",
     "p_anon": "Dispositivo senza nome"
+  },
+  "victron": {
+    "firmware": "Firmware",
+    "heartbeat": "Heartbeat GX",
+    "state": "Stato",
+    "ac_input": "AC Ingresso · Potenza",
+    "ac_output": "AC Uscita · Potenza",
+    "dc_power": "DC · Potenza",
+    "dc_voltage": "DC · Tensione",
+    "dc_current": "DC · Corrente",
+    "pv_power": "PV · Potenza",
+    "pv_voltage": "PV · Tensione",
+    "yield": "PV · Energia · Oggi",
+    "soc": "Stato di carica",
+    "unavailable": "Non disponibile",
+    "unknown": "Sconosciuto"
   }
 }

@@ -5727,5 +5727,21 @@
     "p_more": "Mimo seznam: {n}. Jsou připojena kabelem, nebo nemají v Home Assistantu povolený sledovač. Sledovače lze povolit na stránce integrace UniFi.",
     "p_off": "Zakázáno v Home Assistantu",
     "p_anon": "Nepojmenované zařízení"
+  },
+  "victron": {
+    "firmware": "Firmware",
+    "heartbeat": "GX heartbeat",
+    "state": "Stav",
+    "ac_input": "AC Vstup · Výkon",
+    "ac_output": "AC Výstup · Výkon",
+    "dc_power": "DC · Výkon",
+    "dc_voltage": "DC · Napětí",
+    "dc_current": "DC · Proud",
+    "pv_power": "PV · Výkon",
+    "pv_voltage": "PV · Napětí",
+    "yield": "PV · Energie · Dnes",
+    "soc": "Stav nabití",
+    "unavailable": "Nedostupné",
+    "unknown": "Neznámé"
   }
 }

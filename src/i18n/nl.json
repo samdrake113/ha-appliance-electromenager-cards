@@ -5727,5 +5727,21 @@
     "p_more": "Niet in de lijst: {n}. Ze zijn met een kabel verbonden of hebben geen ingeschakelde tracker in Home Assistant. Trackers schakel je in op de pagina van de UniFi-integratie.",
     "p_off": "Uitgeschakeld in Home Assistant",
     "p_anon": "Naamloos apparaat"
+  },
+  "victron": {
+    "firmware": "Firmware",
+    "heartbeat": "GX-heartbeat",
+    "state": "Status",
+    "ac_input": "AC Ingang · Vermogen",
+    "ac_output": "AC Uitgang · Vermogen",
+    "dc_power": "DC · Vermogen",
+    "dc_voltage": "DC · Spanning",
+    "dc_current": "DC · Stroom",
+    "pv_power": "PV · Vermogen",
+    "pv_voltage": "PV · Spanning",
+    "yield": "PV · Energie · Vandaag",
+    "soc": "Laadtoestand",
+    "unavailable": "Niet beschikbaar",
+    "unknown": "Onbekend"
   }
 }

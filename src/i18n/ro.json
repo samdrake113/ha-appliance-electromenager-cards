@@ -5727,5 +5727,21 @@
     "p_more": "Neafișate: {n}. Sunt conectate prin cablu sau nu au un tracker activat în Home Assistant. Trackerele se activează pe pagina integrării UniFi.",
     "p_off": "Dezactivat în Home Assistant",
     "p_anon": "Dispozitiv fără nume"
+  },
+  "victron": {
+    "firmware": "Firmware",
+    "heartbeat": "Semnal GX",
+    "state": "Stare",
+    "ac_input": "AC Intrare · Putere",
+    "ac_output": "AC Ieșire · Putere",
+    "dc_power": "DC · Putere",
+    "dc_voltage": "DC · Tensiune",
+    "dc_current": "DC · Curent",
+    "pv_power": "PV · Putere",
+    "pv_voltage": "PV · Tensiune",
+    "yield": "PV · Energie · Azi",
+    "soc": "Nivel de încărcare",
+    "unavailable": "Indisponibil",
+    "unknown": "Necunoscut"
   }
 }

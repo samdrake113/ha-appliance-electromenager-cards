@@ -13,6 +13,7 @@
   if (customElements.get(TAG)) return;
 
   const T = /*@i18n solar_house*/{};
+  /*@part victron*/
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   // couleurs des flux selon leur source : soleil (jaune), batterie (vert), réseau (violet)
@@ -281,6 +282,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
     setConfig(c) {
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
+      c=vicConfig(c);
       this._c = { max_power: 6000, show_tiles: true, ...c };
       this._built = false;
       if (this._hass) this._render();
@@ -425,6 +427,7 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
     }
 
     _render() {
+      const vic=vicModel(this._c.model);if(vic)return vicRender(this,vic);
       if (Object.hasOwn(INVERTER_MODELS,this._c.model)) { this._renderFronius(); return; }
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, v = this._compute();
@@ -514,8 +517,14 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
       const bool = (name, def = true) => ({ name, selector: { boolean: {} }, default: def });
       const tr = { ...T.en, ...T[window.applianceLang(T, this._c, this._hass)] };
       this._form.hass = this._hass; this._form.data = { ...this._c };
-      const model={name:'model',selector:{select:{mode:'dropdown',options:[{value:'default',label:tr.name},...Object.entries(INVERTER_MODELS).map(([value,m])=>({value,label:m.name}))]}}};
-      if(Object.hasOwn(INVERTER_MODELS,this._c?.model)) this._form.schema=[
+      const model={name:'model',selector:{select:{mode:'dropdown',options:[{value:'default',label:tr.name},...Object.entries(INVERTER_MODELS).map(([value,m])=>({value,label:m.name})),...Object.entries(VIC_MODELS).map(([value,m])=>({value,label:m.name}))]}}};
+      const vic=vicModel(this._c?.model);
+      if(vic)this._form.schema=[
+        {name:'name',selector:{text:{}}},model,...VIC_FIELDS[vic.group].map(([k])=>({name:'entity_victron_'+k,selector:{entity:{domain:'sensor'}}})),
+        {name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        {name:'transparent',selector:{boolean:{}}},window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('show_status'),bool('show_tiles'),bool('animations')]}
+      ]; else if(Object.hasOwn(INVERTER_MODELS,this._c?.model)) this._form.schema=[
         {name:'name',selector:{text:{}}},model,pw('entity_inverter_ac_power'),{name:'entity_inverter_status',selector:{entity:{domain:'sensor'}}},
         {name:'labels',selector:{object:{}}},{name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
         {name:'transparent',selector:{boolean:{}}},...window.applianceTileFields(this._hass),{name:'extra_tiles',selector:{object:{}}},...window.applianceActionFields,window.applianceLanguageField(T),
@@ -544,7 +553,8 @@ svg{display:block;width:100%;max-width:calc(100% * var(--illus-scale,1));height:
         window.applianceLanguageField(T),
         { type: 'grid', name: '', schema: [bool('show_status'), bool('show_tiles'), bool('animations')] },
       ];
-      this._form.computeLabel = (s) => tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);
+      const vt=VIC_T[window.applianceLang(VIC_T,this._c,this._hass)]||VIC_T.en;
+      this._form.computeLabel = (s) => String(s.name||'').startsWith('entity_victron_')?vt[s.name.slice(15)]:tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceSolarHouseCardEditor);

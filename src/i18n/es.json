@@ -5727,5 +5727,21 @@
     "p_more": "Sin mostrar: {n}. Están conectados por cable o no tienen un rastreador habilitado en Home Assistant. Los rastreadores se habilitan en la página de la integración UniFi.",
     "p_off": "Deshabilitado en Home Assistant",
     "p_anon": "Dispositivo sin nombre"
+  },
+  "victron": {
+    "firmware": "Firmware",
+    "heartbeat": "Latido GX",
+    "state": "Estado",
+    "ac_input": "AC Entrada · Potencia",
+    "ac_output": "AC Salida · Potencia",
+    "dc_power": "DC · Potencia",
+    "dc_voltage": "DC · Tensión",
+    "dc_current": "DC · Corriente",
+    "pv_power": "PV · Potencia",
+    "pv_voltage": "PV · Tensión",
+    "yield": "PV · Energía · Hoy",
+    "soc": "Estado de carga",
+    "unavailable": "No disponible",
+    "unknown": "Desconocido"
   }
 }

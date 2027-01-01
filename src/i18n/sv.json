@@ -5727,5 +5727,21 @@
     "p_more": "Visas inte: {n}. De är anslutna med kabel eller har ingen aktiverad spårare i Home Assistant. Spårare kan aktiveras på UniFi-integrationens sida.",
     "p_off": "Inaktiverad i Home Assistant",
     "p_anon": "Namnlös enhet"
+  },
+  "victron": {
+    "firmware": "Firmware",
+    "heartbeat": "GX-hjärtslag",
+    "state": "Status",
+    "ac_input": "AC Ingång · Effekt",
+    "ac_output": "AC Utgång · Effekt",
+    "dc_power": "DC · Effekt",
+    "dc_voltage": "DC · Spänning",
+    "dc_current": "DC · Ström",
+    "pv_power": "PV · Effekt",
+    "pv_voltage": "PV · Spänning",
+    "yield": "PV · Energi · Idag",
+    "soc": "Laddningsnivå",
+    "unavailable": "Otillgänglig",
+    "unknown": "Okänd"
   }
 }

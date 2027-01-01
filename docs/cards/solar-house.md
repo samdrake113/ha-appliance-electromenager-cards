@@ -1,5 +1,7 @@
 # Solar house (energy flow)
 
+See [Victron individual energy-component fronts](../victron-components-scope.md) for scoped GX, inverter/charger, MPPT and battery-monitor sensor telemetry.
+
 <p align="center"><img src="../solar-house.gif" width="480" alt="Animated solar house: midday export, EV charger and water heater, night on battery and grid"></p>
 
 `custom:appliance-solar-house-card`: an animated diagram of a photovoltaic installation: solar panels on the roof, the electrical panel / inverter in the house, a home battery, the grid (electricity poles) and, optionally, an EV charger, a water heater (solar diverter) and a heat pump (outdoor unit on the left wall, its fan spins while it runs).

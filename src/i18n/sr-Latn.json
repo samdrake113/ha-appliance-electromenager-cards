@@ -5727,5 +5727,21 @@
     "p_more": "Nije prikazano: {n}. Povezani su kablom ili nemaju omogućen tragač u Home Assistant-u. Tragači se omogućavaju na stranici UniFi integracije.",
     "p_off": "Onemogućeno u Home Assistant-u",
     "p_anon": "Neimenovan uređaj"
+  },
+  "victron": {
+    "firmware": "Firmver",
+    "heartbeat": "GX signal",
+    "state": "Stanje",
+    "ac_input": "AC Ulaz · Snaga",
+    "ac_output": "AC Izlaz · Snaga",
+    "dc_power": "DC · Snaga",
+    "dc_voltage": "DC · Napon",
+    "dc_current": "DC · Struja",
+    "pv_power": "PV · Snaga",
+    "pv_voltage": "PV · Napon",
+    "yield": "PV · Energija · Danas",
+    "soc": "Stanje napunjenosti",
+    "unavailable": "Nedostupno",
+    "unknown": "Nepoznato"
   }
 }

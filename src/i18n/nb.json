@@ -5727,5 +5727,21 @@
     "p_more": "Ikke vist: {n}. De er tilkoblet med kabel eller har ingen aktivert sporer i Home Assistant. Sporere kan aktiveres på siden til UniFi-integrasjonen.",
     "p_off": "Deaktivert i Home Assistant",
     "p_anon": "Enhet uten navn"
+  },
+  "victron": {
+    "firmware": "Fastvare",
+    "heartbeat": "GX-hjerteslag",
+    "state": "Tilstand",
+    "ac_input": "AC Inngang · Effekt",
+    "ac_output": "AC Utgang · Effekt",
+    "dc_power": "DC · Effekt",
+    "dc_voltage": "DC · Spenning",
+    "dc_current": "DC · Strøm",
+    "pv_power": "PV · Effekt",
+    "pv_voltage": "PV · Spenning",
+    "yield": "PV · Energi · I dag",
+    "soc": "Ladenivå",
+    "unavailable": "Utilgjengelig",
+    "unknown": "Ukjent"
   }
 }
