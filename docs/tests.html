@@ -3955,6 +3955,47 @@ ok('no page errors',__errors.length===0,__errors.join('; '));
  const ed=document.createElement('appliance-poubelle-card-editor'); document.body.appendChild(ed); ed.setConfig({...base}); ed.hass=hassOf([],'en');
  await new Promise(r=>setTimeout(r,300)); const form=ed.querySelector('ha-form'), lb=(n)=>{const x=form&&form.schema.find(q=>q.name===n);return x&&form.computeLabel(x);};
  ok('bin editor: labelled tap / hold actions (#978)',lb('tap_action')==='Tap action'&&lb('hold_action')==='Hold action'&&lb('confirm_action')==='Ask for confirmation before the action'&&lb('bin')!=='editor.labels.bin',[lb('tap_action'),lb('hold_action'),lb('bin')].join()); ed.remove();}
+// Whisker native LR3/LR4 bezel/LR5 and Feeder-Robot portraits — explicit telemetry only
+{
+ const litterModels=['litter_robot_3_connect_grey','litter_robot_3_connect_beige','litter_robot_5_black','litter_robot_5_white','litter_robot_5_pro_black','litter_robot_5_pro_white',...['black','white'].flatMap(f=>['black','white','woodgrain','grey_stone','lilac','fuschia','mint','marble'].filter(b=>b!==f).map(b=>'litter_robot_4_'+f+'_bezel_'+b))];
+ for(const model of litterModels){
+  const cfg={model,entity_status:'sensor.lr',entity_waste_level:'sensor.waste',entity_litter_level:'sensor.litter',entity_cycles:'sensor.cycles',entity_occupied:'binary_sensor.unrelated',button_clean:'button.clean',button_empty:'button.empty',extra_controls:[{entity:'button.clean'}],show_buttons:true};
+  const rows=(state='rdy',w='57',unit='%',l='68')=>[mk('sensor.lr',state),mk('sensor.waste',w,{unit_of_measurement:unit}),mk('sensor.litter',l,{unit_of_measurement:'%'}),mk('sensor.cycles','31'),mk('binary_sensor.unrelated','on'),mk('button.clean','unknown'),mk('button.empty','unknown')];
+  const a=card('litter-box',cfg,rows(),'en'),sr=a.sr,face=sr.querySelector('.whisker-front'),hc=sr.querySelector('ha-card'),shown=k=>!sr.querySelector('.tile[data-k="'+k+'"]').classList.contains('hide');
+  ok(model+' native ready ignores unrelated occupancy',!!face&&hc.classList.contains('idle')&&!sr.querySelector('.cat,.ring,.drum,.grain'));
+  ok(model+' real percent and cycles',shown('waste')&&shown('cycles')&&shown('litter')===!model.includes('_3_connect_')&&Math.abs(Number(face.querySelector('.wh-waste-fill').getAttribute('width'))-240*.57)<.001&&sr.querySelector('[data-k="cycles"] .v').textContent==='31');
+  ok(model+' native controls unavailable',sr.getElementById('lbbtns').classList.contains('hide')&&a.el._c.extra_controls.length===0);
+  a.el._press('clean');a.el._press('empty');ok(model+' no command',a.h.calls.length===0);
+  for(const [state,expect] of [['ccp','cleaning'],['ccc','idle'],['ec','emptying'],['cd','detected'],['cst','delay'],['p','paused'],['dfs','error'],['br','error'],['off','off'],['offline','unavailable'],['unknown','unavailable'],['constructor','unavailable']]){
+   a.el.hass=hassOf(rows(state),'en');
+   ok(model+' '+state+' '+expect,hc.classList.contains(expect)&&(!['offline','unknown','constructor'].includes(state)||(!shown('waste')&&!shown('cycles')&&!shown('litter')&&face.querySelector('.wh-waste-fill').getAttribute('opacity')==='0')));
+  }
+  a.el.hass=hassOf(rows('rdy','150','%','-1'),'en');
+  ok(model+' rejects invalid levels',!shown('waste')&&!shown('litter'));
+  a.el.hass=hassOf(rows('rdy','65','g'),'en');ok(model+' rejects wrong units',!shown('waste'));
+  a.el.hass=hassOf([mk('sensor.waste','55',{unit_of_measurement:'%'})],'en');
+  ok(model+' missing status remains unavailable',hc.classList.contains('unavailable')&&!shown('waste'));
+  a.el.remove();
+ }
+ const feeders=['black','white'].flatMap(f=>['clear','smoke'].map(h=>'whisker_feeder_robot_'+f+'_'+h));
+ for(const model of feeders){
+  const cfg={model,entity_online:'binary_sensor.connected',entity_level:'sensor.food',entity_dispensed_today:'sensor.today',entity_last_feed:'sensor.last',entity_next_feed:'sensor.next',entity_feeding:'binary_sensor.unrelated',entity_portions:'sensor.portions',entity_feed:'button.feed',extra_controls:[{entity:'button.feed'}],show_controls:true};
+  const rows=(on='on',level='65',last='2027-01-01T08:15:00+00:00',n='2',unit='%')=>[mk('binary_sensor.connected',on,{device_class:'connectivity'}),mk('sensor.food',level,{unit_of_measurement:unit}),mk('sensor.today',n),mk('sensor.last',last,{device_class:'timestamp'}),mk('sensor.next','2027-01-02T08:00:00+00:00',{device_class:'timestamp'}),mk('sensor.portions','20'),mk('binary_sensor.unrelated','on'),mk('button.feed','unknown')];
+  const a=card('pet-feeder',cfg,rows(),'en'),sr=a.sr,hc=sr.querySelector('ha-card'),face=sr.querySelector('.wh-feeder-front'),tile=k=>sr.querySelector('.tile[data-k="'+k+'"]'),shown=k=>!tile(k).classList.contains('hide');
+  ok(model+' connected not feeding',!!face&&hc.classList.contains('online')&&!hc.classList.contains('feeding')&&!face.querySelector('.kib,.mound'));
+  ok(model+' actual % and total, no grams/autonomy',shown('level')&&shown('dispensed')&&shown('last_feed')&&shown('next_feed')&&!shown('autonomy')&&!shown('portions')&&tile('level').querySelector('.v').textContent==='65%'&&tile('dispensed').querySelector('.v').textContent==='2');
+  ok(model+' no false feed on initial timestamp',face.querySelector('.wh-feeder-cue').getAnimations().length===0);
+  a.el.hass=hassOf(rows('on','12','2027-01-01T09:15:00+00:00','3'),'en');
+  const animate=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ok(model+' new actual feeding record cue',face.querySelector('.wh-feeder-cue').getAnimations().length===(animate?1:0)&&hc.classList.contains('lowfood')&&!hc.classList.contains('feeding'));
+  a.el._cmd('feed');ok(model+' no command / hidden controls',a.el._hass.calls.length===0&&sr.getElementById('pfctrls').classList.contains('hide')&&a.el._c.extra_controls.length===0);
+  a.el.hass=hassOf(rows('off','99'),'en');ok(model+' offline hides stale data',hc.classList.contains('offline')&&!shown('level')&&!shown('dispensed')&&!shown('last_feed'));
+  a.el.hass=hassOf(rows('on','-2','invalid','4','%'),'en');ok(model+' invalid level and time hidden',!shown('level')&&!shown('last_feed'));
+  a.el.hass=hassOf(rows('on','70','2027-01-01T11:00:00+00:00','5','g'),'en');ok(model+' wrong unit hidden',!shown('level'));
+  a.el.hass=hassOf([mk('sensor.food','70',{unit_of_measurement:'%'})],'en');ok(model+' missing connectivity unavailable',hc.classList.contains('unavailable')&&!shown('level'));
+  a.el.remove();
+ }
+}
 // Whisker reports short status codes. Do not confuse a completed cycle with a running one.
 {
  for(const finish of ['white','black']){

@@ -31,6 +31,45 @@
     otf: 'error', pd: 'error', scf: 'error', spf: 'error',
   }));
 
+  // New native Whisker portraits: no PETKIT controls, occupancy inference or actual globe-angle estimate.
+  const WHISKER_BEZELS = {black:'#27272a',white:'#e6e5e0',woodgrain:'#636465',grey_stone:'#9b9b9a',lilac:'#a996bc',fuschia:'#bc2454',mint:'#bacdb1',marble:'#e9e8e5'};
+  const WHISKER_BODIES = {grey:['#5c6166','#92989d','#bcc0c2'],beige:['#ad9f84','#d0c4ad','#e6ddcc'],black:['#181b20','#33363d','#62646a'],white:['#bfc1c2','#e9e8e5','#fff']};
+  const whName = (name) => ({grey:'Grey',beige:'Beige',black:'Black',white:'White',woodgrain:'Woodgrain',grey_stone:'Grey Stone',lilac:'Lilac',fuschia:'Fuschia',mint:'Mint',marble:'Marble'})[name];
+  for (const finish of ['grey','beige']) MODELS.set('litter_robot_3_connect_'+finish,{label:'Whisker Litter-Robot 3 Connect · '+whName(finish),whisker:true,series:3,finish});
+  for (const series of [5,'5_pro']) for (const finish of ['black','white']) MODELS.set('litter_robot_'+series+'_'+finish,{label:'Whisker Litter-Robot '+(series===5?'5':'5 Pro')+' · '+whName(finish),whisker:true,series,finish});
+  for (const finish of ['black','white']) for (const bezel of Object.keys(WHISKER_BEZELS)) if (bezel!==finish) MODELS.set('litter_robot_4_'+finish+'_bezel_'+bezel,{label:'Whisker Litter-Robot 4 · '+whName(finish)+' / '+whName(bezel),whisker:true,series:4,finish,bezel});
+  const whPortrait = c => MODELS.get(c?.model)?.whisker === true;
+  const WHISKER_STATUS = new Map([...LR_STATUS, ['cd','detected'], ['cst','delay'], ['br','error'], ['off','off'], ['pwrd','power_change'], ['pwru','power_change']]);
+  const whFront = (m) => {
+    const [dark,mid,light]=WHISKER_BODIES[m.finish], rim=m.bezel ? WHISKER_BEZELS[m.bezel] : mid, three=m.series===3, four=m.series===4, pro=m.series==='5_pro';
+    const edge = three ? 177 : 164, rx=435-edge, rY=three?247:258, cy=three?277:287;
+    const pattern=m.bezel==='woodgrain'?'<path d="M4 0q-4 18 2 35M11 0q5 16 -2 35M18 0v35M32 0q-6 16 1 35M48 0q6 18 0 35M59 0l1 35M77 0q-7 16 -3 35M86 0l3 35M96 0v35" fill="none" stroke="#24282a" stroke-width="2" opacity=".42"/>':m.bezel==='marble'?'<path d="M0 0L29 17 62 4 100 28M0 24L31 31 70 12" fill="none" stroke="#999698" stroke-width="1.7" opacity=".4"/>':m.bezel==='grey_stone'?'<path d="M0 0L26 16 45 7 65 29 100 12M0 20L30 28 63 13 79 21 100 31" stroke="#e6e4e2" fill="none" opacity=".4" stroke-width="1.6"/>':'';
+    return `<g class="whisker-front" data-series="${m.series}" data-finish="${m.finish}" data-bezel="${m.bezel||m.finish}">
+     <defs>
+      <linearGradient id="wh-body" x2=".8" y2="1"><stop stop-color="${dark}"/><stop offset=".19" stop-color="${mid}"/><stop offset=".42" stop-color="${light}"/><stop offset=".67" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+      <radialGradient id="wh-globe" cx=".32" cy=".16" r=".95"><stop stop-color="${light}"/><stop offset=".6" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
+      <radialGradient id="wh-hole" cx=".5" cy=".12" r=".85"><stop stop-color="#4c4d52"/><stop offset=".4" stop-color="#292a2d"/><stop offset="1" stop-color="#111216"/></radialGradient>
+      <pattern id="wh-sieve" width="15" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3" fill="#111216"/><circle cx="12" cy="10" r="3" fill="#111216"/></pattern>
+      <pattern id="wh-pattern" width="100" height="35" patternUnits="userSpaceOnUse">${pattern}</pattern>
+      <clipPath id="wh-hole-clip">${three?'<ellipse cx="435" cy="274" rx="122" ry="183"/>':'<path d="M235 349A208 208 0 1 1 635 349Q435 407 235 349Z"/>'}</clipPath>
+     </defs>
+     <ellipse cx="435" cy="724" rx="250" ry="20" fill="#000" opacity=".18"/>
+     <path d="M192 365Q168 448 213 654Q229 715 289 716H581Q641 715 657 654Q702 448 678 365Z" fill="url(#wh-body)" stroke="${dark}" stroke-width="4"/>
+     ${three ? '<ellipse cx="435" cy="277" rx="257" ry="253" fill="url(#wh-globe)" stroke="'+dark+'" stroke-width="4"/><path d="M184 277H686" stroke="'+dark+'" stroke-opacity=".55" stroke-width="3"/><ellipse cx="435" cy="274" rx="133" ry="193" fill="#161719" stroke="'+light+'" stroke-width="9"/><ellipse cx="435" cy="274" rx="122" ry="183" fill="url(#wh-hole)"/>'
+      : `<ellipse cx="435" cy="${cy}" rx="${rx}" ry="${rY}" fill="url(#wh-globe)" stroke="${dark}" stroke-width="4"/><ellipse cx="435" cy="${cy}" rx="${rx-9}" ry="${rY-9}" fill="${rim}"/><ellipse cx="435" cy="${cy}" rx="${rx-9}" ry="${rY-9}" fill="url(#wh-pattern)"/><ellipse cx="435" cy="${cy}" rx="${rx-15}" ry="${rY-15}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="9"/><path d="M235 349A208 208 0 1 1 635 349Q435 407 235 349Z" fill="url(#wh-hole)" stroke="${dark}" stroke-width="5"/>`}
+     <g clip-path="url(#wh-hole-clip)"><path d="M240 135Q278 196 360 268L342 359Q268 389 210 334Z" fill="url(#wh-sieve)"/><path d="M494 106Q560 157 606 190L578 249Q534 209 465 205Z" fill="#121317"/><path d="M247 367Q435 340 624 367L602 413Q435 440 277 409Z" fill="#555053" opacity=".8"/><path d="M240 374Q435 344 630 374" stroke="#77706a" stroke-width="4" fill="none"/></g>
+     ${three? `<path d="M192 490Q435 520 678 490L630 622Q435 654 240 622Z" fill="url(#wh-body)" stroke="${dark}" stroke-width="3"/><path d="M288 521Q435 502 582 521Q552 573 435 581Q318 573 288 521Z" fill="#222327"/><path d="M315 525L555 525" stroke="#55565a" stroke-width="5" stroke-dasharray="5 6"/><path d="M277 600Q435 637 593 600L573 681Q435 709 297 681Z" fill="url(#wh-body)" stroke="${dark}" stroke-width="3"/><g stroke="#626469" stroke-width="6">${Array.from({length:12},(_,i)=>`<path d="M${330+i*19} 655v21"/>`).join('')}</g><path d="M607 401Q650 372 662 327L670 379Q655 446 603 461Z" fill="#2b2b30"/>${[339,365,392,419].map((y,i)=>`<circle cx="${656-i*14}" cy="${y}" r="9" fill="#161718" stroke="#909296" stroke-width="2"/>`).join('')}`
+      : `<path d="M235 349Q435 405 635 349Q618 426 435 437Q252 426 235 349Z" fill="${rim}" stroke="${dark}" stroke-opacity=".5" stroke-width="3"/><path d="M262 387Q435 426 608 387" stroke="#fff" stroke-opacity=".23" stroke-width="5" fill="none"/>
+      ${four?`<path d="M262 537Q435 560 608 537L594 611Q435 655 276 611Z" fill="#191a1d"/><path d="M281 554H589M283 566H587M287 578H583" stroke="#38393b" stroke-width="5"/><path d="M271 611Q435 647 599 611L581 679Q435 710 289 679Z" fill="url(#wh-body)" stroke="${dark}" stroke-width="2"/><path d="M627 89Q663 106 686 144" stroke="#27292e" stroke-width="20" stroke-linecap="round"/>${[0,1,2,3,4].map(i=>`<circle cx="${635+i*10}" cy="${96+i*10}" r="4.2" fill="#919397"/>`).join('')}`
+      : `<rect x="388" y="45" width="94" height="42" rx="13" fill="#101215" stroke="#626368" stroke-width="2"/><rect x="398" y="52" width="7" height="27" rx="3" fill="#7a7c80"/>${pro?'<rect x="406" y="514" width="58" height="21" rx="8" fill="#17191d" stroke="#929397" stroke-width="2"/><circle cx="435" cy="524.5" r="5.5" fill="#343c47"/>':''}
+      <path d="M269 551Q435 563 601 551L588 619Q435 641 282 619Z" fill="url(#wh-body)" stroke="${dark}" stroke-width="3"/><rect x="281" y="548" width="308" height="17" rx="7" fill="#292b31"/><rect x="382" y="588" width="106" height="28" rx="11" fill="${mid}" stroke="${dark}" stroke-width="2"/><path d="M241 638Q435 659 629 638L611 695Q435 722 259 695Z" fill="url(#wh-body)"/>`}`}
+     <path class="wh-cue" d="M731 258a40 40 0 0 1 0 80" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="15 10"/>
+     <rect x="315" y="729" width="240" height="8" rx="4" class="wh-waste-track" fill="#777" opacity=".3"/>
+     <rect x="315" y="729" width="0" height="8" rx="4" class="wh-waste-fill" fill="#62c7e5" opacity="0"/>
+     <title></title>
+    </g>`;
+  };
+
   const CSS = `
 :host{display:block;height:100%}ha-card{height:100%;box-sizing:border-box;display:block;padding:10px 12px 12px;overflow:hidden;
   --lb-ok:var(--appliance-ok-color,#2fd27a);--lb-warn:var(--appliance-warn-color,#ffb300);--lb-alert:var(--appliance-alert-color,#ff4d3d);--lb-act:#4db2ff}
@@ -89,6 +128,20 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .led{transition:fill .4s}.error .led{animation:lbblink 1s ease-in-out infinite}
 .eye{fill:#ffe27a}.occupied .eye{opacity:1;animation:lbblinkeye 4s ease-in-out infinite}
 .noanim *{animation:none!important;transition:none!important}
+.wh-native .wh-cue{stroke:#7e858e;opacity:.5}
+.wh-native.idle .wh-cue{stroke:#32c67c;opacity:1;stroke-dasharray:none}
+.wh-native.cleaning .wh-cue,.wh-native.emptying .wh-cue{stroke:#55baf4;opacity:1;animation:lbdash 1.5s linear infinite}
+.wh-native.paused .wh-cue,.wh-native.detected .wh-cue,.wh-native.delay .wh-cue{stroke:#f5b449;opacity:1;stroke-dasharray:none}
+.wh-native.error .wh-cue{stroke:#ef655a;opacity:1;stroke-dasharray:none}
+.wh-native.power_change .wh-cue{stroke:#55baf4;opacity:1}
+.wh-native .wh-waste-fill{transition:width .5s ease}
+.wh-native .tile .l span,.wh-native .tile .v{white-space:normal;overflow-wrap:anywhere}
+.wh-native .badge{white-space:normal;overflow-wrap:anywhere}
+.wh-native .title{display:block;-webkit-line-clamp:unset;overflow:visible;flex:1 1 100%}
+.wh-native{container-type:inline-size}
+@container(max-width:210px){.wh-native .tiles{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.wh-native,.wh-native *{animation:none!important;transition:none!important}}
+
 @keyframes lbspin{to{transform:rotate(360deg)}}
 @keyframes lbdash{to{stroke-dashoffset:-76}}
 @keyframes lbfall{0%{opacity:0;transform:translateY(-30px)}15%{opacity:.9}100%{opacity:0;transform:translateY(120px)}}
@@ -174,6 +227,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
         button_clean: f(/(nettoy|clean)/i, 'button') };
     }
     setConfig(c) {
+      if (whPortrait(c)) c = {...c,show_buttons:false,extra_controls:[],tap_action:undefined,hold_action:undefined};
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_buttons: true, ...Object.fromEntries(TILES.map(([k]) => [`show_${k}`, true])), ...c };
@@ -225,21 +279,22 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
       root.innerHTML = `<style>${CSS}</style><ha-card>
         <div class="head"><div class="title" id="lbtitle"></div><div class="badge" id="lbbadge"></div></div>
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(this._c.name || model?.label || this._t('name'))}"><ellipse cx="${W / 2 + 20}" cy="${H - 8}" rx="${W * 0.38}" ry="14" fill="#000" opacity=".22"/>
-          ${model ? `${globe(model)}<g transform="translate(-41 -34)">${OVERLAY(true)}</g>`
+          ${model?.whisker ? whFront(model) : model ? `${globe(model)}<g transform="translate(-41 -34)">${OVERLAY(true)}</g>`
             : `<image href="${IMG}" x="0" y="0" width="870" height="749"/>${OVERLAY(false)}`}</svg>
         <div class="alerts" id="lbalerts"></div>
         <div class="rings hide" id="lbrings"></div>
-        <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
+        <div class="tiles">${[...TILES,...(model?.whisker ? [['cycles','mdi:counter','cycles']] : [])].map(([k, ic]) => `<div class="tile hide" data-k="${k}"><div class="l"><ha-icon icon="${ic}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
         <div class="btns" id="lbbtns">${BUTTONS.map(([k, ic, , danger]) => `<button class="hide${danger ? ' danger' : ''}" data-b="${k}"><ha-icon icon="${ic}"></ha-icon><span></span></button>`).join('')}</div>
       </ha-card>`;
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_status || this._c.entity_occupied));
-      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => { const t = TILES.find(([k]) => k === el.dataset.k); this._more(t && this._c[ENT[t[2]]]); }));
+      root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => { const t = TILES.find(([k]) => k === el.dataset.k); this._more(whPortrait(this._c) && el.dataset.k === 'waste' ? this._c.entity_waste_level : whPortrait(this._c) && el.dataset.k === 'cycles' ? this._c.entity_cycles : t && this._c[ENT[t[2]]]); }));
       root.querySelectorAll('.btns button').forEach((b) => b.addEventListener('click', () => this._press(b.dataset.b)));
       this._root = root; this._card = root.querySelector('ha-card'); this._built = true;
     }
 
     // appui sur un bouton : press (button / input_button), turn_on (script / switch) ; Vider et Reset N50 demandent une confirmation
     _press(k) {
+      if (whPortrait(this._c)) return;
       const def = BUTTONS.find(([key]) => key === k), id = def && this._c[def[2]];
       if (!id) return;
       const dom = id.split('.')[0];
@@ -248,9 +303,42 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
       if (def[3] && this._c.confirm_dangerous !== false && window.applianceConfirm) window.applianceConfirm(this, { action: 'toggle', confirmation: { text: this._t(k === 'empty' ? 'confirm_empty' : 'confirm_reset') } }, run); else run();
     }
 
+    _renderWhisker() {
+      const c=this._c,r=this._root,card=this._card,m=MODELS.get(c.model);
+      const sensor=id=>typeof id==="string" && id.startsWith("sensor.") ? this._st(id) : null;
+      const status=sensor(c.entity_status), code=String(status?.state||"").trim().toLowerCase();
+      const st=WHISKER_STATUS.get(code)||"unavailable", available=st!=="unavailable";
+      const percent=id=>{const x=sensor(id),v=x&&x.attributes?.unit_of_measurement==="%"&&/^\d+(?:\.\d+)?$/.test(String(x.state))?Number(x.state):NaN;return available&&v>=0&&v<=100?v:NaN;};
+      const waste=percent(c.entity_waste_level),level=m.series===3?NaN:percent(c.entity_litter_level);
+      const cs=sensor(c.entity_cycles),cycles=available&&cs&&/^\d+$/.test(String(cs.state))?Number(cs.state):NaN;
+      const full=available&&(['dfs','sdf'].includes(code)||waste===100), nearly=available&&(['df1','df2'].includes(code));
+      card.className=`wh-native ${st}${c.animations===false?' noanim':''}`;
+      const face=r.querySelector('.whisker-front'),wf=face.querySelector('.wh-waste-fill');
+      wf.setAttribute('width',isFinite(waste)?String(240*waste/100):"0");wf.setAttribute('opacity',isFinite(waste)?'1':'0');wf.setAttribute('fill',full?'#ef655a':nearly?'#f3ac49':'#62c7e5');
+      face.querySelector('.wh-waste-track').setAttribute('opacity',isFinite(waste)?'.3':'0');
+      const names={detected:'wh_detected',delay:'wh_delay',off:'wh_off',power_change:'wh_power'};
+      const caption=status&&this._hass.formatEntityState?.(status);
+      const display=available?(caption&&String(caption).toLowerCase()!==code?caption:this._t(names[st]||st)):this._t('unavailable');
+      face.querySelector('title').textContent=display;
+      r.getElementById('lbtitle').textContent=c.name||m.label;
+      r.getElementById('lbbadge').textContent=display;r.getElementById('lbbadge').style.display=c.show_status===false?'none':'';
+      r.getElementById('lbalerts').innerHTML=full?`<span class="bad">${esc(this._t('waste_full'))}</span>`:nearly?`<span>${esc(display)}</span>`:"";
+      const data={litter:[level,'%'],waste:[waste,'%'],cycles:[cycles,'']};
+      for(const tile of r.querySelectorAll('.tiles .tile')) {
+        const k=tile.dataset.k,d=data[k];
+        const show=!!d&&isFinite(d[0])&&c[`show_${k}`]!==false;
+        tile.classList.toggle('hide',!show);tile.classList.toggle('bad',k==='waste'&&full);
+        tile.querySelector('.lbl').textContent=this._t(k==='cycles'?'wh_cycles':k);
+        if(show){const u=document.createElement('small');u.textContent=d[1];tile.querySelector('.v').replaceChildren(this._fmt(d[0]),u);}
+      }
+      r.getElementById('lbrings').classList.add('hide');r.getElementById('lbbtns').classList.add('hide');
+    }
+
     _render() {
       if (!this._built) this._build();
-      const c = this._c, r = this._root, card = this._card, v = this._compute();
+      const c = this._c, r = this._root, card = this._card;
+      if (whPortrait(c)) { this._renderWhisker(); return; }
+      const v = this._compute();
       const lightOn = this._on(c.entity_light);
       card.className = `${v.st}${lightOn ? ' lit' : ''}${c.animations === false ? ' noanim' : ''}`;
       const box = r.querySelector('.lr4');
@@ -338,14 +426,14 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'model', default: 'default', selector: { select: { mode: 'dropdown', options: [
-          { value: 'default', label: tr.name }, ...Array.from(MODELS, ([value, m]) => ({ value, label: m.label })),
+          { value: 'default', label: tr.name }, ...Array.from(MODELS, ([value, m]) => ({ value, label: tr[value] || m.label })),
         ] } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
         ent('entity_status', ['sensor', 'select']), ent('entity_occupied', ['binary_sensor', 'sensor']), ent('entity_error', ['sensor', 'binary_sensor']),
-        ent('entity_waste_full', ['binary_sensor']), ent('entity_no_litter', ['binary_sensor']),
+        ent('entity_waste_full', ['binary_sensor']), ent('entity_waste_level','sensor'), ent('entity_cycles','sensor'), ent('entity_no_litter', ['binary_sensor']),
         ent('entity_litter_level', 'sensor'), ent('entity_litter_weight', 'sensor'), ent('entity_odor_days', 'sensor'), ent('entity_times_used', 'sensor'),
         ent('entity_spray_liquid', 'sensor'), ent('entity_spray_battery', 'sensor'), ent('entity_last_cat', 'sensor'), ent('entity_last_event', 'sensor'),
         ent('entity_light', ['light', 'switch']), ent('button_clean', btn), ent('button_pause', btn), ent('button_continue', btn), ent('button_deodorize', btn), ent('button_level', btn),
@@ -355,7 +443,7 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
         bool('confirm_dangerous'),
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('show_status'), bool('show_buttons'), ...TILES.map(([k]) => bool(`show_${k}`)), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('show_status'), bool('show_buttons'), ...TILES.map(([k]) => bool(`show_${k}`)), bool('show_cycles'), bool('animations')] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
       this._form.computeLabel = (s) => tr[`f_${s.name}`] || window.applianceEditorLabel(s.name, this._hass);

@@ -27,7 +27,37 @@
   // PETKIT Fresh Element Solo (#1041) : photo détourée, gamelle vidée ; les croquettes de la gamelle sont une image à part
   const PK = /*@asset petkit-solo-photo*/{};
   MODELS.petkit_solo = { label: 'PETKIT Fresh Element Solo', petkit: true };
-  const modelKey = (k) => (MODELS[k] ? k : 'aqara_c1');
+  // Exact Whisker feeder finishes, no inferred dispense motion / food weight / bowl fill.
+  for (const finish of ['black','white']) for (const hopper of ['clear','smoke'])
+    MODELS['whisker_feeder_robot_'+finish+'_'+hopper] = {label:'Whisker Feeder-Robot · '+(finish==='black'?'Black':'White')+' / '+(hopper==='clear'?'Clear Hopper':'Smoke Hopper'),whisker:true,finish,hopper};
+  const whModel = c => Object.hasOwn(MODELS,c?.model) && MODELS[c.model].whisker;
+  const whFeeder = (label,m) => {
+    const dark=m.finish==='black',smoke=m.hopper==='smoke',body=dark?'#313338':'#e0e0dc',edge=dark?'#101216':'#aaacae',highlight=dark?'#62656a':'#fff';
+    return `<svg viewBox="0 0 300 260" role="img" aria-label="${esc(label)}"><defs>
+      <linearGradient id="wh-f-body" x2=".8" y2="1"><stop stop-color="${edge}"/><stop offset=".28" stop-color="${highlight}"/><stop offset=".57" stop-color="${body}"/><stop offset="1" stop-color="${edge}"/></linearGradient>
+      <linearGradient id="wh-f-glass" x2="1" y2=".8"><stop stop-color="${smoke?'#34363b':'#95a2aa'}" stop-opacity=".87"/><stop offset=".3" stop-color="${smoke?'#535760':'#dae3e6'}" stop-opacity=".55"/><stop offset=".85" stop-color="${smoke?'#22242a':'#839199'}" stop-opacity=".85"/></linearGradient>
+      <linearGradient id="wh-f-steel" x2="0" y2="1"><stop stop-color="#646970"/><stop offset=".3" stop-color="#f7f7f8"/><stop offset=".65" stop-color="#747980"/><stop offset="1" stop-color="#303336"/></linearGradient>
+     </defs><g class="wh-feeder-front" data-finish="${m.finish}" data-hopper="${m.hopper}">
+      <ellipse cx="150" cy="246" rx="105" ry="9" fill="#000" opacity=".21"/>
+      <path d="M59 66Q45 86 59 181Q65 225 101 235H199Q235 225 242 181Q255 86 241 66Z" fill="url(#wh-f-body)" stroke="${edge}" stroke-width="1.8"/>
+      <path d="M72 33Q150 24 228 33L233 95H67Z" fill="#202326" stroke="${edge}" stroke-width="1.8"/>
+      <path d="M72 33Q150 24 228 33L233 95H67Z" fill="url(#wh-f-glass)" stroke="${edge}" stroke-width="1.8"/>
+      <path d="M79 36V84M224 36L228 81" stroke="#fff" stroke-width="1.4" opacity=".28"/>
+      <path d="M66 33Q68 23 82 21H218Q232 23 234 33Z" fill="url(#wh-f-body)" stroke="${edge}" stroke-width="1.6"/>
+      <path d="M65 96Q75 84 112 85Q115 57 150 56Q185 57 188 85Q225 84 235 96L224 163Q213 191 171 200H129Q87 191 76 163Z" fill="url(#wh-f-body)" stroke="${edge}" stroke-width="1"/>
+      <circle cx="150" cy="91" r="31" fill="${body}" stroke="${edge}" stroke-width="1.6"/><circle cx="150" cy="91" r="26" fill="#1b1d21" stroke="#575b61" stroke-width="1"/>
+      <circle cx="150" cy="91" r="6" fill="#383c44"/><path d="M150 85v5m-4-3a5 5 0 1 0 8 0" fill="none" stroke="#adb0b2" stroke-width="1.2"/>
+      ${[[150,71],[132,80],[168,80],[132,103],[168,103]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.8" fill="#111215" stroke="#a1a3a8" stroke-width=".6"/>`).join('')}
+      <path d="M134 118h32" stroke="#777d82" stroke-width="2" stroke-dasharray="3 4"/>
+      <path d="M124 181H176V206Q150 214 124 206Z" fill="url(#wh-f-body)" stroke="${edge}" stroke-width="1.3"/>
+      <ellipse cx="150" cy="223" rx="53" ry="17" fill="url(#wh-f-steel)" stroke="#474a4f" stroke-width="1.5"/><ellipse cx="150" cy="220" rx="45" ry="13" fill="${smoke?"#25292d":dark?"#7c8588":"#c8cece"}" stroke="#91969a" stroke-width="1"/>
+      <rect x="90" y="44" width="11" height="40" fill="#25282b" opacity=".35" rx="4" class="wh-hopper-track"/>
+      <rect x="91.8" y="83" width="7.4" height="0" rx="3" fill="#65cde8" class="wh-hopper-value" opacity="0"/>
+      <path class="wh-feeder-cue" d="M254 111a25 25 0 0 1 0 40" fill="none" stroke-linecap="round" stroke-width="4" stroke="#7d838a"/>
+     </g></svg>`;
+  };
+
+  const modelKey = (k) => (Object.hasOwn(MODELS,k) ? k : 'aqara_c1');
   // niveau de croquettes donné en texte (intégrations PetKit) → part du réservoir
   const LEVEL_TXT = [[/^(empty|vide|none|0)$/i, 0], [/^(low|insufficient|lack|bas|faible|almost_empty)$/i, 0.15], [/^(normal|sufficient|enough|ok|full|plein|high)$/i, 0.8]];
   const BAD_RE = /^(on|error|fault|problem|true|1|jam|blocked|stuck|low_battery|food_low|empty)$/i;
@@ -97,6 +127,21 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 @keyframes pfbump{50%{transform:scale(calc(.3 + var(--fill) * .75)) translateY(-1px)}}
 .tile.bad .v{color:var(--pf-alert)}
 .noanim *{animation:none!important;transition:none!important}
+.wh-native .wh-feeder-cue{stroke:#888;opacity:.5}
+.wh-native.online .wh-feeder-cue{stroke:#45c88e;opacity:1}
+.wh-native.lowfood .wh-feeder-cue{stroke:#fbb04b;opacity:1}
+.wh-native.offline .wh-feeder-front{filter:grayscale(.8);opacity:.65}
+.wh-native.online .badge{color:#45c88e;background:color-mix(in srgb,#45c88e 20%,transparent)}
+.wh-native.lowfood .badge{color:#fbb04b}
+.wh-native .tile .l span,.wh-native .tile .v{white-space:normal;overflow-wrap:anywhere}
+.wh-native .badge{white-space:normal;overflow-wrap:anywhere}
+.wh-native .title{display:block;-webkit-line-clamp:unset;overflow:visible;flex:1 1 100%}
+.wh-native.compact>svg{flex:none;min-height:0;max-width:calc(100% * min(1,var(--illus-scale,1)));height:auto;width:100%;}
+.wh-native.compact .tiles{grid-template-columns:minmax(0,1fr)}
+.wh-native{container-type:inline-size}
+@container(max-width:220px){.wh-native .tiles{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.wh-native,.wh-native *{animation:none!important;transition:none!important}}
+
 
 /* ---- compact : petits emplacements fixes ---- */
 ha-card.compact{display:flex;flex-direction:column;padding:6px}
@@ -135,6 +180,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
  </g>
 </svg>`;
   const SVG = (label, m) => {
+    if (m.whisker) return whFeeder(label,m);
     if (m.petkit) return SVG_SOLO(label);
     const [bx, by, bw, bh] = m.box, k = bw / m.pw;
     return `
@@ -190,6 +236,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return { model: 'aqara_c1', ...(feed ? { entity_feed: feed } : {}), ...(pick(/portions_per_day/i, ['sensor']) ? { entity_portions: pick(/portions_per_day/i, ['sensor']) } : {}), ...(pick(/weight_per_day/i, ['sensor']) ? { entity_weight: pick(/weight_per_day/i, ['sensor']) } : {}), ...(base && pick(new RegExp(base + '.*error', 'i'), ['binary_sensor', 'sensor']) ? { entity_error: pick(new RegExp(base + '.*error', 'i'), ['binary_sensor', 'sensor']) } : {}) };
     }
     setConfig(c) {
+      if (whModel(c)) c={...c,show_controls:false,extra_controls:[],tap_action:undefined,hold_action:undefined};
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { show_status: true, show_controls: true, show_portions: true, show_weight: true, show_source: true, show_serving: true, show_mode: true, show_level: true, show_autonomy: true, food_low: 25, daily_goal: 6, ...c };
@@ -229,20 +276,21 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
           <div class="tile hide" data-k="level"><div class="l"><ha-icon icon="mdi:storage-tank-outline"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
           <div class="tile hide" data-k="desiccant"><div class="l"><ha-icon icon="mdi:air-filter"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
           <div class="tile hide" data-k="last_feed"><div class="l"><ha-icon icon="mdi:clock-outline"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
-          <div class="tile hide" data-k="autonomy"><div class="l"><ha-icon icon="mdi:calendar-end"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
+          ${m.whisker ? `<div class="tile hide" data-k="dispensed"><div class="l"><ha-icon icon="mdi:food-drumstick"></ha-icon><span class="lbl"></span></div><div class="v"></div></div><div class="tile hide" data-k="next_feed"><div class="l"><ha-icon icon="mdi:clock-outline"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>` : ""}<div class="tile hide" data-k="autonomy"><div class="l"><ha-icon icon="mdi:calendar-end"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>
         </div>
       </ha-card>`;
       this._card = root.querySelector('ha-card');
       window.applianceBindIllus(this, root.querySelector('svg'), () => this._more(this._c.entity_feed || this._c.entity_portions));
-      const tgt = { portions: 'entity_portions', weight: 'entity_weight', serving: 'entity_serving', source: 'entity_source', mode: 'entity_mode', level: 'entity_level', autonomy: 'entity_level', desiccant: 'entity_desiccant', last_feed: 'entity_last_feed' };
+      const tgt = { portions: 'entity_portions', weight: 'entity_weight', serving: 'entity_serving', source: 'entity_source', mode: 'entity_mode', level: 'entity_level', autonomy: 'entity_level', desiccant: 'entity_desiccant', last_feed: 'entity_last_feed',dispensed:'entity_dispensed_today',next_feed:'entity_next_feed' };
       root.querySelectorAll('.tile').forEach((el) => el.addEventListener('click', () => this._more(this._c[tgt[el.dataset.k]])));
       root.getElementById('pfctrls').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { e.stopPropagation(); this._cmd(b.dataset.k); } });
-      this._root = root; this._built = true; this._lastPortions = undefined;
+      this._root = root; this._built = true; this._lastPortions = undefined; this._whLastFeed = null;
     }
 
     _feedAnim(sec = 7) { this._feeding = true; clearTimeout(this._feedT); this._feedT = setTimeout(() => { this._feeding = false; if (this._built) this._render(); }, sec * 1000); }
 
     _cmd(k) {
+      if (whModel(this._c)) return;
       const c = this._c, h = this._hass; if (!h) return;
       if (k === 'feed' && c.entity_feed) {
         const d = c.entity_feed.split('.')[0];
@@ -302,9 +350,43 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       return 'ready';
     }
 
+    _renderWhisker() {
+      const c=this._c,r=this._root,card=this._card,m=this._model;
+      const sensor=id=>typeof id==="string"&&id.startsWith("sensor.")?this._st(id):null;
+      const conn=typeof c.entity_online==="string"&&c.entity_online.startsWith("binary_sensor.")?this._st(c.entity_online):null;
+      const online=conn?.attributes?.device_class==="connectivity"&&conn.state==="on";
+      const offline=conn?.attributes?.device_class==="connectivity"&&conn.state==="off";
+      const st=online?'online':offline?'offline':'unavailable';
+      const lev=sensor(c.entity_level),level=online&&lev?.attributes?.unit_of_measurement==="%"&&/^\d+(?:\.\d+)?$/.test(String(lev.state))&&Number(lev.state)<=100?Number(lev.state):NaN;
+      const low=isFinite(level)&&level<=Number(c.food_low??25);
+      card.className=`wh-native ${st}${low?' lowfood':''}${c.animations===false?' noanim':''}${c.compact===true?' compact':''}`;
+      const face=r.querySelector('.wh-feeder-front'),f=face.querySelector('.wh-hopper-value');
+      f.setAttribute('height',isFinite(level)?String(39*level/100):"0");f.setAttribute('y',isFinite(level)?String(83-39*level/100):"83");f.setAttribute('opacity',isFinite(level)?'1':'0');
+      f.setAttribute('fill',low?'#ecab55':'#65cde8');face.querySelector('.wh-hopper-track').setAttribute('opacity',isFinite(level)?'.5':'0');
+      const time=(id)=>{const s=sensor(id);return online&&s?.attributes?.device_class==="timestamp"&&typeof s.state==="string"&&/^\d{4}-\d{2}-\d{2}T/.test(s.state)&&Number.isFinite(Date.parse(s.state))?Date.parse(s.state):null;};
+      const last=time(c.entity_last_feed),next=time(c.entity_next_feed);
+      // Animate only the actual newly reported last-meal record, never the dispensing mechanism or a replay on initial/reconnect.
+      if(last!==null&&this._whLastFeed!==null&&last>this._whLastFeed&&c.animations!==false&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        face.querySelector('.wh-feeder-cue').animate?.([{stroke:'#45c88e',strokeWidth:4},{stroke:'#b3ffd4',strokeWidth:8},{stroke:'#45c88e',strokeWidth:4}],{duration:900,easing:'ease-in-out',id:'wh-feed-record'});
+      this._whLastFeed=online?last:null;
+      const total=sensor(c.entity_dispensed_today),amount=online&&total&&/^\d+(?:\.\d+)?$/.test(String(total.state))?Number(total.state):NaN;
+      const data={level:[isFinite(level)?this._fmt(level):null,'%'],dispensed:[isFinite(amount)?this._fmt(amount,2):null,total?.attributes?.unit_of_measurement||''],last_feed:[last===null?null:this._when(c.entity_last_feed),''],next_feed:[next===null?null:this._when(c.entity_next_feed),'']};
+      r.getElementById('pftitle').textContent=c.name||m.label;
+      const badge=r.getElementById('pfbadge');badge.textContent=this._t(st==='online'?'wh_online':st==='offline'?'wh_offline':'unavailable');badge.style.display=c.show_status===false?'none':'';
+      r.getElementById('pfalert').textContent=low?this._t('low_food'):'';
+      r.getElementById('pfctrls').classList.add('hide');r.getElementById('pfctrls').replaceChildren();
+      for(const tile of r.querySelectorAll('.tiles .tile')) {
+        const k=tile.dataset.k,d=data[k],show=!!d&&d[0]!==null&&c[`show_${k}`]!==false;
+        tile.classList.toggle('hide',!show);tile.classList.toggle('bad',k==='level'&&low);
+        tile.querySelector('.lbl').textContent=this._t(k==='dispensed'?'wh_dispensed':k==='next_feed'?'wh_next_feed':k);
+        if(show){const u=document.createElement('small');u.textContent=d[1];tile.querySelector('.v').replaceChildren(d[0],u);}
+      }
+    }
+
     _render() {
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card, m = this._model;
+      if(m.whisker){this._renderWhisker();return;}
       // une portion de plus aujourd'hui = une distribution vient d'avoir lieu
       const pp = this._num(c.entity_portions);
       if (this._lastPortions !== undefined && !isNaN(pp) && pp > this._lastPortions) this._feedAnim();
@@ -399,14 +481,14 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
       this._form.schema = [
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: m.label })) } } },
+        { name: 'model', selector: { select: { mode: 'dropdown', options: Object.entries(MODELS).map(([value, m]) => ({ value, label: T[window.applianceLang(T,this._c,this._hass)]?.[value]||m.label })) } } },
         { name: 'labels', selector: { object: {} } },
         { name: 'illustration_size', selector: { number: { min: 30, max: 300, step: 5, mode: 'slider', unit_of_measurement: '%' } } },
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'extra_tiles', selector: { object: {} } },
         ...(window.applianceControlFields || []), // extra_controls (#1027)
-        ent('entity_feed'), { name: 'feed_amount', default: 10, selector: { number: { min: 1, max: 400, step: 1, mode: 'box', unit_of_measurement: 'g' } } }, ent('entity_feeding', ['binary_sensor', 'input_boolean']), ent('entity_schedule', ['switch', 'input_boolean']), { name: 'feed_option', selector: { text: {} } }, ent('entity_source'), ent('entity_serving', 'number'), ent('entity_portion_weight', 'number'),
+        ent('entity_online','binary_sensor'), ent('entity_dispensed_today','sensor'), ent('entity_next_feed','sensor'), ent('entity_feed'), { name: 'feed_amount', default: 10, selector: { number: { min: 1, max: 400, step: 1, mode: 'box', unit_of_measurement: 'g' } } }, ent('entity_feeding', ['binary_sensor', 'input_boolean']), ent('entity_schedule', ['switch', 'input_boolean']), { name: 'feed_option', selector: { text: {} } }, ent('entity_source'), ent('entity_serving', 'number'), ent('entity_portion_weight', 'number'),
         ent('entity_portions', 'sensor'), ent('entity_weight', 'sensor'), ent('entity_planned', 'sensor'), ent('entity_error'), ent('entity_led', 'switch'), ent('entity_child_lock', 'switch'), ent('entity_mode', 'select'),
         ent('entity_level', ['input_number', 'number', 'sensor', 'binary_sensor']),
         ent('entity_desiccant', 'sensor'), ent('entity_desiccant_reset', ['button', 'input_button', 'script']), ent('entity_last_feed', ['sensor', 'input_datetime']),
@@ -417,10 +499,10 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
         { name: 'daily_goal', default: 6, selector: { number: { min: 1, max: 20, step: 1, mode: 'box' } } },
         ...window.applianceActionFields,
         window.applianceLanguageField(T),
-        { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_portions'), bool('show_weight'), bool('show_serving'), bool('show_source'), bool('show_mode'), bool('show_level'), bool('show_autonomy'), bool('show_desiccant'), bool('show_last_feed'), bool('animations')] },
+        { type: 'grid', name: '', schema: [bool('show_status'), bool('compact', false), bool('show_controls'), bool('show_portions'), bool('show_weight'), bool('show_serving'), bool('show_source'), bool('show_mode'), bool('show_level'), bool('show_autonomy'), bool('show_desiccant'), bool('show_last_feed'), bool('show_dispensed'), bool('show_next_feed'), bool('animations')] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'pet_feeder_model' : s.name, this._hass);
+      this._form.computeLabel = (s) => T[window.applianceLang(T,this._c,this._hass)]?.['f_'+s.name] || window.applianceEditorLabel(s.name === 'model' ? 'pet_feeder_model' : s.name, this._hass);
     }
   }
   customElements.define(TAG + '-editor', AppliancePetFeederCardEditor);

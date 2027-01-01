@@ -52,4 +52,35 @@ entity_status: sensor.litter_robot_4_status_code
 entity_litter_level: sensor.litter_robot_4_litter_level
 ```
 
+## Whisker native range and bezel finishes
+
+<p align="center"><img src="../whisker-litter-feeder.gif" width="720" alt="Whisker native litter box and feeder cards with simulated Home Assistant data"></p>
+
+The original `litter_robot_4_white` and `litter_robot_4_black` remain available with their existing functionality. The additional source-backed front portraits below use a read-only native mapping for the [Home Assistant Whisker integration](https://www.home-assistant.io/integrations/litterrobot/). They require the **status code** sensor; enable diagnostic entities in HA if necessary. Do not select the separate pet weight sensor as occupancy.
+
+| Model and exact marketed finish | `model` |
+| --- | --- |
+| Litter-Robot 3 Connect Grey | `litter_robot_3_connect_grey` |
+| Litter-Robot 3 Connect Beige | `litter_robot_3_connect_beige` |
+| Litter-Robot 5 Black / White | `litter_robot_5_black` / `litter_robot_5_white` |
+| Litter-Robot 5 Pro Black / White | `litter_robot_5_pro_black` / `litter_robot_5_pro_white` |
+
+The existing LR4 base models are not duplicated. Whisker also markets **eight bezel finishes per black/white body** (including the existing matching black or white): Black, White, Woodgrain, Grey Stone, Lilac, Fuschia, Mint, Marble. Select the other 14 combinations as `litter_robot_4_<black|white>_bezel_<black|white|woodgrain|grey_stone|lilac|fuschia|mint|marble>` where the bezel differs from the body. For example `litter_robot_4_white_bezel_woodgrain`. The woodgrain, stone and marble patterns are original illustrative approximations of the OEM finishes.
+
+- **Read only:** select `entity_status` (Whisker status code enum), `entity_waste_level` (native waste drawer %, optional), `entity_litter_level` (native litter %, LR4/LR5 only), and `entity_cycles` (native total cycles, optionally enabled diagnostic sensor). The last value is cycle count, not number of cat visits. The native portraits display strictly valid 0–100% source values; no computed fill from unrelated sensors.
+- The status cue moves for native `CCP` (clean cycle) and `EC` (empty cycle), is steady on completion or ready, amber for detection (`CD`), delay (`CST`) or pause/interruption, and red for faults. There is no live globe angle, motor animation, or inferred cat inside the globe. Drawer-full source codes/actual 100% show a warning; almost-full source codes show an alert without inventing a percentage. Off/offline/unknown are distinct; offline/unknown suppress stale telemetry. No invented camera indicator, pet identity or waste type.
+- Native portraits disable the legacy action buttons, `extra_controls`, and illustration tap/hold overrides. No remote clean, reset, movement or actuation is issued by these drawings. Legacy/default PETKIT and the two existing LR4 models retain their original behaviour. Reduced motion and animation-off respected.
+- Use `entity_waste_level` instead of the old binary waste-full option; the displayed level follows the real Whisker percent sensor. The small strip under the portrait is a **card overlay**, not a physical light.
+
+```yaml
+type: custom:appliance-litter-box-card
+model: litter_robot_5_pro_black
+entity_status: sensor.litter_robot_5_status_code
+entity_waste_level: sensor.litter_robot_5_waste_drawer
+entity_litter_level: sensor.litter_robot_5_litter_level
+entity_cycles: sensor.litter_robot_5_total_cycles
+```
+
+**Evidence and limits:** [LR3/4 exact finishes](https://www.litter-robot.com/uk/comparison-chart/), [LR3 dimensions/front](https://www.litter-robot.com/manual_pdf/Litter-Robot-3-Manual-LR3-8008-0K-US.pdf), [LR4 exact bezel/body combinations](https://www.litter-robot.com/lander-litter-robot-4-reliability), [LR4 manual](https://www.litter-robot.com/manual_pdf/Litter-Robot-4-Manual-English-International.pdf), [LR5 manual](https://www.litter-robot.com/manual_pdf/Litter-Robot-5-Manual-English-International.pdf), [5 exact UK black/white](https://www.litter-robot.com/uk/litter-robot-5-whiskercare-bundle.html), [5 Pro exact US black/white](https://www.litter-robot.com/litter-robot-5-pro-whiskercare-bundle.html). The [HA sensor source](https://github.com/home-assistant/core/blob/dev/homeassistant/components/litterrobot/sensor.py) and its pinned [pylitterbot 2025.10.0](https://pypi.org/project/pylitterbot/2025.10.0/) implement LR3/4/5 and explicitly map LR5 and LR5_PRO. The EVO is not explicitly mapped by the pinned dependency's model names; hold that model pending exact evidence. No physical device testing, camera stream or Whisker+ claims. LR3 Connect is discontinued in the UK/EU, 5 Pro is US-market; this is supported artwork for owners, not a claim of current UK stock.
+
 [← All cards](../../README.md#the-cards)

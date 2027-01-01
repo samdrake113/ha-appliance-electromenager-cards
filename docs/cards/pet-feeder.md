@@ -104,3 +104,27 @@ entity_error: sensor.petkit_solo_error_message
 ```
 
 The entity names above are examples. The Solo only reports whether there is enough food or not, so the hopper level is approximate: well filled when OK, almost empty on a problem. `entity_level` also accepts a text sensor (`normal`, `low`, `empty`), grams or %. With other integrations, `entity_feed` can be a `button` or a `select`.
+## Whisker Feeder-Robot
+
+The [Whisker Feeder-Robot](https://www.litter-robot.com/feeder-robot-warranty-bundle.html) has four exact marketed finishes, each with an original front portrait: `whisker_feeder_robot_black_clear`, `whisker_feeder_robot_black_smoke`, `whisker_feeder_robot_white_clear`, `whisker_feeder_robot_white_smoke`. The dark circular control face, hopper, base, outlet and bowl follow the [OEM quick-start guide](https://www.litter-robot.com/manual_pdf/Feeder-Robot-Quick-Start-Guide.pdf); current units do not have the older chrome control-panel band.
+
+Use the [native Whisker HA integration](https://www.home-assistant.io/integrations/litterrobot/), with its explicit device connectivity binary sensor (disabled by default; enable it), food-level percent sensor, dispensed-today sensor, and last/next feeding timestamp sensors. These are the exact reported [HA sensor](https://github.com/home-assistant/core/blob/dev/homeassistant/components/litterrobot/sensor.py) and [binary sensor](https://github.com/home-assistant/core/blob/dev/homeassistant/components/litterrobot/binary_sensor.py) entities:
+- `entity_online`: Whisker online binary connectivity sensor, required for current telemetry. Off is offline; missing/invalid is unavailable.
+- `entity_level`: native food level 0–100%, no conversion to grams or remaining days. The small gauge is a card overlay, not the actual hopper shape.
+- `entity_dispensed_today`: exact total dispensed today as reported (unit only if provided).
+- `entity_last_feed`, `entity_next_feed`: reported timestamps (optional).
+- `show_dispensed`, `show_next_feed` hide these additional tiles; `show_last_feed`, `show_level` and `food_low` work as elsewhere.
+
+The native version has **no remote feeding/control buttons or automatic commands**. It does not infer a feeding cycle or bowl fill from changes in daily counts. Only a genuinely newer reported last-feed timestamp on an already-connected device briefly animates the symbolic card cue; initial data and reconnect do not replay it. Online/offline, low-food, unknown and unavailable are visually distinct. No guessed food weight, portions, schedule mode, jam or physical LED status. Reduced motion and animation-off respected.
+
+```yaml
+type: custom:appliance-pet-feeder-card
+model: whisker_feeder_robot_white_smoke
+entity_online: binary_sensor.feeder_robot_online
+entity_level: sensor.feeder_robot_food_level
+entity_dispensed_today: sensor.feeder_robot_food_dispensed_today
+entity_last_feed: sensor.feeder_robot_last_feeding
+entity_next_feed: sensor.feeder_robot_next_feeding
+```
+
+[See actual card demo (simulated HA data)](../whisker-litter-feeder.gif). No live appliance operation or physical tests were performed.
