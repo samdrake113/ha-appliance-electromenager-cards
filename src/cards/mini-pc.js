@@ -123,6 +123,18 @@
     hp_prodesk_600_g6:['ProDesk 600 G6','modern','PRODESK',true,1],
   });
   Object.entries(HP_NATIVE).forEach(([key,hp])=>MODELS[key]={hp,key});
+  // Dell OEM front references, exact Micro editions: three diamond, three diagonal port variants.
+  const DELL_NATIVE=Object.freeze({
+    dell_optiplex_3050_micro:['3050','diamond','a','a'],
+    dell_optiplex_3060_micro:['3060','diamond','a','a'],
+    dell_optiplex_3070_micro:['3070','diamond','a','a'],
+    dell_optiplex_3080_micro:['3080','diagonal','a','a'],
+    dell_optiplex_3090_micro:['3090','diagonal','blank','a'],
+    dell_optiplex_7000_micro:['7000','diagonal','a','c'],
+  });
+  Object.entries(DELL_NATIVE).forEach(([key,dell])=>MODELS[key]={dell,key});
+  const nativeHost=cfg=>Object.hasOwn(HP_NATIVE,cfg?.model)||Object.hasOwn(DELL_NATIVE,cfg?.model);
+  const dellOrientation=cfg=>['upright','horizontal'].includes(cfg?.front_orientation)?cfg.front_orientation:cfg?.compact?'horizontal':'upright';
   const hpAvailable=(cfg,hass)=>!cfg.entity||['on','online','connected','home','running','up','true'].includes(String(hass.states?.[cfg.entity]?.state??'').trim().toLowerCase());
   const hpNumber=(state,units,min=-Infinity,max=Infinity)=>{
     const raw=String(state?.state??'').trim(),u=String(state?.attributes?.unit_of_measurement??'').trim();
@@ -236,14 +248,14 @@ svg{display:block;width:100%;max-width:calc(300px * var(--illus-scale,1));height
 .tp span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tp b{flex:none;font-weight:600;color:var(--primary-text-color)}
 .tp.top{border-color:var(--mp-warn)}.tp.bad{border-color:var(--mp-alert)}
 .compact .vols,.compact .temps{flex:none;gap:3px;margin-top:4px}.compact .vol{font-size:10px}.compact .tp{font-size:10px;padding:1px 6px}
-.hp-native .gscan,.hp-native .g-cpu .gf {animation:none!important}
-.hp-native .gscan{opacity:0!important}
-.hp-native.hp-active .hp-activity{opacity:1;animation:hp-report 1.4s linear infinite}
-.hp-native.offline .gauges {opacity:.35}
-.hp-native.hot .hp-activity {stroke:var(--mp-alert)}
-.hp-native.online .badge,.hp-native.monitoring .badge{background:color-mix(in srgb,var(--mp-ok) 22%,transparent);color:var(--mp-ok)}
+:is(.hp-native,.dell-native) .gscan,:is(.hp-native,.dell-native) .g-cpu .gf {animation:none!important}
+:is(.hp-native,.dell-native) .gscan{opacity:0!important}
+:is(.hp-native,.dell-native).hp-active .hp-activity{opacity:1;animation:hp-report 1.4s linear infinite}
+:is(.hp-native,.dell-native).offline .gauges {opacity:.35}
+:is(.hp-native,.dell-native).hot .hp-activity {stroke:var(--mp-alert)}
+:is(.hp-native,.dell-native).online .badge,:is(.hp-native,.dell-native).monitoring .badge{background:color-mix(in srgb,var(--mp-ok) 22%,transparent);color:var(--mp-ok)}
 @keyframes hp-report{to{stroke-dashoffset:-15}}
-@media(prefers-reduced-motion:reduce){.hp-native * {animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){:is(.hp-native,.dell-native) * {animation:none!important;transition:none!important}}
 .noanim *{animation:none!important;transition:none!important}
 
 /* ---- compact : petits emplacements fixes ; l'illustration prend la hauteur restante (même règles que les autres cartes) ---- */
@@ -258,7 +270,7 @@ ha-card.compact{display:flex;flex-direction:column;padding:6px}
 .compact .tile .v{font-size:12px;line-height:15px;margin-top:0}
 .compact > svg{flex:1 1 0;min-height:40px;width:calc(100% * min(1, var(--illus-scale,1)));max-width:none;height:auto;margin-top:3px}
 /* Keep the low-profile exact HP front readable at compact dashboard widths. */
-.hp-native.compact > svg{flex:1 1 86px;min-height:86px;}
+:is(.hp-native,.dell-native).compact > svg{flex:1 1 86px;min-height:86px;}
 `;
 
   // parts of the scene shared by the photos and the Raspberry Pi boards
@@ -336,6 +348,36 @@ ${GAUGES}
     </svg>`;
   };
 
+  // True frontal geometry (rotated only if horizontal front requested). No hardware
+  // status is inferred from host telemetry; workload cue remains outside the enclosure.
+  const SVG_DELL=(label,M,cfg)=>{
+    const [sku,shape,upper,lower]=M.dell,legacy=shape==='diamond',orientation=dellOrientation(cfg);
+    const base=orientation==='horizontal'?'translate(125 89) rotate(-90) scale(1.17) translate(-18 -91)':'translate(125 84) scale(.77) translate(-18 -91)';
+    const port=(type,y)=>type==='blank'?`<rect data-port="dummy" x="8.4" y="${y}" width="5.5" height="13.2" rx=".25" fill="#34373a" stroke="#4a4e51" stroke-width=".23"/>`:type==='c'?`<rect data-port="usb-c" x="9.4" y="${y+1.8}" width="3.6" height="9.5" rx="1.65" fill="#080a0b" stroke="#a2a8ac" stroke-width=".45"/>`:`<rect data-port="usb-a" x="8.4" y="${y}" width="5.5" height="13.2" rx=".4" fill="#0a0d10" stroke="#6e787e" stroke-width=".45"/><rect x="9.7" y="${y+1.1}" width="2" height="10.9" rx=".25" fill="#186caa"/>`;
+    const audio=y=>`<circle data-port="audio" cx="11" cy="${y}" r="3" fill="#090a0c" stroke="#7b8185" stroke-width=".5"/><circle cx="11" cy="${y}" r="1.8" fill="#1b1e21"/>`;
+    const ys=legacy?[34,46,61,80]:[39,51,62,82];
+    const grille=legacy?`<pattern id="dell-grille" patternUnits="userSpaceOnUse" width="10" height="10"><rect width="10" height="10" fill="#090b0d"/><path d="M-5 0L15 10M5 0L-5 5M5 10L15 5M-5 10L15 0" stroke="#505457" stroke-width="1.2"/></pattern>`:`<pattern id="dell-grille" patternUnits="userSpaceOnUse" width="10" height="10"><rect width="10" height="10" fill="#090b0d"/><path d="M0 8L10 2" stroke="#44494d" stroke-width="1.7" stroke-linecap="round"/><path d="M.5 7.5L9.5 2" stroke="#696e71" stroke-opacity=".55" stroke-width=".45"/></pattern>`;
+    return `<svg viewBox="0 0 300 180" role="img" aria-label="${esc(label)}"><defs>${GAUGE_DEFS}${GAUGE_CLIP}${grille}<linearGradient id="dell-dark" x1="0" y1="0" x2="1" y2=".3"><stop stop-color="#55585a"/><stop offset=".3" stop-color="#343638"/><stop offset="1" stop-color="#202224"/></linearGradient><linearGradient id="dell-button" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5a5e61"/><stop offset="1" stop-color="#232628"/></linearGradient></defs>
+    <ellipse cx="125" cy="${orientation==='horizontal'?114:157}" rx="${orientation==='horizontal'?108:21}" ry="3" opacity=".16" fill="#000"/>
+    <g class="dell-front" transform="${base}" data-model="${M.key}" data-view="front" data-orientation="${orientation}" data-chassis="${shape}" data-finish="black">
+      <rect x="0" y="0" width="36" height="182" rx="2.1" fill="url(#dell-dark)" stroke="#545759" stroke-width=".45"/>
+      <rect x="2" y="2" width="32" height="178" rx="1.3" fill="url(#dell-grille)" stroke="#383c3e" stroke-width=".4"/>
+      ${!legacy?`<path d="M13 101v77M23 4v174" stroke="#202326" stroke-width="1.25"/>`:''}
+      <rect x=".65" y=".65" width="${legacy?22.6:21.5}" height="${legacy?122:102}" rx=".6" fill="url(#dell-dark)" stroke="#303335" stroke-width=".3"/>
+      <circle data-port="power-button" cx="11" cy="9.5" r="6" fill="url(#dell-button)" stroke="#111315" stroke-width=".5"/>
+      <path d="M11 4.6v5" stroke="#7c8185" stroke-width="1.3" stroke-linecap="round"/>
+      ${legacy?`<path d="M1 19h21" stroke="#242729" stroke-width=".5"/><text x="11.2" y="23" text-anchor="middle" fill="#cdd0d2" font-size="2.7" font-weight="600">OptiPlex ${sku}</text>`:''}
+      <circle data-port="drive-light" cx="11" cy="${legacy?26.7:27}" r=".55" fill="#737a7e"/>
+      ${audio(ys[0])}${audio(ys[1])}${port(upper,ys[2])}${port(lower,ys[3])}
+      ${!legacy?`<rect x="2.4" y="98.7" width="19.4" height="6.3" rx=".35" fill="${sku==='7000'?'#a6aaad':'#34383b'}"/><text x="12.1" y="102.8" text-anchor="middle" fill="${sku==='7000'?'#17191b':'#d3d5d6'}" font-size="2.45" font-weight="600">OptiPlex ${sku}</text>`:''}
+      <circle cx="${legacy?11.5:18}" cy="${legacy?111.2:139}" r="${legacy?8.1:9.9}" fill="none" stroke="#a2a7aa" stroke-width=".8"/>
+      <text x="${legacy?11.5:18}" y="${legacy?112.8:141}" font-size="${legacy?3.9:5}" font-weight="700" letter-spacing=".06" fill="#c6cacc" text-anchor="middle">DELL</text>
+      <path d="M2 1h32" stroke="#92979a" stroke-opacity=".38" stroke-width=".35"/>
+    </g>
+    <g class="hp-workload" transform="translate(${orientation==='horizontal'?125:178} ${orientation==='horizontal'?139:84})" aria-hidden="true"><circle r="9" fill="none" stroke="var(--secondary-text-color)" opacity=".16" stroke-width="1.8"/><circle class="hp-activity" r="9" fill="none" stroke="#2f9bff" opacity="0" stroke-width="1.8" stroke-dasharray="7 8"/></g>
+    ${GAUGES.replace('>SSD<','>DSK<')}</svg>`;
+  };
+
   // Raspberry Pi: the board in place of the photo. Its lights replace the power ring, and it has no vents, so no air streams.
   const SVG_PI = (label, M) => `
 <svg viewBox="0 0 300 180" role="img" aria-label="${esc(label)}">
@@ -402,7 +444,7 @@ ${GAUGES}
   class ApplianceMiniPcCard extends HTMLElement {
     // option `device` (see core/device.js)
     static deviceRules(cfg) {
-      if(Object.hasOwn(HP_NATIVE,cfg?.model))return null; // explicitly map the monitored machine, not generic registry neighbours
+      if(nativeHost(cfg))return null; // explicitly map the monitored machine, not generic registry neighbours
       return {
         _: 'energy', entity_power: 'sensor@power!cpu|gpu|package+one', entity: 'binary_sensor@running:status', entity_cpu: 'sensor:processor_use|cpu_usage|load|node_cpu|cpu_total_load',
         entity_cpu_temp: 'sensor@temperature:processor_temperature|cpu_temperature', entity_ram: 'sensor:memory_use_percent|memory_usage|memory_used_percentage|node_memory_percentage',
@@ -439,28 +481,28 @@ ${GAUGES}
     _l(k) { const L = this._c && this._c.labels; return L && L[k] != null && L[k] !== '' ? String(L[k]) : this._t(k); }
     _lang() { return window.applianceLang(T, this._c, this._hass); }
     _st(id) { return id && this._hass.states[id]; }
-    _num(id) { const s = this._st(id); if (!s) return NaN; if(modelOf(this._c).hp)return hpAvailable(this._c,this._hass)?hpNumber(s):NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
+    _num(id) { const s = this._st(id); if (!s) return NaN; if(nativeHost(this._c))return hpAvailable(this._c,this._hass)?hpNumber(s):NaN; const v = parseFloat(String(s.state).replace(',', '.')); return isFinite(v) ? v : NaN; }
     _hpPct(id){return hpAvailable(this._c,this._hass)?hpNumber(this._st(id),['%'],0,100):NaN;}
     _unit(id, d) { const s = this._st(id); return (s && s.attributes && s.attributes.unit_of_measurement) || d; }
-    _watts(id) { if(modelOf(this._c).hp){const n=hpAvailable(this._c,this._hass)?hpNumber(this._st(id),['W','kW','MW'],0):NaN;return n*({W:1,kW:1000,MW:1000000}[this._unit(id)]||1);} const v = this._num(id); if (isNaN(v)) return NaN; return this._unit(id, 'W').toLowerCase() === 'kw' ? v * 1000 : v; }
+    _watts(id) { if(nativeHost(this._c)){const n=hpAvailable(this._c,this._hass)?hpNumber(this._st(id),['W','kW','MW'],0):NaN;return n*({W:1,kW:1000,MW:1000000}[this._unit(id)]||1);} const v = this._num(id); if (isNaN(v)) return NaN; return this._unit(id, 'W').toLowerCase() === 'kw' ? v * 1000 : v; }
     _fmt(v, d = 0) { return isNaN(v) ? '--' : v.toLocaleString(window.applianceLocale(this._c, this._hass), { maximumFractionDigits: d, minimumFractionDigits: 0 }); }
     _more(id) { if (window.applianceMore) window.applianceMore(this, id); }
     // seuil de température saisi dans l'unité d'affichage ; valeur par défaut écrite en °C, convertie (°F)
     _tlim(k, defC) { const v = this._c[k]; return v != null && v !== '' ? Number(v) : window.applianceTemp ? window.applianceTemp(this._hass, this._c).c(defC) : defC; }
     _temp(id) {
-      const s = this._st(id), native=modelOf(this._c).hp, v=native&&(!hpAvailable(this._c,this._hass)||!['°C','°F'].includes(this._unit(id)))?NaN:this._num(id);
+      const s = this._st(id), native=nativeHost(this._c), v=native&&(!hpAvailable(this._c,this._hass)||!['°C','°F'].includes(this._unit(id)))?NaN:this._num(id);
       if (!window.applianceTemp) return { v, unit: '°C' };
       const tt = window.applianceTemp(this._hass, this._c);
       return { v: tt.conv(v, s), unit: tt.unit };
     }
     // temps écoulé depuis le démarrage : capteur horodaté (« Last boot ») ou durée (s, min, h, d)
     _uptimeSec(id) {
-      const s = this._st(id); if (!s||modelOf(this._c).hp&&!hpAvailable(this._c,this._hass)) return NaN;
+      const s = this._st(id); if (!s||nativeHost(this._c)&&!hpAvailable(this._c,this._hass)) return NaN;
       const raw = String(s.state);
-      if (/^\d{4}-\d\d-\d\d/.test(raw)) { const t = Date.parse(raw); return isNaN(t)||modelOf(this._c).hp&&t>Date.now() ? NaN : Math.max(0, (Date.now() - t) / 1000); }
+      if (/^\d{4}-\d\d-\d\d/.test(raw)) { const t = Date.parse(raw); return isNaN(t)||nativeHost(this._c)&&t>Date.now() ? NaN : Math.max(0, (Date.now() - t) / 1000); }
       const v = this._num(id); if (isNaN(v)) return NaN;
-      const u = this._unit(id, modelOf(this._c).hp?'':'s').toLowerCase();
-      if(modelOf(this._c).hp&&(v<0||!['s','min','h','d'].includes(u)))return NaN;
+      const u = this._unit(id, nativeHost(this._c)?'':'s').toLowerCase();
+      if(nativeHost(this._c)&&(v<0||!['s','min','h','d'].includes(u)))return NaN;
       return v * (/^d/.test(u) ? 86400 : /^h/.test(u) ? 3600 : /^min/.test(u) ? 60 : 1);
     }
     _dur(sec) {
@@ -474,7 +516,7 @@ ${GAUGES}
       const M = modelOf(this._c);
       root.innerHTML = `<style>${CSS}${M.pi ? PI.css : ''}</style><ha-card>
         <div class="head"><div class="title" id="mptitle"></div><div class="badge" id="mpbadge"></div></div>
-        ${(M.hp?SVG_HP:M.pi ? SVG_PI : SVG)(this._c.name || this._t('name'), M)}
+        ${(M.dell?SVG_DELL:M.hp?SVG_HP:M.pi ? SVG_PI : SVG)(this._c.name || this._t('name'), M,this._c)}
         <div class="alert" id="mpalert"></div>
         <div class="tiles">${TILES.map(([k, ic]) => `<div class="tile hide" data-k="${esc(k)}"><div class="l"><ha-icon icon="${esc(ic)}"></ha-icon><span class="lbl"></span></div><div class="v"></div></div>`).join('')}</div>
         <div class="vols"></div><div class="temps"></div>
@@ -500,7 +542,7 @@ ${GAUGES}
       return { pct: u && t && t.v > 0 && u.raw === t.raw ? (u.v / t.v) * 100 : NaN, text };
     }
     _compute() {
-      const c = this._c, s = this._st(c.entity),native=!!modelOf(c).hp;
+      const c = this._c, s = this._st(c.entity),native=nativeHost(c);
       const cpu = native?this._hpPct(c.entity_cpu):this._num(c.entity_cpu), ram = native?this._hpPct(c.entity_ram):this._num(c.entity_ram), name = (x) => { const s2 = this._st(x.entity); return String(x.name || (s2 && s2.attributes && s2.attributes.friendly_name) || x.entity); };
       // volumes : la jauge et l'alerte suivent le plus rempli
       const vols = asVols(c.entity_disk).map((x) => { const sp = native?{pct:NaN,text:''}:this._space(x), v = native?this._hpPct(x.pct):this._num(x.pct); return { ...x, name: name(x), v: isNaN(v) ? sp.pct : v, text: sp.text }; }), full = vols.filter((x) => !isNaN(x.v)).sort((a, b) => b.v - a.v)[0], dsk = full ? full.v : NaN;
@@ -538,13 +580,13 @@ ${GAUGES}
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, cpu, ram, dsk, tp, pw, alerts, vols, full, temps } = this._compute(), multi = vols.length > 1, bars = multi || vols.some((x) => x.space);
-      const native=!!modelOf(c).hp,on = !['off','offline','unavailable'].includes(st);
+      const native=nativeHost(c),on = !['off','offline','unavailable'].includes(st);
       const clamp = (x) => Math.max(0, Math.min(1, isNaN(x) ? 0 : x));
       // débits en Mbit/s, intensité sur une échelle log (1 kbit/s → 0, 1 Gbit/s → 1)
       const convert=native?hpRate:toMbit,dn=convert(this._num(c.entity_net_down),this._unit(c.entity_net_down)),upr=convert(this._num(c.entity_net_up),this._unit(c.entity_net_up));
       const lvl = (m) => (isNaN(m) || m <= 0.001 ? 0 : clamp((Math.log10(m) + 3) / 6));
       const nd = lvl(dn), nu = lvl(upr), net = on && (nd > 0 || nu > 0);
-      card.className = `${st}${native?' hp-native'+(on&&Number.isFinite(cpu)&&cpu>=8?' hp-active':''):''}${net ? ' on-net' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
+      card.className = `${st}${native?(modelOf(c).dell?' dell-native':' hp-native')+(on&&Number.isFinite(cpu)&&cpu>=8?' hp-active':''):''}${net ? ' on-net' : ''}${c.animations === false ? ' noanim' : ''}${c.compact === true ? ' compact' : ''}`;
       const set = (k, v) => card.style.setProperty(k, v);
       set('--cpu', on ? clamp(cpu / 100).toFixed(3) : 0); set('--ram', clamp(ram / 100).toFixed(3)); set('--dsk', clamp(dsk / 100).toFixed(3));
       set('--spd', `${(2.4 - clamp(cpu / 100) * 1.9).toFixed(2)}s`);
@@ -561,7 +603,7 @@ ${GAUGES}
       r.querySelector('.g-dsk .gf').classList.toggle('bad', alerts.includes('disk_full'));
       r.querySelector('.g-cpu .gf').classList.toggle('bad', st === 'hot');
 
-      r.getElementById('mptitle').textContent = c.name || (native?'HP '+modelOf(c).hp[0]+' Desktop Mini':this._t('name'));
+      r.getElementById('mptitle').textContent = c.name || (native?(modelOf(c).dell?'Dell OptiPlex '+modelOf(c).dell[0]+' Micro':'HP '+modelOf(c).hp[0]+' Desktop Mini'):this._t('name'));
       const badge = r.getElementById('mpbadge'); badge.textContent = this._t(native&&st==='hot'?'hp_temp_limit':st); badge.style.display = c.show_status === false ? 'none' : '';
       const al = r.getElementById('mpalert'); al.textContent = alerts.map((a) => this._t(a) + (a === 'disk_full' && multi ? ` : ${full.name}` : '')).join(' · '); al.classList.toggle('on', alerts.length > 0);
 
@@ -618,6 +660,7 @@ ${GAUGES}
         { name: 'transparent', selector: { boolean: {} } },
         ...window.applianceTileFields(this._hass),
         { name: 'model', selector: { select: { mode: 'dropdown', options: Object.keys(MODELS).map((value) => ({ value, label: tr[`model_${value}`] || T.en[`model_${value}`] || value })) } } },
+        ...(modelOf(this._c).dell?[{name:'front_orientation',selector:{select:{mode:'dropdown',options:['upright','horizontal'].map(value=>({value,label:tr['dell_'+value]}))}}}]:[]),
         ent('entity'), ent('entity_cpu', 'sensor'), ent('entity_cpu_temp', 'sensor'), ent('entity_ram', 'sensor'),
         // un ou plusieurs volumes ; avec des noms ou l'espace ({ entity, name, used, available, total }), la liste s'édite en YAML
         { name: 'entity_disk', selector: [].concat(this._c.entity_disk || []).some((x) => typeof x !== 'string') ? { object: {} } : { entity: { domain: 'sensor', multiple: true } } },
@@ -634,7 +677,7 @@ ${GAUGES}
         ] },
       ];
       this._form.computeHelper = (s) => (s.name === 'device' ? window.applianceEditorLabel('device_help', this._hass) : undefined);
-      this._form.computeLabel = (s) => window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name, this._hass);
+      this._form.computeLabel = (s) => s.name==='front_orientation'?tr.dell_orientation:window.applianceEditorLabel(s.name === 'model' ? 'mini_pc_model' : s.name, this._hass);
     }
   }
   customElements.define(TAG + '-editor', ApplianceMiniPcCardEditor);

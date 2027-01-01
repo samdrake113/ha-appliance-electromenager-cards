@@ -2659,7 +2659,16 @@
     "monitoring": "Telemetrie disponibilă",
     "online": "Online",
     "offline": "Offline",
-    "hp_temp_limit": "Temperatură peste limită"
+    "hp_temp_limit": "Temperatură peste limită",
+    "model_dell_optiplex_3050_micro": "Dell OptiPlex 3050 Micro",
+    "model_dell_optiplex_3060_micro": "Dell OptiPlex 3060 Micro",
+    "model_dell_optiplex_3070_micro": "Dell OptiPlex 3070 Micro",
+    "model_dell_optiplex_3080_micro": "Dell OptiPlex 3080 Micro",
+    "model_dell_optiplex_3090_micro": "Dell OptiPlex 3090 Micro",
+    "model_dell_optiplex_7000_micro": "Dell OptiPlex 7000 Micro",
+    "dell_orientation": "Orientare frontală",
+    "dell_upright": "Verticală",
+    "dell_horizontal": "Orizontală"
   },
   "nas": {
     "model_generic_1": "NAS generic (1 slot)",

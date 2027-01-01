@@ -2993,7 +2993,16 @@
     "monitoring": "Telemetry available",
     "online": "Online",
     "offline": "Offline",
-    "hp_temp_limit": "Temperature above limit"
+    "hp_temp_limit": "Temperature above limit",
+    "model_dell_optiplex_3050_micro": "Dell OptiPlex 3050 Micro",
+    "model_dell_optiplex_3060_micro": "Dell OptiPlex 3060 Micro",
+    "model_dell_optiplex_3070_micro": "Dell OptiPlex 3070 Micro",
+    "model_dell_optiplex_3080_micro": "Dell OptiPlex 3080 Micro",
+    "model_dell_optiplex_3090_micro": "Dell OptiPlex 3090 Micro",
+    "model_dell_optiplex_7000_micro": "Dell OptiPlex 7000 Micro",
+    "dell_orientation": "Front orientation",
+    "dell_upright": "Upright",
+    "dell_horizontal": "Horizontal"
   },
   "nas": {
     "model_generic_1": "Generic NAS (1 bay)",
