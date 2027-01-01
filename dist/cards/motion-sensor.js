@@ -462,6 +462,7 @@ svg[data-model="sensereo_ms1"]~.tiles{grid-template-columns:repeat(auto-fit,minm
   })();
 
   const CSS = `
+ha-card.native-motion.shelly-compact>svg{flex:0 0 auto;height:auto;min-height:80px;max-height:130px;width:100%;max-width:160px}
 .native-motion .title{-webkit-line-clamp:unset;display:block;overflow-wrap:anywhere;white-space:normal}
 ha-card.shelly-compact{display:flex;flex-direction:column;padding:6px;min-height:0}ha-card.shelly-compact>.head,ha-card.shelly-compact>.tiles,ha-card.shelly-compact>.alert,ha-card.shelly-compact>.chips,ha-card.shelly-compact>.ctl,ha-card.shelly-compact>.line,ha-card.shelly-compact>.wave-door-extra{flex:none}ha-card.shelly-compact>svg{flex:1 1 0;min-height:0;height:0;width:100%;max-width:100%;margin:2px auto 0}ha-card.shelly-compact>.tiles{gap:2px;margin-top:2px}ha-card.shelly-compact .tile{padding:2px 3px}ha-card.shelly-compact .tile .v{font-size:12px;line-height:14px;margin-top:0}
 .shelly-compact{padding:6px}.shelly-compact svg.shelly-art{max-width:160px;margin-top:2px}.shelly-compact .tiles{gap:3px;margin-top:3px}.shelly-compact .tile{padding:3px}.unknown svg.shelly-art,.unavailable svg.shelly-art{opacity:.5}.noanim svg.shelly-art *{transition:none!important;animation:none!important}@media(prefers-reduced-motion:reduce){svg.shelly-art *{transition:none!important;animation:none!important}}
