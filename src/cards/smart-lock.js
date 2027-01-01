@@ -622,9 +622,107 @@ ${SIGNS}
   const TILES = [['battery', 'mdi:battery', 'show_battery'], ['door', 'mdi:door', 'show_door'], ['since', 'mdi:clock-outline', 'show_since']];
   const STATES = ['locked', 'unlocked', 'locking', 'unlocking', 'open', 'opening', 'jammed'];
 
+  // Verified Nuki retrofit models not already in the legacy photo picker. Some
+  // generations intentionally share the same physical shell; the choice is cosmetic.
+  const NATIVE = Object.freeze(Object.assign(Object.create(null),Object.fromEntries([
+    ['nuki_1_black','Nuki Smart Lock 1st Gen · Black','silver','black','aa'],
+    ['nuki_2_black','Nuki Smart Lock 2.0 · Black','silver','black','aa'],
+    ['nuki_2_white','Nuki Smart Lock 2.0 · Limited White','silver','white','aa'],
+    ['nuki_3_white','Nuki Smart Lock 3.0 · White','white','white','aa'],
+    ['nuki_3_pro_black','Nuki Smart Lock 3.0 Pro · Black','silver','black','pack'],
+    ['nuki_4_white','Nuki Smart Lock 4th Gen · White','white','white','aa'],
+    ['nuki_4_pro_black','Nuki Smart Lock Pro 4th Gen · Black','silver','black','pack'],
+    ['nuki_4_pro_white','Nuki Smart Lock Pro 4th Gen · White','silver','white','pack'],
+    ['nuki_go_white','Nuki Smart Lock Go · White','white','white','aa'],
+    ['nuki_ultra_black_ring','Nuki Smart Lock Ultra · Black Base Ring','silver','black','ultra'],
+    ['nuki_ultra_white_ring','Nuki Smart Lock Ultra · White Base Ring','silver','white','ultra']
+  ].map(([key,name,knob,finish,shape])=>[key,{name,knob,finish,shape}]))));
+  const NATIVE_KEYS=['entity','entity_battery','entity_battery_critical','entity_battery_charging'];
+  const NATIVE_CSS=`
+ha-card.sl-native{container-type:inline-size;padding:12px;--sl-native-state:var(--secondary-text-color,#81909c)}
+.sl-native.locked,.sl-native.locking{--sl-native-state:var(--appliance-ok-color,#38995d)}
+.sl-native.unlocked,.sl-native.unlocking{--sl-native-state:var(--appliance-warn-color,#c58824)}
+.sl-native.open,.sl-native.opening{--sl-native-state:var(--appliance-cold-color,#3386c9)}
+.sl-native.jammed{--sl-native-state:var(--appliance-error-color,#d64d41)}
+.sl-native .title{font-size:13px;min-width:min(100%,8em);-webkit-line-clamp:3}
+.sl-native .badge{background:color-mix(in srgb,var(--sl-native-state) 15%,transparent);color:var(--sl-native-state);max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sl-native .native-stage{display:grid;grid-template-columns:minmax(70px,54%) minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.sl-native svg.native-front{height:calc(190px * var(--illus-scale,1));width:100%;display:block;overflow:visible;cursor:pointer}
+.sl-native .native-info{display:grid;gap:7px;min-width:0}
+.sl-native .native-state{display:flex;justify-content:center;align-items:center}
+.sl-native .native-symbol{width:48px;height:48px;overflow:visible;display:block}
+.sl-native .native-symbol .native-frame{stroke:var(--sl-native-state);stroke-width:2;fill:none;opacity:.3}
+.sl-native .native-symbol .native-motion{stroke:var(--sl-native-state);stroke-width:2;stroke-dasharray:18 8;fill:none;opacity:0;transform-origin:24px 24px}
+.sl-native.locking .native-motion,.sl-native.unlocking .native-motion,.sl-native.opening .native-motion{opacity:1;animation:nukiStateMotion 1.8s linear infinite}
+.sl-native.unlocking .native-motion{animation-direction:reverse}
+.sl-native .native-symbol .native-glyph{stroke:var(--sl-native-state);stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sl-native .native-symbol .native-glyph text{stroke:none;fill:var(--sl-native-state);font:600 20px sans-serif}
+.sl-native .native-tile{background:var(--ac-tile-bg,rgba(127,127,127,.09));border-radius:10px;padding:8px 7px;min-width:0;cursor:pointer}
+.sl-native .native-tile[aria-disabled=true]{cursor:default}
+.sl-native .native-label{font-size:10px;color:var(--secondary-text-color);overflow-wrap:anywhere}
+.sl-native .native-value{font-size:19px;font-weight:650;line-height:1.25;color:var(--primary-text-color);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sl-native .native-detail{font-size:11px;line-height:1.3;color:var(--secondary-text-color);overflow-wrap:anywhere}
+.sl-native .native-alert{color:var(--appliance-warn-color,#b27d28)}
+.sl-native [hidden]{display:none!important}
+@container(max-width:170px){.sl-native .native-stage{grid-template-columns:1fr;gap:4px;margin-top:5px}.sl-native svg.native-front{height:calc(155px * var(--illus-scale,1))}.sl-native .native-info{grid-template-columns:minmax(40px,.7fr) minmax(0,1fr);gap:4px;align-items:center}.sl-native .native-symbol{width:39px;height:39px}.sl-native .native-tile{padding:6px 5px}.sl-native .native-value{font-size:16px}}
+@keyframes nukiStateMotion{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sl-native *{animation:none!important;transition:none!important}}
+`;
+  const nativeFront=(key,m)=>{
+    const white=m.finish==='white',ultra=m.shape==='ultra',silver=m.knob==='silver',pack=m.shape==='pack',
+      bodyEdge=white?'#a5b1b7':'#15181c',bodyHigh=white?'#f7f8f8':'#45484b',bodyLow=white?'#d1d6d8':'#24272b',
+      buttonEdge=silver?'#777f85':'#aab3b7';
+    const brush=(cx,cy,r)=>Array.from({length:32},(_,i)=>{
+      const angle=(i/32)*Math.PI*2,other=angle+Math.PI/16;
+      return `<path d="M${cx} ${cy} L${(cx+r*Math.cos(angle)).toFixed(2)} ${(cy+r*Math.sin(angle)).toFixed(2)} A${r} ${r} 0 0 1 ${(cx+r*Math.cos(other)).toFixed(2)} ${(cy+r*Math.sin(other)).toFixed(2)}Z" fill="${i%2?'#000':'#fff'}" opacity="${i%2?.017:.025}"/>`;
+    }).join('');
+    const disc=(cx,cy,r,metal)=>
+      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#nuki-${metal?'metal':'white'})" stroke="${metal?'#7c898e':'#b4bdc0'}" stroke-width=".7"/>
+      ${metal?brush(cx,cy,r-.6):''}
+      <circle cx="${cx}" cy="${cy}" r="${r*.51}" fill="#353c40" stroke="${buttonEdge}" stroke-width=".6"/>
+      <circle cx="${cx}" cy="${cy}" r="${r*.465}" fill="url(#nuki-${metal?'inner':'white'})" stroke="${metal?'#687378':'#d9dddf'}" stroke-width=".4"/>
+      ${metal?brush(cx,cy,r*.45):''}
+      <path d="M${cx-r*.72} ${cy-r*.67} A${r*.97} ${r*.97} 0 0 1 ${cx+r*.72} ${cy-r*.67}" stroke="#fff" stroke-width=".7" opacity=".56" fill="none"/>`;
+    return `<svg class="native-front" viewBox="0 0 140 170" data-model="${window.applianceEsc(key)}" data-finish="${window.applianceEsc(m.finish)}" data-view="front" role="img" aria-label="${window.applianceEsc(m.name)}">
+      <defs><linearGradient id="nuki-body" x1="0" y1="0" x2="1" y2=".9"><stop stop-color="${bodyHigh}"/><stop offset=".35" stop-color="${white?'#edf0f1':'#33373b'}"/><stop offset="1" stop-color="${bodyLow}"/></linearGradient>
+      <linearGradient id="nuki-metal" x1="0" y1=".05" x2="1" y2=".78"><stop stop-color="#666e73"/><stop offset=".22" stop-color="#b9c2c6"/><stop offset=".42" stop-color="#f0f3f4"/><stop offset=".61" stop-color="#9ca7ad"/><stop offset=".81" stop-color="#4c555e"/><stop offset="1" stop-color="#bbc5ca"/></linearGradient>
+      <linearGradient id="nuki-inner" x1=".16" y1="0" x2=".92" y2="1"><stop stop-color="#667279"/><stop offset=".33" stop-color="#d7dfe1"/><stop offset=".54" stop-color="#a1aeb4"/><stop offset=".76" stop-color="#59646c"/><stop offset="1" stop-color="#c6cdd0"/></linearGradient>
+      <linearGradient id="nuki-white" x1=".06" y1="0" x2=".95" y2="1"><stop stop-color="#fff"/><stop offset=".52" stop-color="#e8ecec"/><stop offset="1" stop-color="#c2cbd0"/></linearGradient>
+      <linearGradient id="nuki-side" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dce2e5"/><stop offset=".35" stop-color="#f3f5f6"/><stop offset=".6" stop-color="#a4afb5"/><stop offset="1" stop-color="#64737c"/></linearGradient>
+      <radialGradient id="nuki-shadow"><stop stop-color="#253545" stop-opacity=".28"/><stop offset="1" stop-color="#253545" stop-opacity="0"/></radialGradient></defs>
+      ${ultra?`<ellipse cx="70" cy="105" rx="43" ry="6" fill="url(#nuki-shadow)"/>
+        <circle cx="70" cy="58" r="45" fill="#8a959a" stroke="#66747a" stroke-width=".7"/>
+        ${disc(70,58,44,true)}
+        <g data-view="side" aria-hidden="true"><ellipse cx="70" cy="161" rx="24" ry="4.5" fill="url(#nuki-shadow)"/>
+          <rect x="49" y="119" width="42" height="41" rx="5" fill="url(#nuki-side)" stroke="#7b878e" stroke-width=".7"/>
+          <path d="M85 119Q91 119 91 124V155Q91 160 85 160H84V119Z" fill="${white?'#ebeff0':'#282c32'}" stroke="${bodyEdge}" stroke-width=".6"/>
+          <path d="M51 124V155" stroke="#535f64" stroke-width=".8" opacity=".75"/>
+        </g>`:`<ellipse cx="70" cy="${pack?164:155}" rx="40" ry="5.5" fill="url(#nuki-shadow)"/>
+        ${pack?`<rect x="38" y="143" width="64" height="16" rx="4" fill="${bodyLow}" stroke="${bodyEdge}" stroke-width=".7"/>`:''}
+        <rect x="32" y="39" width="76" height="115" rx="7" fill="url(#nuki-body)" stroke="${bodyEdge}" stroke-width=".85"/>
+        <path d="M34 84V146Q34 152 40 152H101" stroke="#fff" opacity=".22" fill="none" stroke-width=".7"/>
+        <path d="M38 150H102" stroke="${bodyEdge}" stroke-width=".7" opacity=".45"/>
+        <ellipse cx="70" cy="52" rx="38.2" ry="38.8" fill="${silver?'#929da3':'#d6dddf'}" stroke="${buttonEdge}" stroke-width=".7"/>
+        ${disc(70,48,38,silver)}
+        <text x="70" y="141" text-anchor="middle" font-size="8.4" font-weight="600" letter-spacing="1.4" fill="${white?'#8c9ba2':'#a2a9ae'}">NUKI</text>`}
+    </svg>`;
+  };
+  const NATIVE_SIGNS={
+    locked:'<rect x="16" y="22" width="16" height="13" rx="3"/><path d="M19 22v-5a5 5 0 0 1 10 0v5 M24 28v3"/>',
+    unlocked:'<rect x="16" y="22" width="16" height="13" rx="3"/><path d="M19 22v-5a5 5 0 0 1 10 0 M24 28v3"/>',
+    locking:'<path d="M14 24a10 10 0 1 1 9 10 M14 24l-1 -6 M14 24l6 -1"/><rect x="21" y="23" width="9" height="8" rx="2"/><path d="M23 23v-3a2.5 2.5 0 0 1 5 0v3"/>',
+    unlocking:'<path d="M34 24a10 10 0 1 0 -9 10 M34 24l1 -6 M34 24l-6 -1"/><rect x="18" y="23" width="9" height="8" rx="2"/><path d="M20 23v-3a2.5 2.5 0 0 1 5 0"/>',
+    opening:'<path d="M14 24h20 M29 19l5 5 -5 5 M18 16v16"/>',
+    open:'<path d="M14 24h19 M28 19l5 5 -5 5 M16 16v16 M19 21v6"/>',
+    jammed:'<path d="M24 13 L36 35 H12Z M24 21v6 M24 31h.01"/>',
+    unknown:'<text x="24" y="31" text-anchor="middle">?</text>',
+    unavailable:'<path d="M16 24h16"/>'
+  };
+
   class ApplianceSmartLockCard extends HTMLElement {
     // option `device` (see core/device.js)
-    static get deviceRules() {
+    static deviceRules(c) {
+      if(NATIVE[c?.model])return {};
       return {
         _: 'battery', entity: 'lock+own', entity_battery_charging: 'binary_sensor@battery_charging', entity_battery_critical: 'binary_sensor@battery', entity_door: 'binary_sensor@door',
       };
@@ -647,10 +745,18 @@ ${SIGNS}
       if (window.applianceSize) window.applianceSize(this, c);
       if (!c || typeof c !== 'object') throw new Error('Invalid configuration');
       this._c = { model: 'nuki_3_pro', battery_low: 20, confirm_open: true, show_status: true, show_buttons: true, show_battery: true, show_door: true, show_since: true, ...c };
+      if(NATIVE[this._c.model]){
+        this._c={...this._c,show_since:c.show_since===true,show_buttons:false,extra_controls:[],extra_tiles:[],tap_action:undefined,hold_action:undefined,double_tap_action:undefined};
+        clearTimeout(this._confirmTimer);this._confirmUntil=0;
+      }
+      this._nativeIds=null;this._watch=null;
       this._built = false;
       if (this._hass) this._render();
     }
-    set hass(h) { const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render(); }
+    set hass(h) {
+      if(this._c&&NATIVE[this._c.model]){this._hass=h;this._resolveNative();if(window.applianceChanged(this,h,this._watch))this._render();return;}
+      const ch = this._c && window.applianceChanged(this, h, this._c); this._hass = h; if (ch) this._render();
+    }
     getCardSize() { return 6; }
     getGridOptions() { return { columns: 6, min_columns: 3, rows: 'auto', min_rows: 1 }; }
 
@@ -672,12 +778,12 @@ ${SIGNS}
     }
     // bouton : entité button / script, sinon service lock
     _press(id) {
-      if (!this._hass || !id) return;
+      if (NATIVE[this._c?.model] || !this._hass || !id) return;
       const d = id.split('.')[0];
       const [dom, svc] = { button: ['button', 'press'], input_button: ['input_button', 'press'], script: ['script', 'turn_on'] }[d] || ['homeassistant', 'turn_on'];
       this._hass.callService(dom, svc, { entity_id: id });
     }
-    _lock(svc) { if (this._hass && this._c.entity) this._hass.callService('lock', svc, { entity_id: this._c.entity }); }
+    _lock(svc) { if (!NATIVE[this._c?.model] && this._hass && this._c.entity) this._hass.callService('lock', svc, { entity_id: this._c.entity }); }
 
     _compute() {
       const c = this._c, s = this._st(c.entity);
@@ -690,6 +796,95 @@ ${SIGNS}
       const charging = this._on(this._st(c.entity_battery_charging));
       const dS = this._st(c.entity_door), door = this._on(dS);
       return { st, s, bS, bat, batBinary, crit, low, charging, dS, door };
+    }
+
+    _resolveNative(){
+      const c=this._c,h=this._hass,reg=Object.values(h.entities||{}).filter(e=>e.entity_id&&e.device_id);
+      const manual=key=>Object.prototype.hasOwnProperty.call(c,key),accept=(key,id)=>typeof id==='string'&&(
+        key==='entity'?id.startsWith('lock.'):key==='entity_battery'?id.startsWith('sensor.')||id.startsWith('binary_sensor.'):id.startsWith('binary_sensor.'))?id:undefined;
+      const selected=Array.isArray(c.device)?c.device.filter(Boolean):c.device?[c.device]:[];
+      let dev=selected.length===1?selected[0]:undefined;
+      if(!selected.length&&manual('entity')){
+        const lock=accept('entity',c.entity);
+        dev=reg.find(e=>e.entity_id===lock)?.device_id;
+      }
+      const mine=dev?reg.filter(e=>e.device_id===dev):[];
+      const pickUnique=fn=>{const a=mine.filter(fn);return a.length===1?a[0].entity_id:undefined;};
+      const cls=id=>h.states[id]?.attributes?.device_class;
+      let ids={entity:manual('entity')?accept('entity',c.entity):pickUnique(e=>e.entity_id.startsWith('lock.'))};
+      // No diagnostics are guessed from another device when a mapped lock points elsewhere.
+      const actual=reg.find(e=>e.entity_id===ids.entity)?.device_id;
+      const allow=!!dev&&(!ids.entity||actual===dev)&&mine.filter(e=>e.entity_id.startsWith('lock.')).length===1;
+      for(const key of NATIVE_KEYS.slice(1)){
+        if(manual(key)){ids[key]=accept(key,c[key]);continue;}
+        if(!allow)continue;
+        ids[key]=key==='entity_battery'?pickUnique(e=>e.entity_id.startsWith('sensor.')&&cls(e.entity_id)==='battery'):
+          key==='entity_battery_critical'?pickUnique(e=>e.entity_id.startsWith('binary_sensor.')&&cls(e.entity_id)==='battery'):
+          pickUnique(e=>e.entity_id.startsWith('binary_sensor.')&&cls(e.entity_id)==='battery_charging');
+      }
+      if(!this._nativeIds||NATIVE_KEYS.some(k=>ids[k]!==this._nativeIds[k])){this._nativeIds=ids;this._watch={...ids};}
+    }
+    _nativeStatus(){
+      const s=this._st(this._nativeIds.entity),raw=String(s?.state??'').toLowerCase();
+      if(s?.attributes?.assumed_state===true)return 'unknown';
+      if(!s||raw==='unavailable')return 'unavailable';
+      return Object.prototype.hasOwnProperty.call(NATIVE_SIGNS,raw)?raw:'unknown';
+    }
+    _nativeBinary(id){
+      const s=this._st(id);
+      if(!s||s.attributes?.assumed_state===true||!id?.startsWith('binary_sensor.'))return null;
+      return s.state==='on'?true:s.state==='off'?false:null;
+    }
+    _nativeBattery(){
+      const ids=this._nativeIds,id=ids.entity_battery,s=this._st(id),v=String(s?.state??'').trim();
+      const n=id?.startsWith('sensor.')&&s?.attributes?.unit_of_measurement==='%'&&s.attributes.assumed_state!==true&&/^[0-9]+(?:[.][0-9]+)?$/.test(v)?Number(v):NaN;
+      const percent=Number.isFinite(n)&&n<=100?n:null;
+      const flags=[this._nativeBinary(ids.entity_battery_critical),this._nativeBinary(id)];
+      const alert=flags.includes(true)?true:flags.includes(false)?false:null;
+      return {percent,alert,charging:this._nativeBinary(ids.entity_battery_charging)};
+    }
+    _buildNative(m){
+      const c=this._c,root=this.shadowRoot||this.attachShadow({mode:'open'});
+      root.innerHTML=`<style>${CSS}${NATIVE_CSS}</style><ha-card class="sl-native">
+        <div class="head"><div class="title" id="sltitle"></div><div class="badge" id="slbadge"></div></div>
+        <div class="native-stage">${nativeFront(c.model,m)}<div class="native-info">
+          <div class="native-state" id="sln-state"><svg class="native-symbol" viewBox="0 0 48 48" aria-hidden="true"><circle class="native-frame" cx="24" cy="24" r="19"/><circle class="native-motion" cx="24" cy="24" r="19"/><g id="sln-glyph" class="native-glyph"></g></svg></div>
+          <div class="native-tile" id="sln-battery" role="button" tabindex="0"><div class="native-label" id="sln-battery-label"></div><div class="native-value" id="sln-battery-value"></div><div class="native-detail native-alert" id="sln-battery-alert"></div><div class="native-detail" id="sln-charging"></div></div>
+          <div class="native-tile" id="sln-since" role="button" tabindex="0"><div class="native-label" id="sln-since-label"></div><div class="native-value" id="sln-since-value"></div></div>
+        </div></div></ha-card>`;
+      const bind=(el,id)=>{
+        el.addEventListener('click',()=>{const value=id();if(value)this._more(value);});
+        el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const value=id();if(value)this._more(value);}});
+      };
+      const art=root.querySelector('.native-front');art.setAttribute('tabindex','0');bind(art,()=>this._nativeIds.entity);
+      bind(root.getElementById('sln-battery'),()=>this._nativeIds.entity_battery||this._nativeIds.entity_battery_critical||this._nativeIds.entity_battery_charging);
+      bind(root.getElementById('sln-since'),()=>this._nativeIds.entity);
+      this._root=root;this._card=root.querySelector('ha-card');this._built=true;
+    }
+    _renderNative(m){
+      this._resolveNative();
+      if(!this._built)this._buildNative(m);
+      const c=this._c,r=this._root,card=this._card,st=this._nativeStatus(),s=this._st(this._nativeIds.entity),battery=this._nativeBattery();
+      card.className=`sl-native ${st}${c.animations===false||c.show_status===false?' noanim':''}`;
+      const v=c['color_'+st],custom=Array.isArray(v)&&v.length>=3?`rgb(${v.slice(0,3).map(n=>Math.max(0,Math.min(255,Math.round(Number(n)||0)))).join(',')})`:
+        typeof v==='string'&&/^[#a-z0-9(),.%\s-]+$/i.test(v.trim())?v.trim():'';
+      if(custom)card.style.setProperty('--sl-native-state',custom);else card.style.removeProperty('--sl-native-state');
+      r.getElementById('sltitle').textContent=c.name||m.name;
+      const badge=r.getElementById('slbadge');badge.textContent=this._l(st);badge.hidden=c.show_status===false;
+      r.getElementById('sln-state').hidden=c.show_status===false;
+      const glyph=r.getElementById('sln-glyph');
+      if(glyph.dataset.state!==st){glyph.innerHTML=NATIVE_SIGNS[st];glyph.dataset.state=st;}
+      const batTile=r.getElementById('sln-battery'),mapped=NATIVE_KEYS.slice(1).some(k=>this._nativeIds[k]);
+      batTile.hidden=c.show_battery===false||!mapped;
+      r.getElementById('sln-battery-label').textContent=this._l('battery');
+      r.getElementById('sln-battery-value').textContent=battery.percent===null?'--':`${battery.percent.toLocaleString(window.applianceLocale(c,this._hass),{maximumFractionDigits:1})}%`;
+      const low=r.getElementById('sln-battery-alert');const lowLabel=window.applianceEditorLabel('entity_battery_low',this._hass);
+      low.textContent=battery.alert===true?lowLabel:battery.alert===false&&battery.percent===null?lowLabel+': off':'';
+      low.hidden=!(battery.alert===true||battery.alert===false&&battery.percent===null);
+      const charging=r.getElementById('sln-charging');charging.textContent=this._l('charging');charging.hidden=battery.charging!==true;
+      const since=r.getElementById('sln-since');since.hidden=c.show_since!==true||!this._nativeIds.entity;
+      r.getElementById('sln-since-label').textContent=this._l('since');
+      r.getElementById('sln-since-value').textContent=st==='unknown'||st==='unavailable'?'--':this._since(s);
     }
 
     _build() {
@@ -719,6 +914,7 @@ ${SIGNS}
 
     _action(a) {
       const c = this._c;
+      if(NATIVE[c.model])return;
       if (a === 'lock') return this._lock('lock');
       if (a === 'unlock') return this._lock('unlock');
       if (a === 'lock_n_go') return this._press(c.entity_lock_n_go);
@@ -739,6 +935,8 @@ ${SIGNS}
     }
 
     _render() {
+      const native=NATIVE[this._c.model];
+      if(native)return this._renderNative(native);
       if (!this._built) this._build();
       const c = this._c, r = this._root, card = this._card;
       const { st, s, bS, bat, batBinary, crit, low, charging, dS, door } = this._compute();
@@ -813,7 +1011,8 @@ ${SIGNS}
       if (!this._form) {
         this._form = document.createElement('ha-form');
         this._form.addEventListener('value-changed', (e) => {
-          this._c = e.detail.value;
+          const previous=this._c?.model; this._c=e.detail.value;
+          if(previous!==this._c.model)this._draw();
           this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: this._c }, bubbles: true, composed: true }));
         });
         this.appendChild(this._form);
@@ -823,11 +1022,21 @@ ${SIGNS}
       const tr = { ...T.en, ...T[window.applianceLang(T, null, this._hass)] }; // repli par clé sur l'anglais
       this._form.hass = this._hass;
       this._form.data = this._c;
-      this._form.schema = [
+      const modelSelect={name:'model',selector:{select:{mode:'dropdown',options:[{value:'nuki_3_pro',label:tr.model_nuki_3_pro},{value:'nuki_pro_5',label:tr.model_nuki_pro_5},{value:'yale_linus',label:tr.model_yale_linus},...Object.entries(DRAWN).map(([value,D])=>({value,label:D.name})),...Object.entries(NATIVE).map(([value,D])=>({value,label:D.name}))]}}};
+      const native=!!NATIVE[this._c?.model];
+      this._form.schema = native?[
+        {name:'device',selector:{device:{multiple:false}}},{name:'name',selector:{text:{}}},modelSelect,
+        ...['locked','unlocked','jammed','locking','unlocking','open'].map(st=>({name:'color_'+st,selector:{color_rgb:{}}})),
+        {name:'labels',selector:{object:{}}},
+        {name:'illustration_size',selector:{number:{min:30,max:300,step:5,mode:'slider',unit_of_measurement:'%'}}},
+        {name:'transparent',selector:{boolean:{}}},
+        ent('entity','lock'),ent('entity_battery',['sensor','binary_sensor']),ent('entity_battery_critical','binary_sensor'),ent('entity_battery_charging','binary_sensor'),
+        window.applianceLanguageField(T),
+        {type:'grid',name:'',schema:[bool('show_status'),bool('show_battery'),{name:'show_since',selector:{boolean:{}},default:false},bool('animations')]}
+      ]:[
         { name: 'device', selector: { device: { multiple: true } } },
         { name: 'name', selector: { text: {} } },
-        { name: 'model', selector: { select: { mode: 'dropdown', options: [{ value: 'nuki_3_pro', label: tr.model_nuki_3_pro }, { value: 'nuki_pro_5', label: tr.model_nuki_pro_5 }, { value: 'yale_linus', label: tr.model_yale_linus },
-          ...Object.entries(DRAWN).map(([value, D]) => ({ value, label: D.name }))] } } }, // brand and model names: not translated
+        modelSelect, // brand and model names: not translated
         ...(isDrawn(this._c.model) ? [{ name: 'finish', selector: { select: { mode: 'dropdown', options: DRAWN[this._c.model].fin.map((v) => ({ value: v, label: window.applianceEditorLabel(`finish_${v}`, this._hass) })) } } }] : []),
         ...(isDrawn(this._c.model) && DRAWN[this._c.model].sides ? [{ name: 'side', selector: { select: { mode: 'dropdown', options: Object.keys(DRAWN[this._c.model].sides).map((v) => ({ value: v, label: window.applianceEditorLabel(`lock_side_${v}`, this._hass) })) } } }] : []),
         { name: 'color', selector: { color_rgb: {} } },

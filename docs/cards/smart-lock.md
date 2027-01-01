@@ -48,9 +48,55 @@ And 29 models drawn as SVG, seen straight from the front, with `finish` for the 
 | `eufy_e110` | eufy Retrofit Smart Lock E110 with its keypad; `side`: `both`, `outside` (keypad), `inside` (lock) | `black` | same |
 | `eufy_e130` | eufy Retrofit Smart Lock E130 with its keypad; `side` as the E110 | `silver` | same (listed as untested) |
 
+### Additional Nuki retrofit fronts (read-only)
+
+<p align="center"><img src="../nuki-retrofit-native.gif" width="720" alt="Actual card renders of Nuki Smart Lock first-generation, fourth-generation Pro, Go, and Ultra: reported locked, unlocked, transition, unlatched, jammed, unavailable and battery diagnostics"></p>
+
+Choose the exact model/finish in the existing smart-lock card. These **additional** original front SVGs leave the previously available `nuki_3_pro` white photo, `nuki_pro_5` white photo, and all generic/other-brand options and control behavior unchanged. Some generations deliberately share the same shell because the OEM did not change the visible hardware. Each new model/finish has a separate cosmetic picker entry; it does not change the integration or infer the exact hardware generation from an entity.
+
+| Model | Finish and `model` selection | Genuine integration pathway |
+|---|---|---|
+| Smart Lock 1st generation | Silver knob / black body: `nuki_1_black` | Nuki Bridge |
+| Smart Lock 2.0 | Silver knob / black or limited white body: `nuki_2_black`, `nuki_2_white` | Nuki Bridge or HomeKit Device |
+| Smart Lock 3.0 | All white: `nuki_3_white` | Nuki Bridge or HomeKit Device |
+| Smart Lock 3.0 Pro | Silver knob / black body and Power Pack: `nuki_3_pro_black` (legacy white photo already exists) | Nuki Bridge, HomeKit Device or Nuki MQTT |
+| Smart Lock 4th generation | All white: `nuki_4_white` | Nuki Bridge or Matter over Thread |
+| Smart Lock Pro 4th generation | Silver knob / black or white body and Power Pack: `nuki_4_pro_black`, `nuki_4_pro_white` | Nuki Bridge, Matter over Thread or Nuki MQTT |
+| Smart Lock Go | All white: `nuki_go_white` | Matter over Thread |
+| Smart Lock Ultra | Stainless front / black or white base ring: `nuki_ultra_black_ring`, `nuki_ultra_white_ring` | Matter over Thread |
+
+The Ultra base ring is behind its perpendicular stainless front, so a small **additional side profile** shows the selected ring honestly instead of recoloring the front face. The main view remains straight-on. The classic front shells share genuine hardware shape: 1st/2nd generation black, 3rd/4th generation/Go white, and 3rd/4th Pro black.
+
+#### Actual Home Assistant state and optional battery data
+
+The [HA Nuki Bridge integration](https://www.home-assistant.io/integrations/nuki/) works with the [Nuki Bridge, compatible with generations 1–4](https://nuki.io/en-gb/products/bridge). The [Bridge lock entity](https://github.com/home-assistant/core/blob/dev/homeassistant/components/nuki/lock.py) exposes locked/unlocked and unavailable when appropriate, not every physical transition or jam from the device API. The [Nuki Matter integration](https://www.home-assistant.io/integrations/nuki_matter/) and [Matter lock entity](https://github.com/home-assistant/core/blob/dev/homeassistant/components/matter/lock.py) expose the HA lock enum including unlatched where supported. Matter may use optimistic HA transition states after a command; these are the reported HA state, not confirmation of physical motion. MQTT and HomeKit need their compatible hardware/firmware/connectivity. Some states may never appear with a given integration.
+
+For new Nuki fronts:
+
+- Locked, unlocked, locking, unlocking, unlatched, unlatching, jammed, unknown and unavailable have **distinct external symbols and localized badges** directly reflecting the actual `lock` state's enum. The external symbol's dashed ring moves smoothly only for reported locking/unlocking/unlatching; the physical knob, status ring, handle, body and latch do not move. Assumed-state HA entities are shown as unknown, with no motion. A jammed state is shown only if HA supplies it. Reduced-motion settings and `animations: false` suppress the external animation.
+- Nothing here infers whether the door is ajar, closed, occupied, physically secured, or whether a bolt/handle actually moved. `open` refers to HA's **unlatched lock state**, not the physical door sensor. Colors apply only to the card's external state cue.
+- Select exactly one `device` with exactly one lock entity, or set `entity` explicitly to the intended `lock.*` entity. Optional battery diagnostics are discovered only within that selected/mapped lock's own device registry entry where unambiguous. Explicit `entity_battery`, `entity_battery_critical`, `entity_battery_charging` mappings (including `false`) win. No automatic selection occurs across multiple locks or distinct devices.
+- A known valid percentage uses an actual `sensor` with unit `%` (0–100). `binary_sensor` battery-low/critical and charging flags are shown independently only when reported; unknown, unavailable, assumed, malformed and out-of-range percent values stay `--`. A separate report of the low-battery flag is not an invented percentage or health estimate. Neither a battery value nor a paired device implies a known lock state.
+- New model-specific options are read-only: there are no Lock/Unlock/Unlatch/Lock 'n' Go buttons, inferred door indicators, additional actuator controls, or tap/hold service actions. Clicking the art or mapped battery opens ordinary HA more-info. An explicit `show_since: true` can show the HA lock-state change time, not a confirmed hardware event. The legacy model options and manual mappings remain unchanged.
+
+```yaml
+type: custom:appliance-smart-lock-card
+model: nuki_4_pro_white
+device: 0123456789abcdef0123456789abcdef
+# Optional exact entity overrides:
+# entity: lock.front_door
+# entity_battery: sensor.front_door_battery
+# entity_battery_critical: binary_sensor.front_door_battery_low
+# entity_battery_charging: binary_sensor.front_door_battery_charging
+```
+
+The new options support `name`, `labels`, `illustration_size`, `transparent`, `show_status`, `show_battery`, `show_since`, `animations`, `language`, and the existing `color_<state>` options for the external cue. HA's Bridge [battery sensor](https://github.com/home-assistant/core/blob/dev/homeassistant/components/nuki/sensor.py), [binary battery sensors](https://github.com/home-assistant/core/blob/dev/homeassistant/components/nuki/binary_sensor.py), and Matter [battery percentage](https://github.com/home-assistant/core/blob/dev/homeassistant/components/matter/sensor.py) / [battery-low](https://github.com/home-assistant/core/blob/dev/homeassistant/components/matter/binary_sensor.py) definitions underpin these fields. Battery availability depends on the actual device, integration and firmware (Bridge charging sensor may need enabling). These are original cosmetic fronts tested against simulated HA entities, not live security hardware validation.
+
+**OEM appearance evidence:** [Nuki Smart Lock generations](https://help.nuki.io/hc/en-001/articles/33659819862289-Smart-Lock-Generations) specifically lists the colors and distinguishing generations, including the 2.0 limited white edition, the 3.0/4.0 Pro black and white bodies, the classic removable-battery shell and the Ultra interchangeable base rings. Compare the official [classic group photograph](https://help.nuki.io/hc/article_attachments/33660152661521), [cylindrical lock photograph](https://help.nuki.io/hc/article_attachments/33660152657809), [1st generation dimensions sheet](https://nuki.io/wp-content/uploads/2016/04/datenblatt-smartlock-en.pdf), [2.0 form factor confirmation](https://developer.nuki.io/t/smart-lock-2-0/114), [2.0 data sheet](https://nuki.io/wp-content/uploads/2018/11/Data_sheet_SL2_EN.pdf), [3.0 data sheet](https://pro.nuki.io/wp-content/uploads/2021/11/Datenblatt-Smart-Lock-3-0-2021-11-Pro_DE.pdf), [Go](https://nuki.io/en-gb/products/smart-lock-go), and [Ultra (57 × 58 mm)](https://nuki.io/en-gb/products/smart-lock-ultra). Nuki 5th-generation Pro already has its existing photo option; additional region-specific cylinder models and other unverified variants are outside this batch.
+
 The first `side` in the list is the default.
 
-Animations: the lock stands on a soft halo in the state colour (green locked, orange unlocked, blue unlatched, red jammed). The LED ring takes the same colour and its segments turn while the motor runs, the knob's reflections turn with the key, waves leave the knob when unlatched and the padlock's shackle lifts. A small door icon appears when the door sensor reports the door open. Jammed: the lock shakes and a warning sign blinks. Low battery: a battery pictogram blinks.
+For the original photo and drawn models only: the lock stands on a soft halo in the state colour (green locked, orange unlocked, blue unlatched, red jammed). The LED ring takes the same colour and its segments turn while the motor runs, the knob's reflections turn with the key, waves leave the knob when unlatched and the padlock's shackle lifts. A small door icon appears when the door sensor reports the door open. Jammed: the lock shakes and a warning sign blinks. Low battery: a battery pictogram blinks.
 
 On the drawn models the knob, thumb turn or bar itself turns, and the lock's own light follows the maker where it is documented:
 
@@ -82,7 +128,7 @@ What they report: the Salto KS integrations locked and unlocked, plus locking an
 
 Not every lock reports every state: Schlage only reports locked, unlocked and jammed, and `open` / `opening` need a lock that can pull the latch. A low battery turns the light of the SwitchBot and Tedee locks red and lights the battery sign on the Schlage touchscreen. The direction of the quarter turn is the same for all locks here; on a real door it depends on the side the door opens.
 
-Buttons **Lock / Unlock / Unlatch** (`lock.lock`, `lock.unlock`, `lock.open`, or `entity_unlatch` if set). Unlatch asks for a second click within 4 s (`confirm_open: false` to turn this off) and is only shown if the lock supports it. Optional **Lock 'n' Go** buttons. Tiles: battery (%, charging, critical), door sensor, last change.
+For the original models: buttons **Lock / Unlock / Unlatch** (`lock.lock`, `lock.unlock`, `lock.open`, or `entity_unlatch` if set). Unlatch asks for a second click within 4 s (`confirm_open: false` to turn this off) and is only shown if the lock supports it. Optional **Lock 'n' Go** buttons. Tiles: battery (%, charging, critical), door sensor, last change.
 
 `device`: choose the device (or several) and the card finds the entities by itself: `entity_battery`, `entity`, `entity_battery_charging`, `entity_battery_critical`, `entity_door`. Here the main entity can be the lock of that device, since the card is about it. Never filled by itself, because it can switch, open or restart something: `entity_unlatch`, `entity_lock_n_go`, `entity_lock_n_go_unlatch`. What you fill in always wins. See [Choose the device](../configuration.md#choose-the-device).
 
