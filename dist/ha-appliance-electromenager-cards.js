@@ -1906,6 +1906,761 @@ ${lcd(87.5, 86, 21, 12)}
 <path d="M112 98h4q3 0 3 3v19" stroke="#c77b3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
 <path d="M112 104h2q2 0 2 2v14" stroke="#2a2f35" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
 
+// Exact Hisense UK TV SKU profiles; manufacturer product-sheet front and dimensions.
+// Status artwork is a neutral symbolic dashboard, not a representation of actual content.
+const HISENSE_TV = Object.freeze({
+  "hisense_55u7stuk": {
+    "sku": "55U7STUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black",
+    "mount": "trapezoid",
+    "w": 1226.0,
+    "h": 715.0,
+    "withH": 772.0,
+    "top": 1.2,
+    "left": 1.2,
+    "right": 1.2,
+    "bottom": 15.6,
+    "footWidth": 397.0,
+    "innerWidth": null,
+    "vesa": "200x300"
+  },
+  "hisense_55u7stuk_pro": {
+    "sku": "55U7STUK PRO",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "loop",
+    "w": 1226.0,
+    "h": 714.0,
+    "withH": 744.0,
+    "top": 1.0,
+    "left": 1.0,
+    "right": 1.0,
+    "bottom": 15.6,
+    "footWidth": 377.0,
+    "innerWidth": null,
+    "vesa": "400x400"
+  },
+  "hisense_65u7stuk": {
+    "sku": "65U7STUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black",
+    "mount": "trapezoid",
+    "w": 1445.0,
+    "h": 837.0,
+    "withH": 895.0,
+    "top": 1.4,
+    "left": 1.4,
+    "right": 1.4,
+    "bottom": 14.3,
+    "footWidth": 325.0,
+    "innerWidth": null,
+    "vesa": "400x300"
+  },
+  "hisense_50u7stuk": {
+    "sku": "50U7STUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black",
+    "mount": "trapezoid",
+    "w": 1110.0,
+    "h": 648.0,
+    "withH": 705.0,
+    "top": 2.3,
+    "left": 2.3,
+    "right": 2.3,
+    "bottom": 14.6,
+    "footWidth": 397.0,
+    "innerWidth": null,
+    "vesa": "400x300"
+  },
+  "hisense_75u7stuk": {
+    "sku": "75U7STUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black",
+    "mount": "trapezoid",
+    "w": 1668.0,
+    "h": 963.0,
+    "withH": 1024.0,
+    "top": 1.6,
+    "left": 1.6,
+    "right": 1.6,
+    "bottom": 16.0,
+    "footWidth": 425.0,
+    "innerWidth": null,
+    "vesa": "500x400"
+  },
+  "hisense_85u7stuk": {
+    "sku": "85U7STUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black",
+    "mount": "trapezoid",
+    "w": 1891.0,
+    "h": 1087.0,
+    "withH": 1150.0,
+    "top": 1.6,
+    "left": 1.6,
+    "right": 1.6,
+    "bottom": 17.9,
+    "footWidth": 425.0,
+    "innerWidth": null,
+    "vesa": "600x400"
+  },
+  "hisense_100u7stuk": {
+    "sku": "100U7STUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "feet",
+    "w": 2229.0,
+    "h": 1282.0,
+    "withH": 1317.0,
+    "top": 2.2,
+    "left": 2.2,
+    "right": 2.2,
+    "bottom": 17.5,
+    "footWidth": 1735.0,
+    "innerWidth": null,
+    "vesa": "800x400"
+  },
+  "hisense_75u7stuk_pro": {
+    "sku": "75U7STUK PRO",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "loop",
+    "w": 1668.0,
+    "h": 963.0,
+    "withH": 997.0,
+    "top": 1.6,
+    "left": 1.6,
+    "right": 1.6,
+    "bottom": 14.0,
+    "footWidth": 427.0,
+    "innerWidth": null,
+    "vesa": "400x400"
+  },
+  "hisense_85u7stuk_pro": {
+    "sku": "85U7STUK PRO",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "loop",
+    "w": 1890.0,
+    "h": 1088.0,
+    "withH": 1120.0,
+    "top": 1.6,
+    "left": 1.6,
+    "right": 1.6,
+    "bottom": 14.9,
+    "footWidth": 430.0,
+    "innerWidth": null,
+    "vesa": "600x400"
+  },
+  "hisense_65u7stuk_pro": {
+    "sku": "65U7STUK PRO",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "loop",
+    "w": 1446.0,
+    "h": 837.0,
+    "withH": 867.0,
+    "top": 1.2,
+    "left": 1.2,
+    "right": 1.2,
+    "bottom": 14.3,
+    "footWidth": 397.0,
+    "innerWidth": null,
+    "vesa": "400x300"
+  },
+  "hisense_100u7stuk_pro": {
+    "sku": "100U7STUK PRO",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "feet",
+    "w": 2229.0,
+    "h": 1282.0,
+    "withH": 1317.0,
+    "top": 2.2,
+    "left": 2.2,
+    "right": 2.2,
+    "bottom": 17.5,
+    "footWidth": 1735.0,
+    "innerWidth": null,
+    "vesa": "800x400"
+  },
+  "hisense_100u7qtuk_pro": {
+    "sku": "100U7QTUK PRO",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "feet",
+    "w": 2229.0,
+    "h": 1282.0,
+    "withH": 1317.0,
+    "top": 2.2,
+    "left": 2.2,
+    "right": 2.2,
+    "bottom": 17.5,
+    "footWidth": 1735.0,
+    "innerWidth": null,
+    "vesa": "800x400"
+  },
+  "hisense_50u7qtuk": {
+    "sku": "50U7QTUK",
+    "finish": "Black",
+    "standColour": "Black",
+    "mount": "trapezoid",
+    "w": 1111.0,
+    "h": 647.0,
+    "withH": 712.0,
+    "top": 2,
+    "left": 2,
+    "right": 2,
+    "bottom": 12.9,
+    "footWidth": 400.0,
+    "innerWidth": null,
+    "vesa": "300x200"
+  },
+  "hisense_75u7qtuk": {
+    "sku": "75U7QTUK",
+    "finish": "Black",
+    "standColour": "Black",
+    "mount": "trapezoid",
+    "w": 1668.0,
+    "h": 961.0,
+    "withH": 1019.0,
+    "top": 1.6,
+    "left": 1.6,
+    "right": 1.6,
+    "bottom": 13.5,
+    "footWidth": 431.0,
+    "innerWidth": null,
+    "vesa": "600x400"
+  },
+  "hisense_55u7qtuk_pro": {
+    "sku": "55U7QTUK PRO",
+    "finish": "Black",
+    "standColour": "Black",
+    "mount": "trapezoid",
+    "w": 1226.0,
+    "h": 713.0,
+    "withH": 773.0,
+    "top": 2.9,
+    "left": 2.4,
+    "right": 2.4,
+    "bottom": 12.7,
+    "footWidth": 400.0,
+    "innerWidth": null,
+    "vesa": "400x200"
+  },
+  "hisense_85u7qtuk_pro": {
+    "sku": "85U7QTUK PRO",
+    "finish": "Black",
+    "standColour": "Black",
+    "mount": "loop",
+    "w": 1892.0,
+    "h": 1091.0,
+    "withH": 1155.0,
+    "top": 1.8,
+    "left": 1.8,
+    "right": 1.8,
+    "bottom": 17.5,
+    "footWidth": 551.0,
+    "innerWidth": null,
+    "vesa": "600x400"
+  },
+  "hisense_55u7qtuk": {
+    "sku": "55U7QTUK",
+    "finish": "Black",
+    "standColour": "Black",
+    "mount": "trapezoid",
+    "w": 1226.0,
+    "h": 713.0,
+    "withH": 773.0,
+    "top": 2.9,
+    "left": 2.4,
+    "right": 2.4,
+    "bottom": 12.7,
+    "footWidth": 400.0,
+    "innerWidth": null,
+    "vesa": "400x200"
+  },
+  "hisense_85u7qtuk": {
+    "sku": "85U7QTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black",
+    "mount": "feet",
+    "w": 1892.0,
+    "h": 1091.0,
+    "withH": 1155.0,
+    "top": 1.8,
+    "left": 1.8,
+    "right": 1.8,
+    "bottom": 17.5,
+    "footWidth": 1573.0,
+    "innerWidth": null,
+    "vesa": "600x400"
+  },
+  "hisense_65u7qtuk": {
+    "sku": "65U7QTUK",
+    "finish": "Black",
+    "standColour": "Black",
+    "mount": "trapezoid",
+    "w": 1446.0,
+    "h": 837.0,
+    "withH": 896.0,
+    "top": 1.4,
+    "left": 1.4,
+    "right": 1.4,
+    "bottom": 13.7,
+    "footWidth": 401.0,
+    "innerWidth": null,
+    "vesa": "400x400"
+  },
+  "hisense_65u7qtuk_pro": {
+    "sku": "65U7QTUK PRO",
+    "finish": "Black",
+    "standColour": "Black",
+    "mount": "trapezoid",
+    "w": 1446.0,
+    "h": 837.0,
+    "withH": 896.0,
+    "top": 1.4,
+    "left": 1.4,
+    "right": 1.4,
+    "bottom": 13.7,
+    "footWidth": 401.0,
+    "innerWidth": null,
+    "vesa": "400x400"
+  },
+  "hisense_75u7qtuk_pro": {
+    "sku": "75U7QTUK PRO",
+    "finish": "Black",
+    "standColour": "Black",
+    "mount": "trapezoid",
+    "w": 1668.0,
+    "h": 961.0,
+    "withH": 1019.0,
+    "top": 1.6,
+    "left": 1.6,
+    "right": 1.6,
+    "bottom": 13.5,
+    "footWidth": 431.0,
+    "innerWidth": null,
+    "vesa": "600x400"
+  },
+  "hisense_100u7qtuk": {
+    "sku": "100U7QTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "feet",
+    "w": 2229.0,
+    "h": 1282.0,
+    "withH": 1317.0,
+    "top": 2.2,
+    "left": 2.2,
+    "right": 2.2,
+    "bottom": 17.5,
+    "footWidth": 1735.0,
+    "innerWidth": null,
+    "vesa": "800x400"
+  },
+  "hisense_55u8qtuk": {
+    "sku": "55U8QTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "plate",
+    "w": 1229.0,
+    "h": 714.0,
+    "withH": 748.0,
+    "top": 1.9,
+    "left": 1.9,
+    "right": 1.9,
+    "bottom": 15.3,
+    "footWidth": 400.0,
+    "innerWidth": null,
+    "vesa": "400x400"
+  },
+  "hisense_65u8qtuk": {
+    "sku": "65U8QTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "plate",
+    "w": 1448.0,
+    "h": 838.0,
+    "withH": 914.0,
+    "top": 2.4,
+    "left": 2.4,
+    "right": 2.4,
+    "bottom": 15.6,
+    "footWidth": 400.0,
+    "innerWidth": null,
+    "vesa": "400x400"
+  },
+  "hisense_75u8qtuk": {
+    "sku": "75U8QTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "plate",
+    "w": 1670.0,
+    "h": 963.0,
+    "withH": 995.0,
+    "top": 2.4,
+    "left": 2.4,
+    "right": 2.4,
+    "bottom": 15.6,
+    "footWidth": 400.0,
+    "innerWidth": null,
+    "vesa": "600x400"
+  },
+  "hisense_85u8qtuk": {
+    "sku": "85U8QTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "plate",
+    "w": 1894.0,
+    "h": 1092.0,
+    "withH": 1126.0,
+    "top": 2.4,
+    "left": 2.4,
+    "right": 2.4,
+    "bottom": 15.6,
+    "footWidth": 440.0,
+    "innerWidth": null,
+    "vesa": "600x400"
+  },
+  "hisense_110uxnqtuk": {
+    "sku": "110UXNQTUK",
+    "finish": "Black",
+    "standColour": "Black/Dark Grey",
+    "mount": "feet",
+    "w": 2530.0,
+    "h": 1425.0,
+    "withH": 1470.0,
+    "top": 16.1,
+    "left": 11.5,
+    "right": 22.3,
+    "bottom": 11.5,
+    "footWidth": 2190.0,
+    "innerWidth": null,
+    "vesa": "600x1100"
+  },
+  "hisense_85u7nqtuk": {
+    "sku": "85U7NQTUK",
+    "finish": "Dark frame (photo only)",
+    "standColour": "Dark (photo)",
+    "mount": "bridge",
+    "w": 1892.0,
+    "h": 1093.0,
+    "withH": 1158.0,
+    "top": 1.8,
+    "left": 1.8,
+    "right": 1.8,
+    "bottom": 17.5,
+    "footWidth": 547.0,
+    "innerWidth": null,
+    "vesa": "600x400"
+  },
+  "hisense_100u7nqtuk": {
+    "sku": "100U7NQTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "feet",
+    "w": 2235.0,
+    "h": 1286.0,
+    "withH": 1322.0,
+    "top": 13.2,
+    "left": 13.2,
+    "right": 13.2,
+    "bottom": 19.2,
+    "footWidth": 1393.0,
+    "innerWidth": null,
+    "vesa": "600x400"
+  },
+  "hisense_55u6nqtuk": {
+    "sku": "55U6NQTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "feet",
+    "w": 1232.0,
+    "h": 711.0,
+    "withH": 778.0,
+    "top": 3.9,
+    "left": 4.2,
+    "right": 4.2,
+    "bottom": 12.9,
+    "footWidth": 1004.0,
+    "innerWidth": null,
+    "vesa": "400x200"
+  },
+  "hisense_65u6nqtuk": {
+    "sku": "65U6NQTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "feet",
+    "w": 1451.0,
+    "h": 836.0,
+    "withH": 901.0,
+    "top": 5.101,
+    "left": 5.101,
+    "right": 5.101,
+    "bottom": 13.2,
+    "footWidth": 1173.0,
+    "innerWidth": 703.0,
+    "vesa": "400x300"
+  },
+  "hisense_75u6nqtuk": {
+    "sku": "75U6NQTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "feet",
+    "w": 1673.0,
+    "h": 960.0,
+    "withH": 1026.0,
+    "top": 3.6,
+    "left": 3.6,
+    "right": 3.6,
+    "bottom": 12.9,
+    "footWidth": 1399.0,
+    "innerWidth": 583.0,
+    "vesa": "400x400"
+  },
+  "hisense_65u7nqtuk": {
+    "sku": "65U7NQTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black",
+    "mount": "bridge",
+    "w": 1449.0,
+    "h": 838.0,
+    "withH": 899.0,
+    "top": 3.5,
+    "left": 3.5,
+    "right": 3.5,
+    "bottom": 13.2,
+    "footWidth": 741.0,
+    "innerWidth": null,
+    "vesa": "400x300"
+  },
+  "hisense_75u7nqtuk": {
+    "sku": "75U7NQTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black",
+    "mount": "bridge",
+    "w": 1673.0,
+    "h": 966.0,
+    "withH": 1032.0,
+    "top": 3.6,
+    "left": 3.6,
+    "right": 3.6,
+    "bottom": 12.9,
+    "footWidth": 534.0,
+    "innerWidth": null,
+    "vesa": "400x400"
+  },
+  "hisense_75u8nqtuk": {
+    "sku": "75U8NQTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "plate",
+    "w": 1671.0,
+    "h": 968.0,
+    "withH": 1044.0,
+    "top": 3.3,
+    "left": 3.3,
+    "right": 3.3,
+    "bottom": 28.2,
+    "footWidth": 400.0,
+    "innerWidth": null,
+    "vesa": "600x400"
+  },
+  "hisense_50u6nqtuk": {
+    "sku": "50U6NQTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "feet",
+    "w": 1117.0,
+    "h": 647.0,
+    "withH": 703.0,
+    "top": 2.0,
+    "left": 2.0,
+    "right": 2.0,
+    "bottom": 13.5,
+    "footWidth": 703.0,
+    "innerWidth": null,
+    "vesa": "300x200"
+  },
+  "hisense_55u7nqtuk": {
+    "sku": "55U7NQTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black",
+    "mount": "bridge",
+    "w": 1231.0,
+    "h": 717.0,
+    "withH": 781.0,
+    "top": 3.5,
+    "left": 3.5,
+    "right": 3.5,
+    "bottom": 12.9,
+    "footWidth": 741.0,
+    "innerWidth": null,
+    "vesa": "400x200"
+  },
+  "hisense_65u8nqtuk": {
+    "sku": "65U8NQTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "plate",
+    "w": 1449.0,
+    "h": 843.0,
+    "withH": 916.0,
+    "top": 3.3,
+    "left": 3.3,
+    "right": 3.3,
+    "bottom": 28.2,
+    "footWidth": 400.0,
+    "innerWidth": null,
+    "vesa": "600x400"
+  },
+  "hisense_65ur8stuk": {
+    "sku": "65UR8STUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "loop",
+    "w": 1446.0,
+    "h": 837.0,
+    "withH": 867.0,
+    "top": 1.2,
+    "left": 1.2,
+    "right": 1.2,
+    "bottom": 14.3,
+    "footWidth": 398.0,
+    "innerWidth": null,
+    "vesa": "400x300"
+  },
+  "hisense_55ur8stuk": {
+    "sku": "55UR8STUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "loop",
+    "w": 1226.0,
+    "h": 714.0,
+    "withH": 744.0,
+    "top": 1.0,
+    "left": 1.0,
+    "right": 1.0,
+    "bottom": 15.6,
+    "footWidth": 377.0,
+    "innerWidth": null,
+    "vesa": "400x400"
+  },
+  "hisense_75ur8stuk": {
+    "sku": "75UR8STUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "loop",
+    "w": 1668.0,
+    "h": 963.0,
+    "withH": 997.0,
+    "top": 1.6,
+    "left": 1.6,
+    "right": 1.6,
+    "bottom": 14.0,
+    "footWidth": 427.0,
+    "innerWidth": null,
+    "vesa": "400x400"
+  },
+  "hisense_85ur8stuk": {
+    "sku": "85UR8STUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "loop",
+    "w": 1890.0,
+    "h": 1088.0,
+    "withH": 1120.0,
+    "top": 1.6,
+    "left": 1.6,
+    "right": 1.6,
+    "bottom": 14.9,
+    "footWidth": 430.0,
+    "innerWidth": null,
+    "vesa": "600x400"
+  },
+  "hisense_100ur8stuk": {
+    "sku": "100UR8STUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "feet",
+    "w": 2228.0,
+    "h": 1280.0,
+    "withH": 1317.0,
+    "top": 4.0,
+    "left": 4.0,
+    "right": 4.0,
+    "bottom": 18.0,
+    "footWidth": 2005,
+    "innerWidth": null,
+    "vesa": "800x400"
+  },
+  "hisense_100uxqtuk": {
+    "sku": "100UXQTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "feet",
+    "w": 2274.0,
+    "h": 1284.0,
+    "withH": 1326.0,
+    "top": 4.7,
+    "left": 5.0,
+    "right": 5.0,
+    "bottom": 17.5,
+    "footWidth": 1671.0,
+    "innerWidth": 1119.0,
+    "vesa": "1000x600"
+  },
+  "hisense_116uxqtuk": {
+    "sku": "116UXQTUK",
+    "finish": "Black/Dark grey",
+    "standColour": "Black/Dark Grey",
+    "mount": "feet",
+    "w": 2631.0,
+    "h": 1489.0,
+    "withH": 1543.0,
+    "top": 5.101,
+    "left": 4.3,
+    "right": 4.3,
+    "bottom": 17.0,
+    "footWidth": 1981.0,
+    "innerWidth": 459.0,
+    "vesa": "800x600"
+  }
+});
+const hisenseTvModel = c => {
+  const k=String(c?.model||"");
+  return Object.prototype.hasOwnProperty.call(HISENSE_TV,k)?HISENSE_TV[k]:null;
+};
+const hisenseTvOptions=()=>Object.entries(HISENSE_TV).map(([value,p])=>({value,label:`Hisense ${p.sku} · ${p.finish}`}));
+function hisenseTvFront(c,p) {
+  const wall=/^(wall|mural)$/i.test(String(c.style||"")), mount=wall?"wall":c.style==="feet_inner"&&p.innerWidth?"feet_inner":p.mount;
+  const W=114,x=3, y=34,H=W*p.h/p.w, bottom=y+H, frame=p.finish==="Black"?"#11161b":"#292f35";
+  const bezelL=Math.max(.18,W*p.left/p.w), bezelR=Math.max(.18,W*p.right/p.w), bezelT=Math.max(.18,W*p.top/p.w), bezelB=Math.max(.5,W*p.bottom/p.w);
+  const screen=[x+bezelL,y+bezelT,W-bezelL-bezelR,H-bezelT-bezelB], sw=Math.max(15,Math.min(103,W*(mount==="feet_inner"?p.innerWidth:p.footWidth)/p.w)), sh=Math.max(1.5,Math.min(12,W*(p.withH-p.h)/p.w));
+  const dark="#22272e", light="#505960", standStroke=p.standColour==="Silver"?"#a2abb3":dark;
+  const stand=mount==="wall"?"":(mount==="feet"||mount==="feet_inner")?`<g class="his-feet" stroke="${standStroke}" stroke-linecap="round" stroke-width="1.5"><path d="M${60-sw/2+3} ${bottom}L${60-sw/2} ${bottom+sh}h6M${60+sw/2-3} ${bottom}L${60+sw/2} ${bottom+sh}h-6" fill="none"/></g>`:mount==="loop"?`<path class="his-loop" d="M${60-sw*.46} ${bottom} l-${sw*.035} ${sh} h${sw*.99} l-${sw*.035} -${sh}" fill="none" stroke="${standStroke}" stroke-width="1.5" stroke-linejoin="round"/>`:mount==="bridge"?`<path class="his-bridge" d="M${60-sw*.49} ${bottom}l${sw*.14} ${sh*.82}h${sw*.70}l${sw*.14} -${sh*.82}" fill="none" stroke="${standStroke}" stroke-width="2" stroke-linejoin="round"/>`:mount==="plate"?`<g class="his-plate"><path d="M${60-sw*.11} ${bottom}h${sw*.22}l1 ${sh-1}h-${sw*.22+2}z" fill="${standStroke}"/><path d="M${60-sw*.46} ${bottom+sh-1}l-1 1h${sw*.92+2}l-1 -1z" fill="${standStroke}" stroke="${light}" stroke-width=".3"/></g>`:`<g class="his-trapezoid"><path d="M${60-sw*.34} ${bottom}l-${sw*.13} ${sh}h${sw*.94}l-${sw*.13} -${sh}" fill="none" stroke="${standStroke}" stroke-width="1.65" stroke-linejoin="round"/><path d="M${60-sw*.47} ${bottom+sh}h${sw*.94}" fill="none" stroke="${light}" stroke-width=".35"/></g>`;
+  return `<defs>${DEFS}<linearGradient id="ID-his-off" x2=".9" y2="1"><stop stop-color="#20252a"/><stop offset=".6" stop-color="#0c1014"/><stop offset="1" stop-color="#20262b"/></linearGradient>
+  <linearGradient id="ID-his-neutral" x2="1" y2="1"><stop stop-color="#13222c"/><stop offset=".55" stop-color="#162c39"/><stop offset="1" stop-color="#12202c"/></linearGradient>
+  <clipPath id="ID-his-screen"><rect x="${screen[0]}" y="${screen[1]}" width="${screen[2]}" height="${screen[3]}"/></clipPath></defs>
+  <g class="hisense-tv lgfit" data-hisense-model="${esc(p.sku)}" data-hisense-finish="${esc(p.finish)}" data-hisense-mount="${mount}" data-hisense-view="front" data-hisense-width="${p.w}" data-hisense-height="${p.h}">
+    ${wall?"":`<ellipse cx="60" cy="${bottom+sh+1.4}" rx="${Math.min(52,sw*.58)}" ry="1.7" fill="#000" opacity=".17"/>`}
+    ${stand}
+    <rect x="${x}" y="${y}" width="${W}" height="${H}" rx=".5" fill="${frame}" stroke="#474f57" stroke-width=".34"/>
+    <rect x="${screen[0]}" y="${screen[1]}" width="${screen[2]}" height="${screen[3]}" fill="url(#ID-his-off)"/>
+    <g clip-path="url(#ID-his-screen)" class="his-status">
+      <rect x="${screen[0]}" y="${screen[1]}" width="${screen[2]}" height="${screen[3]}" fill="url(#ID-his-neutral)"/>
+      <rect x="49" y="${y+H*.41}" width="22" height="12" rx="3" fill="#15222e" stroke="#647786" stroke-width=".5"/>
+      <text class="his-state" x="60" y="${y+H*.41+7.6}" text-anchor="middle" font-size="4" font-family="sans-serif" fill="#dce6ec">—</text>
+      <path class="his-progress" d="M42 ${y+H*.71}h36" stroke="#74cde2" fill="none" stroke-width="1.7" stroke-linecap="round"/>
+    </g>
+    <text x="60" y="${bottom-.12}" font-size="${Math.min(.85,bezelB*.55)}" font-family="sans-serif" fill="#a6b1b9" text-anchor="middle">Hisense</text>
+    <circle class="his-led" cx="61.5" cy="${bottom-.55}" r=".34" fill="#7e5252"/>
+  </g>`;
+}
+
 SVG.hob = () => `
 <defs>${DEFS}
 <clipPath id="ID-all"><rect x="0" y="0" width="120" height="140" rx="12"/></clipPath>
@@ -7926,7 +8681,7 @@ class ApplianceCardBase extends HTMLElement {
   // fixe 120 × 140 (clim, récepteur AV : appareils larges et plats). Sans animation, on ne mesure que l'appareil ; effets en cours
   // (air de la clim, ondes sonores…), la zone s'agrandit pour les contenir. Option autofit: false pour revenir au format fixe.
   _fit(fxOn) {
-    const sel = AUTOFIT[this._kind] || (this._kind === "tv" && this._lg ? ".lgfit" : ""); // LG televisions: as wide as the card
+    const sel = AUTOFIT[this._kind] || (this._kind === "tv" && (this._lg || hisenseTvModel(this._config)) ? ".lgfit" : ""); // LG televisions: as wide as the card
     if (!sel || this._config.autofit === false || this._config.layout === "split") return;
     const il = this.shadowRoot && this.shadowRoot.querySelector(".illus"), sv = il && il.querySelector("svg");
     if (!sv) return;
@@ -7954,7 +8709,8 @@ class ApplianceCardBase extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const id = `ac${++SEQ}`;
     this._lg = lgOf(this._kind, this._config); this._lgWaits = !!this._lg && !lgArt(); // LG drawings are in a file of their own (kinds/lg.js)
-    const svg = (this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
+    const hisense = this._kind === "tv" && hisenseTvModel(this._config);
+    const svg = (hisense ? hisenseTvFront(this._config,hisense) : this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
       try { this.shadowRoot.adoptedStyleSheets = [STYLE_SHEET]; } catch (e) {}
@@ -8749,6 +9505,22 @@ const LG_NOTES = [[/leak/, "leak"], [/drying_failed/, "warn", "dry"], [/error_du
 // on / off features of the same integration (attributes of the main sensor) -> lamp; the warnings first
 const LG_LAMPS = { detergent_low: "detlow", softener_low: "softlow", door_lock: "doorlock", child_lock: "child", remote_start: "remote", standby: "standby", detergent: "detergent", softener: "softener", steam: "steam", steam_softener: "steamsoft", turbo_wash: "turbo", pre_wash: "prewash",
   medic_rinse: "medic", crease_care: "crease", anti_crease: "anticrease", hand_iron: "handiron", damp_dry_beep: "beep", self_clean: "tubclean", night_dry: "night", delay_start: "clock", reservation: "calendar" };
+// A native manually mapped Hisense media_player is the only source of TV
+// status. A plug, source/casting or an app name does not imply playback.
+const HISENSE_STATE = Object.freeze({ off:"off", standby:"standby", on:"screen_on", idle:"screen_on", playing:"screen_on", paused:"screen_on", buffering:"screen_on" });
+const HISENSE_LABEL = Object.freeze({off:"OFF",standby:"STBY",on:"ON",idle:"IDLE",playing:"PLAY",paused:"PAUSE",buffering:"WAIT"});
+function hisenseTvReport(m,c) {
+  const raw=m.main&&domainOf(c.entity)==="media_player"?String(m.main.state).trim().toLowerCase():"";
+  const valid=Object.prototype.hasOwnProperty.call(HISENSE_STATE,raw);
+  m.status=valid?HISENSE_STATE[raw]:"unavailable";
+  const a=valid&&m.status==="screen_on"?(m.main.attributes||{}):{};
+  const txt=v=>typeof v==="string"&&v.trim()&&!BAD.includes(v.trim().toLowerCase())?v.trim():null;
+  const volume=typeof a.volume_level==="number"&&Number.isFinite(a.volume_level)&&a.volume_level>=0&&a.volume_level<=1?a.volume_level:null;
+  m.hisense={raw:valid?raw:null,display:valid?HISENSE_LABEL[raw]:"—",source:txt(a.source),app:txt(a.app_name),title:["playing","paused","buffering"].includes(raw)?txt(a.media_title):null,volume,muted:typeof a.is_volume_muted==="boolean"?a.is_volume_muted:null};
+  // Drop optional generic media/temperature/lamp inference; keep independently mapped power/energy/cost.
+  m.lampE=null;m.picMode=null;m.tempVal=null;m.remaining=null;m.progress=null;m.program=null;
+  return m;
+}
 ApplianceCardBase.prototype._compute = function () {
   const hass = this._hass, c = this._config, d = this._def, kind = this._kind;
   const S = (i) => (i ? hass.states[i] : undefined);
@@ -8770,6 +9542,7 @@ ApplianceCardBase.prototype._compute = function () {
     lampE: S(c.lamp_hours), picMode: S(c.picture_mode), tank: S(c.tank_full), fanSpeed: S(c.fan_speed), targetHum: S(c.target_humidity), cleanW: S(c.clean_water), dirtyW: S(c.dirty_water), pm25: S(c.pm25), filterE: S(c.filter),
     status: "idle", phase: null, alerts: [],
   };
+  if (kind==="tv" && hisenseTvModel(c)) return hisenseTvReport(m,c);
   if (main && ["water_heater", "climate"].includes(domainOf(c.entity))) {
     if (!m.temp && main.attributes.current_temperature != null) m.tempVal = main.attributes.current_temperature;
     if (!m.target && main.attributes.temperature != null) m.targetVal = main.attributes.temperature;
@@ -10340,7 +11113,7 @@ ApplianceCardBase.prototype._render = function (m) {
   const lgPic = ["washer", "washer_dryer", "dryer"].includes(kind) && /^lg/i.test(String(c.model || ""));
   const drumEmpty = (kind === "washer" || lgPic) && !unload && (["off", "idle", "standby", "unavailable"].includes(m.status) || /wm-frost/.test(m.wmCls)) && !/^paus/i.test(m.main ? m.main.state : "") && !WD_STOPPED.includes(String(m.main ? m.main.state : "").toLowerCase());
   $("wrap").className = [
-    "wrap", c.layout === "split" ? "layout-split" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
+    "wrap", c.layout === "split" ? "layout-split" : "", m.hisense ? "hisense-wide" : "", `k-${kind}`, `st-${m.status}`, m.status === "self_test" ? "st-heating" : "", unknown ? "is-unknown" : "", `accent-${m.accent || this._def.accent}`,
     active ? "active" : "", kind === "generic" && c.dim_when_off === false ? "no-dim" : "", m.dual ? "dual" : "", m.bk ? "has-bk" : "", m.active2 ? "active2" : "", m.phase ? `ph-${m.phase}` : "",
     m.alerts.length ? "alert" : "", isOn(m.door) || m.doorErr ? "door-open" : "", m.wmCls || "", drumEmpty ? "drum-empty" : "", m.leak ? "leak" : "", isOn(m.fdoor) ? "fz-open" : "",
     m.alerts.includes("too_warm") ? "warm" : "", m.alerts.includes("humid") ? "humid" : "", kind === "smart_plug" ? this._indClasses() : "", c.animations === false ? "no-anim" : c.animations === true ? "force-anim" : "", m.lights ? "lights-on" : "", kind === "ceiling_fan" && c.show_light === false ? "no-light" : "", m.solarHeat ? "solar-heat" : "", hideWouldApply ? "would-hide" : "", m.acMode ? `mode-${m.acMode}` : "", m.osc ? "osc" : "", m.xbMedia ? `xb-${m.xbMedia}` : "", m.vxDir ? `vx-${m.vxDir}` : kind === "vmc" ? "vx-extract" : "", m.vxSpeed ? `vx-s${m.vxSpeed}` : "", kind === "printer_3d" ? p3Classes(m) : "",
@@ -10376,7 +11149,7 @@ ApplianceCardBase.prototype._render = function (m) {
     const rgb = Array.isArray(a.rgb_color) && a.rgb_color.length >= 3 ? a.rgb_color.slice(0, 3).map(Number) : null;
     if (rgb && rgb.every(Number.isFinite)) w.style.setProperty("--ambi-c", `rgb(${rgb.join(",")})`); else w.style.removeProperty("--ambi-c");
   }
-  if (kind === "tv") this._tvScreen(m); // source à l'écran (#1093)
+  if (kind === "tv" && !m.hisense) this._tvScreen(m); // source à l'écran (#1093)
   // dosing_pump : color = couleur du boîtier (n'importe quelle couleur CSS), pour repérer chaque produit (pH+, fer, potassium…)
   if (kind === "dosing_pump") { if (c.color) $("wrap").style.setProperty("--dp-color", String(c.color)); else $("wrap").style.removeProperty("--dp-color"); }
   if (kind === "projector_screen") $("wrap").style.setProperty("--sp", (m.scrPos ?? 0).toFixed(3));
@@ -10454,7 +11227,7 @@ ApplianceCardBase.prototype._render = function (m) {
     }
     this._psPrev = m.status;
   }
-  if (kind === "tv") {
+  if (kind === "tv" && !m.hisense) {
     const prev = this._tvPrev, on = m.status === "screen_on";
     const scr = this.shadowRoot.querySelector(".tv-flash");
     if (prev !== undefined && scr && (prev === "screen_on") !== on) {
@@ -10465,6 +11238,7 @@ ApplianceCardBase.prototype._render = function (m) {
     this._tvPrev = m.status;
   }
   const sr = this.shadowRoot;
+  if (m.hisense) { const g=sr.querySelector(".hisense-tv"); if(g){g.dataset.hisReported=m.hisense.raw||"unavailable";g.querySelector(".his-state").textContent=m.hisense.display;} }
   const lcdEl = sr.querySelector(".lcd");
   if (lcdEl) lcdEl.textContent = this._lcdText(m);
   const lg = this._lg && !this._lgWaits; // an LG drawing (src/lazy/lg) is on the card
@@ -10710,7 +11484,8 @@ ApplianceCardBase.prototype._render = function (m) {
   if ((kind === "fan" || kind === "ceiling_fan" || kind === "air_purifier") && m.pct != null && /^fan_/.test(m.status)) statusTxt += ` · ${Math.round(m.pct)} %`;
   if (kind === "av_receiver" && m.vol != null && ["playing", "paused"].includes(m.status)) statusTxt += ` · Vol ${Math.round(m.vol * 100)} %`;
   if (kind === "av_receiver" && m.source && ["playing", "paused", "muted"].includes(m.status)) statusTxt += ` · ${m.source}`;
-  if (kind === "tv" && c.show_media !== false && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player") {
+  if (m.hisense && m.hisense.raw) { statusTxt=stateText(hass,m.main); if(c.show_media!==false && m.hisense.app) statusTxt += ` · ${m.hisense.app}`; }
+  if (kind === "tv" && !m.hisense && c.show_media !== false && m.status === "screen_on" && m.main && domainOf(c.entity) === "media_player") {
     const a = m.main.attributes || {}, what = m.tv ? m.tv.src : a.app_name || a.media_title || a.source;
     if (what) statusTxt += ` · ${what}`;
   }
@@ -10727,12 +11502,13 @@ ApplianceCardBase.prototype._render = function (m) {
   else if (m.delayEnd > 0) sub = `${tr(hass, "ends_at")} ${fmtClock(hass, new Date(Date.now() + m.delayEnd * 60000))}`;
   if (spOn && !sub && m.track && c.show_media !== false) sub = m.track;
   if (m.note && !sub) sub = m.note; // LG ThinQ notification
+  if (m.hisense && c.show_media!==false && m.hisense.title && !sub) sub=m.hisense.title;
   if (m.tvSub && !sub) sub = m.tvSub; // LG television: title, sound output
 
   if (kind === "smart_speaker" && !sub && c.show_media !== false && UNIFI_SPK[spkModel(c)]) sub = "\u00a0"; // UniFi: the line of the title keeps its place, the drawing does not move
   // téléviseur avec boutons de commande : volume en % sous l'état (sourdine en rouge)
   let subMute = false;
-  if (kind === "tv" && !sub && m.status === "screen_on" && (c.show_controls ?? tvProjector(c)) && m.main && domainOf(c.entity) === "media_player") {
+  if (kind === "tv" && !m.hisense && !sub && m.status === "screen_on" && (c.show_controls ?? tvProjector(c)) && m.main && domainOf(c.entity) === "media_player") {
     const a = m.main.attributes || {}, v = Number(a.volume_level);
     if (a.volume_level != null && Number.isFinite(v)) { subMute = !!a.is_volume_muted; sub = subMute ? tr(hass, "mute") : `${tr(hass, "volume")} ${Math.round(v * 100)} %`; }
   }
@@ -11052,7 +11828,7 @@ ApplianceCardBase.prototype._render = function (m) {
         rg.onblur = () => { this._avDrag = false; };
       }
     }
-  } else if (kind === "tv" && ((c.show_controls ?? tvProjector(c)) || c.show_navigation === true || tvShortcuts(c).length) && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
+  } else if (kind === "tv" && !m.hisense && ((c.show_controls ?? tvProjector(c)) || c.show_navigation === true || tvShortcuts(c).length) && domainOf(c.entity) === "media_player" && hass.states[c.entity]) {
     // télé / vidéoprojecteur, en 2 rangées : marche / arrêt (vert), chaîne +, chaîne −, lecture / pause (bleu en pause) ;
     // sourdine (rouge), volume +, volume −, source (fenêtre de choix avec icônes)
     const a = hass.states[c.entity].attributes || {}, sf = Number(a.supported_features);
@@ -11279,6 +12055,10 @@ ApplianceCardBase.prototype._render = function (m) {
     const vt = c.vat_target ? num(hass.states[c.vat_target]) : null;
     if (m.bedTemp != null || c.bed_temperature) tile("mdi:heat-wave", m.bedTemp == null ? "—" : `${fmtNum(hass, m.bedTemp, 0, 0, c.bed_temperature)}${vt == null ? "" : `/${fmtNum(hass, vt, 0, 0, c.vat_target)}`} ${m.tempUnit}`, lb(rsOn(c) ? "vat" : "bed"), c.bed_temperature, m.vatHeat ? "hot" : "");
     if (c.release_film) { const f = num(hass.states[c.release_film]), fm = num(hass.states[c.release_film_max]); tile("mdi:layers-outline", f == null ? "—" : `${fmtNum(hass, f, 0)}${fm ? `/${fmtNum(hass, fm, 0)}` : ""}`, lb("release_film"), c.release_film, m.film === "low" || m.film === "worn" ? "warn" : ""); }
+  } else if (kind==="tv" && m.hisense) {
+    const h=m.hisense;
+    if (m.status==="screen_on" && c.show_source!==false && h.source) tile("mdi:video-input-hdmi",h.source,lb("source"),c.entity);
+    if (m.status==="screen_on" && c.show_volume!==false && h.volume!=null) tile(h.muted===true?"mdi:volume-off":"mdi:volume-high",`${Math.round(h.volume*100)} %`,lb("volume"),c.entity,h.muted===true?"warn":"");
   } else if (kind === "tv") {
     // télé / vidéoprojecteur : source, volume (media_player), heures de lampe, mode d'image, température
     const pj = tvProjector(c), on = m.status === "screen_on";
@@ -11915,11 +12695,11 @@ function buildForm(kind) {
             { name: "model", selector: { select: { mode: "dropdown", options: [
               { value: "", label: "Télé (dessin) / TV (drawing)" },
               { value: "projector", label: "Vidéoprojecteur classique / Projector (short throw)" },
-              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` }))] } } },
+              { value: "projector_compact", label: "Vidéoprojecteur compact laser / Compact laser projector" }, ...LG_T_MODELS.map(([v, l]) => ({ value: `lg_${v}`, label: `LG ${l} (drawing)` })), ...hisenseTvOptions()] } } },
             { name: "finish", selector: { select: { mode: "dropdown", options: [{ value: "black", label: "Noir / Black" }, { value: "white", label: "Blanc / White" }, { value: "snow_white", label: "Snow White" }, { value: "warm_walnut", label: "Warm Walnut" }] } } }, // LG LQ63, Gallery TV
             { name: "screen_switch", selector: { entity: { domain: ["switch", "binary_sensor", "input_boolean"] } } }, // LG televisions: on = the screen is lit
             { name: "style", selector: { select: { mode: "dropdown", options: [
-              { value: "wall", label: "Murale, sans pied / Wall-mounted, no stand" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }] } } },
+              { value: "wall", label: "Murale, sans pied / Wall-mounted, no stand" }, { value: "stand", label: "Pied central / Center stand" }, { value: "feet", label: "Deux pieds / Two feet" }, { value: "feet_inner", label: "Position étroite Hisense (si prise en charge) / Hisense narrow feet (where documented)" }] } } },
             // source à l'écran, pavé de navigation, raccourcis (#1093)
             { name: "screen", selector: { select: { mode: "dropdown", options: [
               { value: "home", label: "Accueil animé / Animated home screen" }, { value: "source", label: "Source, appli ou chaîne / Source, app or channel" }] } } },
@@ -13335,6 +14115,21 @@ background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--sc, #5b7
 .tv-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 300px; margin: 2px auto 0; }
 .k-tv .tv-nav button { min-height: 42px; color: var(--primary-text-color); } .k-tv .tv-nav ha-icon { --mdc-icon-size: 24px; }
 .tv-nav .n-up { grid-column: 2; } .tv-nav .n-left { grid-column: 1; } .k-tv .tv-nav .n-ok { font-weight: 700; font-size: 14px; background: color-mix(in srgb, var(--c) 30%, transparent); }
+.hisense-tv .his-status { opacity: 0; }
+.st-screen_on .hisense-tv .his-status { opacity: 1; }
+.hisense-tv .his-progress { opacity: 0; }
+.hisense-tv[data-his-reported="playing"] .his-progress,
+.hisense-tv[data-his-reported="buffering"] .his-progress { opacity: .9; stroke-dasharray: 10 26; animation: hisense-status-sweep 1.6s linear infinite; }
+.hisense-tv[data-his-reported="paused"] .his-progress { stroke: #e0b061; stroke-dasharray: 15 6 15; opacity: .8; }
+.hisense-tv[data-his-reported="buffering"] .his-progress { stroke: #d7b36c; }
+.st-standby .hisense-tv .his-led { fill: #c88079; opacity: .9; }
+.st-off .hisense-tv .his-led,.st-unavailable .hisense-tv .his-led { opacity: .15; }
+.st-screen_on .hisense-tv .his-led { fill: #a7bfc8; opacity: .75; }
+@keyframes hisense-status-sweep { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -36; } }
+.no-anim .hisense-tv .his-progress { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .hisense-tv .his-progress { animation: none !important; } }
+.k-tv.hisense-wide .illus { background: none; }
+.k-tv.hisense-wide:not(.layout-split) .illus { width: calc(min(100cqw - 8px,220px) * var(--illus-scale,1)); max-width: calc(100% - 8px); }
 .hd-fan { transform-box: view-box; transform-origin: 60px 60px; }
 .k-range_hood.st-speed1 .hd-fan { animation: ac-rot .9s linear infinite; }
 .k-range_hood.st-speed2 .hd-fan { animation: ac-rot .28s linear infinite; }

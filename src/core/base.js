@@ -239,7 +239,7 @@ class ApplianceCardBase extends HTMLElement {
   // fixe 120 × 140 (clim, récepteur AV : appareils larges et plats). Sans animation, on ne mesure que l'appareil ; effets en cours
   // (air de la clim, ondes sonores…), la zone s'agrandit pour les contenir. Option autofit: false pour revenir au format fixe.
   _fit(fxOn) {
-    const sel = AUTOFIT[this._kind] || (this._kind === "tv" && this._lg ? ".lgfit" : ""); // LG televisions: as wide as the card
+    const sel = AUTOFIT[this._kind] || (this._kind === "tv" && (this._lg || hisenseTvModel(this._config)) ? ".lgfit" : ""); // LG televisions: as wide as the card
     if (!sel || this._config.autofit === false || this._config.layout === "split") return;
     const il = this.shadowRoot && this.shadowRoot.querySelector(".illus"), sv = il && il.querySelector("svg");
     if (!sv) return;
@@ -267,7 +267,8 @@ class ApplianceCardBase extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const id = `ac${++SEQ}`;
     this._lg = lgOf(this._kind, this._config); this._lgWaits = !!this._lg && !lgArt(); // LG drawings are in a file of their own (kinds/lg.js)
-    const svg = (this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
+    const hisense = this._kind === "tv" && hisenseTvModel(this._config);
+    const svg = (hisense ? hisenseTvFront(this._config,hisense) : this._lgWaits ? lgWait(this._kind, this._lg[0], this._config) : SVG[this._kind](this._config)).replace(/ID-/g, `${id}-`);
     const useAdopted = Boolean(STYLE_SHEET && "adoptedStyleSheets" in this.shadowRoot);
     if (useAdopted) {
       try { this.shadowRoot.adoptedStyleSheets = [STYLE_SHEET]; } catch (e) {}

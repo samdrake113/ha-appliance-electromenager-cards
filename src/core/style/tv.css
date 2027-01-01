@@ -90,3 +90,21 @@
 .tv-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 300px; margin: 2px auto 0; }
 .k-tv .tv-nav button { min-height: 42px; color: var(--primary-text-color); } .k-tv .tv-nav ha-icon { --mdc-icon-size: 24px; }
 .tv-nav .n-up { grid-column: 2; } .tv-nav .n-left { grid-column: 1; } .k-tv .tv-nav .n-ok { font-weight: 700; font-size: 14px; background: color-mix(in srgb, var(--c) 30%, transparent); }
+
+/* Hisense symbolic native media-player status; never simulated programmes or video. */
+.hisense-tv .his-status { opacity: 0; }
+.st-screen_on .hisense-tv .his-status { opacity: 1; }
+.hisense-tv .his-progress { opacity: 0; }
+.hisense-tv[data-his-reported="playing"] .his-progress,
+.hisense-tv[data-his-reported="buffering"] .his-progress { opacity: .9; stroke-dasharray: 10 26; animation: hisense-status-sweep 1.6s linear infinite; }
+.hisense-tv[data-his-reported="paused"] .his-progress { stroke: #e0b061; stroke-dasharray: 15 6 15; opacity: .8; }
+.hisense-tv[data-his-reported="buffering"] .his-progress { stroke: #d7b36c; }
+.st-standby .hisense-tv .his-led { fill: #c88079; opacity: .9; }
+.st-off .hisense-tv .his-led,.st-unavailable .hisense-tv .his-led { opacity: .15; }
+.st-screen_on .hisense-tv .his-led { fill: #a7bfc8; opacity: .75; }
+@keyframes hisense-status-sweep { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -36; } }
+.no-anim .hisense-tv .his-progress { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .wrap:not(.force-anim) .hisense-tv .his-progress { animation: none !important; } }
+
+.k-tv.hisense-wide .illus { background: none; }
+.k-tv.hisense-wide:not(.layout-split) .illus { width: calc(min(100cqw - 8px,220px) * var(--illus-scale,1)); max-width: calc(100% - 8px); }
