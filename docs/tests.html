@@ -7644,6 +7644,11 @@ for(const [k,v,f,b] of [['washer','front','.ld-f','.ld-b'],['washer','side','.ld
  const make=(kind,model,state,attr={},door='off',extra={})=>card(kind,{model:'whirlpool_'+model,entity:'climate.w',switch:'switch.w',power:'sensor.w',...extra},[mk('climate.w',state,attr),mk('switch.w','on'),mk('sensor.w','1200')],'en');
  const active='cool',inactive='off';
  const draw=(o)=>o.sr.querySelector('.whirlpool-native'),arc=(o)=>getComputedStyle(o.sr.querySelector('.wp-arc'));
+  for(const model of models)for(const compact of [false,true]){
+   const ac=make(kind,model,active,{},'off',{compact,animations:false});
+   ok('Whirlpool AC mode without laundry door class '+model+' '+compact,has(ac,'wp-mode-cool')&&![...ac.wrap.classList].some(k=>k.startsWith('wp-door-')),ac.wrap.className);
+   ac.el.remove();
+  }
   for(const model of models){
    let o=make(kind,model,active,{current_temperature:22,temperature:19,current_humidity:48,fan_mode:'high',swing_mode:'horizontal'});
    ok(`Whirlpool native ${model} exact front, reported activity/mode`,draw(o)?.dataset.model==='whirlpool_'+model&&arc(o).opacity==='1'&&!o.el._sw&&!o.el._unload&&!o.el._compute().phase&&!o.sr.querySelector('.drum,.water,.foam,.ac-air,.ac-waves,.shake,.heat'),o.wrap.className);
