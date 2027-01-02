@@ -91,9 +91,35 @@ The following native SolaX local API models reuse the individual inverter artwor
 
 <p align="center"><img src="../solar-house-verified-category.gif" width="840" alt="Actual six-brand solar-house individual-inverter and component card renderings with reported measurement cues"></p>
 
-The model selector includes **106 new exact physical model options** across the Fronius (5), SolarEdge (3), GoodWe (14), SMA (21), SolaX (9), Victron (40), KOSTAL (6), Enphase (3) and Hoymiles (5) ranges. The original default site-wide diagram, flows, optional site batteries and other legacy features remain unchanged. For an individual portrait, map actual per-device entities only; never assign a system/site total to a physical component. No charge, export, grid direction, PV generation or appliance control is inferred from a device state or nonzero AC reading. Native portrait modes accept explicit compatible sensor mappings and read-only entity details; they do not reuse old site action configuration or expose actuator commands. Different integrations retain their exact distinct supported report modes, native AC/PV channels and model-specific fields.
+The model selector includes **109 new exact physical model options** across the Fronius (5), SolarEdge (3), GoodWe (14), SMA (21), SolaX (9), Victron (40), KOSTAL (6), Enphase (3) and Hoymiles (8) ranges. The original default site-wide diagram, flows, optional site batteries and other legacy features remain unchanged. For an individual portrait, map actual per-device entities only; never assign a system/site total to a physical component. No charge, export, grid direction, PV generation or appliance control is inferred from a device state or nonzero AC reading. Native portrait modes accept explicit compatible sensor mappings and read-only entity details; they do not reuse old site action configuration or expose actuator commands. Different integrations retain their exact distinct supported report modes, native AC/PV channels and model-specific fields.
 
 These are exact source-backed scopes; regional and integration exclusions are in the manufacturer guides. Victron's GX, VE.Bus/RS, solar charger and DC monitor components remain in this card because their individually scoped implementation was already part of the solar-house staged branch; no standalone battery, meter or gateway card is added or replaced. The earlier Fronius #1198 and separate staged branches remain unchanged. When submitting this category, reconcile overlapping existing PRs and remove duplicate changes by exact model key, preserving all independently merged source. All preview media are rendered from the tested card using synthetic reported states, not live appliance validation.
+
+### Hoymiles HMS-4T microinverters
+
+Match the label on the inverter to a row below. The [Hoymiles EU data sheet](https://www.hoymiles.com/uploadfile/1/202506/4532ea02f8.pdf) shows the black ribbed front with four input pairs on page 1. Page 2 identifies the three ratings and shared 331 × 218 × 40.6 mm enclosure. The drawing shortens the leads to fit a narrow card.
+
+| EU model | Model key |
+|---|---|
+| HMS-1600-4T | `hoymiles_hms_1600_4t` |
+| HMS-1800-4T | `hoymiles_hms_1800_4t` |
+| HMS-2000-4T | `hoymiles_hms_2000_4t` |
+
+1. Confirm that [OpenDTU recognises the four-input inverter](https://github.com/tbnobody/OpenDTU/blob/9ea7f065dc5eced56b066d19b45057d354ad255b/lib/Hoymiles/src/inverters/HMS_4CH.cpp#L38-L68). Its driver reports AC watts on channel 0. The supported serial prefixes are 1164, 1166, 1420 and 1421.
+2. In Home Assistant, find the inverter by serial under MQTT. Select its **Power** entity in **OpenDTU · Power (AC, W)** or replace the example ID below. [OpenDTU discovery](https://github.com/tbnobody/OpenDTU/blob/9ea7f065dc5eced56b066d19b45057d354ad255b/src/MqttHandleHass.cpp#L142-L186) uses `<serial>_ch0_Power`. Channels 1–4 measure DC inputs. Leave the field empty if you only have the DTU total.
+3. When switching between inverters, recheck the serial. The card checks the model family and channel where registry metadata is available. It cannot distinguish ratings or verify a manually mapped sensor without metadata.
+
+```yaml
+type: custom:appliance-solar-house-card
+model: hoymiles_hms_1800_4t
+entity_opendtu_inverter_power: sensor.my_hms_1800_power
+```
+
+Positive measured power activates the AC symbol. Reduced motion keeps it steady. Zero remains 0 W and invalid or missing measurements show a dash. Only an explicit unavailable reading adds a badge. A retained MQTT reading may be stale, so the card makes no claim about operating mode or connectivity. The physical housing stays static.
+
+![All three HMS-4T fronts in Chromium at 320 and 160 px with synthetic power and unavailable reports, reduced motion](../hoymiles-hms-4t-fronts.png)
+
+[Watch the built 1800 and 2000 cards display zero, positive and unavailable readings (synthetic GIF)](../hoymiles-hms-4t-motion.gif)
 
 ### Hoymiles HMS-2T microinverters
 

@@ -268,21 +268,46 @@
         <path d="M96 136V203M48 161H146M48 168H90M48 174H90M48 180H90M48 186H90M48 192H87M103 168H146M103 174H146M103 180H140M103 186H146M103 192H139" stroke="#87888a" stroke-width="1.5"/>
       </g><path class="fronius-ac-symbol" d="M112 193h16q6-13 12 0t12 0h16" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg>`;
   }
-  const HOYMILES=Object.freeze(Object.fromEntries([600,700,800,900,1000].map(w=>[
-    'hoymiles_hms_'+w+'_2t',{name:'Hoymiles HMS-'+w+'-2T'}
-  ])));
+  const HOYMILES=Object.freeze(Object.fromEntries([600,700,800,900,1000,1600,1800,2000].map(w=>{
+    const inputs=w>=1600?4:2;
+    return ['hoymiles_hms_'+w+'_'+inputs+'t',{name:'Hoymiles HMS-'+w+'-'+inputs+'T',inputs}];
+  })));
   function hmsTelemetry(h,c){
     const id=c.entity_opendtu_inverter_power;
     const s=typeof id==='string'&&/^sensor\.[a-z0-9_]+$/.test(id)?h.states[id]:null;
     const r=h.entities?.[id],a=s?.attributes;
-    // OpenDTU assigns channel 0 to inverter AC and channels 1 and 2 to DC inputs.
+    // OpenDTU assigns channel 0 to inverter AC and positive channel numbers to DC inputs.
+    const serialPower=HOYMILES[c.model].inputs===4
+      ? /^(116[46]|142[01])[0-9a-f]{8}_ch0_Power$/i
+      : /^(114[43a6]|1410)[0-9a-f]{8}_ch0_Power$/i;
     const valid=s&&(!r?.platform||r.platform==='mqtt')
-      &&(!r?.unique_id||/^(114[43a6]|1410)[0-9a-f]{8}_ch0_Power$/i.test(r.unique_id))
+      &&(!r?.unique_id||serialPower.test(r.unique_id))
       &&a?.device_class==='power'&&(!a.state_class||a.state_class==='measurement');
     const watts=valid?goodwePower(h.states,id,true):null;
     return {watts,state:valid&&s.state==='unavailable'?'unavailable':'unknown',active:watts>0,measurementOnly:true};
   }
+  function hmsFourPortrait(model){
+    const pair=(x,y,dir)=>`<g class="hms-input" transform="translate(${x} ${y}) scale(${dir} 1)">
+      <path d="M0 0h15l5-6h17M0 5h24l5 2h15" fill="none" stroke="#242528" stroke-width="2.4"/>
+      <path d="M27-9h12l4 2h7v3h-7l-4 2H27zM32 4h14l4 2h7v3h-7l-4 2H32z" fill="#1b1c1e"/>
+      <path d="M30-8v5m4-5v5m2 8v5m4-5v5" stroke="#515255"/></g>`;
+    const bolts=[[105,58],[140,58],[175,58],[71,78],[209,78],[71,116],[209,116],[105,151],[140,151],[175,151]];
+    return `<svg class="fronius-svg" viewBox="0 0 280 210" aria-hidden="true">
+      <defs><linearGradient id="hms4-face" x2=".8" y2="1"><stop stop-color="#3b3c3e"/><stop offset="1" stop-color="#222325"/></linearGradient></defs>
+      <g class="hms-portrait fronius-portrait" data-model="${model}" data-view="front" data-finish="black">
+        <path fill="#202123" fill-rule="evenodd" d="M92 57V39Q92 36 96 36H102V48H108V36H172V48H178V36H184Q188 36 188 40V57ZM118 43H162V54H118Z"/>
+        <path d="M69 68H52M211 68H256" stroke="#1d1e21" stroke-width="5"/>
+        <path d="M248 64l18-4h6v16h-6l-18-4z" fill="#202124"/><path d="M252 64v8m4-9v10m4-11v12" stroke="#46474a"/>
+        ${pair(69,121,-1)}${pair(69,137,-1)}${pair(211,121,1)}${pair(211,137,1)}
+        <rect x="67" y="55" width="146" height="99" rx="6" fill="#191a1b" stroke="#393a3c"/>
+        <rect x="79" y="69" width="122" height="47" rx="2" fill="url(#hms4-face)"/>
+        <circle cx="89" cy="80" r="4" fill="#28292b"/><circle cx="191" cy="80" r="4" fill="#232426"/>
+        ${Array.from({length:9},(_,i)=>`<rect x="64" y="${116+i*3.5}" width="152" height="2" rx="1" fill="#323335"/>`).join('')}
+        ${bolts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#b0b1b3" stroke="#555659"/>`).join('')}
+      </g><path class="fronius-ac-symbol" d="M112 187h16q6-13 12 0t12 0h16" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+  }
   function hmsPortrait(model){
+    if(HOYMILES[model].inputs===4)return hmsFourPortrait(model);
     const leads=(x,dir)=>`<g transform="translate(${x} 121) scale(${dir} 1)">
       <path d="M0 0H33M0 7H33" stroke="#222325" stroke-width="4"/>
       <path d="M24-4h15v2h6v5h-6v1H24zM27 3h15v2h6v5h-6v1H27z" fill="#18191c"/>
