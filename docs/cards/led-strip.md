@@ -2,6 +2,8 @@
 
 `custom:appliance-led-strip-card`
 
+See [LIFX Beam](lifx-beam.md) for the six-piece US and Australian kits and their single controller sample.
+
 See [LIFX Neon Flex](lifx-neon.md) for three matte silicone rope kits and local controller reporting.
 
 See [Govee Floor Lamp Basic](govee-floor.md) for H6076 LAN light setup and three UK finishes.
